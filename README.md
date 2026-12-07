@@ -1,19 +1,19 @@
 # BlunderKind
 
-BlunderKind is an offline-first chess project for Windows and Android. This foundation contains two Avalonia hosts and a shared startup screen. The product plan covers play, analysis, coaching and training.
+BlunderKind is an offline-first chess project for Windows and Android. The current foundation contains two Avalonia hosts, a shared startup screen and a shared standard chess rules project. The product plan covers play, analysis, coaching and training.
 
 ## Build and run
 
-Install stable .NET SDK `11.0.100`, which is pinned in `global.json`. To build the full solution, use the .NET Android workload and a compatible Android SDK and JDK. The solution groups nine source projects and six test projects.
+Install stable .NET SDK `11.0.100`, which is pinned in `global.json`. To build the full solution, use the .NET Android workload and a compatible Android SDK and JDK.
 
 ```powershell
 dotnet --version
 dotnet workload list
 dotnet build BlunderKind.slnx
-dotnet test --solution BlunderKind.slnx --no-build --minimum-expected-tests 2
+dotnet test --solution BlunderKind.slnx --no-build
 ```
 
-The two smoke tests verify Domain assembly dependencies and execute an in-memory SQLite query through EF Core. Four test projects are ready for features in their corresponding modules and currently discover zero tests. Tests use xUnit.net v3 with Microsoft Testing Platform.
+Tests cover chess move generation, notation and adjudication, Domain dependency boundaries, and an in-memory SQLite query. They use xUnit.net v3 with Microsoft Testing Platform.
 
 To run Windows directly, with the desktop SDK alone:
 
@@ -31,6 +31,8 @@ The signed debug APK is under `src/BlunderKind.Android/bin/Debug/net11.0-android
 
 The optional [Stockfish smoke test](docs/StockfishSmoke.md) exercises engine startup, move search and cancellation on both hosts using separately obtained engine files.
 
+The [rules diagnostic](docs/decisions/0004-standard-chess-rules.md#verification) plays a complete scripted local game on both hosts.
+
 ## Project documents
 
 - [Vision](docs/Vision.md), [requirements](docs/Requirements.md) and [UX](docs/UX.md)
@@ -38,4 +40,4 @@ The optional [Stockfish smoke test](docs/StockfishSmoke.md) exercises engine sta
 - [Engine strategy](docs/EngineStrategy.md) and [rating system](docs/RatingSystem.md)
 - [Roadmap and verification](docs/Roadmap.md), [backlog](docs/Backlog.md) and [licensing](docs/Licensing.md)
 
-The existing agent and coding guidance files reference SaReGaMidi. They were present before initialization and were preserved. The BlunderKind product and project baseline is described in the documents above.
+Repository coding guidance lives in [AGENTS.md](AGENTS.md) and the [coding guide](docs/development/CODING_STYLE.md).

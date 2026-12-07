@@ -6,7 +6,9 @@ using Android.Util;
 #endif
 using Avalonia.Android;
 #if DEBUG
+using BlunderKind.Application;
 using BlunderKind.Engine;
+using BlunderKind.Rules;
 #endif
 
 namespace BlunderKind.Android;
@@ -24,10 +26,26 @@ public sealed class MainActivity : AvaloniaMainActivity
     {
         base.OnCreate(savedInstanceState);
 
+        if (savedInstanceState is null && Intent?.GetBooleanExtra("rulesSmoke", false) == true)
+            _ = Task.Run(RunRulesSmoke);
+
         if (savedInstanceState is null && Intent?.GetBooleanExtra("stockfishSmoke", false) == true)
         {
             string? nativeDirectory = ApplicationInfo?.NativeLibraryDir;
             _ = Task.Run(() => RunStockfishSmokeAsync(nativeDirectory));
+        }
+    }
+
+    private static void RunRulesSmoke()
+    {
+        const string tag = "BlunderKind.Rules";
+        try
+        {
+            Log.Info(tag, $"PASS: {LocalChessGameSmoke.Verify(new ChessGame())}");
+        }
+        catch (Exception error)
+        {
+            Log.Error(tag, $"FAIL: {error}");
         }
     }
 

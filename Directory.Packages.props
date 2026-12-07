@@ -10,6 +10,7 @@
     <PackageVersion Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Gera.Chess" Version="1.2.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
     <!-- AppCompat 1.7.1.4 pulls in the matching AndroidX packages and VectorDrawable Java archives. -->
     <PackageVersion Include="Xamarin.AndroidX.AppCompat" Version="1.7.1.4" />

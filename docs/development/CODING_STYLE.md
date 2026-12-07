@@ -1,6 +1,8 @@
-# SaReGaMidi coding style
+# BlunderKind coding style
 
 Apply this guide to production code, tests, examples, and project files. Use the root `.editorconfig` for mechanical formatting.
+
+Match the project owner's established coding style. Use nearby well-maintained code as a reference for naming, type choices, layout, and how methods are organized. Review the formatting of changed files before handing off a change and keep unrelated formatting out of the diff.
 
 ## Layout and names
 

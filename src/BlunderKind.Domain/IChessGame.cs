@@ -1,0 +1,23 @@
+using System.Diagnostics.CodeAnalysis;
+
+namespace BlunderKind.Domain;
+
+/// <summary>
+/// A mutable standard chess board, used by one game session at a time.
+/// </summary>
+public interface IChessGame
+{
+    ChessPosition Position { get; }
+
+    ChessOutcome? BoardOutcome { get; }
+
+    int MoveCount { get; }
+
+    IReadOnlyList<ChessMove> GetLegalMoves();
+
+    bool TryPlay(ChessMove move);
+
+    bool TryPreview(ChessMove move, [NotNullWhen(true)] out ChessPosition? position);
+
+    string ToPgn();
+}

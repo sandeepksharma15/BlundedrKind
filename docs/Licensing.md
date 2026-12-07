@@ -8,6 +8,7 @@ Stockfish is GPL v3. Before distributing a Stockfish build, record its exact sou
 
 ## Libraries, data and artwork
 
+- `BlunderKind.Rules` uses Gera.Chess 1.2.0. Include its MIT notice in the release inventory and record its resolved dependencies. [Gera.Chess license](https://github.com/Geras1mleo/Chess/blob/bc2c2b39debb2c647dbd39887ac5dd8ed4d9abf0/LICENSE.md)
 - Create a release inventory of direct and transitive dependencies and native binaries, with versions, upstream URLs, terms and notices. Verify the exact package and native payload at release time.
 - Record source, author, license, attribution and redistribution or modification conditions for opening data, puzzles, lessons, games, engine weights and optional offline content packs. Apply the same checks to bundled and downloadable packs.
 - Keep artwork, fonts, sounds, branding and opponent text original or properly licensed. Record provenance and distribution rights rather than relying on availability online. Obtain permission before using real people as identifiable characters where needed.

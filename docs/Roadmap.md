@@ -19,3 +19,8 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 - Two xUnit.net v3 smoke tests cover Domain assembly dependencies and a SQLite query through EF Core. The four other test projects are starter shells.
 - The Stockfish 19 UCI process started, returned a move, cancelled an active search and returned a reply from the same session on Windows x64 and on the Android API 36 x64 emulator. [Smoke test and packaging blockers](StockfishSmoke.md)
 - Stockfish release packaging and licensing, minimum supported operating systems, native ABI coverage, physical Android devices and 16 KB Android runtime validation remain open. iOS remains future scope.
+
+## M1 status · 2026-12-07
+
+- The shared rules and local session completed a scripted game on Windows and the Android 16 x64 emulator. Six depth-3 reference positions and the draw adjudication tests passed. [Rules decision and verification](decisions/0004-standard-chess-rules.md)
+- The interactive board, clocks, save and resume, and game-session wiring to Stockfish remain M1 work.

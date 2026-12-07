@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="../BlunderKind.UI/BlunderKind.UI.csproj" />
     <ProjectReference Include="../BlunderKind.Engine/BlunderKind.Engine.csproj" />
+    <ProjectReference Include="../BlunderKind.Rules/BlunderKind.Rules.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' == 'Debug' and '$(StockfishAndroidBinary)' != ''">
     <AndroidNativeLibrary Include="$(StockfishAndroidBinary)" />
