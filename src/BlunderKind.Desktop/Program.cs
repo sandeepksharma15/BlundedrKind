@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Avalonia;
 using BlunderKind.Application;
 using BlunderKind.Engine;
@@ -21,17 +22,23 @@ internal static class Program
         if (args.Length > 0 && args[0] == "--stockfish-smoke")
             return RunStockfishSmoke(args);
 
-        string stockfish = args is ["--stockfish", var executable] ? executable
-            : Environment.GetEnvironmentVariable("BLUNDERKIND_STOCKFISH") ?? Path.Combine(AppContext.BaseDirectory, "stockfish.exe");
-        IReadOnlyList<ComputerEngine> engines = UciComputerEngines.Discover(stockfish,
-            Path.Combine(AppContext.BaseDirectory, "berserk.exe"));
+        string? configuredStockfish = args is ["--stockfish", var executable] ? executable
+            : Environment.GetEnvironmentVariable("BLUNDERKIND_STOCKFISH");
         string root = Environment.GetEnvironmentVariable("BLUNDERKIND_DATA_DIR")
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlunderKind");
+        StockfishInstaller installer = new(Path.Combine(root, "engines", "stockfish"));
+        string stockfish = File.Exists(configuredStockfish) ? configuredStockfish
+            : File.Exists(installer.ExecutablePath) ? installer.ExecutablePath
+            : Path.Combine(AppContext.BaseDirectory, "stockfish.exe");
+        IReadOnlyList<ComputerEngine> engines = UciComputerEngines.Discover(stockfish,
+            Path.Combine(AppContext.BaseDirectory, "berserk.exe"));
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
+        Func<CancellationToken, Task<ComputerEngine>>? installStockfish =
+            OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.X64 ? installer.InstallAsync : null;
 
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), store, engines))
+            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), store, engines, installStockfish))
             .StartWithClassicDesktopLifetime(args);
     }
 

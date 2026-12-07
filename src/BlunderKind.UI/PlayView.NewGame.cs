@@ -24,13 +24,15 @@ public sealed partial class PlayView
         TimeControlPicker.SelectionChanged += (_, _) => RefreshGameOptions();
         BonusPicker.SelectionChanged += (_, _) => RefreshGameOptions();
         ModePicker.ItemsSource = GameModes;
-        WhiteEnginePicker.ItemsSource = Model.Engines;
-        BlackEnginePicker.ItemsSource = Model.Engines;
+
         ModePicker.SelectionChanged += (_, _) => RefreshGameOptions();
     }
 
     private void SetGameOptions()
     {
+        ComputerEngine[] engines = Model.Engines.ToArray();
+        WhiteEnginePicker.ItemsSource = engines;
+        BlackEnginePicker.ItemsSource = engines;
         GameSettings settings = Model.Settings;
         TimeControlPicker.SelectedItem = TimeOptions.First(option => option.Control == settings.TimeControl);
         GameModeChoice mode = settings.EngineMatch is not null ? GameModeChoice.EngineMatch
@@ -63,6 +65,7 @@ public sealed partial class PlayView
         EngineOptions.IsVisible = mode == GameModeChoice.EngineMatch && Model.Engines.Count > 0;
         ComputerUnavailable.IsVisible = (mode == GameModeChoice.Stockfish && !Model.CanPlayComputer)
             || (mode == GameModeChoice.EngineMatch && Model.Engines.Count == 0);
+        EngineSettingsButton.IsVisible = ComputerUnavailable.IsVisible;
     }
 
     private bool TryReadGameOptions([NotNullWhen(true)] out GameSettings? settings)

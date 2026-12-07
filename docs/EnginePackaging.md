@@ -2,6 +2,12 @@
 
 The Windows x64 and Android engine packages can include Stockfish 19 and Berserk 14. Stockfish is the default when playing against the computer. In **New game → Computer vs computer**, either engine can play either color. **Settings → Check for updates** queries the official GitHub releases when requested and reports any newer stable release. An engine update comes with a new app package, or by replacing a separately configured Windows Stockfish executable.
 
+## Recover Stockfish on an existing installation
+
+On Windows x64, open **Settings → Chess engines → Download Stockfish** when Stockfish is missing. The app downloads the official Stockfish 19 Windows archive, checks its pinned SHA-256, and starts the engine to verify it before installing it in the current user's BlunderKind data folder. The engine is ready without restarting and is discovered on later launches. Cancel in Settings or retry a failed download from the same page. A missing-engine message in **New game** links directly to this page.
+
+On Android, install the BlunderKind APK with engines. The engines are packaged in the APK's native library directory so Android can launch them under the app's permissions.
+
 ## Build input
 
 Use the Stockfish inputs and CHA-Solver build described in [Stockfish smoke](StockfishSmoke.md). For a package with both engines, pass the following Berserk input directory as `-BerserkBundleRoot` to `tools/packaging/Build-M1Packages.ps1`.

@@ -10,6 +10,8 @@ internal sealed class PlayBoardViewModel
 
     private readonly Func<IChessGame> _createBoard;
     private readonly IChessGameStore _store;
+    private readonly List<ComputerEngine> _engines;
+    private readonly Func<CancellationToken, Task<ComputerEngine>>? _installStockfish;
     private readonly List<string> _moves = [];
     private readonly List<string> _played = [];
     private LocalChessGame _game;
@@ -32,11 +34,13 @@ internal sealed class PlayBoardViewModel
 
     #region Constructors
 
-    public PlayBoardViewModel(Func<IChessGame> createBoard, IChessGameStore store, IReadOnlyList<ComputerEngine> engines)
+    public PlayBoardViewModel(Func<IChessGame> createBoard, IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
+        Func<CancellationToken, Task<ComputerEngine>>? installStockfish)
     {
         _createBoard = createBoard;
         _store = store;
-        Engines = engines;
+        _engines = [.. engines];
+        _installStockfish = installStockfish;
         _game = new(_createBoard());
         ReadPosition();
     }
@@ -71,7 +75,9 @@ internal sealed class PlayBoardViewModel
 
     public bool IsFlipped { get; private set; }
 
-    public IReadOnlyList<ComputerEngine> Engines { get; }
+    public IReadOnlyList<ComputerEngine> Engines => _engines;
+
+    public bool CanInstallStockfish => _installStockfish is not null && !CanPlayComputer;
 
     public bool CanPlayComputer => FindEngine(ComputerEngine.StockfishId) is not null;
 
@@ -193,6 +199,19 @@ internal sealed class PlayBoardViewModel
             RunCurrentTurn();
 
         Publish();
+    }
+
+    public async Task InstallStockfishAsync(CancellationToken cancellationToken)
+    {
+        if (_installStockfish is null || CanPlayComputer)
+            return;
+
+        ComputerEngine engine = await _installStockfish(cancellationToken);
+        if (!CanPlayComputer)
+        {
+            _engines.Insert(0, engine);
+            Publish();
+        }
     }
 
     public async Task SaveAppearanceAsync(AppearanceSettings appearance)

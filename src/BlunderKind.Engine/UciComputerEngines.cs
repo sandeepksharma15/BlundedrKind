@@ -12,11 +12,14 @@ public static class UciComputerEngines
         return engines;
     }
 
+    public static ComputerEngine Create(string id, string name, string path)
+        => new(id, name, (moves, cancellationToken) => FindMoveAsync(path, moves, cancellationToken),
+            cancellationToken => ReadNameAsync(path, cancellationToken));
+
     private static void AddIfPresent(List<ComputerEngine> engines, string id, string name, string path)
     {
         if (File.Exists(path))
-            engines.Add(new(id, name, (moves, cancellationToken) => FindMoveAsync(path, moves, cancellationToken),
-                cancellationToken => ReadNameAsync(path, cancellationToken)));
+            engines.Add(Create(id, name, path));
     }
 
     private static Task<string> ReadNameAsync(string path, CancellationToken cancellationToken)

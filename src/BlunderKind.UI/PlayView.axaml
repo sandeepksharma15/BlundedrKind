@@ -230,6 +230,9 @@
                             </StackPanel>
                             <TextBlock x:Name="ComputerUnavailable" Text="This play mode needs a local engine."
                                        Foreground="#BDCBBC" TextWrapping="Wrap" IsVisible="False" />
+                            <Button x:Name="EngineSettingsButton" Classes="tool" Content="Open engine settings"
+                                    Click="OpenEngineSettings_Click" IsVisible="False"
+                                    AutomationProperties.AutomationId="open-engine-settings" />
                             <TextBlock x:Name="NewGameError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
                                        AutomationProperties.AutomationId="new-game-error"
                                        AutomationProperties.LiveSetting="Polite" />
@@ -322,6 +325,9 @@
                     <StackPanel Spacing="10">
                         <TextBlock Text="Chess engines" FontSize="19" FontWeight="SemiBold" />
                         <TextBlock x:Name="EngineAvailability" TextWrapping="Wrap" />
+                        <Button x:Name="DownloadStockfishButton" Classes="tool primary" Content="Download Stockfish"
+                                Click="DownloadStockfish_Click" IsVisible="False"
+                                AutomationProperties.AutomationId="download-stockfish" />
                         <Button x:Name="CheckEnginesButton" Classes="tool" Content="Check for updates"
                                 Click="CheckEngines_Click" AutomationProperties.AutomationId="check-engine-updates" />
                         <TextBlock x:Name="EngineUpdateMessage" TextWrapping="Wrap"

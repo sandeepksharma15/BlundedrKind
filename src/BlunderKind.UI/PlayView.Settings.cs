@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using BlunderKind.Application;
 
 namespace BlunderKind.UI;
@@ -16,6 +17,7 @@ public sealed partial class PlayView
     private PieceTheme? _pieceTheme;
     private bool _savingAppearance;
     private CancellationTokenSource? _checkingEngines;
+    private CancellationTokenSource? _downloadingStockfish;
 
     private ThemeCatalog Themes => _themes ??= ThemeCatalog.Load();
 
@@ -25,12 +27,22 @@ public sealed partial class PlayView
         PieceThemeChoice.ItemsSource = Themes.PieceSets;
         BoardThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
         PieceThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
+    }
 
+    private void RefreshEngineSettings()
+    {
         EngineAvailability.Text = Model.Engines.Count == 0 ? "No engines are installed."
             : $"Available: {string.Join(", ", Model.Engines.Select(engine => engine.Name))}";
-        EngineUpdateHelp.Text = OperatingSystem.IsAndroid()
-            ? "Engine updates come with the app."
-            : "Bundled engines are updated with the app. If you configured your own Stockfish, update that executable separately.";
+        DownloadStockfishButton.IsVisible = Model.CanInstallStockfish || _downloadingStockfish is not null;
+        DownloadStockfishButton.Content = _downloadingStockfish is null ? "Download Stockfish" : "Cancel download";
+        DownloadStockfishButton.IsEnabled = _checkingEngines is null;
+        CheckEnginesButton.IsEnabled = _checkingEngines is null && _downloadingStockfish is null;
+        EngineUpdateHelp.Text = Model.CanInstallStockfish
+            ? "Download Stockfish 19 from its official release (about 81 MB)."
+            : OperatingSystem.IsAndroid()
+                ? Model.CanPlayComputer ? "Engine updates come with the app."
+                    : "Install the BlunderKind APK with engines to play Stockfish on Android."
+                : "Bundled engines are updated with the app. If you configured your own Stockfish, update that executable separately.";
     }
 
     private void ApplyAppearance()
@@ -99,8 +111,20 @@ public sealed partial class PlayView
         CloseSettingsButton.Focus();
     }
 
+    private void OpenEngineSettings_Click(object? sender, RoutedEventArgs e)
+    {
+        Model.Cancel();
+        Settings_Click(sender, e);
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (Model.IsSettingsOpen)
+                (DownloadStockfishButton.IsVisible ? DownloadStockfishButton : CheckEnginesButton).BringIntoView();
+        }, DispatcherPriority.Background);
+    }
+
     private void RefreshSettings()
     {
+        RefreshEngineSettings();
         if (SettingsPage.IsVisible == Model.IsSettingsOpen)
             return;
 
@@ -122,6 +146,7 @@ public sealed partial class PlayView
             return;
 
         _checkingEngines?.Cancel();
+        _downloadingStockfish?.Cancel();
         Model.SetSettingsOpen(false);
         SettingsButton.Focus();
     }
@@ -154,14 +179,50 @@ public sealed partial class PlayView
         }
     }
 
+    private async void DownloadStockfish_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_downloadingStockfish is { } activeDownload)
+        {
+            activeDownload.Cancel();
+            return;
+        }
+
+        if (!Model.CanInstallStockfish || _checkingEngines is not null)
+            return;
+
+        using CancellationTokenSource download = new();
+        _downloadingStockfish = download;
+        RefreshEngineSettings();
+        EngineUpdateMessage.Text = "Downloading and verifying Stockfish…";
+        try
+        {
+            await Model.InstallStockfishAsync(download.Token);
+            EngineUpdateMessage.Text = "Stockfish is ready. Choose Play against Stockfish in New game.";
+        }
+        catch (OperationCanceledException) when (download.IsCancellationRequested)
+        {
+            EngineUpdateMessage.Text = "Stockfish download cancelled.";
+        }
+        catch (Exception error)
+        {
+            System.Diagnostics.Trace.TraceError(error.ToString());
+            EngineUpdateMessage.Text = "Stockfish could not be installed. Check your connection and available storage, then try again.";
+        }
+        finally
+        {
+            _downloadingStockfish = null;
+            RefreshEngineSettings();
+        }
+    }
+
     private async void CheckEngines_Click(object? sender, RoutedEventArgs e)
     {
-        if (_checkingEngines is not null)
+        if (_checkingEngines is not null || _downloadingStockfish is not null)
             return;
 
         using CancellationTokenSource check = new();
         _checkingEngines = check;
-        CheckEnginesButton.IsEnabled = false;
+        RefreshEngineSettings();
         EngineUpdateMessage.Text = "Checking official releases…";
         try
         {
@@ -177,7 +238,7 @@ public sealed partial class PlayView
         finally
         {
             _checkingEngines = null;
-            CheckEnginesButton.IsEnabled = true;
+            RefreshEngineSettings();
         }
     }
 }
