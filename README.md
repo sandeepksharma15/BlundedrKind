@@ -1,0 +1,39 @@
+# BlunderKind
+
+BlunderKind is an offline-first chess project for Windows and Android. This foundation contains two Avalonia hosts and a shared startup screen. The product plan covers play, analysis, coaching and training.
+
+## Build and run
+
+Install stable .NET SDK `11.0.100`, which is pinned in `global.json`. To build the full solution, use the .NET Android workload and a compatible Android SDK and JDK. The solution groups nine source projects and six test projects.
+
+```powershell
+dotnet --version
+dotnet workload list
+dotnet build BlunderKind.slnx
+dotnet test --solution BlunderKind.slnx --no-build --minimum-expected-tests 2
+```
+
+The two smoke tests verify Domain assembly dependencies and execute an in-memory SQLite query through EF Core. Four test projects are ready for features in their corresponding modules and currently discover zero tests. Tests use xUnit.net v3 with Microsoft Testing Platform.
+
+To run Windows directly, with the desktop SDK alone:
+
+```powershell
+dotnet run --project src/BlunderKind.Desktop
+```
+
+To build the Android debug APK:
+
+```powershell
+dotnet build src/BlunderKind.Android/BlunderKind.Android.csproj
+```
+
+The signed debug APK is under `src/BlunderKind.Android/bin/Debug/net11.0-android/`. Install it on a chosen emulator or device using `adb -s <serial> install -r <signed-apk>` and open BlunderKind from the launcher. The scaffold uses `org.blunderkind.app` as its development ID.
+
+## Project documents
+
+- [Vision](docs/Vision.md), [requirements](docs/Requirements.md) and [UX](docs/UX.md)
+- [Architecture](docs/Architecture.md) and [decisions](docs/decisions/README.md)
+- [Engine strategy](docs/EngineStrategy.md) and [rating system](docs/RatingSystem.md)
+- [Roadmap and verification](docs/Roadmap.md), [backlog](docs/Backlog.md) and [licensing](docs/Licensing.md)
+
+The existing agent and coding guidance files reference SaReGaMidi. They were present before initialization and were preserved. The BlunderKind product and project baseline is described in the documents above.
