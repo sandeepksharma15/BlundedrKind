@@ -5,6 +5,7 @@ using Android.OS;
 using Android.Util;
 #endif
 using Avalonia.Android;
+using BlunderKind.UI;
 #if DEBUG
 using BlunderKind.Application;
 using BlunderKind.Engine;
@@ -21,6 +22,20 @@ namespace BlunderKind.Android;
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
 public sealed class MainActivity : AvaloniaMainActivity
 {
+    protected override void OnResume()
+    {
+        base.OnResume();
+        (global::Avalonia.Application.Current as App)?.ActivateGame();
+    }
+
+    protected override void OnPause()
+    {
+        if (global::Avalonia.Application.Current is App app)
+            _ = app.SuspendGameAsync();
+
+        base.OnPause();
+    }
+
 #if DEBUG
     protected override void OnCreate(Bundle? savedInstanceState)
     {

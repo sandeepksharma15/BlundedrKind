@@ -11,7 +11,11 @@ public interface IChessGame
 
     ChessOutcome? BoardOutcome { get; }
 
+    bool IsInCheck { get; }
+
     int MoveCount { get; }
+
+    string? LastMoveNotation { get; }
 
     IReadOnlyList<ChessMove> GetLegalMoves();
 

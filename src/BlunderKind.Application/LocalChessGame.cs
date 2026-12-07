@@ -37,6 +37,10 @@ public sealed class LocalChessGame
 
     public ChessOutcome? Outcome { get; private set; }
 
+    public bool IsInCheck => _board.IsInCheck;
+
+    public string? LastMoveNotation => _board.LastMoveNotation;
+
     #endregion
 
     #region Methods
@@ -55,27 +59,51 @@ public sealed class LocalChessGame
 
     public bool TryClaimDraw(DrawClaim claim, ChessMove? intendedMove = null)
     {
-        if (Outcome is not null)
+        ChessOutcome? outcome = GetDrawClaimOutcome(claim, intendedMove);
+        if (outcome is null)
             return false;
+
+        Outcome = outcome;
+        return true;
+    }
+
+    public bool CanClaimDraw(DrawClaim claim) => GetDrawClaimOutcome(claim, null) is not null;
+
+    public bool FlagOnTime(ChessColor side)
+    {
+        if (Outcome is not null || Position.SideToMove != side)
+            return false;
+
+        ChessColor opponent = side == ChessColor.White ? ChessColor.Black : ChessColor.White;
+        string placement = Position.Fen.Split(' ', 2)[0];
+        // A bare king cannot deliver mate, even with cooperation.
+        string matingPieces = opponent == ChessColor.White ? "QRBNP" : "qrbnp";
+        Outcome = new(ChessEndReason.Timeout, placement.AsSpan().IndexOfAny(matingPieces) >= 0 ? opponent : null);
+        return true;
+    }
+
+    private ChessOutcome? GetDrawClaimOutcome(DrawClaim claim, ChessMove? intendedMove)
+    {
+        if (Outcome is not null)
+            return null;
 
         ChessPosition position = Position;
         int occurrences = _positionCounts[position.RepetitionKey];
         if (intendedMove is ChessMove move)
         {
             if (!_board.TryPreview(move, out ChessPosition? nextPosition))
-                return false;
+                return null;
 
             position = nextPosition;
             occurrences = _positionCounts.GetValueOrDefault(position.RepetitionKey) + 1;
         }
 
-        Outcome = claim switch
+        return claim switch
         {
             DrawClaim.ThreefoldRepetition when occurrences >= 3 => new(ChessEndReason.ThreefoldRepetition),
             DrawClaim.FiftyMoves when position.HalfmoveClock >= 100 => new(ChessEndReason.FiftyMoveRule),
             _ => null
         };
-        return Outcome is not null;
     }
 
     private void RecordPosition()

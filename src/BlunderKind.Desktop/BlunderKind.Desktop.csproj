@@ -12,5 +12,6 @@
     <ProjectReference Include="../BlunderKind.UI/BlunderKind.UI.csproj" />
     <ProjectReference Include="../BlunderKind.Engine/BlunderKind.Engine.csproj" />
     <ProjectReference Include="../BlunderKind.Rules/BlunderKind.Rules.csproj" />
+    <ProjectReference Include="../BlunderKind.Persistence/BlunderKind.Persistence.csproj" />
   </ItemGroup>
 </Project>

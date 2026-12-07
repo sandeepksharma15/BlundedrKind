@@ -18,6 +18,8 @@ Welcome the player and create or select a local profile. Offer the guided introd
 
 ## Board and review
 
+The current local two-player screen offers click or tap selection and a resizable board, with the move history beside it on wider screens and beneath it on phones. The history uses standard algebraic notation. The player can choose all four promotion pieces and claim an eligible draw from the current position. The board shows legal destinations, the previous move, and the king in check. On Windows, arrow keys navigate the board, Enter or Space selects a square, and Escape cancels the selection or closes a prompt.
+
 - Windows uses a resizable board, collapsible analysis or move-list panels, shortcuts and full-screen play. Support mouse or touch drag and select-then-select movement.
 - Phone portrait uses a nearly full-width board and compact controls. Landscape and tablets can show adaptive side panels. Validate touch targets in each layout.
 - Use restrained move and capture animation, last-move and check cues, optional coordinates and legal-move markers. Keep sounds and haptics configurable.

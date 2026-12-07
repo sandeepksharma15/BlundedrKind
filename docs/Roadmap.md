@@ -23,4 +23,5 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 ## M1 status · 2026-12-07
 
 - The shared rules and local session completed a scripted game on Windows and the Android 16 x64 emulator. Six depth-3 reference positions and the draw adjudication tests passed. [Rules decision and verification](decisions/0004-standard-chess-rules.md)
-- The interactive board, clocks, save and resume, and game-session wiring to Stockfish remain M1 work.
+- The interactive local two-player board supports click or tap, keyboard selection, legal destinations, promotion, check and game results, move history, board orientation and confirmed restart. Games run in memory.
+- Game clocks, save and resume, drag input, and connecting game sessions to Stockfish remain M1 work.

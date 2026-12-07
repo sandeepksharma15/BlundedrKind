@@ -15,6 +15,7 @@
     <Project Path="src/BlunderKind.Engine/BlunderKind.Engine.csproj" />
     <Project Path="src/BlunderKind.Intelligence/BlunderKind.Intelligence.csproj" />
     <Project Path="src/BlunderKind.Persistence/BlunderKind.Persistence.csproj" />
+    <Project Path="src/BlunderKind.Rules/BlunderKind.Rules.csproj" />
     <Project Path="src/BlunderKind.Training/BlunderKind.Training.csproj" />
     <Project Path="src/BlunderKind.UI/BlunderKind.UI.csproj" />
   </Folder>
@@ -24,6 +25,7 @@
     <Project Path="tests/BlunderKind.Engine.Tests/BlunderKind.Engine.Tests.csproj" />
     <Project Path="tests/BlunderKind.Intelligence.Tests/BlunderKind.Intelligence.Tests.csproj" />
     <Project Path="tests/BlunderKind.Persistence.Tests/BlunderKind.Persistence.Tests.csproj" />
+    <Project Path="tests/BlunderKind.Rules.Tests/BlunderKind.Rules.Tests.csproj" />
     <Project Path="tests/BlunderKind.Training.Tests/BlunderKind.Training.Tests.csproj" />
   </Folder>
 </Solution>

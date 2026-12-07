@@ -17,6 +17,8 @@ public sealed class LocalChessGameTests
         PlayCycles(game, 2);
 
         Assert.Null(game.Outcome);
+        Assert.True(game.CanClaimDraw(DrawClaim.ThreefoldRepetition));
+        Assert.Null(game.Outcome);
         Assert.True(game.TryClaimDraw(DrawClaim.ThreefoldRepetition));
 
         Assert.Equal(ChessEndReason.ThreefoldRepetition, game.Outcome?.Reason);
@@ -60,6 +62,7 @@ public sealed class LocalChessGameTests
         Assert.True(game.TryPlay(new ChessMove("f2f3")));
 
         Assert.Null(game.Outcome);
+        Assert.Equal("Rf3", game.LastMoveNotation);
         Assert.True(game.TryClaimDraw(DrawClaim.FiftyMoves));
         Assert.Equal(ChessEndReason.FiftyMoveRule, game.Outcome?.Reason);
     }

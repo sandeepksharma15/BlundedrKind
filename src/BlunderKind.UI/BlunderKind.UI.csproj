@@ -12,4 +12,9 @@
   <ItemGroup>
     <ProjectReference Include="../BlunderKind.Application/BlunderKind.Application.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/Fonts/*" />
+    <Content Include="Assets/Fonts/OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

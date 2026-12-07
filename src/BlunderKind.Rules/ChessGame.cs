@@ -44,6 +44,10 @@ public sealed class ChessGame : IChessGame
 
     public int MoveCount => _board.MoveIndex + 1;
 
+    public bool IsInCheck => _board.Turn == PieceColor.White ? _board.WhiteKingChecked : _board.BlackKingChecked;
+
+    public string? LastMoveNotation => MoveCount == 0 ? null : _board.ExecutedMoves[^1].San;
+
     #endregion
 
     #region Methods

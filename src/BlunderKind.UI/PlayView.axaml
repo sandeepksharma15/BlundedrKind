@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BlunderKind.UI.PlayView"
+             Background="#151E1B"
+             Foreground="#F0E7D8">
+    <UserControl.Resources>
+        <FontFamily x:Key="ChessSymbols">avares://BlunderKind.UI/Assets/Fonts#Noto Sans Symbols 2</FontFamily>
+        <ControlTheme x:Key="ChessSquare" TargetType="Button">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="SquareSurface" Background="{TemplateBinding Background}">
+                        <Grid>
+                            <ContentPresenter Content="{TemplateBinding Content}" />
+                            <Border x:Name="FocusRing" BorderBrush="#FFF0B1" BorderThickness="0"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#FocusRing">
+                <Setter Property="BorderThickness" Value="2" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#FocusRing">
+                <Setter Property="BorderThickness" Value="3" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button.tool">
+            <Setter Property="Background" Value="#293730" />
+            <Setter Property="Foreground" Value="#F0E7D8" />
+            <Setter Property="BorderBrush" Value="#43534A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#E1B87C" />
+            <Setter Property="Foreground" Value="#211C14" />
+            <Setter Property="BorderBrush" Value="#E1B87C" />
+        </Style>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="#1C2923" />
+            <Setter Property="BorderBrush" Value="#35443B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="17" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border BorderBrush="#35443B" BorderThickness="0,0,0,1" Background="#19251F">
+            <Grid MaxWidth="1060" Margin="16,12" ColumnDefinitions="Auto,*,Auto">
+                <Border Width="39" Height="39" Background="#E1B87C" CornerRadius="9">
+                    <TextBlock Text="♞" FontFamily="{StaticResource ChessSymbols}" FontSize="23"
+                               Foreground="#20271D" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="BlunderKind" FontFamily="Georgia, serif" FontSize="22" />
+                    <TextBlock x:Name="GameMode" Text="Local two-player" FontSize="12" Foreground="#BDCBBC" />
+                </StackPanel>
+                <Button x:Name="NewGameButton" Grid.Column="2" Classes="tool primary"
+                        VerticalAlignment="Center" Content="New game" Click="NewGame_Click"
+                        AutomationProperties.AutomationId="new-game" />
+            </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="PlayScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <Grid x:Name="Workspace" MaxWidth="1060" Margin="12,15,12,18">
+                <StackPanel x:Name="BoardColumn" Spacing="8">
+                    <Grid x:Name="ClockStrip" IsVisible="False" ColumnDefinitions="*,8,*" HorizontalAlignment="Center">
+                        <Border x:Name="WhiteClockPanel" Classes="panel" Padding="10,6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="White" VerticalAlignment="Center" />
+                                <TextBlock x:Name="WhiteClock" Grid.Column="1" FontSize="18" FontWeight="SemiBold"
+                                           AutomationProperties.AutomationId="white-clock" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="BlackClockPanel" Grid.Column="2" Classes="panel" Padding="10,6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Black" VerticalAlignment="Center" />
+                                <TextBlock x:Name="BlackClock" Grid.Column="1" FontSize="18" FontWeight="SemiBold"
+                                           AutomationProperties.AutomationId="black-clock" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                <Border x:Name="BoardFrame" Padding="5" Background="#23302A" BorderBrush="#6E795F"
+                        BorderThickness="1" CornerRadius="9" HorizontalAlignment="Center"
+                        VerticalAlignment="Top" ClipToBounds="True">
+                    <Grid>
+                        <UniformGrid x:Name="Squares" Rows="8" Columns="8"
+                                     KeyboardNavigation.TabNavigation="Once" />
+                        <Canvas IsHitTestVisible="False">
+                            <TextBlock x:Name="DraggedPiece" IsVisible="False" FontFamily="{StaticResource ChessSymbols}"
+                                       Opacity="0.86" Foreground="#192B22" />
+                        </Canvas>
+                    </Grid>
+                </Border>
+                </StackPanel>
+
+                <StackPanel x:Name="Sidebar" Spacing="12">
+                    <Border Classes="panel">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Width="39" Height="39" Background="#314039" CornerRadius="7">
+                                    <TextBlock x:Name="TurnPiece" FontFamily="{StaticResource ChessSymbols}" FontSize="22"
+                                               Foreground="#E1B87C"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0" Spacing="3">
+                                    <TextBlock x:Name="GameStatus" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               AutomationProperties.AutomationId="game-status"
+                                               AutomationProperties.LiveSetting="Polite" />
+                                    <TextBlock x:Name="GameHint" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Button x:Name="FlipButton" Classes="tool" Content="Flip board"
+                                        HorizontalAlignment="Stretch" Click="Flip_Click"
+                                        AutomationProperties.AutomationId="flip-board" />
+                                <Button x:Name="ClaimDrawButton" Grid.Column="1" Classes="tool primary"
+                                        Margin="8,0,0,0" Content="Claim draw" Click="ClaimDraw_Click"
+                                        AutomationProperties.AutomationId="claim-draw" />
+                            </Grid>
+                            <Button x:Name="SavedGamesButton" Classes="tool" Content="Saved games"
+                                    HorizontalAlignment="Stretch" Click="SavedGames_Click"
+                                    AutomationProperties.AutomationId="saved-games" />
+                            <TextBlock x:Name="GameNotice" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False" />
+                            <Button x:Name="RetryEngineButton" Classes="tool" Content="Retry Stockfish"
+                                    HorizontalAlignment="Stretch" Click="RetryEngine_Click" IsVisible="False" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="panel">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Move history" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock x:Name="EmptyHistory" Text="Moves will appear here."
+                                       Foreground="#BDCBBC" FontSize="13" />
+                            <ScrollViewer x:Name="HistoryScroll" MaxHeight="244"
+                                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="MoveRows" Spacing="2" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <Grid x:Name="DecisionOverlay" Grid.RowSpan="2" Background="#B5111815" IsVisible="False"
+              KeyboardNavigation.TabNavigation="Cycle">
+            <Border Classes="panel" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Margin="16" MaxWidth="380" Padding="20">
+                <StackPanel Spacing="15">
+                    <TextBlock x:Name="DecisionTitle" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                    <StackPanel x:Name="GameOptions" Spacing="7" IsVisible="False">
+                        <TextBlock Text="Time control" />
+                        <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="Time control"
+                                  AutomationProperties.AutomationId="time-control" />
+                        <CheckBox x:Name="ComputerOption" Content="Play against Stockfish as White"
+                                  AutomationProperties.AutomationId="computer-option" />
+                        <TextBlock x:Name="ComputerUnavailable" Text="Stockfish is unavailable in this installation."
+                                   Foreground="#BDCBBC" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ScrollViewer x:Name="SavedGamesScroll" IsVisible="False" MaxHeight="260">
+                        <StackPanel x:Name="SavedGameChoices" Spacing="6" />
+                    </ScrollViewer>
+                    <UniformGrid x:Name="PromotionChoices" Rows="1" Columns="4">
+                        <Button x:Name="QueenButton" Classes="tool" Tag="q" Click="Promote_Click"
+                                Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="Promote to queen" AutomationProperties.AutomationId="promote-q" />
+                        <Button x:Name="RookButton" Classes="tool" Tag="r" Click="Promote_Click"
+                                Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="Promote to rook" AutomationProperties.AutomationId="promote-r" />
+                        <Button x:Name="BishopButton" Classes="tool" Tag="b" Click="Promote_Click"
+                                Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="Promote to bishop" AutomationProperties.AutomationId="promote-b" />
+                        <Button x:Name="KnightButton" Classes="tool" Tag="n" Click="Promote_Click"
+                                Padding="6" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="Promote to knight" AutomationProperties.AutomationId="promote-n" />
+                    </UniformGrid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                        <Button x:Name="CancelDecisionButton" Classes="tool" Content="Cancel" Click="CancelDecision_Click"
+                                AutomationProperties.AutomationId="cancel-decision" />
+                        <Button x:Name="ConfirmNewGameButton" Classes="tool primary" Content="Start new game"
+                                Click="ConfirmNewGame_Click" AutomationProperties.AutomationId="confirm-new-game" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

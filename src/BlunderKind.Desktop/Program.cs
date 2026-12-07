@@ -1,6 +1,7 @@
 using Avalonia;
 using BlunderKind.Application;
 using BlunderKind.Engine;
+using BlunderKind.Persistence;
 using BlunderKind.Rules;
 using BlunderKind.UI;
 
@@ -17,8 +18,17 @@ internal static class Program
         if (args.Length > 0 && args[0] == "--stockfish-smoke")
             return RunStockfishSmoke(args);
 
+        string stockfish = args is ["--stockfish", var executable] ? executable
+            : Environment.GetEnvironmentVariable("BLUNDERKIND_STOCKFISH") ?? Path.Combine(AppContext.BaseDirectory, "stockfish.exe");
+        FindComputerMove? opponent = File.Exists(stockfish)
+            ? (moves, cancellationToken) => StockfishOpponent.FindMoveAsync(stockfish, moves, cancellationToken) : null;
+        string root = Environment.GetEnvironmentVariable("BLUNDERKIND_DATA_DIR")
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlunderKind");
+        SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
+
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), store, opponent))
             .StartWithClassicDesktopLifetime(args);
     }
 

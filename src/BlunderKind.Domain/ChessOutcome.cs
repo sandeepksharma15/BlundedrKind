@@ -10,7 +10,8 @@ public enum ChessEndReason
     FiftyMoveRule,
     SeventyFiveMoveRule,
     Resignation,
-    DrawAgreement
+    DrawAgreement,
+    Timeout
 }
 
 public sealed record ChessOutcome(ChessEndReason Reason, ChessColor? Winner = null);

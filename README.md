@@ -1,6 +1,6 @@
 # BlunderKind
 
-BlunderKind is an offline-first chess project for Windows and Android. The current foundation contains two Avalonia hosts, a shared startup screen and a shared standard chess rules project. The product plan covers play, analysis, coaching and training.
+BlunderKind is an offline-first chess project for Windows and Android. Both hosts open a shared board for local two-player chess. The product plan covers play, analysis, coaching and training.
 
 ## Build and run
 
@@ -28,6 +28,8 @@ dotnet build src/BlunderKind.Android/BlunderKind.Android.csproj
 ```
 
 The signed debug APK is under `src/BlunderKind.Android/bin/Debug/net11.0-android/`. Install it on a chosen emulator or device using `adb -s <serial> install -r <signed-apk>` and open BlunderKind from the launcher. The scaffold uses `org.blunderkind.app` as its development ID.
+
+Select a piece and then a legal destination to move. On Windows, Tab enters the board, the arrow keys move between squares, and Enter or Space selects a square. Escape clears the selection or closes a prompt. Use **Flip board** to change the view. Games are held in memory, so reopening the app starts a fresh game.
 
 The optional [Stockfish smoke test](docs/StockfishSmoke.md) exercises engine startup, move search and cancellation on both hosts using separately obtained engine files.
 
