@@ -18,6 +18,7 @@ internal sealed class PlayBoardViewModel
     private Guid _id = Guid.NewGuid();
     private ChessClock? _clock;
     private CancellationTokenSource? _search;
+    private Task _engineJob = Task.CompletedTask;
     private long _lastCheckpoint = Stopwatch.GetTimestamp();
     private bool _active;
     private bool _initialized;
@@ -58,6 +59,14 @@ internal sealed class PlayBoardViewModel
 
     public bool IsSavedGamesOpen { get; private set; }
 
+    public bool IsProfilesOpen { get; private set; }
+
+    public LocalProfile? Profile { get; private set; }
+
+    public IReadOnlyList<LocalProfile> Profiles { get; private set; } = [];
+
+    public string? ProfileError { get; private set; }
+
     public bool IsLoading { get; private set; }
 
     public bool IsFlipped { get; private set; }
@@ -71,7 +80,7 @@ internal sealed class PlayBoardViewModel
 
     public bool IsFinished => _game.Outcome is not null;
 
-    public bool IsComputerTurn => !IsFinished && _settings.ComputerOpponent && _turn == ChessColor.Black;
+    public bool IsComputerTurn => !IsFinished && _settings.ComputerOpponent && _turn != _settings.PlayerColor;
 
     public ClockReading? Clock => _clock?.Reading;
 
@@ -108,7 +117,7 @@ internal sealed class PlayBoardViewModel
     };
 
     public string Hint => IsFinished ? "Start a new game to play again."
-        : IsComputerTurn ? "You play White."
+        : IsComputerTurn ? $"You play {_settings.PlayerColor}."
         : SelectedSquare is null ? "Select a piece to see its legal moves."
         : $"Choose a destination for {SelectedSquare}.";
 
@@ -116,8 +125,8 @@ internal sealed class PlayBoardViewModel
 
     private string TurnName => IsWhiteTurn ? "White" : "Black";
 
-    private bool CanUseBoard => !IsLoading && !IsFinished && !IsComputerTurn
-        && !IsPromotionPending && !IsNewGamePending && !IsSavedGamesOpen;
+    private bool CanUseBoard => Profile is not null && !IsLoading && !IsFinished && !IsComputerTurn
+        && !IsPromotionPending && !IsNewGamePending && !IsSavedGamesOpen && !IsProfilesOpen;
 
     #endregion
 
@@ -133,7 +142,10 @@ internal sealed class PlayBoardViewModel
         Publish();
         try
         {
-            SavedGames = await _store.ReadUnfinishedAsync();
+            LocalProfileSelection selection = await _store.ReadProfilesAsync();
+            Profiles = selection.Profiles;
+            Profile = selection.Active;
+            SavedGames = await _store.ReadUnfinishedAsync(Profile.Id);
             if (SavedGames.FirstOrDefault() is { } latest)
                 Restore(latest);
         }
@@ -159,7 +171,7 @@ internal sealed class PlayBoardViewModel
     {
         _active = false;
         PauseTurn();
-        return PersistAsync();
+        return Task.WhenAll(PersistAsync(), _engineJob);
     }
 
     public void Tick()
@@ -239,10 +251,15 @@ internal sealed class PlayBoardViewModel
 
     public void Cancel()
     {
+        if (IsLoading && IsProfilesOpen)
+            return;
+
         if (IsNewGamePending)
             IsNewGamePending = false;
         else if (IsSavedGamesOpen)
             IsSavedGamesOpen = false;
+        else if (IsProfilesOpen)
+            IsProfilesOpen = false;
         else if (IsPromotionPending)
             _promotionMoves = [];
         else
@@ -253,7 +270,7 @@ internal sealed class PlayBoardViewModel
 
     public void RequestNewGame()
     {
-        if (IsLoading)
+        if (IsLoading || Profile is null)
             return;
 
         IsNewGamePending = true;
@@ -266,6 +283,9 @@ internal sealed class PlayBoardViewModel
         _ = PersistAsync();
         _id = Guid.NewGuid();
         _settings = settings;
+        if (settings.ComputerOpponent)
+            IsFlipped = settings.PlayerColor == ChessColor.Black;
+
         _game = new(_createBoard());
         _clock = CreateClock(settings, _game.Position.SideToMove);
         _played.Clear();
@@ -280,13 +300,18 @@ internal sealed class PlayBoardViewModel
 
     public async Task OpenSavedGamesAsync()
     {
+        if (IsLoading || Profile is not { } profile)
+            return;
+
         IsSavedGamesOpen = true;
         SavedGames = [];
         Publish();
         try
         {
             await PersistAsync();
-            SavedGames = await _store.ReadUnfinishedAsync();
+            IReadOnlyList<ChessGameSave> saves = await _store.ReadUnfinishedAsync(profile.Id);
+            if (IsSavedGamesOpen && Profile?.Id == profile.Id)
+                SavedGames = saves;
         }
         catch (Exception error)
         {
@@ -298,6 +323,9 @@ internal sealed class PlayBoardViewModel
 
     public void ResumeGame(ChessGameSave saved)
     {
+        if (!IsSavedGamesOpen || IsLoading || !SavedGames.Any(game => game.Id == saved.Id))
+            return;
+
         if (saved.Id == _id)
         {
             Cancel();
@@ -320,6 +348,85 @@ internal sealed class PlayBoardViewModel
 
         RunCurrentTurn();
         Publish();
+    }
+
+    public void OpenProfiles()
+    {
+        if (IsLoading || Profile is null)
+            return;
+
+        ProfileError = null;
+        IsProfilesOpen = true;
+        Publish();
+    }
+
+    public Task CreateProfileAsync(string name) => SwitchProfileAsync(async () =>
+    {
+        LocalProfile profile = await _store.CreateProfileAsync(name);
+        Profiles = Profiles.Append(profile).OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        return profile;
+    });
+
+    public Task SelectProfileAsync(LocalProfile profile)
+    {
+        if (profile.Id != Profile?.Id)
+            return SwitchProfileAsync(() => Task.FromResult(profile));
+
+        Cancel();
+        return Task.CompletedTask;
+    }
+
+    private async Task SwitchProfileAsync(Func<Task<LocalProfile>> select)
+    {
+        if (IsLoading || !IsProfilesOpen)
+            return;
+
+        IsLoading = true;
+        ProfileError = null;
+        PauseTurn();
+        Publish();
+        try
+        {
+            if (!await PersistAsync())
+            {
+                ProfileError = "The current game could not be saved. Your profile has not changed.";
+                return;
+            }
+
+            LocalProfile selected = await select();
+            IReadOnlyList<ChessGameSave> saves = await _store.ReadUnfinishedAsync(selected.Id);
+            await _store.SelectProfileAsync(selected.Id);
+
+            Profile = selected;
+            SavedGames = saves;
+            ResetSessionForProfile();
+            if (saves.FirstOrDefault() is { } latest)
+            {
+                try
+                {
+                    Restore(latest);
+                }
+                catch (Exception error)
+                {
+                    ReportStorageError("The most recent game could not be resumed. Other saved games are available.", error);
+                }
+            }
+        }
+        catch (ArgumentException error)
+        {
+            ProfileError = error.Message.Split('\n', 2)[0].TrimEnd();
+        }
+        catch (Exception error)
+        {
+            Debug.WriteLine(error);
+            ProfileError = "The profile could not be opened.";
+        }
+        finally
+        {
+            IsLoading = false;
+            RunCurrentTurn();
+            Publish();
+        }
     }
 
     public void Flip()
@@ -385,7 +492,7 @@ internal sealed class PlayBoardViewModel
 
     private void RunCurrentTurn()
     {
-        if (!_active || IsLoading || IsFinished || _engineFailed || CheckFlag())
+        if (!_active || Profile is null || IsLoading || IsFinished || _engineFailed || CheckFlag())
             return;
 
         if (IsComputerTurn && _opponent is null)
@@ -396,15 +503,17 @@ internal sealed class PlayBoardViewModel
 
         _clock?.Start();
         if (IsComputerTurn && _search is null)
-            _ = PlayComputerAsync();
+            _engineJob = PlayComputerAsync(_engineJob);
     }
 
-    private async Task PlayComputerAsync()
+    private async Task PlayComputerAsync(Task previousJob)
     {
         using CancellationTokenSource search = new();
         _search = search;
         try
         {
+            await previousJob;
+            search.Token.ThrowIfCancellationRequested();
             string reply = await _opponent!(_played.ToArray(), search.Token);
             if (_search != search || search.IsCancellationRequested)
                 return;
@@ -482,27 +591,44 @@ internal sealed class PlayBoardViewModel
     {
         IsSavedGamesOpen = false;
         IsNewGamePending = false;
+        IsProfilesOpen = false;
         _engineFailed = false;
         SelectedSquare = null;
         LastMove = null;
         _promotionMoves = [];
     }
 
-    private async Task PersistAsync()
+    private void ResetSessionForProfile()
     {
-        if (_played.Count == 0 && _clock is null && !_settings.ComputerOpponent)
-            return;
+        _game = new(_createBoard());
+        _id = Guid.NewGuid();
+        _settings = new(ChessTimeControl.Untimed, false);
+        _clock = null;
+        _played.Clear();
+        _moves.Clear();
+        IsFlipped = false;
+        Notice = null;
+        ResetBoardUi();
+        ReadPosition();
+    }
+
+    private async Task<bool> PersistAsync()
+    {
+        if (Profile is not { } profile || _played.Count == 0 && _clock is null && !_settings.ComputerOpponent)
+            return true;
 
         _lastCheckpoint = Stopwatch.GetTimestamp();
         ChessGameSave save = new(_id, DateTimeOffset.UtcNow, _settings, _played.ToArray(), _clock?.Reading, _game.Outcome, IsFlipped);
         try
         {
-            await _store.SaveAsync(save);
+            await _store.SaveAsync(profile.Id, save);
+            return true;
         }
         catch (Exception error)
         {
             ReportStorageError("The game could not be saved.", error);
             Publish();
+            return false;
         }
     }
 
@@ -513,7 +639,8 @@ internal sealed class PlayBoardViewModel
     }
 
     private static ChessClock? CreateClock(GameSettings settings, ChessColor turn, ClockReading? reading = null)
-        => settings.TimeControl == ChessTimeControl.Untimed ? null : new ChessClock(settings.TimeControl, turn, reading);
+        => settings.TimeControl == ChessTimeControl.Untimed
+            ? null : new ChessClock(settings.TimeControl, turn, reading, custom: settings.CustomClock);
 
     private void ReadPosition()
     {

@@ -29,7 +29,17 @@ dotnet build src/BlunderKind.Android/BlunderKind.Android.csproj
 
 The signed debug APK is under `src/BlunderKind.Android/bin/Debug/net11.0-android/`. Install it on a chosen emulator or device using `adb -s <serial> install -r <signed-apk>` and open BlunderKind from the launcher. The scaffold uses `org.blunderkind.app` as its development ID.
 
-Select a piece and then a legal destination to move. On Windows, Tab enters the board, the arrow keys move between squares, and Enter or Space selects a square. Escape clears the selection or closes a prompt. Use **Flip board** to change the view. Games are held in memory, so reopening the app starts a fresh game.
+Select a piece and then a legal destination, or drag the piece to its destination. On Windows, Tab enters the board, the arrow keys move between squares, and Enter or Space selects a square. Escape clears the selection or closes a prompt. Use **Flip board** to change the view.
+
+**New game** offers untimed play, preset clocks, and custom clocks. Set a custom base time from 1 second to 180 minutes and optionally add up to 120 seconds of Fischer increment or delay per move. Clocks pause in the background and resume in the foreground. Use the **Profile** button to add or select a local player. SQLite saves each game's settings, moves, and clocks under the active profile. Opening the app restores the last selected profile and resumes its most recent unfinished game. **Saved games** shows that profile's other unfinished games. Saves from before profiles were added belong to **Player**.
+
+To play Stockfish on Windows, start the desktop project with a local Stockfish executable and select **Play against Stockfish** in **New game**. Choose White, Black, or Random. A random color is chosen once and saved with the game. The desktop host also recognizes `BLUNDERKIND_STOCKFISH` or `stockfish.exe` beside the application.
+
+```powershell
+dotnet run --project src/BlunderKind.Desktop -- --stockfish 'C:\path\to\stockfish.exe'
+```
+
+For Android, use the opt-in debug APK from the [Stockfish smoke guide](docs/StockfishSmoke.md). The computer uses a fixed search depth for this milestone.
 
 The optional [Stockfish smoke test](docs/StockfishSmoke.md) exercises engine startup, move search and cancellation on both hosts using separately obtained engine files.
 

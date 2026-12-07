@@ -6,7 +6,7 @@ Use Gera.Chess 1.2.0 inside the shared `BlunderKind.Rules` project. `BlunderKind
 
 `LocalChessGame` keeps position history in memory. It distinguishes claimable threefold repetition and 50-move draws from automatic fivefold repetition and 75-move draws. A player may claim on a qualifying legal intended move without changing the position. A repetition includes an en passant target only when an en passant capture is legal. Checkmate takes precedence over the 75-move rule. [FIDE Laws of Chess](https://handbook.fide.com/chapter/E012023)
 
-The board implementation recognizes common dead positions proven by remaining material. General dead-position detection, flag-fall adjudication, clock behavior and session persistence are pending. PGN support covers the main move line. Preserving PGN annotations, variations and application-specific results is future work. Reconstruct live session history by replaying moves from the starting position. A FEN alone carries no repetition history.
+The board recognizes common dead positions proven by remaining material. On flag fall, a player with a bare king cannot win. General dead-position and timeout analysis remain open. PGN support covers the main move line. Preserving PGN annotations, variations and application-specific results is future work. Live sessions rebuild position history by replaying saved moves from the starting position. A FEN alone carries no repetition history.
 
 Revisit source ownership when a reproducible rules defect, platform issue or measured workload requires a change the package cannot support. Preserve upstream provenance and notices if any source is adopted.
 

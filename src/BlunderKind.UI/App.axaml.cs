@@ -40,7 +40,11 @@ public sealed partial class App : Avalonia.Application
             };
             bool closing = false;
             bool closeRequested = false;
-            window.Activated += (_, _) => ActivateGame();
+            window.Activated += (_, _) =>
+            {
+                if (!closeRequested)
+                    ActivateGame();
+            };
             window.Deactivated += async (_, _) => await SuspendGameAsync();
             window.Closing += async (_, args) =>
             {

@@ -1,0 +1,112 @@
+using System.Globalization;
+using System.Text.Json;
+using BlunderKind.Application;
+using Microsoft.Data.Sqlite;
+using Xunit;
+
+namespace BlunderKind.Persistence.Tests;
+
+public sealed class LocalProfileTests : IDisposable
+{
+    private readonly string _path = Path.Combine(Path.GetTempPath(), $"blunderkind-profile-test-{Guid.NewGuid():N}.db");
+
+    [Fact]
+    public async Task Profiles_SwitchAndReopen_KeepUnfinishedSavesSeparate()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(_path);
+        LocalProfile first = await store.CreateProfileAsync("Alice", cancellation);
+        LocalProfile second = await store.CreateProfileAsync("Bob", cancellation);
+        ChessGameSave aliceGame = CreateSave("e2e4");
+        ChessGameSave bobGame = CreateSave("d2d4");
+
+        await store.SaveAsync(first.Id, aliceGame, cancellation);
+        await store.SaveAsync(second.Id, bobGame, cancellation);
+        await store.SelectProfileAsync(second.Id, cancellation);
+        SqliteChessGameStore reopened = new(_path);
+
+        Assert.Equal(second, (await reopened.ReadProfilesAsync(cancellation)).Active);
+        Assert.Equal(bobGame.Moves, Assert.Single(await reopened.ReadUnfinishedAsync(second.Id, cancellation)).Moves);
+        Assert.Equal(aliceGame.Moves, Assert.Single(await reopened.ReadUnfinishedAsync(first.Id, cancellation)).Moves);
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => reopened.SaveAsync(second.Id, aliceGame, cancellation));
+        await reopened.SelectProfileAsync(first.Id, cancellation);
+        Assert.Equal(first, (await new SqliteChessGameStore(_path).ReadProfilesAsync(cancellation)).Active);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public async Task ReadProfilesAsync_PreProfileDatabase_AssignsLegacySavesToPlayer(int version)
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        ChessGameSave saved = CreateSave("g1f3");
+        using (SqliteConnection connection = new($"Data Source={_path}"))
+        {
+            connection.Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = string.Create(CultureInfo.InvariantCulture, $"""
+                CREATE TABLE chess_saves (
+                    id TEXT PRIMARY KEY, updated INTEGER NOT NULL, finished INTEGER NOT NULL, data TEXT NOT NULL
+                );
+                INSERT INTO chess_saves VALUES ($id, $updated, 0, $data);
+                PRAGMA user_version = {version};
+                """);
+            command.Parameters.AddWithValue("$id", saved.Id.ToString("D"));
+            command.Parameters.AddWithValue("$updated", saved.UpdatedAt.UtcTicks);
+            command.Parameters.AddWithValue("$data", JsonSerializer.Serialize(new
+            {
+                saved.Id,
+                saved.UpdatedAt,
+                Settings = new { saved.Settings.TimeControl, ComputerOpponent = true },
+                saved.Moves,
+                saved.Clock,
+                saved.Outcome,
+                saved.Flipped
+            }));
+            command.ExecuteNonQuery();
+        }
+
+        SqliteChessGameStore store = new(_path);
+        LocalProfileSelection selection = await store.ReadProfilesAsync(cancellation);
+
+        Assert.Equal("Player", selection.Active.Name);
+        Assert.Single(selection.Profiles);
+        ChessGameSave migrated = Assert.Single(await store.ReadUnfinishedAsync(selection.Active.Id, cancellation));
+        Assert.Equal(saved.Id, migrated.Id);
+        Assert.Equal(saved.Moves, migrated.Moves);
+        Assert.Equal(saved.Clock, migrated.Clock);
+        Assert.Equal(BlunderKind.Domain.ChessColor.White, migrated.Settings.PlayerColor);
+        LocalProfile second = await store.CreateProfileAsync("Visitor", cancellation);
+        Assert.Empty(await store.ReadUnfinishedAsync(second.Id, cancellation));
+    }
+
+    [Fact]
+    public async Task CreateProfileAsync_DuplicateName_IgnoresCaseAndOuterWhitespace()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(_path);
+        LocalProfile created = await store.CreateProfileAsync(" Alice ", cancellation);
+
+        Assert.Equal("Alice", created.Name);
+        await Assert.ThrowsAsync<ArgumentException>(() => store.CreateProfileAsync("alice", cancellation));
+    }
+
+    public void Dispose()
+    {
+        foreach (bool foreignKeys in new[] { false, true })
+        {
+            SqliteConnectionStringBuilder settings = new() { DataSource = _path };
+            if (foreignKeys)
+                settings.ForeignKeys = true;
+            using SqliteConnection pooled = new(settings.ToString());
+            SqliteConnection.ClearPool(pooled);
+        }
+
+        File.Delete(_path);
+    }
+
+    private static ChessGameSave CreateSave(string move)
+        => new(Guid.NewGuid(), DateTimeOffset.UtcNow, new(ChessTimeControl.Rapid, false), [move],
+            new(TimeSpan.FromMinutes(9), TimeSpan.FromMinutes(10), TimeSpan.Zero), null, false);
+}

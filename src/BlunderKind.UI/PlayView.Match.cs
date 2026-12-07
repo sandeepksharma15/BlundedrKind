@@ -20,7 +20,8 @@ public sealed partial class PlayView
         new(ChessTimeControl.Blitz, "Blitz · 5 min + 3 sec"),
         new(ChessTimeControl.Classical, "Classical · 30 min"),
         new(ChessTimeControl.RapidWithDelay, "Rapid · 15 min + 5 sec delay"),
-        new(ChessTimeControl.Bullet, "Bullet · 1 min")
+        new(ChessTimeControl.Bullet, "Bullet · 1 min"),
+        new(ChessTimeControl.Custom, "Custom")
     ];
 
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
@@ -62,6 +63,7 @@ public sealed partial class PlayView
     private void ConfigureMatchControls()
     {
         TimeControlPicker.ItemsSource = TimeOptions;
+        ConfigureNewGameControls();
         _clockTimer.Tick += (_, _) => Model.Tick();
     }
 
@@ -93,14 +95,6 @@ public sealed partial class PlayView
         return $"{seconds / 60}:{seconds % 60:D2}";
     }
 
-    private void SetGameOptions()
-    {
-        TimeControlPicker.SelectedItem = TimeOptions.First(option => option.Control == Model.Settings.TimeControl);
-        ComputerOption.IsEnabled = Model.CanPlayComputer;
-        ComputerUnavailable.IsVisible = !Model.CanPlayComputer;
-        ComputerOption.IsChecked = Model.CanPlayComputer && Model.Settings.ComputerOpponent;
-    }
-
     private void RefreshSavedGames()
     {
         if (ReferenceEquals(_shownSaves, Model.SavedGames))
@@ -116,9 +110,8 @@ public sealed partial class PlayView
 
         foreach (ChessGameSave save in _shownSaves)
         {
-            string mode = save.Settings.ComputerOpponent ? "Stockfish" : "Local two-player";
-            string control = TimeOptions.FirstOrDefault(option => option.Control == save.Settings.TimeControl)?.Label
-                ?? "Time control";
+            string mode = save.Settings.ComputerOpponent ? $"Stockfish · {save.Settings.PlayerColor}" : "Local two-player";
+            string control = DescribeTimeControl(save.Settings);
             Button resume = new()
             {
                 Content = new TextBlock

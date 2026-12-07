@@ -2,7 +2,39 @@ using BlunderKind.Domain;
 
 namespace BlunderKind.Application;
 
-public sealed record GameSettings(ChessTimeControl TimeControl, bool ComputerOpponent);
+public enum ComputerColorChoice
+{
+    White,
+    Black,
+    Random
+}
+
+public sealed record GameSettings(
+    ChessTimeControl TimeControl,
+    bool ComputerOpponent,
+    ChessColor PlayerColor = ChessColor.White,
+    CustomClockSettings? CustomClock = null)
+{
+    public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
+        ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
+    {
+        if (timeControl == ChessTimeControl.Custom && customClock is null)
+            throw new ArgumentNullException(nameof(customClock));
+
+        ChessColor player = (computerOpponent ? color : ComputerColorChoice.White) switch
+        {
+            ComputerColorChoice.White => ChessColor.White,
+            ComputerColorChoice.Black => ChessColor.Black,
+            ComputerColorChoice.Random => (random ?? Random.Shared).Next(2) == 0 ? ChessColor.White : ChessColor.Black,
+            _ => throw new ArgumentOutOfRangeException(nameof(color))
+        };
+        return new(timeControl, computerOpponent, player, timeControl == ChessTimeControl.Custom ? customClock : null);
+    }
+}
+
+public sealed record LocalProfile(Guid Id, string Name);
+
+public sealed record LocalProfileSelection(LocalProfile Active, IReadOnlyList<LocalProfile> Profiles);
 
 public sealed record ChessGameSave(
     Guid Id,
@@ -15,9 +47,15 @@ public sealed record ChessGameSave(
 
 public interface IChessGameStore
 {
-    Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(CancellationToken cancellationToken = default);
+    Task<LocalProfileSelection> ReadProfilesAsync(CancellationToken cancellationToken = default);
 
-    Task SaveAsync(ChessGameSave game, CancellationToken cancellationToken = default);
+    Task<LocalProfile> CreateProfileAsync(string name, CancellationToken cancellationToken = default);
+
+    Task SelectProfileAsync(Guid profileId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default);
+
+    Task SaveAsync(Guid profileId, ChessGameSave game, CancellationToken cancellationToken = default);
 }
 
 public delegate Task<string> FindComputerMove(IReadOnlyList<string> moves, CancellationToken cancellationToken);

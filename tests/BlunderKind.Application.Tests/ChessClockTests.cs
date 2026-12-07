@@ -54,6 +54,49 @@ public sealed class ChessClockTests
         Assert.Equal(TimeSpan.Zero, clock.Reading.White);
     }
 
+    [Fact]
+    public void CompleteTurn_CustomFischerClock_AppliesTheConfiguredBaseAndIncrement()
+    {
+        TestTime time = new();
+        ChessClock clock = new(ChessTimeControl.Custom, ChessColor.White, time: time,
+            custom: new CustomClockSettings(192, incrementSeconds: 7));
+        clock.Start();
+        time.Advance(4);
+
+        clock.CompleteTurn();
+
+        Assert.Equal(TimeSpan.FromSeconds(195), clock.Reading.White);
+        Assert.Equal(TimeSpan.FromSeconds(192), clock.Reading.Black);
+    }
+
+    [Fact]
+    public void Pause_CustomDelay_ResumesWithTheUnusedDelay()
+    {
+        TestTime time = new();
+        CustomClockSettings settings = new(125, delaySeconds: 8);
+        ChessClock clock = new(ChessTimeControl.Custom, ChessColor.Black, time: time, custom: settings);
+        clock.Start();
+        time.Advance(3);
+        clock.Pause();
+        ChessClock resumed = new(ChessTimeControl.Custom, ChessColor.Black, clock.Reading, time, settings);
+
+        resumed.Start();
+        time.Advance(7);
+
+        Assert.Equal(TimeSpan.FromSeconds(123), resumed.Reading.Black);
+        Assert.Equal(TimeSpan.FromSeconds(125), resumed.Reading.White);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(10801, 0, 0)]
+    [InlineData(60, 121, 0)]
+    [InlineData(60, 2, 3)]
+    public void CustomClockSettings_InvalidValues_AreRejected(int initial, int increment, int delay)
+    {
+        Assert.ThrowsAny<ArgumentException>(() => new CustomClockSettings(initial, increment, delay));
+    }
+
     private sealed class TestTime : TimeProvider
     {
         private long _ticks;

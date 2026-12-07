@@ -125,6 +125,9 @@
                                         Margin="8,0,0,0" Content="Claim draw" Click="ClaimDraw_Click"
                                         AutomationProperties.AutomationId="claim-draw" />
                             </Grid>
+                            <Button x:Name="ProfilesButton" Classes="tool" Content="Profiles"
+                                    HorizontalAlignment="Stretch" Click="Profiles_Click"
+                                    AutomationProperties.AutomationId="profiles" />
                             <Button x:Name="SavedGamesButton" Classes="tool" Content="Saved games"
                                     HorizontalAlignment="Stretch" Click="SavedGames_Click"
                                     AutomationProperties.AutomationId="saved-games" />
@@ -151,45 +154,102 @@
 
         <Grid x:Name="DecisionOverlay" Grid.RowSpan="2" Background="#B5111815" IsVisible="False"
               KeyboardNavigation.TabNavigation="Cycle">
-            <Border Classes="panel" HorizontalAlignment="Center" VerticalAlignment="Center"
+            <Border x:Name="DecisionPanel" Classes="panel" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Margin="16" MaxWidth="380" Padding="20">
-                <StackPanel Spacing="15">
-                    <TextBlock x:Name="DecisionTitle" FontSize="20" FontWeight="SemiBold" />
-                    <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
-                    <StackPanel x:Name="GameOptions" Spacing="7" IsVisible="False">
-                        <TextBlock Text="Time control" />
-                        <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
-                                  AutomationProperties.Name="Time control"
-                                  AutomationProperties.AutomationId="time-control" />
-                        <CheckBox x:Name="ComputerOption" Content="Play against Stockfish as White"
-                                  AutomationProperties.AutomationId="computer-option" />
-                        <TextBlock x:Name="ComputerUnavailable" Text="Stockfish is unavailable in this installation."
-                                   Foreground="#BDCBBC" TextWrapping="Wrap" />
+                <ScrollViewer x:Name="DecisionScroll" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="15">
+                        <TextBlock x:Name="DecisionTitle" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                        <StackPanel x:Name="GameOptions" Spacing="7" IsVisible="False">
+                            <TextBlock Text="Time control" />
+                            <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="Time control"
+                                      AutomationProperties.AutomationId="time-control" />
+                            <StackPanel x:Name="CustomClockOptions" IsVisible="False" Spacing="6">
+                                <Grid ColumnDefinitions="*,8,*">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="Base minutes" />
+                                        <TextBox x:Name="CustomMinutes" MaxLength="3" AutomationProperties.Name="Base minutes"
+                                                 AutomationProperties.AutomationId="custom-minutes" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Spacing="4">
+                                        <TextBlock Text="Base seconds" />
+                                        <TextBox x:Name="CustomSeconds" MaxLength="2" AutomationProperties.Name="Base seconds"
+                                                 AutomationProperties.AutomationId="custom-seconds" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,8,*">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="Extra time" />
+                                        <ComboBox x:Name="BonusPicker" HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="Extra time type"
+                                                  AutomationProperties.AutomationId="bonus-type" />
+                                    </StackPanel>
+                                    <StackPanel x:Name="BonusAmount" Grid.Column="2" Spacing="4">
+                                        <TextBlock Text="Seconds per move" TextWrapping="Wrap" />
+                                        <TextBox x:Name="BonusSeconds" MaxLength="3" AutomationProperties.Name="Seconds per move"
+                                                 AutomationProperties.AutomationId="bonus-seconds" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                            <CheckBox x:Name="ComputerOption" Content="Play against Stockfish"
+                                      AutomationProperties.AutomationId="computer-option" />
+                            <StackPanel x:Name="ColorOptions" IsVisible="False" Spacing="4">
+                                <TextBlock Text="Your color" />
+                                <UniformGrid Rows="1" Columns="3">
+                                    <RadioButton x:Name="PlayWhite" GroupName="PlayerColor" Content="White"
+                                                 AutomationProperties.AutomationId="color-white" />
+                                    <RadioButton x:Name="PlayBlack" GroupName="PlayerColor" Content="Black"
+                                                 AutomationProperties.AutomationId="color-black" />
+                                    <RadioButton x:Name="PlayRandom" GroupName="PlayerColor" Content="Random"
+                                                 AutomationProperties.AutomationId="color-random" />
+                                </UniformGrid>
+                            </StackPanel>
+                            <TextBlock x:Name="ComputerUnavailable" Text="Stockfish is unavailable in this installation."
+                                       Foreground="#BDCBBC" TextWrapping="Wrap" />
+                            <TextBlock x:Name="NewGameError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
+                                       AutomationProperties.AutomationId="new-game-error"
+                                       AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                        <ScrollViewer x:Name="SavedGamesScroll" IsVisible="False" MaxHeight="260">
+                            <StackPanel x:Name="SavedGameChoices" Spacing="6" />
+                        </ScrollViewer>
+                        <StackPanel x:Name="ProfileOptions" IsVisible="False" Spacing="10" MinWidth="225">
+                            <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="ProfileChoices" Spacing="6" />
+                            </ScrollViewer>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox x:Name="ProfileName" PlaceholderText="New profile name" MaxLength="40"
+                                         AutomationProperties.Name="New profile name"
+                                         AutomationProperties.AutomationId="profile-name" Height="42" />
+                                <Button Grid.Column="1" Classes="tool primary" Content="Add" Margin="8,0,0,0"
+                                        Click="CreateProfile_Click" AutomationProperties.AutomationId="create-profile" />
+                            </Grid>
+                            <TextBlock x:Name="ProfileError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
+                                       AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                        <UniformGrid x:Name="PromotionChoices" Rows="1" Columns="4">
+                            <Button x:Name="QueenButton" Classes="tool" Tag="q" Click="Promote_Click"
+                                    Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="Promote to queen" AutomationProperties.AutomationId="promote-q" />
+                            <Button x:Name="RookButton" Classes="tool" Tag="r" Click="Promote_Click"
+                                    Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="Promote to rook" AutomationProperties.AutomationId="promote-r" />
+                            <Button x:Name="BishopButton" Classes="tool" Tag="b" Click="Promote_Click"
+                                    Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="Promote to bishop" AutomationProperties.AutomationId="promote-b" />
+                            <Button x:Name="KnightButton" Classes="tool" Tag="n" Click="Promote_Click"
+                                    Padding="6" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="Promote to knight" AutomationProperties.AutomationId="promote-n" />
+                        </UniformGrid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button x:Name="CancelDecisionButton" Classes="tool" Content="Cancel" Click="CancelDecision_Click"
+                                    AutomationProperties.AutomationId="cancel-decision" />
+                            <Button x:Name="ConfirmNewGameButton" Classes="tool primary" Content="Start new game"
+                                    Click="ConfirmNewGame_Click" AutomationProperties.AutomationId="confirm-new-game" />
+                        </StackPanel>
                     </StackPanel>
-                    <ScrollViewer x:Name="SavedGamesScroll" IsVisible="False" MaxHeight="260">
-                        <StackPanel x:Name="SavedGameChoices" Spacing="6" />
-                    </ScrollViewer>
-                    <UniformGrid x:Name="PromotionChoices" Rows="1" Columns="4">
-                        <Button x:Name="QueenButton" Classes="tool" Tag="q" Click="Promote_Click"
-                                Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
-                                AutomationProperties.Name="Promote to queen" AutomationProperties.AutomationId="promote-q" />
-                        <Button x:Name="RookButton" Classes="tool" Tag="r" Click="Promote_Click"
-                                Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
-                                AutomationProperties.Name="Promote to rook" AutomationProperties.AutomationId="promote-r" />
-                        <Button x:Name="BishopButton" Classes="tool" Tag="b" Click="Promote_Click"
-                                Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
-                                AutomationProperties.Name="Promote to bishop" AutomationProperties.AutomationId="promote-b" />
-                        <Button x:Name="KnightButton" Classes="tool" Tag="n" Click="Promote_Click"
-                                Padding="6" HorizontalAlignment="Stretch"
-                                AutomationProperties.Name="Promote to knight" AutomationProperties.AutomationId="promote-n" />
-                    </UniformGrid>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button x:Name="CancelDecisionButton" Classes="tool" Content="Cancel" Click="CancelDecision_Click"
-                                AutomationProperties.AutomationId="cancel-decision" />
-                        <Button x:Name="ConfirmNewGameButton" Classes="tool primary" Content="Start new game"
-                                Click="ConfirmNewGame_Click" AutomationProperties.AutomationId="confirm-new-game" />
-                    </StackPanel>
-                </StackPanel>
+                </ScrollViewer>
             </Border>
         </Grid>
     </Grid>

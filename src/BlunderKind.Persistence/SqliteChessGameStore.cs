@@ -9,6 +9,7 @@ public sealed class SqliteChessGameStore : IChessGameStore
 {
     #region Fields
 
+    private const string DefaultProfileId = "00000000-0000-0000-0000-000000000001";
     private readonly string _path;
     private readonly SemaphoreSlim _operations = new(1);
 
@@ -25,12 +26,74 @@ public sealed class SqliteChessGameStore : IChessGameStore
 
     #region Methods
 
-    public Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(CancellationToken cancellationToken = default)
+    public Task<LocalProfileSelection> ReadProfilesAsync(CancellationToken cancellationToken = default)
+        => RunAsync(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT p.id, p.name, p.id = s.active_profile_id
+                FROM local_profiles AS p CROSS JOIN profile_state AS s
+                WHERE s.id = 1 ORDER BY p.name_key, p.id
+                """;
+
+            using SqliteDataReader reader = command.ExecuteReader();
+            List<LocalProfile> profiles = [];
+            LocalProfile? active = null;
+            while (reader.Read())
+            {
+                LocalProfile profile = new(Guid.Parse(reader.GetString(0)), reader.GetString(1));
+                profiles.Add(profile);
+                if (reader.GetBoolean(2))
+                    active = profile;
+            }
+
+            return new LocalProfileSelection(active ?? throw new InvalidDataException("The active profile is missing."), profiles);
+        }, cancellationToken);
+
+    public Task<LocalProfile> CreateProfileAsync(string name, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        name = name.Trim();
+        if (name.Length is 0 or > 40 || name.Any(char.IsControl))
+            throw new ArgumentException("Enter a profile name with 1 to 40 characters.", nameof(name));
+
+        return RunAsync(() =>
+        {
+            LocalProfile profile = new(Guid.NewGuid(), name);
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO local_profiles (id, name, name_key) VALUES ($id, $name, $key) ON CONFLICT(name_key) DO NOTHING";
+            command.Parameters.AddWithValue("$id", profile.Id.ToString("D"));
+            command.Parameters.AddWithValue("$name", profile.Name);
+            command.Parameters.AddWithValue("$key", profile.Name.ToUpperInvariant());
+            if (command.ExecuteNonQuery() != 1)
+                throw new ArgumentException("A profile with that name already exists.", nameof(name));
+
+            return profile;
+        }, cancellationToken);
+    }
+
+    public Task SelectProfileAsync(Guid profileId, CancellationToken cancellationToken = default)
+        => RunAsync(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "UPDATE profile_state SET active_profile_id = $profile WHERE id = 1";
+            command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
+            return command.ExecuteNonQuery();
+        }, cancellationToken);
+
+    public Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default)
         => RunAsync<IReadOnlyList<ChessGameSave>>(() =>
         {
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT data FROM chess_saves WHERE finished = 0 ORDER BY updated DESC, id DESC";
+            command.CommandText = """
+                SELECT data FROM chess_saves
+                WHERE profile_id = $profile AND finished = 0 ORDER BY updated DESC, id DESC
+                """;
+            command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
             using SqliteDataReader reader = command.ExecuteReader();
             List<ChessGameSave> games = [];
             while (reader.Read())
@@ -43,20 +106,26 @@ public sealed class SqliteChessGameStore : IChessGameStore
             return games;
         }, cancellationToken);
 
-    public Task SaveAsync(ChessGameSave game, CancellationToken cancellationToken = default)
+    public Task SaveAsync(Guid profileId, ChessGameSave game, CancellationToken cancellationToken = default)
         => RunAsync(() =>
         {
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
-                INSERT INTO chess_saves (id, updated, finished, data) VALUES ($id, $updated, $finished, $data)
+                INSERT INTO chess_saves (id, profile_id, updated, finished, data)
+                    VALUES ($id, $profile, $updated, $finished, $data)
                 ON CONFLICT(id) DO UPDATE SET updated = excluded.updated, finished = excluded.finished, data = excluded.data
+                WHERE chess_saves.profile_id = excluded.profile_id
                 """;
             command.Parameters.AddWithValue("$id", game.Id.ToString("D"));
+            command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
             command.Parameters.AddWithValue("$updated", game.UpdatedAt.UtcTicks);
             command.Parameters.AddWithValue("$finished", game.Outcome is not null);
             command.Parameters.AddWithValue("$data", JsonSerializer.Serialize(game, GameSaveJsonContext.Default.ChessGameSave));
-            return command.ExecuteNonQuery();
+            if (command.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("The saved game belongs to another profile.");
+
+            return true;
         }, cancellationToken);
 
     private async Task<T> RunAsync<T>(Func<T> operation, CancellationToken cancellationToken)
@@ -76,21 +145,20 @@ public sealed class SqliteChessGameStore : IChessGameStore
     private SqliteConnection Open()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        SqliteConnectionStringBuilder settings = new() { DataSource = _path };
+        SqliteConnectionStringBuilder settings = new() { DataSource = _path, ForeignKeys = true };
         SqliteConnection connection = new(settings.ToString());
         try
         {
             connection.Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = """
-                CREATE TABLE IF NOT EXISTS chess_saves (
-                    id TEXT PRIMARY KEY,
-                    updated INTEGER NOT NULL,
-                    finished INTEGER NOT NULL,
-                    data TEXT NOT NULL
-                )
-                """;
-            command.ExecuteNonQuery();
+            command.CommandText = "PRAGMA user_version";
+            long version = (long)command.ExecuteScalar()!;
+            if (version == 2)
+                return connection;
+            if (version is not (0 or 1))
+                throw new InvalidDataException($"Unsupported game database version {version}.");
+
+            Migrate(connection);
             return connection;
         }
         catch
@@ -98,6 +166,48 @@ public sealed class SqliteChessGameStore : IChessGameStore
             connection.Dispose();
             throw;
         }
+    }
+
+    private static void Migrate(SqliteConnection connection)
+    {
+        using SqliteTransaction transaction = connection.BeginTransaction();
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "PRAGMA user_version";
+        if ((long)command.ExecuteScalar()! == 2)
+        {
+            transaction.Commit();
+            return;
+        }
+
+        // Version 0 can also contain the original unscoped saves.
+        command.CommandText = """
+            CREATE TABLE IF NOT EXISTS chess_saves (
+                id TEXT PRIMARY KEY, updated INTEGER NOT NULL, finished INTEGER NOT NULL, data TEXT NOT NULL
+            );
+            CREATE TABLE local_profiles (
+                id TEXT PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE
+            );
+            INSERT INTO local_profiles (id, name, name_key) VALUES ($defaultProfile, 'Player', 'PLAYER');
+            CREATE TABLE profile_state (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                active_profile_id TEXT NOT NULL REFERENCES local_profiles(id)
+            );
+            INSERT INTO profile_state (id, active_profile_id) VALUES (1, $defaultProfile);
+            CREATE TABLE chess_saves_v2 (
+                id TEXT PRIMARY KEY, profile_id TEXT NOT NULL REFERENCES local_profiles(id),
+                updated INTEGER NOT NULL, finished INTEGER NOT NULL, data TEXT NOT NULL
+            );
+            INSERT INTO chess_saves_v2 (id, profile_id, updated, finished, data)
+                SELECT id, $defaultProfile, updated, finished, data FROM chess_saves;
+            DROP TABLE chess_saves;
+            ALTER TABLE chess_saves_v2 RENAME TO chess_saves;
+            CREATE INDEX chess_saves_profile_updated ON chess_saves(profile_id, finished, updated DESC);
+            PRAGMA user_version = 2;
+            """;
+        command.Parameters.AddWithValue("$defaultProfile", DefaultProfileId);
+        command.ExecuteNonQuery();
+        transaction.Commit();
     }
 
     #endregion

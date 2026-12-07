@@ -101,6 +101,18 @@ public sealed class LocalChessGameTests
         Assert.Equal(new ChessOutcome(ChessEndReason.Checkmate, ChessColor.White), game.Outcome);
     }
 
+    [Theory]
+    [InlineData("7k/8/8/8/8/8/8/K1R5 b - - 0 1", ChessColor.Black, ChessColor.White)]
+    [InlineData("7k/8/8/8/8/8/8/K1R5 w - - 0 1", ChessColor.White, null)]
+    public void FlagOnTime_TurnExpires_ChecksForBareOpponentKing(string fen, ChessColor side, ChessColor? winner)
+    {
+        LocalChessGame game = new(ChessGame.FromFen(fen));
+
+        Assert.True(game.FlagOnTime(side));
+
+        Assert.Equal(new ChessOutcome(ChessEndReason.Timeout, winner), game.Outcome);
+    }
+
     private static void PlayCycles(LocalChessGame game, int count)
     {
         for (int cycle = 0; cycle < count; cycle++)

@@ -118,6 +118,7 @@ public sealed partial class PlayView : UserControl
 
     private void SizeBoard(Size size)
     {
+        DecisionPanel.MaxHeight = Math.Max(0, size.Height - 32);
         bool wide = size.Width >= 780;
         if (_wideLayout != wide)
         {
@@ -153,8 +154,10 @@ public sealed partial class PlayView : UserControl
         GameHint.Text = Model.Hint;
         TurnPiece.Text = Model.TurnGlyph;
         ClaimDrawButton.IsVisible = Model.CanClaimDraw;
-        SavedGamesButton.IsEnabled = !Model.IsLoading;
-        GameMode.Text = Model.Settings.ComputerOpponent ? "Play against Stockfish" : "Local two-player";
+        SavedGamesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
+        ProfilesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
+        ProfilesButton.Content = Model.Profile is { } profile ? $"Profile: {profile.Name}" : "Profiles";
+        GameMode.Text = Model.Settings.ComputerOpponent ? $"Stockfish · You play {Model.Settings.PlayerColor}" : "Local two-player";
         GameNotice.Text = Model.Notice;
         GameNotice.IsVisible = Model.Notice is not null;
         RetryEngineButton.IsVisible = Model.CanRetryComputer;
@@ -280,9 +283,12 @@ public sealed partial class PlayView : UserControl
     {
         bool promotion = Model.IsPromotionPending;
         bool savedGames = Model.IsSavedGamesOpen;
-        bool visible = promotion || Model.IsNewGamePending || savedGames;
+        bool profiles = Model.IsProfilesOpen;
+        bool visible = promotion || Model.IsNewGamePending || savedGames || profiles;
         if (savedGames)
             RefreshSavedGames();
+        if (profiles)
+            RefreshProfiles();
         if (visible == DecisionOverlay.IsVisible)
             return;
 
@@ -300,10 +306,17 @@ public sealed partial class PlayView : UserControl
             return;
         }
 
-        DecisionTitle.Text = promotion ? "Promote pawn" : savedGames ? "Saved games" : "New game";
+        DecisionScroll.Offset = default;
+
+        DecisionTitle.Text = promotion ? "Promote pawn" : savedGames ? "Saved games" : profiles ? "Local profiles" : "New game";
         DecisionMessage.Text = promotion ? "Choose the piece your pawn becomes."
-            : savedGames ? "Select a game to resume." : "Unfinished games can be resumed later.";
+            : savedGames ? "Select a game to resume." : profiles ? "Each profile has its own saved games."
+            : "Unfinished games can be resumed later.";
         PromotionChoices.IsVisible = promotion;
+        ProfileOptions.IsVisible = profiles;
+        CancelDecisionButton.IsEnabled = !profiles || !Model.IsLoading;
+        if (profiles)
+            ProfileName.Text = string.Empty;
         ConfirmNewGameButton.IsVisible = Model.IsNewGamePending;
         GameOptions.IsVisible = Model.IsNewGamePending;
         SavedGamesScroll.IsVisible = savedGames;
@@ -416,8 +429,8 @@ public sealed partial class PlayView : UserControl
 
     private void ConfirmNewGame_Click(object? sender, RoutedEventArgs e)
     {
-        if (TimeControlPicker.SelectedItem is TimeOption option)
-            Model.StartNewGame(new GameSettings(option.Control, ComputerOption.IsChecked == true));
+        if (TryReadGameOptions(out GameSettings? settings))
+            Model.StartNewGame(settings);
     }
 
     private void CancelDecision_Click(object? sender, RoutedEventArgs e) => Model.Cancel();

@@ -23,5 +23,8 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 ## M1 status · 2026-12-07
 
 - The shared rules and local session completed a scripted game on Windows and the Android 16 x64 emulator. Six depth-3 reference positions and the draw adjudication tests passed. [Rules decision and verification](decisions/0004-standard-chess-rules.md)
-- The interactive local two-player board supports click or tap, keyboard selection, legal destinations, promotion, check and game results, move history, board orientation and confirmed restart. Games run in memory.
-- Game clocks, save and resume, drag input, and connecting game sessions to Stockfish remain M1 work.
+- The interactive board supports click or tap, drag, keyboard selection, legal destinations, promotion, check and game results, move history, and board orientation.
+- Local two-player and optional Stockfish play share the game session. Preset clocks, including Fischer increment and delay, pause in the background. Multiple unfinished games save to local SQLite and can be resumed.
+- Local profiles own separate saved games. The active profile and its latest unfinished game are restored at launch. Older saves are migrated to the default Player profile.
+- Stockfish setup offers White, Black, or Random. Custom clocks support a base time and optional Fischer increment or delay. Saved games retain the resolved color and clock settings. Windows and the Android 16 x64 emulator verified both sides against Stockfish, custom increment and delay setup, and restoration of the randomly chosen side and custom clock after restart.
+- Full timeout adjudication for dead positions, physical ARM64 engine validation, and release packaging remain open.

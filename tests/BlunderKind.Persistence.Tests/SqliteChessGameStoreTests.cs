@@ -12,7 +12,8 @@ public sealed class SqliteChessGameStoreTests
     {
         string path = Path.Combine(Path.GetTempPath(), $"blunderkind-test-{Guid.NewGuid():N}.db");
         CancellationToken cancellation = TestContext.Current.CancellationToken;
-        ChessGameSave first = new(Guid.NewGuid(), DateTimeOffset.UtcNow, new(ChessTimeControl.Blitz, false),
+        GameSettings custom = new(ChessTimeControl.Custom, true, ChessColor.Black, new CustomClockSettings(192, 7));
+        ChessGameSave first = new(Guid.NewGuid(), DateTimeOffset.UtcNow, custom,
             ["e2e4"], new(TimeSpan.FromSeconds(299), TimeSpan.FromMinutes(5), TimeSpan.Zero), null, true);
         ChessGameSave second = new(Guid.NewGuid(), first.UpdatedAt.AddSeconds(1), new(ChessTimeControl.Untimed, true),
             ["d2d4"], null, null, false);
@@ -20,25 +21,27 @@ public sealed class SqliteChessGameStoreTests
         try
         {
             SqliteChessGameStore store = new(path);
-            await store.SaveAsync(first, cancellation);
-            await store.SaveAsync(second, cancellation);
-            await store.SaveAsync(first with { Moves = ["e2e4", "e7e5"] }, cancellation);
+            Guid owner = (await store.ReadProfilesAsync(cancellation)).Active.Id;
+            await store.SaveAsync(owner, first, cancellation);
+            await store.SaveAsync(owner, second, cancellation);
+            await store.SaveAsync(owner, first with { Moves = ["e2e4", "e7e5"] }, cancellation);
             SqliteChessGameStore reopened = new(path);
 
-            IReadOnlyList<ChessGameSave> games = await reopened.ReadUnfinishedAsync(cancellation);
+            IReadOnlyList<ChessGameSave> games = await reopened.ReadUnfinishedAsync(owner, cancellation);
 
             Assert.Equal([second.Id, first.Id], games.Select(game => game.Id));
             Assert.Equal(["e2e4", "e7e5"], games[1].Moves);
             Assert.Equal(first.Clock, games[1].Clock);
+            Assert.Equal(custom, games[1].Settings);
             Assert.True(games[1].Flipped);
 
-            await store.SaveAsync(second with { Outcome = new ChessOutcome(ChessEndReason.Timeout, ChessColor.White) },
+            await store.SaveAsync(owner, second with { Outcome = new ChessOutcome(ChessEndReason.Timeout, ChessColor.White) },
                 cancellation);
-            Assert.Equal(first.Id, Assert.Single(await reopened.ReadUnfinishedAsync(cancellation)).Id);
+            Assert.Equal(first.Id, Assert.Single(await reopened.ReadUnfinishedAsync(owner, cancellation)).Id);
         }
         finally
         {
-            using SqliteConnection pooled = new(new SqliteConnectionStringBuilder { DataSource = path }.ToString());
+            using SqliteConnection pooled = new(new SqliteConnectionStringBuilder { DataSource = path, ForeignKeys = true }.ToString());
             SqliteConnection.ClearPool(pooled);
             File.Delete(path);
         }
