@@ -9,6 +9,17 @@
     <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <ChaSolverRoot Condition="'$(ChaSolverRoot)' == ''">$(MSBuildThisFileDirectory)../../artifacts/cha-solver</ChaSolverRoot>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(StockfishBundleRoot)' != ''">
+    <SupportedOSPlatformVersion>29.0</SupportedOSPlatformVersion>
+    <AndroidManifest>Properties/EngineBundleManifest.xml</AndroidManifest>
+    <AndroidBundleConfigurationFile>$(MSBuildThisFileDirectory)Properties/EngineBundleConfig.json</AndroidBundleConfigurationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(EnablePackagingDiagnostics)' == 'true'">
+    <DefineConstants>$(DefineConstants);PACKAGING_DIAGNOSTICS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,8 +40,31 @@
 
   <Target Name="ValidateStockfishAndroidBinary" BeforeTargets="PrepareForBuild"
           Condition="'$(StockfishAndroidBinary)' != ''">
+    <Error Condition="'$(StockfishBundleRoot)' != ''" Text="Choose StockfishBundleRoot or StockfishAndroidBinary." />
     <Error Condition="'$(Configuration)' != 'Debug'" Text="StockfishAndroidBinary is for local Debug APKs only." />
     <Error Condition="!Exists('$(StockfishAndroidBinary)') or '$([System.IO.Path]::GetFileName($(StockfishAndroidBinary)))' != 'libstockfish.so'"
            Text="StockfishAndroidBinary must point to an existing libstockfish.so in an Android ABI directory." />
   </Target>
+  <ItemGroup Condition="'$(StockfishBundleRoot)' != ''">
+    <_StockfishBundledBinary Include="$(StockfishBundleRoot)/x86_64/libstockfish.so;$(StockfishBundleRoot)/arm64-v8a/libstockfish.so" />
+    <AndroidNativeLibrary Include="@(_StockfishBundledBinary)" />
+    <AndroidNativeLibraryNoJniPreload Include="@(_StockfishBundledBinary)" />
+    <AndroidAsset Include="$(StockfishBundleRoot)/STOCKFISH-COPYING.txt" Link="STOCKFISH-COPYING.txt" />
+    <AndroidAsset Include="$(StockfishBundleRoot)/STOCKFISH-SOURCE.txt" Link="STOCKFISH-SOURCE.txt" />
+  </ItemGroup>
+
+  <Target Name="ValidateStockfishBundle" BeforeTargets="PrepareForBuild" Condition="'$(StockfishBundleRoot)' != ''">
+    <Error Condition="!Exists('$(StockfishBundleRoot)/x86_64/libstockfish.so') Or !Exists('$(StockfishBundleRoot)/arm64-v8a/libstockfish.so')"
+           Text="StockfishBundleRoot must contain the x86_64 and arm64-v8a engine builds." />
+    <Error Condition="!Exists('$(StockfishBundleRoot)/STOCKFISH-COPYING.txt') Or !Exists('$(StockfishBundleRoot)/STOCKFISH-SOURCE.txt')"
+           Text="StockfishBundleRoot must contain its license and source notices." />
+  </Target>
+
+  <ItemGroup Condition="Exists('$(ChaSolverRoot)/LICENSES.txt')">
+    <AndroidNativeLibrary Include="$(ChaSolverRoot)/x86_64/libblunderkind_cha.so"
+                          Condition="Exists('$(ChaSolverRoot)/x86_64/libblunderkind_cha.so')" />
+    <AndroidNativeLibrary Include="$(ChaSolverRoot)/arm64-v8a/libblunderkind_cha.so"
+                          Condition="Exists('$(ChaSolverRoot)/arm64-v8a/libblunderkind_cha.so')" />
+    <AndroidAsset Include="$(ChaSolverRoot)/LICENSES.txt" Link="CHA-Solver-LICENSES.txt" />
+  </ItemGroup>
 </Project>

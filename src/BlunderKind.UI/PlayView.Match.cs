@@ -110,7 +110,7 @@ public sealed partial class PlayView
 
         foreach (ChessGameSave save in _shownSaves)
         {
-            string mode = save.Settings.ComputerOpponent ? $"Stockfish · {save.Settings.PlayerColor}" : "Local two-player";
+            string mode = Model.DescribeGameMode(save.Settings);
             string control = DescribeTimeControl(save.Settings);
             Button resume = new()
             {
@@ -130,6 +130,8 @@ public sealed partial class PlayView
     }
 
     private async void SavedGames_Click(object? sender, RoutedEventArgs e) => await Model.OpenSavedGamesAsync();
+
+    private void PauseEngineMatch_Click(object? sender, RoutedEventArgs e) => Model.ToggleEngineMatchPause();
 
     private void RetryEngine_Click(object? sender, RoutedEventArgs e) => Model.RetryComputer();
 

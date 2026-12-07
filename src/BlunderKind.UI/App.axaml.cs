@@ -11,8 +11,8 @@ public sealed partial class App : Avalonia.Application
 {
     private PlayBoardViewModel? _play;
 
-    public void ConfigureGame(Func<IChessGame> createGame, IChessGameStore store, FindComputerMove? opponent)
-        => _play = new PlayBoardViewModel(createGame, store, opponent);
+    public void ConfigureGame(Func<IChessGame> createGame, IChessGameStore store, IReadOnlyList<ComputerEngine> engines)
+        => _play = new PlayBoardViewModel(createGame, store, engines);
 
     public void ActivateGame() => _play?.Activate();
 

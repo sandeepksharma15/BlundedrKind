@@ -1,0 +1,19 @@
+[package]
+name = "blunderkind-cha-solver"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+name = "blunderkind_cha"
+crate-type = ["cdylib"]
+
+[dependencies]
+chasolver = "=3.0.0"
+chess = "=3.2.0"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

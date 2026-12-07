@@ -1,12 +1,12 @@
 using Android.App;
 using Android.Content.PM;
-#if DEBUG
+#if DEBUG || PACKAGING_DIAGNOSTICS
 using Android.OS;
 using Android.Util;
 #endif
 using Avalonia.Android;
 using BlunderKind.UI;
-#if DEBUG
+#if DEBUG || PACKAGING_DIAGNOSTICS
 using BlunderKind.Application;
 using BlunderKind.Engine;
 using BlunderKind.Rules;
@@ -36,10 +36,13 @@ public sealed class MainActivity : AvaloniaMainActivity
         base.OnPause();
     }
 
-#if DEBUG
+#if DEBUG || PACKAGING_DIAGNOSTICS
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+
+        if (savedInstanceState is null && Intent?.GetBooleanExtra("adjudicationSmoke", false) == true)
+            _ = Task.Run(RunAdjudicationSmoke);
 
         if (savedInstanceState is null && Intent?.GetBooleanExtra("rulesSmoke", false) == true)
             _ = Task.Run(RunRulesSmoke);
@@ -48,6 +51,19 @@ public sealed class MainActivity : AvaloniaMainActivity
         {
             string? nativeDirectory = ApplicationInfo?.NativeLibraryDir;
             _ = Task.Run(() => RunStockfishSmokeAsync(nativeDirectory));
+        }
+    }
+
+    private static void RunAdjudicationSmoke()
+    {
+        const string tag = "BlunderKind.Adjudication";
+        try
+        {
+            Log.Info(tag, $"PASS: {LocalChessGameSmoke.VerifyAdjudication(ChessGame.FromFen)}");
+        }
+        catch (Exception error)
+        {
+            Log.Error(tag, $"FAIL: {error}");
         }
     }
 

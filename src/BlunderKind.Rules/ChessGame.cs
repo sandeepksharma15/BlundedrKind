@@ -5,7 +5,7 @@ using Chess;
 
 namespace BlunderKind.Rules;
 
-public sealed class ChessGame : IChessGame
+public sealed partial class ChessGame : IChessGame
 {
     #region Fields
 
@@ -30,17 +30,7 @@ public sealed class ChessGame : IChessGame
 
     public ChessPosition Position => ReadPosition(_board);
 
-    public ChessOutcome? BoardOutcome => _board.EndGame switch
-    {
-        { EndgameType: EndgameType.Checkmate, WonSide: { } winner } =>
-            new(ChessEndReason.Checkmate, ConvertColor(winner)),
-        { EndgameType: EndgameType.Stalemate } => new(ChessEndReason.Stalemate),
-        { EndgameType: EndgameType.Resigned, WonSide: { } winner } =>
-            new(ChessEndReason.Resignation, ConvertColor(winner)),
-        { EndgameType: EndgameType.DrawDeclared } => new(ChessEndReason.DrawAgreement),
-        _ when HasDeadMaterial(_board.ToFen()) => new(ChessEndReason.DeadPosition),
-        _ => null
-    };
+    public ChessOutcome? BoardOutcome => ReadBasicOutcome() ?? (IsDeadPosition() ? new(ChessEndReason.DeadPosition) : null);
 
     public int MoveCount => _board.MoveIndex + 1;
 
@@ -109,6 +99,18 @@ public sealed class ChessGame : IChessGame
 
     public string ToPgn() => _board.ToPgn();
 
+    private ChessOutcome? ReadBasicOutcome() => _board.EndGame switch
+    {
+        { EndgameType: EndgameType.Checkmate, WonSide: { } winner } =>
+            new(ChessEndReason.Checkmate, ConvertColor(winner)),
+        { EndgameType: EndgameType.Stalemate } => new(ChessEndReason.Stalemate),
+        { EndgameType: EndgameType.Resigned, WonSide: { } winner } =>
+            new(ChessEndReason.Resignation, ConvertColor(winner)),
+        { EndgameType: EndgameType.DrawDeclared } => new(ChessEndReason.DrawAgreement),
+        _ when HasDeadMaterial() => new(ChessEndReason.DeadPosition),
+        _ => null
+    };
+
     private bool TryFindMove(ChessMove move, [NotNullWhen(true)] out Move? legalMove)
     {
         legalMove = null;
@@ -139,48 +141,6 @@ public sealed class ChessGame : IChessGame
     {
         string promotion = move.Promotion?.ToFenChar().ToString().ToLowerInvariant() ?? string.Empty;
         return new($"{move.OriginalPosition}{move.NewPosition}{promotion}");
-    }
-
-    private static bool HasDeadMaterial(string fen)
-    {
-        int file = 0;
-        int rank = 7;
-        int bishops = 0;
-        int knights = 0;
-        int? bishopSquareColor = null;
-
-        foreach (char piece in fen.AsSpan(0, fen.IndexOf(' ')))
-        {
-            switch (piece)
-            {
-                case '/':
-                    rank--;
-                    file = 0;
-                    continue;
-                case >= '1' and <= '8':
-                    file += piece - '0';
-                    continue;
-                case 'B' or 'b':
-                    int color = (rank + file) % 2;
-                    if (bishopSquareColor is int previousColor && previousColor != color)
-                        return false;
-                    bishopSquareColor = color;
-                    bishops++;
-                    break;
-                case 'N' or 'n':
-                    knights++;
-                    break;
-                case 'K' or 'k':
-                    break;
-                default:
-                    return false;
-            }
-
-            file++;
-        }
-
-        // Mating can still be possible with two knights or bishops on both square colors.
-        return knights == 0 || (knights == 1 && bishops == 0);
     }
 
     #endregion

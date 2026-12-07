@@ -157,7 +157,9 @@ public sealed partial class PlayView : UserControl
         SavedGamesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
         ProfilesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
         ProfilesButton.Content = Model.Profile is { } profile ? $"Profile: {profile.Name}" : "Profiles";
-        GameMode.Text = Model.Settings.ComputerOpponent ? $"Stockfish · You play {Model.Settings.PlayerColor}" : "Local two-player";
+        GameMode.Text = Model.DescribeGameMode(Model.Settings);
+        PauseEngineMatchButton.IsVisible = Model.CanPauseEngineMatch;
+        PauseEngineMatchButton.Content = Model.IsEngineMatchPaused ? "Resume match" : "Pause match";
         GameNotice.Text = Model.Notice;
         GameNotice.IsVisible = Model.Notice is not null;
         RetryEngineButton.IsVisible = Model.CanRetryComputer;

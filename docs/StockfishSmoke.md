@@ -59,10 +59,8 @@ Look for `Ready`, `Move`, `Cancelled` and `PASS` in order.
 
 The Android binary was built from Stockfish commit `edb0d9db6731067ec50ce619ff372b463bc4dd5d` with network `nn-1a298aa575a0.nnue`. The engine file embedded in the verified APK had SHA-256 `e5484e24e39736c509d0efc0fad456eb19be847ed90e062c58a2b6baff786b17`. The normal solution and opt-in APK built with zero warnings and zero errors.
 
-## Packaging work before distribution
+For the combined Windows and Android bundles, see the [local M1 packaging guide](M1Packaging.md).
 
-- Validate launch from the installed native library directory with the final package format, release signing and App Bundle delivery on a physical ARM64 device.
-- The API 36 x64 emulator uses 4 KB pages. The final test binary has 16 KB-aligned ELF segments. Runtime acceptance on a 16 KB device or system image remains open.
-- The upstream Android ARM64 executable crashed through the x64 emulator's translation layer. Use the native x64 build on this emulator. Physical ARM64 validation remains open.
-- The tested Stockfish binary targets Android API 29 while the scaffold permits API 24. Confirm the actual minimum Android version and supported ABIs before including Stockfish in a release. Measure the impact of the embedded NNUE weights on APK and install size.
-- Keep engine binaries outside source control. Record the exact source, build flags, network and hashes for every shipped binary. Provide the required GPL notices and corresponding source. [Licensing](Licensing.md)
+## Current packaging status
+
+The combined Windows and Android packages carry Stockfish and CHA-Solver, notices, and a companion Stockfish corresponding-source archive. The separate Android x86_64 and ARM64 executables were rebuilt from the pinned source with 16 KB ELF alignment. The combined APK and Release split both passed on x86_64 Android 16 at 4 KB and 16 KB page sizes. Physical ARM64 execution and production signing remain open. [Local M1 packages, checks and blockers](M1Packaging.md)

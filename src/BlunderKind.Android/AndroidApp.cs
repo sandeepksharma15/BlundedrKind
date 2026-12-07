@@ -21,11 +21,13 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<App>
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
         string path = Path.Combine(ApplicationInfo?.NativeLibraryDir ?? string.Empty, "libstockfish.so");
-        FindComputerMove? opponent = File.Exists(path)
-            ? (moves, cancellationToken) => StockfishOpponent.FindMoveAsync(path, moves, cancellationToken) : null;
+        ComputerEngine[] engines = File.Exists(path)
+            ? [new(ComputerEngine.StockfishId, "Stockfish",
+                (moves, cancellationToken) => StockfishOpponent.FindMoveAsync(path, moves, cancellationToken))]
+            : [];
         string root = FilesDir?.AbsolutePath ?? throw new InvalidOperationException("Android storage is unavailable.");
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
         return base.CustomizeAppBuilder(builder)
-            .AfterSetup(configured => ((App)configured.Instance!).ConfigureGame(() => new ChessGame(), store, opponent));
+            .AfterSetup(configured => ((App)configured.Instance!).ConfigureGame(() => new ChessGame(), store, engines));
     }
 }

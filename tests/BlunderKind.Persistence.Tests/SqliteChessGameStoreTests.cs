@@ -15,8 +15,9 @@ public sealed class SqliteChessGameStoreTests
         GameSettings custom = new(ChessTimeControl.Custom, true, ChessColor.Black, new CustomClockSettings(192, 7));
         ChessGameSave first = new(Guid.NewGuid(), DateTimeOffset.UtcNow, custom,
             ["e2e4"], new(TimeSpan.FromSeconds(299), TimeSpan.FromMinutes(5), TimeSpan.Zero), null, true);
-        ChessGameSave second = new(Guid.NewGuid(), first.UpdatedAt.AddSeconds(1), new(ChessTimeControl.Untimed, true),
-            ["d2d4"], null, null, false);
+        EngineMatchSettings match = new(ComputerEngine.StockfishId, "test-engine");
+        ChessGameSave second = new(Guid.NewGuid(), first.UpdatedAt.AddSeconds(1),
+            new(ChessTimeControl.Untimed, false, EngineMatch: match), ["d2d4"], null, null, false, EngineMatchPaused: true);
 
         try
         {
@@ -34,6 +35,9 @@ public sealed class SqliteChessGameStoreTests
             Assert.Equal(first.Clock, games[1].Clock);
             Assert.Equal(custom, games[1].Settings);
             Assert.True(games[1].Flipped);
+            Assert.False(games[1].EngineMatchPaused);
+            Assert.Equal(match, games[0].Settings.EngineMatch);
+            Assert.True(games[0].EngineMatchPaused);
 
             await store.SaveAsync(owner, second with { Outcome = new ChessOutcome(ChessEndReason.Timeout, ChessColor.White) },
                 cancellation);

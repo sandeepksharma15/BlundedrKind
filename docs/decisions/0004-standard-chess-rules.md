@@ -6,7 +6,11 @@ Use Gera.Chess 1.2.0 inside the shared `BlunderKind.Rules` project. `BlunderKind
 
 `LocalChessGame` keeps position history in memory. It distinguishes claimable threefold repetition and 50-move draws from automatic fivefold repetition and 75-move draws. A player may claim on a qualifying legal intended move without changing the position. A repetition includes an en passant target only when an en passant capture is legal. Checkmate takes precedence over the 75-move rule. [FIDE Laws of Chess](https://handbook.fide.com/chapter/E012023)
 
-The board recognizes common dead positions proven by remaining material. On flag fall, a player with a bare king cannot win. General dead-position and timeout analysis remain open. PGN support covers the main move line. Preserving PGN annotations, variations and application-specific results is future work. Live sessions rebuild position history by replaying saved moves from the starting position. A FEN alone carries no repetition history.
+The player whose clock expires loses unless the opponent is proven unable to checkmate by any legal sequence under FIDE Article 6.9. The timeout check considers both sides' material, including whether the flagging player's pieces could block their own king. It checks legal continuations up to six plies and 128 positions to prove cases such as a forced capture of the last mating piece. A move accepted before expiry keeps its normal result. A move submitted after expiry cannot receive increment or change the result. [FIDE Laws of Chess, Article 6.9](https://handbook.fide.com/chapter/E012023)
+
+The Windows and Android hosts can package CHA-Solver 3.0.0 for broader, offline analysis. Two impossibility proofs end a dead position, while a proof for the non-flagging color awards a timeout draw. The shared rules fall back to the alpha's existing behavior when the solver is unavailable or cannot prove the result. [Build, verification, and limits](../ChessAdjudication.md)
+
+PGN support covers the main move line. Preserving PGN annotations, variations and application-specific results is future work. Live sessions rebuild position history by replaying saved moves from the starting position. A FEN alone carries no repetition history.
 
 Revisit source ownership when a reproducible rules defect, platform issue or measured workload requires a change the package cannot support. Preserve upstream provenance and notices if any source is adopted.
 

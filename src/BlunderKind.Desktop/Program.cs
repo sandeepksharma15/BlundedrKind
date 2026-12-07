@@ -12,6 +12,9 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args is ["--adjudication-smoke"])
+            return RunAdjudicationSmoke();
+
         if (args is ["--rules-smoke"])
             return RunRulesSmoke();
 
@@ -20,16 +23,32 @@ internal static class Program
 
         string stockfish = args is ["--stockfish", var executable] ? executable
             : Environment.GetEnvironmentVariable("BLUNDERKIND_STOCKFISH") ?? Path.Combine(AppContext.BaseDirectory, "stockfish.exe");
-        FindComputerMove? opponent = File.Exists(stockfish)
-            ? (moves, cancellationToken) => StockfishOpponent.FindMoveAsync(stockfish, moves, cancellationToken) : null;
+        ComputerEngine[] engines = File.Exists(stockfish)
+            ? [new(ComputerEngine.StockfishId, "Stockfish",
+                (moves, cancellationToken) => StockfishOpponent.FindMoveAsync(stockfish, moves, cancellationToken))]
+            : [];
         string root = Environment.GetEnvironmentVariable("BLUNDERKIND_DATA_DIR")
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlunderKind");
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
 
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), store, opponent))
+            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), store, engines))
             .StartWithClassicDesktopLifetime(args);
+    }
+
+    private static int RunAdjudicationSmoke()
+    {
+        try
+        {
+            Console.WriteLine($"PASS: {LocalChessGameSmoke.VerifyAdjudication(ChessGame.FromFen)}");
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine(error);
+            return 1;
+        }
     }
 
     private static int RunRulesSmoke()

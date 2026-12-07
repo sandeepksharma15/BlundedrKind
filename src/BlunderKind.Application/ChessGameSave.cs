@@ -9,11 +9,21 @@ public enum ComputerColorChoice
     Random
 }
 
+public sealed record EngineMatchSettings(string WhiteEngineId, string BlackEngineId);
+
+public sealed record ComputerEngine(string Id, string Name, FindComputerMove FindMove)
+{
+    public const string StockfishId = "stockfish";
+
+    public override string ToString() => Name;
+}
+
 public sealed record GameSettings(
     ChessTimeControl TimeControl,
     bool ComputerOpponent,
     ChessColor PlayerColor = ChessColor.White,
-    CustomClockSettings? CustomClock = null)
+    CustomClockSettings? CustomClock = null,
+    EngineMatchSettings? EngineMatch = null)
 {
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
@@ -43,7 +53,8 @@ public sealed record ChessGameSave(
     string[] Moves,
     ClockReading? Clock,
     ChessOutcome? Outcome,
-    bool Flipped);
+    bool Flipped,
+    bool EngineMatchPaused = false);
 
 public interface IChessGameStore
 {

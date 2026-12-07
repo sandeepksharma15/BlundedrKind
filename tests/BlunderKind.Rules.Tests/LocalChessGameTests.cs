@@ -104,13 +104,42 @@ public sealed class LocalChessGameTests
     [Theory]
     [InlineData("7k/8/8/8/8/8/8/K1R5 b - - 0 1", ChessColor.Black, ChessColor.White)]
     [InlineData("7k/8/8/8/8/8/8/K1R5 w - - 0 1", ChessColor.White, null)]
-    public void FlagOnTime_TurnExpires_ChecksForBareOpponentKing(string fen, ChessColor side, ChessColor? winner)
+    [InlineData("7k/8/6b1/8/8/8/3R4/K7 w - - 0 1", ChessColor.White, null)]
+    [InlineData("7k/8/6n1/8/8/8/3Q4/K7 w - - 0 1", ChessColor.White, null)]
+    [InlineData("7k/8/6n1/8/8/8/3R4/K7 w - - 0 1", ChessColor.White, ChessColor.Black)]
+    [InlineData("7k/8/6b1/8/8/8/3P4/K7 w - - 0 1", ChessColor.White, ChessColor.Black)]
+    [InlineData("7k/8/5nn1/8/8/8/8/K7 w - - 0 1", ChessColor.White, ChessColor.Black)]
+    [InlineData("7k/7r/8/8/8/8/R7/K7 w - - 149 76", ChessColor.White, null)]
+    public void FlagOnTime_TurnExpires_UsesPossibilityOfCheckmate(string fen, ChessColor side, ChessColor? winner)
     {
         LocalChessGame game = new(ChessGame.FromFen(fen));
 
         Assert.True(game.FlagOnTime(side));
 
         Assert.Equal(new ChessOutcome(ChessEndReason.Timeout, winner), game.Outcome);
+    }
+
+    [Fact]
+    public void IsCheckmateImpossible_OnlyLegalMoveCapturesLastMatingPiece_ProvesDrawWithoutPlayingThatMove()
+    {
+        ChessGame board = ChessGame.FromFen("8/8/8/8/8/8/r1k5/K7 w - - 0 1");
+        ChessPosition before = board.Position;
+        Assert.Equal(new ChessMove("a1a2"), Assert.Single(board.GetLegalMoves()));
+
+        Assert.True(board.IsCheckmateImpossible(ChessColor.Black));
+        Assert.Equal(before, board.Position);
+    }
+
+    [Fact]
+    public void FlagOnTime_InactiveClockOrFinishedGame_DoesNotReplaceOutcome()
+    {
+        LocalChessGame game = new(ChessGame.FromFen(
+            "rnbqkbnr/ppppp2p/5p2/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 149 76"));
+        Assert.False(game.FlagOnTime(ChessColor.Black));
+        Assert.True(game.TryPlay(new ChessMove("d1h5")));
+
+        Assert.False(game.FlagOnTime(ChessColor.Black));
+        Assert.Equal(new ChessOutcome(ChessEndReason.Checkmate, ChessColor.White), game.Outcome);
     }
 
     private static void PlayCycles(LocalChessGame game, int count)

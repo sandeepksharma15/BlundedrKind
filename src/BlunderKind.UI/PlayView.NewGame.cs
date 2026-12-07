@@ -7,6 +7,15 @@ namespace BlunderKind.UI;
 
 public sealed partial class PlayView
 {
+    private static readonly string[] GameModes = ["Local two-player", "Play against Stockfish", "Computer vs computer"];
+
+    private enum GameModeChoice
+    {
+        Local,
+        Stockfish,
+        EngineMatch
+    }
+
     private static readonly string[] BonusTypes = ["None", "Fischer increment", "Delay"];
 
     private void ConfigureNewGameControls()
@@ -14,16 +23,23 @@ public sealed partial class PlayView
         BonusPicker.ItemsSource = BonusTypes;
         TimeControlPicker.SelectionChanged += (_, _) => RefreshGameOptions();
         BonusPicker.SelectionChanged += (_, _) => RefreshGameOptions();
-        ComputerOption.IsCheckedChanged += (_, _) => RefreshGameOptions();
+        ModePicker.ItemsSource = GameModes;
+        WhiteEnginePicker.ItemsSource = Model.Engines;
+        BlackEnginePicker.ItemsSource = Model.Engines;
+        ModePicker.SelectionChanged += (_, _) => RefreshGameOptions();
     }
 
     private void SetGameOptions()
     {
         GameSettings settings = Model.Settings;
         TimeControlPicker.SelectedItem = TimeOptions.First(option => option.Control == settings.TimeControl);
-        ComputerOption.IsEnabled = Model.CanPlayComputer;
-        ComputerUnavailable.IsVisible = !Model.CanPlayComputer;
-        ComputerOption.IsChecked = Model.CanPlayComputer && settings.ComputerOpponent;
+        GameModeChoice mode = settings.EngineMatch is not null ? GameModeChoice.EngineMatch
+            : settings.ComputerOpponent ? GameModeChoice.Stockfish : GameModeChoice.Local;
+        ModePicker.SelectedIndex = (int)mode;
+        WhiteEnginePicker.SelectedItem = settings.EngineMatch is { } match ? Model.FindEngine(match.WhiteEngineId)
+            : Model.Engines.FirstOrDefault();
+        BlackEnginePicker.SelectedItem = settings.EngineMatch is { } other ? Model.FindEngine(other.BlackEngineId)
+            : Model.Engines.FirstOrDefault();
         if (settings.PlayerColor == ChessColor.Black)
             PlayBlack.IsChecked = true;
         else
@@ -42,7 +58,11 @@ public sealed partial class PlayView
     {
         CustomClockOptions.IsVisible = TimeControlPicker.SelectedItem is TimeOption { Control: ChessTimeControl.Custom };
         BonusAmount.IsVisible = BonusPicker.SelectedIndex > 0;
-        ColorOptions.IsVisible = ComputerOption.IsEnabled && ComputerOption.IsChecked == true;
+        GameModeChoice mode = (GameModeChoice)ModePicker.SelectedIndex;
+        ColorOptions.IsVisible = mode == GameModeChoice.Stockfish && Model.CanPlayComputer;
+        EngineOptions.IsVisible = mode == GameModeChoice.EngineMatch && Model.Engines.Count > 0;
+        ComputerUnavailable.IsVisible = (mode == GameModeChoice.Stockfish && !Model.CanPlayComputer)
+            || (mode == GameModeChoice.EngineMatch && Model.Engines.Count == 0);
     }
 
     private bool TryReadGameOptions([NotNullWhen(true)] out GameSettings? settings)
@@ -76,7 +96,27 @@ public sealed partial class PlayView
                 delaySeconds: BonusPicker.SelectedIndex == 2 ? bonus : 0);
         }
 
-        bool computer = Model.CanPlayComputer && ComputerOption.IsChecked == true;
+        GameModeChoice mode = (GameModeChoice)ModePicker.SelectedIndex;
+        if (mode == GameModeChoice.EngineMatch)
+        {
+            if (WhiteEnginePicker.SelectedItem is not ComputerEngine white || BlackEnginePicker.SelectedItem is not ComputerEngine black)
+            {
+                ShowNewGameError(Model.Engines.Count == 0 ? "No chess engines are available in this installation."
+                    : "Choose an engine for White and Black.");
+                return false;
+            }
+
+            settings = new(option.Control, false, CustomClock: clock, EngineMatch: new(white.Id, black.Id));
+            return true;
+        }
+
+        bool computer = mode == GameModeChoice.Stockfish;
+        if (computer && !Model.CanPlayComputer)
+        {
+            ShowNewGameError("Stockfish is unavailable in this installation.");
+            return false;
+        }
+
         ComputerColorChoice color = (PlayBlack.IsChecked, PlayRandom.IsChecked) switch
         {
             (true, _) => ComputerColorChoice.Black,

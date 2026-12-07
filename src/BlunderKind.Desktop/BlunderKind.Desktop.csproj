@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>WinExe</OutputType>
+    <ChaSolverRoot Condition="'$(ChaSolverRoot)' == ''">$(MSBuildThisFileDirectory)../../artifacts/cha-solver</ChaSolverRoot>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,5 +14,17 @@
     <ProjectReference Include="../BlunderKind.Engine/BlunderKind.Engine.csproj" />
     <ProjectReference Include="../BlunderKind.Rules/BlunderKind.Rules.csproj" />
     <ProjectReference Include="../BlunderKind.Persistence/BlunderKind.Persistence.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT' and Exists('$(ChaSolverRoot)/win-x64/blunderkind_cha.dll')">
+    <Content Include="$(ChaSolverRoot)/win-x64/blunderkind_cha.dll" Link="blunderkind_cha.dll"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(ChaSolverRoot)/LICENSES.txt" Link="CHA-Solver-LICENSES.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(StockfishBundleRoot)' != ''">
+    <Content Include="$(StockfishBundleRoot)/win-x64/stockfish.exe" Link="stockfish.exe"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(StockfishBundleRoot)/STOCKFISH-COPYING.txt;$(StockfishBundleRoot)/STOCKFISH-SOURCE.txt"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

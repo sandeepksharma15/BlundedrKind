@@ -19,6 +19,11 @@ public interface IChessGame
 
     IReadOnlyList<ChessMove> GetLegalMoves();
 
+    /// <summary>
+    /// Returns true only when the given color is proven unable to deliver checkmate.
+    /// </summary>
+    bool IsCheckmateImpossible(ChessColor color);
+
     bool TryPlay(ChessMove move);
 
     bool TryPreview(ChessMove move, [NotNullWhen(true)] out ChessPosition? position);

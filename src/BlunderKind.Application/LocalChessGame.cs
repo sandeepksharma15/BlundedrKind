@@ -75,10 +75,7 @@ public sealed class LocalChessGame
             return false;
 
         ChessColor opponent = side == ChessColor.White ? ChessColor.Black : ChessColor.White;
-        string placement = Position.Fen.Split(' ', 2)[0];
-        // A bare king cannot deliver mate, even with cooperation.
-        string matingPieces = opponent == ChessColor.White ? "QRBNP" : "qrbnp";
-        Outcome = new(ChessEndReason.Timeout, placement.AsSpan().IndexOfAny(matingPieces) >= 0 ? opponent : null);
+        Outcome = new(ChessEndReason.Timeout, _board.IsCheckmateImpossible(opponent) ? null : opponent);
         return true;
     }
 

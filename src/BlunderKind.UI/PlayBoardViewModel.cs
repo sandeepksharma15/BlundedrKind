@@ -10,7 +10,6 @@ internal sealed class PlayBoardViewModel
 
     private readonly Func<IChessGame> _createBoard;
     private readonly IChessGameStore _store;
-    private readonly FindComputerMove? _opponent;
     private readonly List<string> _moves = [];
     private readonly List<string> _played = [];
     private LocalChessGame _game;
@@ -23,6 +22,7 @@ internal sealed class PlayBoardViewModel
     private bool _active;
     private bool _initialized;
     private bool _engineFailed;
+    private bool _engineMatchPaused;
     private IReadOnlyList<ChessMove> _legalMoves = [];
     private ChessMove[] _promotionMoves = [];
     private char[] _pieces = [];
@@ -32,11 +32,11 @@ internal sealed class PlayBoardViewModel
 
     #region Constructors
 
-    public PlayBoardViewModel(Func<IChessGame> createBoard, IChessGameStore store, FindComputerMove? opponent)
+    public PlayBoardViewModel(Func<IChessGame> createBoard, IChessGameStore store, IReadOnlyList<ComputerEngine> engines)
     {
         _createBoard = createBoard;
         _store = store;
-        _opponent = opponent;
+        Engines = engines;
         _game = new(_createBoard());
         ReadPosition();
     }
@@ -71,16 +71,23 @@ internal sealed class PlayBoardViewModel
 
     public bool IsFlipped { get; private set; }
 
-    public bool CanPlayComputer => _opponent is not null;
+    public IReadOnlyList<ComputerEngine> Engines { get; }
 
-    public bool CanRetryComputer => _engineFailed && _opponent is not null;
+    public bool CanPlayComputer => FindEngine(ComputerEngine.StockfishId) is not null;
+
+    public bool CanRetryComputer => _engineFailed && TurnEngine is not null && !_engineMatchPaused;
+
+    public bool CanPauseEngineMatch => _settings.EngineMatch is not null && !IsFinished;
+
+    public bool IsEngineMatchPaused => _engineMatchPaused;
 
     public bool CanClaimDraw => !_engineFailed && !IsComputerTurn
         && (_game.CanClaimDraw(DrawClaim.ThreefoldRepetition) || _game.CanClaimDraw(DrawClaim.FiftyMoves));
 
     public bool IsFinished => _game.Outcome is not null;
 
-    public bool IsComputerTurn => !IsFinished && _settings.ComputerOpponent && _turn != _settings.PlayerColor;
+    public bool IsComputerTurn => !IsFinished && (_settings.EngineMatch is not null
+        || _settings.ComputerOpponent && _turn != _settings.PlayerColor);
 
     public ClockReading? Clock => _clock?.Reading;
 
@@ -101,7 +108,7 @@ internal sealed class PlayBoardViewModel
         { Reason: ChessEndReason.Checkmate, Winner: ChessColor.White } => "White wins by checkmate",
         { Reason: ChessEndReason.Checkmate, Winner: ChessColor.Black } => "Black wins by checkmate",
         { Reason: ChessEndReason.Stalemate } => "Draw by stalemate",
-        { Reason: ChessEndReason.DeadPosition } => "Draw by insufficient material",
+        { Reason: ChessEndReason.DeadPosition } => "Draw by dead position",
         { Reason: ChessEndReason.ThreefoldRepetition } => "Draw by threefold repetition",
         { Reason: ChessEndReason.FivefoldRepetition } => "Draw by fivefold repetition",
         { Reason: ChessEndReason.FiftyMoveRule } => "Draw by the 50-move rule",
@@ -110,18 +117,26 @@ internal sealed class PlayBoardViewModel
         { Reason: ChessEndReason.Timeout, Winner: ChessColor.Black } => "Black wins on time",
         { Reason: ChessEndReason.Timeout } => "Draw on time",
         { } => "Game over",
+        _ when _engineMatchPaused => "Match paused",
         _ when _engineFailed => "Computer play paused",
-        _ when IsComputerTurn => "Stockfish is thinking",
+        _ when IsComputerTurn => $"{TurnEngine?.Name} is thinking",
         _ when _game.IsInCheck => $"{TurnName} to move · in check",
         _ => $"{TurnName} to move"
     };
 
-    public string Hint => IsFinished ? "Start a new game to play again."
+    public string Hint => _game.Outcome is { Reason: ChessEndReason.Timeout, Winner: null }
+        ? "The opponent cannot checkmate from this position."
+        : IsFinished ? "Start a new game to play again."
+        : _settings.EngineMatch is not null ? $"{TurnName} to move."
         : IsComputerTurn ? $"You play {_settings.PlayerColor}."
         : SelectedSquare is null ? "Select a piece to see its legal moves."
         : $"Choose a destination for {SelectedSquare}.";
 
     public string TurnGlyph => IsWhiteTurn ? "♔" : "♚";
+
+    private ComputerEngine? TurnEngine => FindEngine(_settings.EngineMatch is { } match
+        ? (IsWhiteTurn ? match.WhiteEngineId : match.BlackEngineId)
+        : ComputerEngine.StockfishId);
 
     private string TurnName => IsWhiteTurn ? "White" : "Black";
 
@@ -283,7 +298,10 @@ internal sealed class PlayBoardViewModel
         _ = PersistAsync();
         _id = Guid.NewGuid();
         _settings = settings;
-        if (settings.ComputerOpponent)
+        _engineMatchPaused = false;
+        if (settings.EngineMatch is not null)
+            IsFlipped = false;
+        else if (settings.ComputerOpponent)
             IsFlipped = settings.PlayerColor == ChessColor.Black;
 
         _game = new(_createBoard());
@@ -444,6 +462,33 @@ internal sealed class PlayBoardViewModel
         Publish();
     }
 
+    public void ToggleEngineMatchPause()
+    {
+        if (!CanPauseEngineMatch)
+            return;
+
+        _engineMatchPaused = !_engineMatchPaused;
+        if (_engineMatchPaused)
+            PauseTurn();
+        else
+            RunCurrentTurn();
+
+        _ = PersistAsync();
+        Publish();
+    }
+
+    public ComputerEngine? FindEngine(string id) => Engines.FirstOrDefault(engine => engine.Id == id);
+
+    public string DescribeGameMode(GameSettings settings)
+    {
+        if (settings.EngineMatch is { } match)
+            return $"{EngineName(match.WhiteEngineId)} vs {EngineName(match.BlackEngineId)}";
+
+        return settings.ComputerOpponent ? $"Stockfish · You play {settings.PlayerColor}" : "Local two-player";
+    }
+
+    private string EngineName(string id) => FindEngine(id)?.Name ?? (id == ComputerEngine.StockfishId ? "Stockfish" : id);
+
     public void ClaimDraw()
     {
         if (CheckFlag() || !_game.TryClaimDraw(DrawClaim.ThreefoldRepetition) && !_game.TryClaimDraw(DrawClaim.FiftyMoves))
@@ -458,8 +503,21 @@ internal sealed class PlayBoardViewModel
 
     private void Play(ChessMove move)
     {
-        if (CheckFlag() || !_game.TryPlay(move))
+        if (!_legalMoves.Contains(move))
             return;
+
+        bool wasRunning = _clock?.IsRunning == true;
+        _clock?.Pause();
+        if (CheckFlag())
+            return;
+
+        if (!_game.TryPlay(move))
+        {
+            if (wasRunning)
+                _clock?.Start();
+
+            return;
+        }
 
         _clock?.CompleteTurn();
         _played.Add(move.Uci);
@@ -492,21 +550,22 @@ internal sealed class PlayBoardViewModel
 
     private void RunCurrentTurn()
     {
-        if (!_active || Profile is null || IsLoading || IsFinished || _engineFailed || CheckFlag())
+        if (!_active || Profile is null || IsLoading || IsFinished || _engineFailed || _engineMatchPaused || CheckFlag())
             return;
 
-        if (IsComputerTurn && _opponent is null)
+        ComputerEngine? engine = IsComputerTurn ? TurnEngine : null;
+        if (IsComputerTurn && engine is null)
         {
-            FailComputer();
+            FailComputer(null);
             return;
         }
 
         _clock?.Start();
-        if (IsComputerTurn && _search is null)
-            _engineJob = PlayComputerAsync(_engineJob);
+        if (engine is not null && _search is null)
+            _engineJob = PlayComputerAsync(engine, _engineJob);
     }
 
-    private async Task PlayComputerAsync(Task previousJob)
+    private async Task PlayComputerAsync(ComputerEngine engine, Task previousJob)
     {
         using CancellationTokenSource search = new();
         _search = search;
@@ -514,7 +573,10 @@ internal sealed class PlayBoardViewModel
         {
             await previousJob;
             search.Token.ThrowIfCancellationRequested();
-            string reply = await _opponent!(_played.ToArray(), search.Token);
+            if (_settings.EngineMatch is not null && _clock is null)
+                await Task.Delay(TimeSpan.FromMilliseconds(600), search.Token);
+
+            string reply = await engine.FindMove(_played.ToArray(), search.Token);
             if (_search != search || search.IsCancellationRequested)
                 return;
 
@@ -530,7 +592,7 @@ internal sealed class PlayBoardViewModel
             if (_search == search && !search.IsCancellationRequested)
             {
                 Debug.WriteLine(error);
-                FailComputer();
+                FailComputer(engine);
             }
         }
         finally
@@ -540,12 +602,12 @@ internal sealed class PlayBoardViewModel
         }
     }
 
-    private void FailComputer()
+    private void FailComputer(ComputerEngine? engine)
     {
         _engineFailed = true;
         _clock?.Pause();
-        Notice = _opponent is null ? "This game needs a local Stockfish executable."
-            : "Stockfish could not move. Select Retry Stockfish to try again.";
+        Notice = engine is null ? $"The engine for {TurnName} is unavailable on this device."
+            : $"{engine.Name} could not move. Select Retry engine to try again.";
         _ = PersistAsync();
         Publish();
     }
@@ -574,6 +636,7 @@ internal sealed class PlayBoardViewModel
         _game = restored;
         _id = saved.Id;
         _settings = saved.Settings;
+        _engineMatchPaused = saved.EngineMatchPaused && _settings.EngineMatch is not null;
         _clock = restoredClock;
         IsFlipped = saved.Flipped;
         ResetBoardUi();
@@ -603,6 +666,7 @@ internal sealed class PlayBoardViewModel
         _game = new(_createBoard());
         _id = Guid.NewGuid();
         _settings = new(ChessTimeControl.Untimed, false);
+        _engineMatchPaused = false;
         _clock = null;
         _played.Clear();
         _moves.Clear();
@@ -614,11 +678,15 @@ internal sealed class PlayBoardViewModel
 
     private async Task<bool> PersistAsync()
     {
-        if (Profile is not { } profile || _played.Count == 0 && _clock is null && !_settings.ComputerOpponent)
+        if (Profile is not { } profile || _played.Count == 0 && _clock is null
+            && !_settings.ComputerOpponent && _settings.EngineMatch is null)
+        {
             return true;
+        }
 
         _lastCheckpoint = Stopwatch.GetTimestamp();
-        ChessGameSave save = new(_id, DateTimeOffset.UtcNow, _settings, _played.ToArray(), _clock?.Reading, _game.Outcome, IsFlipped);
+        ChessGameSave save = new(_id, DateTimeOffset.UtcNow, _settings, _played.ToArray(),
+            _clock?.Reading, _game.Outcome, IsFlipped, _engineMatchPaused);
         try
         {
             await _store.SaveAsync(profile.Id, save);

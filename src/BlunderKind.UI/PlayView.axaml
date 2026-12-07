@@ -117,6 +117,9 @@
                                     <TextBlock x:Name="GameHint" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Grid>
+                            <Button x:Name="PauseEngineMatchButton" Classes="tool" Content="Pause match"
+                                    HorizontalAlignment="Stretch" Click="PauseEngineMatch_Click" IsVisible="False"
+                                    AutomationProperties.AutomationId="pause-engine-match" />
                             <Grid ColumnDefinitions="*,Auto">
                                 <Button x:Name="FlipButton" Classes="tool" Content="Flip board"
                                         HorizontalAlignment="Stretch" Click="Flip_Click"
@@ -132,7 +135,7 @@
                                     HorizontalAlignment="Stretch" Click="SavedGames_Click"
                                     AutomationProperties.AutomationId="saved-games" />
                             <TextBlock x:Name="GameNotice" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False" />
-                            <Button x:Name="RetryEngineButton" Classes="tool" Content="Retry Stockfish"
+                            <Button x:Name="RetryEngineButton" Classes="tool" Content="Retry engine"
                                     HorizontalAlignment="Stretch" Click="RetryEngine_Click" IsVisible="False" />
                         </StackPanel>
                     </Border>
@@ -161,6 +164,23 @@
                         <TextBlock x:Name="DecisionTitle" FontSize="20" FontWeight="SemiBold" />
                         <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
                         <StackPanel x:Name="GameOptions" Spacing="7" IsVisible="False">
+                            <TextBlock Text="Play mode" />
+                            <ComboBox x:Name="ModePicker" HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="Play mode" AutomationProperties.AutomationId="play-mode" />
+                            <StackPanel x:Name="EngineOptions" IsVisible="False" Spacing="6">
+                                <Grid ColumnDefinitions="*,8,*">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="White engine" />
+                                        <ComboBox x:Name="WhiteEnginePicker" HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="White engine" AutomationProperties.AutomationId="white-engine" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Spacing="4">
+                                        <TextBlock Text="Black engine" />
+                                        <ComboBox x:Name="BlackEnginePicker" HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="Black engine" AutomationProperties.AutomationId="black-engine" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
                             <TextBlock Text="Time control" />
                             <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
                                       AutomationProperties.Name="Time control"
@@ -192,8 +212,6 @@
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
-                            <CheckBox x:Name="ComputerOption" Content="Play against Stockfish"
-                                      AutomationProperties.AutomationId="computer-option" />
                             <StackPanel x:Name="ColorOptions" IsVisible="False" Spacing="4">
                                 <TextBlock Text="Your color" />
                                 <UniformGrid Rows="1" Columns="3">
@@ -205,8 +223,8 @@
                                                  AutomationProperties.AutomationId="color-random" />
                                 </UniformGrid>
                             </StackPanel>
-                            <TextBlock x:Name="ComputerUnavailable" Text="Stockfish is unavailable in this installation."
-                                       Foreground="#BDCBBC" TextWrapping="Wrap" />
+                            <TextBlock x:Name="ComputerUnavailable" Text="This play mode needs a local engine."
+                                       Foreground="#BDCBBC" TextWrapping="Wrap" IsVisible="False" />
                             <TextBlock x:Name="NewGameError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
                                        AutomationProperties.AutomationId="new-game-error"
                                        AutomationProperties.LiveSetting="Polite" />
