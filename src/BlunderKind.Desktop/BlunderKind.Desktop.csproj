@@ -27,4 +27,10 @@
     <Content Include="$(StockfishBundleRoot)/STOCKFISH-COPYING.txt;$(StockfishBundleRoot)/STOCKFISH-SOURCE.txt"
              Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup Condition="'$(BerserkBundleRoot)' != ''">
+    <Content Include="$(BerserkBundleRoot)/win-x64/berserk.exe" Link="berserk.exe"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(BerserkBundleRoot)/BERSERK-COPYING.txt;$(BerserkBundleRoot)/BERSERK-SOURCE.txt"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

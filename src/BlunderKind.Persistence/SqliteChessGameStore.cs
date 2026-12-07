@@ -26,6 +26,30 @@ public sealed class SqliteChessGameStore : IChessGameStore
 
     #region Methods
 
+    public Task<AppearanceSettings?> ReadAppearanceAsync(CancellationToken cancellationToken = default)
+        => RunAsync<AppearanceSettings?>(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "SELECT board_id, piece_set_id FROM appearance_settings WHERE id = 1";
+            using SqliteDataReader reader = command.ExecuteReader();
+            return reader.Read() ? new AppearanceSettings(reader.GetString(0), reader.GetString(1)) : null;
+        }, cancellationToken);
+
+    public Task SaveAppearanceAsync(AppearanceSettings appearance, CancellationToken cancellationToken = default)
+        => RunAsync(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO appearance_settings (id, board_id, piece_set_id) VALUES (1, $board, $pieces)
+                ON CONFLICT(id) DO UPDATE SET board_id = excluded.board_id, piece_set_id = excluded.piece_set_id
+                """;
+            command.Parameters.AddWithValue("$board", appearance.BoardId);
+            command.Parameters.AddWithValue("$pieces", appearance.PieceSetId);
+            return command.ExecuteNonQuery();
+        }, cancellationToken);
+
     public Task<LocalProfileSelection> ReadProfilesAsync(CancellationToken cancellationToken = default)
         => RunAsync(() =>
         {
@@ -153,9 +177,9 @@ public sealed class SqliteChessGameStore : IChessGameStore
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "PRAGMA user_version";
             long version = (long)command.ExecuteScalar()!;
-            if (version == 2)
+            if (version == 3)
                 return connection;
-            if (version is not (0 or 1))
+            if (version is not (0 or 1 or 2))
                 throw new InvalidDataException($"Unsupported game database version {version}.");
 
             Migrate(connection);
@@ -174,12 +198,33 @@ public sealed class SqliteChessGameStore : IChessGameStore
         using SqliteCommand command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "PRAGMA user_version";
-        if ((long)command.ExecuteScalar()! == 2)
+        long version = (long)command.ExecuteScalar()!;
+        if (version is 0 or 1)
         {
-            transaction.Commit();
-            return;
+            MigrateProfiles(command);
+            version = 2;
         }
 
+        if (version == 2)
+        {
+            command.CommandText = """
+                CREATE TABLE appearance_settings (
+                    id INTEGER PRIMARY KEY CHECK (id = 1), board_id TEXT NOT NULL, piece_set_id TEXT NOT NULL
+                );
+                PRAGMA user_version = 3;
+                """;
+            command.ExecuteNonQuery();
+        }
+        else if (version != 3)
+        {
+            throw new InvalidDataException($"Unsupported game database version {version}.");
+        }
+
+        transaction.Commit();
+    }
+
+    private static void MigrateProfiles(SqliteCommand command)
+    {
         // Version 0 can also contain the original unscoped saves.
         command.CommandText = """
             CREATE TABLE IF NOT EXISTS chess_saves (
@@ -207,7 +252,7 @@ public sealed class SqliteChessGameStore : IChessGameStore
             """;
         command.Parameters.AddWithValue("$defaultProfile", DefaultProfileId);
         command.ExecuteNonQuery();
-        transaction.Commit();
+        command.Parameters.Clear();
     }
 
     #endregion

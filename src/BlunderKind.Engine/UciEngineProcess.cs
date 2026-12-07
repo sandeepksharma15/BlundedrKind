@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace BlunderKind.Engine;
 
-public sealed class StockfishProcess : IAsyncDisposable
+public sealed class UciEngineProcess : IAsyncDisposable
 {
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan SearchTimeout = TimeSpan.FromSeconds(30);
@@ -14,7 +14,7 @@ public sealed class StockfishProcess : IAsyncDisposable
     private readonly SemaphoreSlim _operation = new(1);
     private bool _disposed;
 
-    private StockfishProcess(Process process)
+    private UciEngineProcess(Process process)
     {
         _process = process;
         _input = process.StandardInput;
@@ -23,14 +23,14 @@ public sealed class StockfishProcess : IAsyncDisposable
 
     public string Name { get; private set; } = string.Empty;
 
-    public static async Task<StockfishProcess> StartAsync(
+    public static async Task<UciEngineProcess> StartAsync(
         string executablePath,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         executablePath = Path.GetFullPath(executablePath);
         if (!File.Exists(executablePath))
-            throw new FileNotFoundException("Stockfish executable was not found.", executablePath);
+            throw new FileNotFoundException("The UCI engine executable was not found.", executablePath);
 
         ProcessStartInfo startInfo = new(executablePath)
         {
@@ -40,8 +40,8 @@ public sealed class StockfishProcess : IAsyncDisposable
             RedirectStandardOutput = true
         };
         Process process = Process.Start(startInfo)
-            ?? throw new InvalidOperationException("Stockfish could not be started.");
-        StockfishProcess engine = new(process);
+            ?? throw new InvalidOperationException("The UCI engine could not be started.");
+        UciEngineProcess engine = new(process);
 
         try
         {
@@ -136,7 +136,7 @@ public sealed class StockfishProcess : IAsyncDisposable
             {
                 return line["bestmove ".Length..].Split(' ', 2)[0] switch
                 {
-                    "0000" or "(none)" => throw new InvalidDataException("Stockfish returned no move."),
+                    "0000" or "(none)" => throw new InvalidDataException("The UCI engine returned no move."),
                     string move => RequireUciMove(move)
                 };
             }
@@ -176,7 +176,7 @@ public sealed class StockfishProcess : IAsyncDisposable
     private async Task<string> ReadLineAsync()
     {
         return await _output.ReadLineAsync().ConfigureAwait(false)
-            ?? throw new EndOfStreamException("Stockfish closed its UCI output.");
+            ?? throw new EndOfStreamException("The UCI engine closed its UCI output.");
     }
 
     private async Task SendAsync(string command)

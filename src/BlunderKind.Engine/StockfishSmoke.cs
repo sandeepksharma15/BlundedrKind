@@ -4,7 +4,7 @@ public static class StockfishSmoke
 {
     public static async Task VerifyAsync(string executablePath, Action<string> report)
     {
-        StockfishProcess engine = await StockfishProcess.StartAsync(executablePath).ConfigureAwait(false);
+        UciEngineProcess engine = await UciEngineProcess.StartAsync(executablePath).ConfigureAwait(false);
         string reply;
         await using (engine.ConfigureAwait(false))
         {
@@ -14,7 +14,7 @@ public static class StockfishSmoke
         report($"PASS: {reply} from the same engine session after 1.e4.");
     }
 
-    private static async Task<string> VerifySessionAsync(StockfishProcess engine, Action<string> report)
+    private static async Task<string> VerifySessionAsync(UciEngineProcess engine, Action<string> report)
     {
         if (!engine.Name.StartsWith("Stockfish", StringComparison.Ordinal))
             throw new InvalidDataException($"Expected Stockfish, got {engine.Name}.");

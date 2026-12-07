@@ -57,9 +57,9 @@
             </LinearGradientBrush>
         </Grid.Background>
         <Border x:Name="Header" BorderBrush="#4A5140" BorderThickness="0,0,0,1" Background="#18261F">
-            <Grid MaxWidth="1060" Margin="16,12" ColumnDefinitions="Auto,*,Auto">
+            <Grid MaxWidth="1060" Margin="12,12" ColumnDefinitions="Auto,*,Auto,Auto">
                 <Border Width="40" Height="40" Background="#DBB780" BorderBrush="#E8C997" BorderThickness="1" CornerRadius="8">
-                    <Image Source="avares://BlunderKind.UI/Assets/Pieces/black-knight.png"
+                    <Image x:Name="BrandPiece"
                            Width="29" Height="29" IsHitTestVisible="False" />
                 </Border>
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
@@ -69,6 +69,9 @@
                 <Button x:Name="NewGameButton" Grid.Column="2" Classes="tool primary"
                         VerticalAlignment="Center" Content="New game" Click="NewGame_Click"
                         AutomationProperties.AutomationId="new-game" />
+                <Button x:Name="SettingsButton" Grid.Column="3" Classes="tool" Margin="6,0,0,0" Padding="8,8"
+                        VerticalAlignment="Center" Content="Settings" Click="Settings_Click"
+                        AutomationProperties.AutomationId="settings" />
             </Grid>
         </Border>
 
@@ -272,6 +275,62 @@
                 </ScrollViewer>
             </Border>
         </Grid>
+
+        <ScrollViewer x:Name="SettingsPage" Grid.RowSpan="2" Background="#14221B" IsVisible="False"
+                      KeyboardNavigation.TabNavigation="Cycle" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="540" Margin="18,20,18,28" Spacing="16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Settings" FontFamily="Georgia, serif" FontSize="28" VerticalAlignment="Center" />
+                    <Button x:Name="CloseSettingsButton" Grid.Column="1" Classes="tool" Content="Back"
+                            Click="CloseSettings_Click" AutomationProperties.AutomationId="close-settings" />
+                </Grid>
+                <Border Classes="panel">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Appearance" FontSize="19" FontWeight="SemiBold" />
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+                            <TextBlock Text="Board" />
+                            <ComboBox x:Name="BoardThemeChoice" Grid.Row="1" Margin="0,0,10,0"
+                                      HorizontalAlignment="Stretch" MinHeight="44"
+                                      AutomationProperties.Name="Board"
+                                      AutomationProperties.AutomationId="board-theme" />
+                            <TextBlock Grid.Row="2" Text="Piece set" />
+                            <ComboBox x:Name="PieceThemeChoice" Grid.Row="3" Margin="0,0,10,0"
+                                      HorizontalAlignment="Stretch" MinHeight="44"
+                                      AutomationProperties.Name="Piece set"
+                                      AutomationProperties.AutomationId="piece-theme" />
+                            <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" VerticalAlignment="Center"
+                                    BorderBrush="#967652" BorderThickness="1" IsHitTestVisible="False">
+                                <UniformGrid Rows="2" Columns="2">
+                                    <Border x:Name="PreviewLight" Width="36" Height="36">
+                                        <Image x:Name="PreviewBlack" Width="32" Height="32" />
+                                    </Border>
+                                    <Border x:Name="PreviewDark" Width="36" Height="36" />
+                                    <Border x:Name="PreviewDarkSecond" Width="36" Height="36">
+                                        <Image x:Name="PreviewWhite" Width="32" Height="32" />
+                                    </Border>
+                                    <Border x:Name="PreviewLightSecond" Width="36" Height="36" />
+                                </UniformGrid>
+                            </Border>
+                        </Grid>
+                        <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="Save appearance"
+                                Click="SaveAppearance_Click" AutomationProperties.AutomationId="save-appearance" />
+                        <TextBlock x:Name="AppearanceMessage" TextWrapping="Wrap" IsVisible="False"
+                                   AutomationProperties.AutomationId="appearance-status" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="panel">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Chess engines" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock x:Name="EngineAvailability" TextWrapping="Wrap" />
+                        <Button x:Name="CheckEnginesButton" Classes="tool" Content="Check for updates"
+                                Click="CheckEngines_Click" AutomationProperties.AutomationId="check-engine-updates" />
+                        <TextBlock x:Name="EngineUpdateMessage" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="engine-update-status" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="EngineUpdateHelp" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
 
         <Grid x:Name="StartupOverlay" Grid.RowSpan="2" IsVisible="True">
             <Grid.Background>

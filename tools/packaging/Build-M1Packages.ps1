@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory)][string] $StockfishSourceArchive,
     [Parameter(Mandatory)][string] $StockfishNetwork,
     [Parameter(Mandatory)][string] $StockfishAndroidRoot,
+    [string] $BerserkBundleRoot,
     [string] $ChaSolverRoot = (Join-Path $PSScriptRoot '../../artifacts/cha-solver'),
     [string] $OutputDirectory = (Join-Path $PSScriptRoot '../../artifacts/m1-packaging/packages')
 )
@@ -82,6 +83,20 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Build-StockfishAndroid.sh') -De
 Copy-Item -LiteralPath (Join-Path $stockfish 'STOCKFISH-SOURCE.txt'), (Join-Path $stockfish 'STOCKFISH-COPYING.txt') -Destination $source
 
 $shared = @("-p:StockfishBundleRoot=$stockfish", "-p:ChaSolverRoot=$ChaSolverRoot")
+$berserkSourceZip = $null
+if ($BerserkBundleRoot)
+{
+    $BerserkBundleRoot = (Resolve-Path -LiteralPath $BerserkBundleRoot).Path
+    Assert-FileHash (Join-Path $BerserkBundleRoot 'win-x64/berserk.exe') '84572e3f3c8fb345aebdc63a7658508edce16a6b5d4d144e5bd3d1bfdb909dbe'
+    Assert-FileHash (Join-Path $BerserkBundleRoot 'berserk-14-source.tar.gz') '3031835f691cf6f42e31c4f385563ac44649ca1dc44e0b86459de8ebef9e1b2d'
+    Assert-FileHash (Join-Path $BerserkBundleRoot 'berserk-9b84c340af7e.nn') '9b84c340af7e45f6e07f0046235ccb327f4ae0840c8ee2c4b97b99121e5c5084'
+    $berserkSource = @('berserk-14-source.tar.gz', 'berserk-9b84c340af7e.nn', 'BERSERK-COPYING.txt', 'BERSERK-SOURCE.txt') |
+        ForEach-Object { Join-Path $BerserkBundleRoot $_ }
+    $berserkSource += Join-Path $PSScriptRoot 'Build-BerserkAndroid.sh'
+    $berserkSourceZip = Join-Path $output 'Berserk-14-corresponding-source.zip'
+    Compress-Archive -LiteralPath $berserkSource -DestinationPath $berserkSourceZip -Force
+    $shared += "-p:BerserkBundleRoot=$BerserkBundleRoot"
+}
 $desktop = Join-Path $staging 'windows'
 $debug = Join-Path $staging 'android-debug'
 $release = Join-Path $staging 'android-release'
@@ -117,19 +132,25 @@ Compress-Archive -Path (Join-Path $source '*') -DestinationPath $sourceZip -Forc
 Copy-Item -LiteralPath $apk[0].FullName -Destination $debugApk -Force
 Copy-Item -LiteralPath $aab[0].FullName -Destination $releaseAab -Force
 
-@($desktopZip, $debugApk, $releaseAab, $sourceZip) | ForEach-Object {
+@($desktopZip, $debugApk, $releaseAab, $sourceZip, $berserkSourceZip) | Where-Object { $_ } | ForEach-Object {
     $hash = Get-FileHash -LiteralPath $_ -Algorithm SHA256
     "$($hash.Hash.ToLowerInvariant())  $(Split-Path $_ -Leaf)"
 } | Set-Content -LiteralPath (Join-Path $output 'SHA256SUMS.txt') -Encoding ascii
 
-@(
+$nativeFiles = @(
     (Join-Path $stockfish 'win-x64/stockfish.exe')
     (Join-Path $stockfish 'x86_64/libstockfish.so')
     (Join-Path $stockfish 'arm64-v8a/libstockfish.so')
     (Join-Path $ChaSolverRoot 'win-x64/blunderkind_cha.dll')
     (Join-Path $ChaSolverRoot 'x86_64/libblunderkind_cha.so')
     (Join-Path $ChaSolverRoot 'arm64-v8a/libblunderkind_cha.so')
-) | ForEach-Object {
+)
+if ($BerserkBundleRoot)
+{
+    $nativeFiles += @('win-x64/berserk.exe', 'x86_64/libberserk.so', 'arm64-v8a/libberserk.so') |
+        ForEach-Object { Join-Path $BerserkBundleRoot $_ }
+}
+$nativeFiles | ForEach-Object {
     $hash = Get-FileHash -LiteralPath $_ -Algorithm SHA256
     $file = Get-Item -LiteralPath $_
     "$($hash.Hash.ToLowerInvariant())  $($file.Directory.Name)/$($file.Name)  ($($file.Length) bytes)"

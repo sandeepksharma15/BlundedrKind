@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "pathsRelativeTo": "BlunderKind.UI/Assets",
+  "defaults": {
+    "board": "maple-walnut",
+    "pieceSet": "classic-2d"
+  },
+  "boards": [
+    {
+      "id": "maple-walnut",
+      "name": "Maple and Walnut",
+      "light": "Board/maple.jpg",
+      "dark": "Board/walnut.jpg",
+      "provenance": "Project-generated artwork",
+      "documentation": "docs/UX.md"
+    },
+    {
+      "id": "sapphire",
+      "name": "Sapphire",
+      "light": "Themes/Boards/sapphire/light.png",
+      "dark": "Themes/Boards/sapphire/dark.png",
+      "source": "Themes/Boards/sapphire/source.svg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chessboard480-sapphire.svg",
+      "author": "Ponor",
+      "license": "CC0-1.0",
+      "licenseFile": "Themes/Boards/sapphire/LICENSE.txt"
+    },
+    {
+      "id": "olivine",
+      "name": "Olivine",
+      "light": "Themes/Boards/olivine/light.png",
+      "dark": "Themes/Boards/olivine/dark.png",
+      "source": "Themes/Boards/olivine/source.svg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chessboard480-olivine.svg",
+      "author": "Ponor",
+      "license": "CC0-1.0",
+      "licenseFile": "Themes/Boards/olivine/LICENSE.txt"
+    }
+  ],
+  "pieceSets": [
+    {
+      "id": "tournament-staunton",
+      "name": "Tournament Staunton",
+      "directory": "Pieces",
+      "filePattern": "{color}-{piece}.png",
+      "sourceUrl": "https://github.com/clarkerubber/Staunton-Pieces/tree/cef2c79445380c5bffec461a80c7c91caf89b3b2/Renders/Tournament/MaxRes",
+      "author": "James Clarke",
+      "license": "MIT",
+      "licenseFile": "Pieces/LICENSE.txt"
+    },
+    {
+      "id": "classic-2d",
+      "name": "Classic 2D",
+      "directory": "Themes/PieceSets/classic-2d",
+      "filePattern": "{color}-{piece}.png",
+      "source": "Themes/PieceSets/classic-2d/source.svg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chess_Pieces_Sprite.svg",
+      "author": "Jurgen Westerhof, adapting Colin M. L. Burnett",
+      "license": "CC-BY-SA-3.0",
+      "licenseFile": "Themes/PieceSets/classic-2d/LICENSE.txt"
+    }
+  ]
+}

@@ -11,9 +11,10 @@ public enum ComputerColorChoice
 
 public sealed record EngineMatchSettings(string WhiteEngineId, string BlackEngineId);
 
-public sealed record ComputerEngine(string Id, string Name, FindComputerMove FindMove)
+public sealed record ComputerEngine(string Id, string Name, FindComputerMove FindMove, Func<CancellationToken, Task<string>>? ReadName = null)
 {
     public const string StockfishId = "stockfish";
+    public const string BerserkId = "berserk";
 
     public override string ToString() => Name;
 }
@@ -56,8 +57,14 @@ public sealed record ChessGameSave(
     bool Flipped,
     bool EngineMatchPaused = false);
 
+public sealed record AppearanceSettings(string BoardId, string PieceSetId);
+
 public interface IChessGameStore
 {
+    Task<AppearanceSettings?> ReadAppearanceAsync(CancellationToken cancellationToken = default);
+
+    Task SaveAppearanceAsync(AppearanceSettings appearance, CancellationToken cancellationToken = default);
+
     Task<LocalProfileSelection> ReadProfilesAsync(CancellationToken cancellationToken = default);
 
     Task<LocalProfile> CreateProfileAsync(string name, CancellationToken cancellationToken = default);

@@ -1,0 +1,4 @@
+Chessboard480-olivine.svg by Ponor
+Source https://commons.wikimedia.org/wiki/File:Chessboard480-olivine.svg
+CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+Changes The light and dark square colors were sampled from the original board and saved as PNG tiles.

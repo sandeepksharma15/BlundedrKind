@@ -5,8 +5,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using BlunderKind.Application;
@@ -18,10 +16,7 @@ public sealed partial class PlayView : UserControl
 {
     #region Fields
 
-    private static readonly IBrush Maple = CreateWoodBrush("maple");
-    private static readonly IBrush Walnut = CreateWoodBrush("walnut");
-    private static readonly IReadOnlyDictionary<char, Bitmap> PieceImages = "KQRBNPkqrbnp".ToDictionary(
-        piece => piece, piece => LoadArtwork($"Pieces/{PieceName(piece).Replace(' ', '-')}.png"));
+
     private static readonly IBrush PreviousMoveTint = Brush.Parse("#80DEBF57");
     private static readonly IBrush SelectedTint = Brush.Parse("#B8F6CB73");
     private static readonly IBrush CheckTint = Brush.Parse("#BFD45545");
@@ -50,6 +45,7 @@ public sealed partial class PlayView : UserControl
         _model = model;
         CreateSquares();
         ConfigureMatchControls();
+        ConfigureSettings();
         SizeChanged += View_SizeChanged;
         AddHandler(KeyDownEvent, View_KeyDown, RoutingStrategies.Tunnel);
         Squares.AddHandler(PointerPressedEvent, Board_PointerPressed, RoutingStrategies.Tunnel);
@@ -97,7 +93,6 @@ public sealed partial class PlayView : UserControl
             {
                 Theme = theme,
                 Content = contents,
-                Background = (index / 8 + index % 8) % 2 == 0 ? Maple : Walnut,
                 Tag = index,
                 Cursor = new Cursor(StandardCursorType.Hand)
             };
@@ -163,8 +158,10 @@ public sealed partial class PlayView : UserControl
     private void Refresh()
     {
         StartupOverlay.IsVisible = Model.IsStarting;
+        Header.IsVisible = PlayScroll.IsVisible = !Model.IsSettingsOpen;
         Header.IsEnabled = !Model.IsStarting;
-        PlayScroll.IsEnabled = !Model.IsStarting && !DecisionOverlay.IsVisible;
+        RefreshSettings();
+        ApplyAppearance();
         GameStatus.Text = Model.Status;
         GameHint.Text = Model.Hint;
         TurnPiece.Source = PieceImage(Model.IsWhiteTurn ? 'K' : 'k');
@@ -182,6 +179,8 @@ public sealed partial class PlayView : UserControl
         RefreshSquares();
         RefreshHistory();
         RefreshDecision();
+        SettingsButton.IsEnabled = !Model.IsLoading && !DecisionOverlay.IsVisible;
+        PlayScroll.IsEnabled = !Model.IsStarting && !DecisionOverlay.IsVisible && !Model.IsSettingsOpen;
     }
 
     private void RefreshSquares()
@@ -311,7 +310,7 @@ public sealed partial class PlayView : UserControl
             _focusBeforeDecision = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
 
         DecisionOverlay.IsVisible = visible;
-        PlayScroll.IsEnabled = !visible;
+
         NewGameButton.IsEnabled = !visible;
 
         if (!visible)
@@ -376,16 +375,6 @@ public sealed partial class PlayView : UserControl
         return string.Concat((char)('a' + square % 8), (char)('8' - square / 8));
     }
 
-    private static Bitmap? PieceImage(char piece) => PieceImages.GetValueOrDefault(piece);
-
-    private static IBrush CreateWoodBrush(string name)
-        => new ImageBrush { Source = LoadArtwork($"Board/{name}.jpg"), Stretch = Stretch.Fill };
-
-    private static Bitmap LoadArtwork(string path)
-    {
-        using Stream stream = AssetLoader.Open(new Uri($"avares://BlunderKind.UI/Assets/{path}"));
-        return new Bitmap(stream);
-    }
 
     private static string PieceName(char piece)
     {
@@ -408,6 +397,17 @@ public sealed partial class PlayView : UserControl
 
     private void View_KeyDown(object? sender, KeyEventArgs e)
     {
+        if (Model.IsSettingsOpen)
+        {
+            if (e.Key == Key.Escape && !BoardThemeChoice.IsDropDownOpen && !PieceThemeChoice.IsDropDownOpen)
+            {
+                CloseSettings();
+                e.Handled = true;
+            }
+
+            return;
+        }
+
         if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null))
         {
             Model.Cancel();

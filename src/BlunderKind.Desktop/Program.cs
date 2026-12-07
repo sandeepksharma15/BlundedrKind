@@ -23,10 +23,8 @@ internal static class Program
 
         string stockfish = args is ["--stockfish", var executable] ? executable
             : Environment.GetEnvironmentVariable("BLUNDERKIND_STOCKFISH") ?? Path.Combine(AppContext.BaseDirectory, "stockfish.exe");
-        ComputerEngine[] engines = File.Exists(stockfish)
-            ? [new(ComputerEngine.StockfishId, "Stockfish",
-                (moves, cancellationToken) => StockfishOpponent.FindMoveAsync(stockfish, moves, cancellationToken))]
-            : [];
+        IReadOnlyList<ComputerEngine> engines = UciComputerEngines.Discover(stockfish,
+            Path.Combine(AppContext.BaseDirectory, "berserk.exe"));
         string root = Environment.GetEnvironmentVariable("BLUNDERKIND_DATA_DIR")
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlunderKind");
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));

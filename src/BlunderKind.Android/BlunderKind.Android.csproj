@@ -12,7 +12,7 @@
     <ChaSolverRoot Condition="'$(ChaSolverRoot)' == ''">$(MSBuildThisFileDirectory)../../artifacts/cha-solver</ChaSolverRoot>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(StockfishBundleRoot)' != ''">
+  <PropertyGroup Condition="'$(StockfishBundleRoot)' != '' Or '$(BerserkBundleRoot)' != ''">
     <SupportedOSPlatformVersion>29.0</SupportedOSPlatformVersion>
     <AndroidManifest>Properties/EngineBundleManifest.xml</AndroidManifest>
     <AndroidBundleConfigurationFile>$(MSBuildThisFileDirectory)Properties/EngineBundleConfig.json</AndroidBundleConfigurationFile>
@@ -25,6 +25,7 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
     <PackageReference Include="Xamarin.AndroidX.AppCompat" />
+    <AndroidAsset Include="../BlunderKind.UI/Assets/Themes/PieceSets/classic-2d/LICENSE.txt" Link="Classic2D-LICENSE.txt" />
     <AndroidAsset Include="../BlunderKind.UI/Assets/Pieces/LICENSE.txt" Link="ChessPieces-LICENSE.txt" />
   </ItemGroup>
 
@@ -59,6 +60,21 @@
            Text="StockfishBundleRoot must contain the x86_64 and arm64-v8a engine builds." />
     <Error Condition="!Exists('$(StockfishBundleRoot)/STOCKFISH-COPYING.txt') Or !Exists('$(StockfishBundleRoot)/STOCKFISH-SOURCE.txt')"
            Text="StockfishBundleRoot must contain its license and source notices." />
+  </Target>
+
+  <ItemGroup Condition="'$(BerserkBundleRoot)' != ''">
+    <_BerserkBundledBinary Include="$(BerserkBundleRoot)/x86_64/libberserk.so;$(BerserkBundleRoot)/arm64-v8a/libberserk.so" />
+    <AndroidNativeLibrary Include="@(_BerserkBundledBinary)" />
+    <AndroidNativeLibraryNoJniPreload Include="@(_BerserkBundledBinary)" />
+    <AndroidAsset Include="$(BerserkBundleRoot)/BERSERK-COPYING.txt" Link="BERSERK-COPYING.txt" />
+    <AndroidAsset Include="$(BerserkBundleRoot)/BERSERK-SOURCE.txt" Link="BERSERK-SOURCE.txt" />
+  </ItemGroup>
+
+  <Target Name="ValidateBerserkBundle" BeforeTargets="PrepareForBuild" Condition="'$(BerserkBundleRoot)' != ''">
+    <Error Condition="!Exists('$(BerserkBundleRoot)/x86_64/libberserk.so') Or !Exists('$(BerserkBundleRoot)/arm64-v8a/libberserk.so')"
+           Text="BerserkBundleRoot must contain the x86_64 and arm64-v8a engine builds." />
+    <Error Condition="!Exists('$(BerserkBundleRoot)/BERSERK-COPYING.txt') Or !Exists('$(BerserkBundleRoot)/BERSERK-SOURCE.txt')"
+           Text="BerserkBundleRoot must contain its license and source notices." />
   </Target>
 
   <ItemGroup Condition="Exists('$(ChaSolverRoot)/LICENSES.txt')">

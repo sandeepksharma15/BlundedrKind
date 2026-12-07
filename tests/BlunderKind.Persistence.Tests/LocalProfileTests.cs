@@ -92,6 +92,36 @@ public sealed class LocalProfileTests : IDisposable
         await Assert.ThrowsAsync<ArgumentException>(() => store.CreateProfileAsync("alice", cancellation));
     }
 
+    [Fact]
+    public async Task Appearance_VersionTwoDatabase_PreservesSavesAndReopensBothChoices()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(_path);
+        LocalProfile player = (await store.ReadProfilesAsync(cancellation)).Active;
+        ChessGameSave saved = CreateSave("e2e4");
+        await store.SaveAsync(player.Id, saved, cancellation);
+
+        using (SqliteConnection connection = new($"Data Source={_path}"))
+        {
+            connection.Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "DROP TABLE appearance_settings; PRAGMA user_version = 2;";
+            command.ExecuteNonQuery();
+        }
+
+        SqliteChessGameStore migrated = new(_path);
+        Assert.Null(await migrated.ReadAppearanceAsync(cancellation));
+        Assert.Equal(saved.Id, Assert.Single(await migrated.ReadUnfinishedAsync(player.Id, cancellation)).Id);
+        AppearanceSettings first = new("sapphire", "tournament-staunton");
+        await migrated.SaveAppearanceAsync(first, cancellation);
+        SqliteChessGameStore reopened = new(_path);
+        Assert.Equal(first, await reopened.ReadAppearanceAsync(cancellation));
+
+        AppearanceSettings second = first with { PieceSetId = "classic-2d" };
+        await reopened.SaveAppearanceAsync(second, cancellation);
+        Assert.Equal(second, await new SqliteChessGameStore(_path).ReadAppearanceAsync(cancellation));
+    }
+
     public void Dispose()
     {
         foreach (bool foreignKeys in new[] { false, true })

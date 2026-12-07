@@ -87,6 +87,9 @@ project.lock.json
 project.fragment.lock.json
 artifacts/
 .artifacts/
+
+# Licensed artwork kept on the development machine
+/src/BlunderKind.UI/Assets/Themes/Local/
 /tools/cha-solver/target/
 
 # ASP.NET Scaffolding

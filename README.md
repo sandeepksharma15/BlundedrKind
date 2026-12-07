@@ -39,9 +39,9 @@ To play Stockfish on Windows, start the desktop project with a local Stockfish e
 dotnet run --project src/BlunderKind.Desktop -- --stockfish 'C:\path\to\stockfish.exe'
 ```
 
-In **New game**, choose **Computer vs computer** and select an available engine for White and Black. The current Windows and Android hosts offer Stockfish when a local copy is available. Use **Pause match** and **Resume match** to stop and continue both the engine and the clocks. The active profile's save retains both engines and any manual pause across app restarts.
+In **New game**, choose **Computer vs computer** and select an available engine for White and Black. Local engine packages offer Stockfish 19 and Berserk 14 on Windows x64 and Android. In Settings, Check for updates compares both engines with their official stable releases. Use **Pause match** and **Resume match** to stop and continue both the engine and the clocks. The active profile's save retains both engines and any manual pause across app restarts.
 
-For Android, use the opt-in debug APK from the [Stockfish smoke guide](docs/StockfishSmoke.md). The computer uses a fixed search depth for this milestone.
+In **Settings → Appearance**, choose any board and piece set independently, then select **Save appearance**. Maple and Walnut with Classic 2D is the default. For build instructions and engine source bundles, see the [local engine packaging guide](docs/EnginePackaging.md). The computer uses a fixed search depth for this milestone.
 
 The [local M1 packaging guide](docs/M1Packaging.md) builds Windows and Android packages containing both engines and their notices.
 

@@ -55,6 +55,7 @@ public sealed partial class PlayView
             Model.Changed -= Model_Changed;
             Model.ClockChanged -= Model_ClockChanged;
             _clockTimer.Stop();
+            _checkingEngines?.Cancel();
         }
 
         base.OnDetachedFromVisualTree(e);

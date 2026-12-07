@@ -18,7 +18,9 @@ Welcome the player and create or select a local profile. Offer the guided introd
 
 ## Board artwork and startup
 
-The play screen uses James Clarke’s MIT-licensed Tournament Staunton renders on maple and walnut textures. The shared board uses the same piece images for tap and click play, dragging, side-to-move badges and the promotion choices. Squares keep their accessible names, focus outline and move and check indicators. The startup portrait appears while the active profile and saved game are read. The app dismisses it as soon as startup completes.
+The default play screen pairs the flat Classic 2D pieces with maple and walnut textures. In Settings, choose the board and piece set independently, preview the combination and select Save appearance. The choice applies to all local profiles on the device. Shared piece artwork appears on the board, while dragging, in the turn badge and in the promotion picker. Squares keep their accessible names, focus outlines and move and check indicators.
+
+The wizard is visible for a minimum of 2.5 seconds from startup. It remains visible if restoring local data takes longer. Opening Settings pauses the current clock and any engine search. Returning to play resumes the game if it was running before Settings opened.
 
 The built-in image generator produced the bundled wizard portrait and maple and walnut grain. The portrait prompt called for an older, warmhearted chess wizard with a twinkle in his eye, askew brass spectacles, a crooked hat and a toppled ivory pawn. Forest green, walnut and candlelit amber carry the warm visual identity into the opening screen. The texture prompt called for two flat, softly lit material samples with fine grain and no board markings. The assets are in `src/BlunderKind.UI/Assets/Startup` and `src/BlunderKind.UI/Assets/Board`.
 

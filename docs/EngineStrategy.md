@@ -1,6 +1,6 @@
 # Engine strategy
 
-Stockfish is the first engine for play and analysis. Use a UCI boundary so the game session understands chess positions and engine results while the host owns platform packaging and execution.
+Stockfish is the default computer opponent and the first engine for analysis. Berserk is available alongside Stockfish for computer-vs-computer matches in engine-enabled packages. Use a UCI boundary so the game session understands chess positions and engine results while the host owns platform packaging and execution.
 
 ## Integration and validation
 

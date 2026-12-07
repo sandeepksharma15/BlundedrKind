@@ -134,6 +134,10 @@ internal sealed class PlayBoardViewModel
 
     public bool IsStarting { get; private set; } = true;
 
+    public bool IsSettingsOpen { get; private set; }
+
+    public AppearanceSettings? Appearance { get; private set; }
+
     private ComputerEngine? TurnEngine => FindEngine(_settings.EngineMatch is { } match
         ? (IsWhiteTurn ? match.WhiteEngineId : match.BlackEngineId)
         : ComputerEngine.StockfishId);
@@ -141,7 +145,7 @@ internal sealed class PlayBoardViewModel
     private string TurnName => IsWhiteTurn ? "White" : "Black";
 
     private bool CanUseBoard => Profile is not null && !IsLoading && !IsFinished && !IsComputerTurn
-        && !IsPromotionPending && !IsNewGamePending && !IsSavedGamesOpen && !IsProfilesOpen;
+        && !IsPromotionPending && !IsNewGamePending && !IsSavedGamesOpen && !IsProfilesOpen && !IsSettingsOpen;
 
     #endregion
 
@@ -152,6 +156,7 @@ internal sealed class PlayBoardViewModel
         if (_initialized || IsLoading)
             return;
 
+        Task minimumSplashTime = Task.Delay(TimeSpan.FromSeconds(2.5));
         _initialized = true;
         IsLoading = true;
         Publish();
@@ -163,18 +168,38 @@ internal sealed class PlayBoardViewModel
             SavedGames = await _store.ReadUnfinishedAsync(Profile.Id);
             if (SavedGames.FirstOrDefault() is { } latest)
                 Restore(latest);
+            Appearance = await _store.ReadAppearanceAsync();
         }
         catch (Exception error)
         {
-            ReportStorageError("Saved games could not be loaded.", error);
+            ReportStorageError("Saved games and settings could not be loaded.", error);
         }
         finally
         {
+            await minimumSplashTime;
             IsStarting = false;
             IsLoading = false;
             RunCurrentTurn();
             Publish();
         }
+    }
+
+    public void SetSettingsOpen(bool open)
+    {
+        IsSettingsOpen = open;
+        if (open)
+            PauseTurn();
+        else
+            RunCurrentTurn();
+
+        Publish();
+    }
+
+    public async Task SaveAppearanceAsync(AppearanceSettings appearance)
+    {
+        await _store.SaveAppearanceAsync(appearance);
+        Appearance = appearance;
+        Publish();
     }
 
     public void Activate()
@@ -551,7 +576,7 @@ internal sealed class PlayBoardViewModel
 
     private void RunCurrentTurn()
     {
-        if (!_active || Profile is null || IsLoading || IsFinished || _engineFailed || _engineMatchPaused || CheckFlag())
+        if (!_active || Profile is null || IsLoading || IsSettingsOpen || IsFinished || _engineFailed || _engineMatchPaused || CheckFlag())
             return;
 
         ComputerEngine? engine = IsComputerTurn ? TurnEngine : null;

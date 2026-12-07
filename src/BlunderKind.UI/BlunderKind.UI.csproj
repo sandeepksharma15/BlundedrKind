@@ -14,7 +14,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets/Board/*.jpg;Assets/Pieces/*.png;Assets/Startup/*.jpg" />
+    <AvaloniaResource Include="Assets/Board/*.jpg;Assets/Pieces/*.png;Assets/Startup/*.jpg;Assets/Themes/catalog.json;Assets/Themes/Boards/*/*.png;Assets/Themes/PieceSets/classic-2d/*.png" />
+    <Content Include="Assets/Themes/PieceSets/classic-2d/LICENSE.txt" Link="Classic2D-LICENSE.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets/Pieces/LICENSE.txt" Link="ChessPieces-LICENSE.txt" CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

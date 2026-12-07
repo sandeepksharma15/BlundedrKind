@@ -8,6 +8,8 @@ using BlunderKind.Persistence;
 using BlunderKind.Rules;
 using BlunderKind.UI;
 
+[assembly: UsesPermission(global::Android.Manifest.Permission.Internet)]
+
 namespace BlunderKind.Android;
 
 [Application]
@@ -20,11 +22,9 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<App>
 
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
-        string path = Path.Combine(ApplicationInfo?.NativeLibraryDir ?? string.Empty, "libstockfish.so");
-        ComputerEngine[] engines = File.Exists(path)
-            ? [new(ComputerEngine.StockfishId, "Stockfish",
-                (moves, cancellationToken) => StockfishOpponent.FindMoveAsync(path, moves, cancellationToken))]
-            : [];
+        string native = ApplicationInfo?.NativeLibraryDir ?? string.Empty;
+        IReadOnlyList<ComputerEngine> engines = UciComputerEngines.Discover(
+            Path.Combine(native, "libstockfish.so"), Path.Combine(native, "libberserk.so"));
         string root = FilesDir?.AbsolutePath ?? throw new InvalidOperationException("Android storage is unavailable.");
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
         return base.CustomizeAppBuilder(builder)
