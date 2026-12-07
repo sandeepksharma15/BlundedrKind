@@ -132,7 +132,7 @@ internal sealed class PlayBoardViewModel
         : SelectedSquare is null ? "Select a piece to see its legal moves."
         : $"Choose a destination for {SelectedSquare}.";
 
-    public string TurnGlyph => IsWhiteTurn ? "♔" : "♚";
+    public bool IsStarting { get; private set; } = true;
 
     private ComputerEngine? TurnEngine => FindEngine(_settings.EngineMatch is { } match
         ? (IsWhiteTurn ? match.WhiteEngineId : match.BlackEngineId)
@@ -170,6 +170,7 @@ internal sealed class PlayBoardViewModel
         }
         finally
         {
+            IsStarting = false;
             IsLoading = false;
             RunCurrentTurn();
             Publish();

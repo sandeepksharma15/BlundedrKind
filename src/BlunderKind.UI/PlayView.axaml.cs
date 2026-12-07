@@ -5,6 +5,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using BlunderKind.Application;
@@ -16,20 +18,20 @@ public sealed partial class PlayView : UserControl
 {
     #region Fields
 
-    private static readonly IBrush LightSquare = Brush.Parse("#E8D6AC");
-    private static readonly IBrush DarkSquare = Brush.Parse("#82957A");
-    private static readonly IBrush LightPreviousMove = Brush.Parse("#DBC583");
-    private static readonly IBrush DarkPreviousMove = Brush.Parse("#ABB075");
-    private static readonly IBrush SelectedBackground = Brush.Parse("#E7B567");
-    private static readonly IBrush CheckedBackground = Brush.Parse("#CB826C");
-    private static readonly IBrush Ink = Brush.Parse("#192B22");
+    private static readonly IBrush Maple = CreateWoodBrush("maple");
+    private static readonly IBrush Walnut = CreateWoodBrush("walnut");
+    private static readonly IReadOnlyDictionary<char, Bitmap> PieceImages = "KQRBNPkqrbnp".ToDictionary(
+        piece => piece, piece => LoadArtwork($"Pieces/{PieceName(piece).Replace(' ', '-')}.png"));
+    private static readonly IBrush PreviousMoveTint = Brush.Parse("#80DEBF57");
+    private static readonly IBrush SelectedTint = Brush.Parse("#B8F6CB73");
+    private static readonly IBrush CheckTint = Brush.Parse("#BFD45545");
+    private static readonly IBrush Ink = Brush.Parse("#302016");
     private static readonly IBrush Parchment = Brush.Parse("#FBF0D4");
     private static readonly IBrush Accent = Brush.Parse("#C99652");
     private readonly PlayBoardViewModel? _model;
     private readonly SquareVisual[] _squares = new SquareVisual[64];
-    private readonly FontFamily _pieceFont;
     private bool? _wideLayout;
-    private int _currentFontSize;
+    private double _pieceSize;
     private int _shownMoves;
     private Guid _shownGame;
     private IInputElement? _focusBeforeDecision;
@@ -41,7 +43,6 @@ public sealed partial class PlayView : UserControl
     public PlayView()
     {
         InitializeComponent();
-        _pieceFont = (FontFamily)Resources["ChessSymbols"]!;
     }
 
     internal PlayView(PlayBoardViewModel model) : this()
@@ -69,10 +70,9 @@ public sealed partial class PlayView : UserControl
         ControlTheme theme = (ControlTheme)Resources["ChessSquare"]!;
         for (int index = 0; index < _squares.Length; index++)
         {
-            TextBlock glyph = new()
+            Image piece = new()
             {
-                FontFamily = _pieceFont,
-                Foreground = Ink,
+                Stretch = Stretch.Uniform,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 IsHitTestVisible = false
@@ -85,8 +85,10 @@ public sealed partial class PlayView : UserControl
                 VerticalAlignment = VerticalAlignment.Center,
                 IsHitTestVisible = false
             };
+            Border highlight = new();
             Grid contents = new() { IsHitTestVisible = false, ClipToBounds = true };
-            contents.Children.Add(glyph);
+            contents.Children.Add(highlight);
+            contents.Children.Add(piece);
             contents.Children.Add(marker);
             contents.Children.Add(rank);
             contents.Children.Add(file);
@@ -95,12 +97,13 @@ public sealed partial class PlayView : UserControl
             {
                 Theme = theme,
                 Content = contents,
+                Background = (index / 8 + index % 8) % 2 == 0 ? Maple : Walnut,
                 Tag = index,
                 Cursor = new Cursor(StandardCursorType.Hand)
             };
             button.Click += Square_Click;
             Squares.Children.Add(button);
-            _squares[index] = new(button, glyph, rank, file, marker);
+            _squares[index] = new(button, piece, rank, file, marker, highlight);
         }
     }
 
@@ -119,6 +122,9 @@ public sealed partial class PlayView : UserControl
     private void SizeBoard(Size size)
     {
         DecisionPanel.MaxHeight = Math.Max(0, size.Height - 32);
+        double portraitSize = Math.Clamp(Math.Min(size.Width - 48, size.Height - 152), 90, 280);
+        StartupPortrait.Width = portraitSize;
+        StartupPortrait.Height = portraitSize;
         bool wide = size.Width >= 780;
         if (_wideLayout != wide)
         {
@@ -135,13 +141,19 @@ public sealed partial class PlayView : UserControl
         BoardFrame.Width = boardSize;
         BoardFrame.Height = boardSize;
         ClockStrip.Width = boardSize;
-        int fontSize = Math.Max(14, (int)(boardSize * 0.091));
-        if (_currentFontSize == fontSize)
+        double pieceSize = Math.Max(0, Math.Floor((boardSize - 18) / 8.0 * 0.94));
+        if (_pieceSize == pieceSize)
             return;
 
-        _currentFontSize = fontSize;
+        _pieceSize = pieceSize;
         foreach (SquareVisual square in _squares)
-            square.Glyph.FontSize = fontSize;
+        {
+            square.Piece.Width = pieceSize;
+            square.Piece.Height = pieceSize;
+        }
+
+        DraggedPiece.Width = pieceSize;
+        DraggedPiece.Height = pieceSize;
 
         RefreshSquares();
     }
@@ -150,9 +162,12 @@ public sealed partial class PlayView : UserControl
 
     private void Refresh()
     {
+        StartupOverlay.IsVisible = Model.IsStarting;
+        Header.IsEnabled = !Model.IsStarting;
+        PlayScroll.IsEnabled = !Model.IsStarting && !DecisionOverlay.IsVisible;
         GameStatus.Text = Model.Status;
         GameHint.Text = Model.Hint;
-        TurnPiece.Text = Model.TurnGlyph;
+        TurnPiece.Source = PieceImage(Model.IsWhiteTurn ? 'K' : 'k');
         ClaimDrawButton.IsVisible = Model.CanClaimDraw;
         SavedGamesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
         ProfilesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
@@ -184,23 +199,21 @@ public sealed partial class PlayView : UserControl
             bool destination = Model.IsDestination(square);
             bool previous = last is not null && (last[..2] == square || last[2..4] == square);
             bool inCheck = Model.IsCheckedKing(piece);
-            visual.Button.Background = (selected, inCheck, light, previous) switch
+            visual.Highlight.Background = (selected, inCheck, previous) switch
             {
-                (true, _, _, _) => SelectedBackground,
-                (_, true, _, _) => CheckedBackground,
-                (_, _, true, true) => LightPreviousMove,
-                (_, _, false, true) => DarkPreviousMove,
-                (_, _, true, false) => LightSquare,
-                _ => DarkSquare
+                (_, true, _) => CheckTint,
+                (true, _, _) => SelectedTint,
+                (_, _, true) => PreviousMoveTint,
+                _ => null
             };
-            visual.Glyph.Text = PieceGlyph(piece);
-            IBrush coordinateColor = light || selected || previous ? Ink : Parchment;
+            visual.Piece.Source = PieceImage(piece);
+            IBrush coordinateColor = light || selected && !inCheck ? Ink : Parchment;
             visual.Rank.Foreground = coordinateColor;
             visual.Rank.Text = column == 0 ? square[1..] : null;
             visual.File.Foreground = coordinateColor;
             visual.File.Text = row == 7 ? square[..1] : null;
 
-            UpdateMarker(visual.Marker, destination, piece != '\0');
+            UpdateMarker(visual.Marker, destination, piece != '\0', light);
             string suffix = selected ? ", selected" : destination ? ", legal destination" : string.Empty;
             string check = inCheck ? ", in check" : string.Empty;
             AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}");
@@ -208,15 +221,15 @@ public sealed partial class PlayView : UserControl
         }
     }
 
-    private void UpdateMarker(Border marker, bool destination, bool occupied)
+    private void UpdateMarker(Border marker, bool destination, bool occupied, bool light)
     {
         marker.IsVisible = destination;
-        double size = occupied ? _currentFontSize * 1.17 : _currentFontSize * 0.32;
+        double size = occupied ? _pieceSize : _pieceSize * 0.29;
         marker.Width = size;
         marker.Height = size;
         marker.CornerRadius = new CornerRadius(size / 2);
-        marker.Background = occupied ? null : Ink;
-        marker.BorderBrush = occupied ? Accent : null;
+        marker.Background = occupied ? null : light ? Ink : Parchment;
+        marker.BorderBrush = occupied ? Parchment : null;
         marker.BorderThickness = occupied ? new Thickness(3) : default;
     }
 
@@ -326,10 +339,10 @@ public sealed partial class PlayView : UserControl
             SetGameOptions();
         if (promotion)
         {
-            SetPromotionGlyph(QueenButton, 'q');
-            SetPromotionGlyph(RookButton, 'r');
-            SetPromotionGlyph(BishopButton, 'b');
-            SetPromotionGlyph(KnightButton, 'n');
+            SetPromotionPiece(QueenButton, 'q');
+            SetPromotionPiece(RookButton, 'r');
+            SetPromotionPiece(BishopButton, 'b');
+            SetPromotionPiece(KnightButton, 'n');
         }
 
         Dispatcher.UIThread.Post(() =>
@@ -339,12 +352,22 @@ public sealed partial class PlayView : UserControl
         });
     }
 
-    private void SetPromotionGlyph(Button button, char piece)
+    private void SetPromotionPiece(Button button, char piece)
     {
-        if (Model.TurnGlyph == "♔")
+        if (Model.IsWhiteTurn)
             piece = char.ToUpperInvariant(piece);
 
-        button.Content = new TextBlock { FontFamily = _pieceFont, FontSize = 28, Text = PieceGlyph(piece) };
+        string kind = PieceKind(piece);
+        button.Content = new StackPanel
+        {
+            Spacing = 3,
+            IsHitTestVisible = false,
+            Children =
+            {
+                new Image { Source = PieceImage(piece), Width = 34, Height = 34 },
+                new TextBlock { Text = char.ToUpperInvariant(kind[0]) + kind[1..], FontSize = 11, TextAlignment = TextAlignment.Center }
+            }
+        };
     }
 
     private string SquareName(int index)
@@ -353,22 +376,16 @@ public sealed partial class PlayView : UserControl
         return string.Concat((char)('a' + square % 8), (char)('8' - square / 8));
     }
 
-    private static string PieceGlyph(char piece) => piece switch
+    private static Bitmap? PieceImage(char piece) => PieceImages.GetValueOrDefault(piece);
+
+    private static IBrush CreateWoodBrush(string name)
+        => new ImageBrush { Source = LoadArtwork($"Board/{name}.jpg"), Stretch = Stretch.Fill };
+
+    private static Bitmap LoadArtwork(string path)
     {
-        'K' => "♔",
-        'Q' => "♕",
-        'R' => "♖",
-        'B' => "♗",
-        'N' => "♘",
-        'P' => "♙",
-        'k' => "♚",
-        'q' => "♛",
-        'r' => "♜",
-        'b' => "♝",
-        'n' => "♞",
-        'p' => "♟",
-        _ => string.Empty
-    };
+        using Stream stream = AssetLoader.Open(new Uri($"avares://BlunderKind.UI/Assets/{path}"));
+        return new Bitmap(stream);
+    }
 
     private static string PieceName(char piece)
     {
@@ -376,17 +393,18 @@ public sealed partial class PlayView : UserControl
             return "empty";
 
         string color = char.IsUpper(piece) ? "white" : "black";
-        string type = char.ToLowerInvariant(piece) switch
-        {
-            'k' => "king",
-            'q' => "queen",
-            'r' => "rook",
-            'b' => "bishop",
-            'n' => "knight",
-            _ => "pawn"
-        };
-        return $"{color} {type}";
+        return $"{color} {PieceKind(piece)}";
     }
+
+    private static string PieceKind(char piece) => char.ToLowerInvariant(piece) switch
+    {
+        'k' => "king",
+        'q' => "queen",
+        'r' => "rook",
+        'b' => "bishop",
+        'n' => "knight",
+        _ => "pawn"
+    };
 
     private void View_KeyDown(object? sender, KeyEventArgs e)
     {
@@ -441,7 +459,7 @@ public sealed partial class PlayView : UserControl
 
     private void ClaimDraw_Click(object? sender, RoutedEventArgs e) => Model.ClaimDraw();
 
-    private sealed record SquareVisual(Button Button, TextBlock Glyph, TextBlock Rank, TextBlock File, Border Marker);
+    private sealed record SquareVisual(Button Button, Image Piece, TextBlock Rank, TextBlock File, Border Marker, Border Highlight);
 
     #endregion
 }

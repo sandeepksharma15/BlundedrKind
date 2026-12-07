@@ -14,7 +14,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets/Fonts/*" />
-    <Content Include="Assets/Fonts/OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <AvaloniaResource Include="Assets/Board/*.jpg;Assets/Pieces/*.png;Assets/Startup/*.jpg" />
+    <Content Include="Assets/Pieces/LICENSE.txt" Link="ChessPieces-LICENSE.txt" CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

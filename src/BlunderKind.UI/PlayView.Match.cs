@@ -44,7 +44,7 @@ public sealed partial class PlayView
         Model.Changed += Model_Changed;
         Model.ClockChanged += Model_ClockChanged;
         _clockTimer.Start();
-        _ = Model.InitializeAsync();
+        Dispatcher.UIThread.Post(() => _ = Model.InitializeAsync(), DispatcherPriority.Background);
         Refresh();
     }
 
@@ -171,14 +171,13 @@ public sealed partial class PlayView
             _dragging = true;
             string source = SquareName(_dragIndex);
             Model.BeginDrag(source);
-            DraggedPiece.FontSize = _currentFontSize;
-            DraggedPiece.Text = PieceGlyph(Model.PieceAt(source));
+            DraggedPiece.Source = PieceImage(Model.PieceAt(source));
             DraggedPiece.IsVisible = true;
-            _squares[_dragIndex].Glyph.Opacity = 0.35;
+            _squares[_dragIndex].Piece.Opacity = 0.35;
         }
 
-        Canvas.SetLeft(DraggedPiece, position.X - _currentFontSize / 2.0);
-        Canvas.SetTop(DraggedPiece, position.Y - _currentFontSize / 2.0);
+        Canvas.SetLeft(DraggedPiece, position.X - _pieceSize / 2);
+        Canvas.SetTop(DraggedPiece, position.Y - _pieceSize / 2);
         e.Handled = true;
     }
 
@@ -217,7 +216,7 @@ public sealed partial class PlayView
         _dragPointer = null;
         _dragging = false;
         DraggedPiece.IsVisible = false;
-        _squares[_dragIndex].Glyph.Opacity = 1;
+        _squares[_dragIndex].Piece.Opacity = 1;
     }
 
     private int SquareAt(Point position)

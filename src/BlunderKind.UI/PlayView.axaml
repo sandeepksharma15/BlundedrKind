@@ -1,10 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="BlunderKind.UI.PlayView"
-             Background="#151E1B"
              Foreground="#F0E7D8">
     <UserControl.Resources>
-        <FontFamily x:Key="ChessSymbols">avares://BlunderKind.UI/Assets/Fonts#Noto Sans Symbols 2</FontFamily>
         <ControlTheme x:Key="ChessSquare" TargetType="Button">
             <Setter Property="Template">
                 <ControlTemplate>
@@ -52,11 +50,17 @@
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,*">
-        <Border BorderBrush="#35443B" BorderThickness="0,0,0,1" Background="#19251F">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#192A24" Offset="0" />
+                <GradientStop Color="#111C18" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+        <Border x:Name="Header" BorderBrush="#4A5140" BorderThickness="0,0,0,1" Background="#18261F">
             <Grid MaxWidth="1060" Margin="16,12" ColumnDefinitions="Auto,*,Auto">
-                <Border Width="39" Height="39" Background="#E1B87C" CornerRadius="9">
-                    <TextBlock Text="♞" FontFamily="{StaticResource ChessSymbols}" FontSize="23"
-                               Foreground="#20271D" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Border Width="40" Height="40" Background="#DBB780" BorderBrush="#E8C997" BorderThickness="1" CornerRadius="8">
+                    <Image Source="avares://BlunderKind.UI/Assets/Pieces/black-knight.png"
+                           Width="29" Height="29" IsHitTestVisible="False" />
                 </Border>
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
                     <TextBlock Text="BlunderKind" FontFamily="Georgia, serif" FontSize="22" />
@@ -87,28 +91,26 @@
                             </Grid>
                         </Border>
                     </Grid>
-                <Border x:Name="BoardFrame" Padding="5" Background="#23302A" BorderBrush="#6E795F"
-                        BorderThickness="1" CornerRadius="9" HorizontalAlignment="Center"
-                        VerticalAlignment="Top" ClipToBounds="True">
-                    <Grid>
-                        <UniformGrid x:Name="Squares" Rows="8" Columns="8"
-                                     KeyboardNavigation.TabNavigation="Once" />
-                        <Canvas IsHitTestVisible="False">
-                            <TextBlock x:Name="DraggedPiece" IsVisible="False" FontFamily="{StaticResource ChessSymbols}"
-                                       Opacity="0.86" Foreground="#192B22" />
-                        </Canvas>
-                    </Grid>
-                </Border>
+                    <Border x:Name="BoardFrame" Padding="8" Background="#35251A" BorderBrush="#967652"
+                            BorderThickness="1" CornerRadius="8" HorizontalAlignment="Center"
+                            VerticalAlignment="Top" BoxShadow="0 10 24 0 #50000000">
+                        <Grid>
+                            <UniformGrid x:Name="Squares" Rows="8" Columns="8"
+                                         KeyboardNavigation.TabNavigation="Once" />
+                            <Canvas IsHitTestVisible="False">
+                                <Image x:Name="DraggedPiece" IsVisible="False" Stretch="Uniform" Opacity="0.92" />
+                            </Canvas>
+                        </Grid>
+                    </Border>
                 </StackPanel>
 
                 <StackPanel x:Name="Sidebar" Spacing="12">
                     <Border Classes="panel">
                         <StackPanel Spacing="12">
                             <Grid ColumnDefinitions="Auto,*">
-                                <Border Width="39" Height="39" Background="#314039" CornerRadius="7">
-                                    <TextBlock x:Name="TurnPiece" FontFamily="{StaticResource ChessSymbols}" FontSize="22"
-                                               Foreground="#E1B87C"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border Width="40" Height="40" Background="#53604C" BorderBrush="#75816A"
+                                        BorderThickness="1" CornerRadius="8">
+                                    <Image x:Name="TurnPiece" Width="30" Height="30" IsHitTestVisible="False" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0" Spacing="3">
                                     <TextBlock x:Name="GameStatus" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
@@ -269,6 +271,31 @@
                     </StackPanel>
                 </ScrollViewer>
             </Border>
+        </Grid>
+
+        <Grid x:Name="StartupOverlay" Grid.RowSpan="2" IsVisible="True">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#25352B" Offset="0" />
+                    <GradientStop Color="#101916" Offset="1" />
+                </LinearGradientBrush>
+            </Grid.Background>
+            <StackPanel Margin="20" Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border x:Name="StartupPortrait" Width="260" Height="260" CornerRadius="13" ClipToBounds="True"
+                        BorderBrush="#AA8352" BorderThickness="1" BoxShadow="0 12 32 0 #75000000">
+                    <Image Source="avares://BlunderKind.UI/Assets/Startup/wizard.jpg" Stretch="UniformToFill"
+                           IsHitTestVisible="False" />
+                </Border>
+                <TextBlock Text="BlunderKind" FontFamily="Georgia, Noto Serif, serif" FontSize="31"
+                           Foreground="#F2E7D0" HorizontalAlignment="Center" />
+                <StackPanel Spacing="9">
+                    <TextBlock Text="Opening your chessboard…" Foreground="#C8D0BF" FontSize="13"
+                               HorizontalAlignment="Center" AutomationProperties.AutomationId="startup-status"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <ProgressBar Width="96" Height="3" IsIndeterminate="True" Foreground="#D9B37D"
+                                 Background="#465348" HorizontalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
         </Grid>
     </Grid>
 </UserControl>

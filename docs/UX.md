@@ -16,6 +16,21 @@ Settings sit outside the five core areas. Keep ordinary controls close to the bo
 
 Welcome the player and create or select a local profile. Offer the guided introduction and skill assessment, each with a visible skip action. Recommend a computer opponent and make starting the match easy. Afterward, offer a concise review and one relevant follow-up exercise or game. Returning players can resume directly from Home and browse all unfinished games.
 
+## Board artwork and startup
+
+The play screen uses James Clarke’s MIT-licensed Tournament Staunton renders on maple and walnut textures. The shared board uses the same piece images for tap and click play, dragging, side-to-move badges and the promotion choices. Squares keep their accessible names, focus outline and move and check indicators. The startup portrait appears while the active profile and saved game are read. The app dismisses it as soon as startup completes.
+
+The built-in image generator produced the bundled wizard portrait and maple and walnut grain. The portrait prompt called for an older, warmhearted chess wizard with a twinkle in his eye, askew brass spectacles, a crooked hat and a toppled ivory pawn. Forest green, walnut and candlelit amber carry the warm visual identity into the opening screen. The texture prompt called for two flat, softly lit material samples with fine grain and no board markings. The assets are in `src/BlunderKind.UI/Assets/Startup` and `src/BlunderKind.UI/Assets/Board`.
+
+<details>
+<summary>Generation prompts</summary>
+
+> Use case: illustration-story. Asset type: original square startup portrait for the offline chess app BlunderKind. Create one endearing fictional chess wizard who personifies a blunder with good humor. An older man with lively eyes, a definite subtle magical gold twinkle in one eye, round brass spectacles slightly askew, a crooked soft pointed hat and a short silver beard, holding his own temple as he realizes he just toppled his own ivory pawn. A wry knowing half smile, visibly warm and humble, a single fallen pawn within the bottom third, and a tiny restrained ember of amber magic near the pawn. Rich painterly editorial storybook art for discerning adults, polished contemporary fantasy book cover quality with clean silhouettes and restrained detail. Cozy chess study, deep forest green and petrol cloth, warm walnut, soft candlelit amber, warm ivory. One main character, centered three-quarter or waist-up portrait that crops safely in a square. Face comfortably in the center with readable expression at app startup scale. Keep visual storytelling quiet and instantly legible, warm instead of grand or sinister. No modern interface, no typography, no logos, no watermark, no resemblance to any known fantasy character, no complete chess position needed.
+
+> Use case: photorealistic-natural. Asset type: chessboard surface textures, two separate photographic wood veneers in one SQUARE 1:1 material contact sheet divided exactly at horizontal center into equal upper and lower bands. Upper half: pale warm natural maple, soft beige/honey, very subtle tight horizontal grain. Lower half: medium warm walnut, muted cognac brown, very subtle fine horizontal grain, lighter than dark chocolate so ebony pieces remain visible. Full-bleed each band to all edges with a hard straight horizontal split at center, no margins, no labels, no border, no lighting falloff. True orthographic flat texture scan, matte oil finish, subtle elegant grain, no knots or repeating stripes, no perspective, no chessboard or pieces, no objects, no shadows, no watermarks. Intended to be cropped into two low-contrast game-board material textures.
+
+</details>
+
 ## Board and review
 
 The current play screen offers click, tap, or drag input and a resizable board, with the move history beside it on wider screens and beneath it on phones. The history uses standard algebraic notation. The player can choose all four promotion pieces and claim an eligible draw from the current position. The board shows legal destinations, the previous move, and the king in check. On Windows, arrow keys navigate the board, Enter or Space selects a square, and Escape cancels the selection or closes a prompt.
