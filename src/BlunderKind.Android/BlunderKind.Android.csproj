@@ -18,5 +18,17 @@
 
   <ItemGroup>
     <ProjectReference Include="../BlunderKind.UI/BlunderKind.UI.csproj" />
+    <ProjectReference Include="../BlunderKind.Engine/BlunderKind.Engine.csproj" />
   </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Debug' and '$(StockfishAndroidBinary)' != ''">
+    <AndroidNativeLibrary Include="$(StockfishAndroidBinary)" />
+    <AndroidNativeLibraryNoJniPreload Include="$(StockfishAndroidBinary)" />
+  </ItemGroup>
+
+  <Target Name="ValidateStockfishAndroidBinary" BeforeTargets="PrepareForBuild"
+          Condition="'$(StockfishAndroidBinary)' != ''">
+    <Error Condition="'$(Configuration)' != 'Debug'" Text="StockfishAndroidBinary is for local Debug APKs only." />
+    <Error Condition="!Exists('$(StockfishAndroidBinary)') or '$([System.IO.Path]::GetFileName($(StockfishAndroidBinary)))' != 'libstockfish.so'"
+           Text="StockfishAndroidBinary must point to an existing libstockfish.so in an Android ABI directory." />
+  </Target>
 </Project>

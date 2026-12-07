@@ -29,6 +29,8 @@ dotnet build src/BlunderKind.Android/BlunderKind.Android.csproj
 
 The signed debug APK is under `src/BlunderKind.Android/bin/Debug/net11.0-android/`. Install it on a chosen emulator or device using `adb -s <serial> install -r <signed-apk>` and open BlunderKind from the launcher. The scaffold uses `org.blunderkind.app` as its development ID.
 
+The optional [Stockfish smoke test](docs/StockfishSmoke.md) exercises engine startup, move search and cancellation on both hosts using separately obtained engine files.
+
 ## Project documents
 
 - [Vision](docs/Vision.md), [requirements](docs/Requirements.md) and [UX](docs/UX.md)

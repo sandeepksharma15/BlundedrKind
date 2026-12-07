@@ -1,0 +1,238 @@
+using System.Diagnostics;
+
+namespace BlunderKind.Engine;
+
+public sealed class StockfishProcess : IAsyncDisposable
+{
+    private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan SearchTimeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(5);
+
+    private readonly Process _process;
+    private readonly StreamWriter _input;
+    private readonly StreamReader _output;
+    private readonly SemaphoreSlim _operation = new(1);
+    private bool _disposed;
+
+    private StockfishProcess(Process process)
+    {
+        _process = process;
+        _input = process.StandardInput;
+        _output = process.StandardOutput;
+    }
+
+    public string Name { get; private set; } = string.Empty;
+
+    public static async Task<StockfishProcess> StartAsync(
+        string executablePath,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        executablePath = Path.GetFullPath(executablePath);
+        if (!File.Exists(executablePath))
+            throw new FileNotFoundException("Stockfish executable was not found.", executablePath);
+
+        ProcessStartInfo startInfo = new(executablePath)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true
+        };
+        Process process = Process.Start(startInfo)
+            ?? throw new InvalidOperationException("Stockfish could not be started.");
+        StockfishProcess engine = new(process);
+
+        try
+        {
+            await engine.InitializeAsync(cancellationToken).ConfigureAwait(false);
+            return engine;
+        }
+        catch
+        {
+            engine.Kill();
+            await engine.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    public async Task<string> FindMoveAsync(
+        IReadOnlyList<string> moves,
+        int? depth,
+        CancellationToken cancellationToken = default,
+        Action<string>? onSearchInfo = null)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depth ?? 1);
+        string moveList = string.Join(' ', moves.Select(RequireUciMove));
+        string position = moveList.Length == 0 ? "position startpos" : $"position startpos moves {moveList}";
+        await _operation.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            await SendAsync(position).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            await SendAsync(depth is int limit ? FormattableString.Invariant($"go depth {limit}") : "go infinite")
+                .ConfigureAwait(false);
+
+            Task<string> search = ReadBestMoveAsync(onSearchInfo);
+            try
+            {
+                return await search.WaitAsync(SearchTimeout, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Continue the same read through bestmove before allowing the next search.
+                await StopSearchAsync(search).ConfigureAwait(false);
+                throw;
+            }
+            catch
+            {
+                Kill();
+                throw;
+            }
+        }
+        finally
+        {
+            _operation.Release();
+        }
+    }
+
+    private async Task InitializeAsync(CancellationToken cancellationToken)
+    {
+        await SendAsync("uci").ConfigureAwait(false);
+        await ReadUntilAsync("uciok", line =>
+        {
+            if (line.StartsWith("id name ", StringComparison.Ordinal))
+                Name = line["id name ".Length..];
+        }).WaitAsync(StartupTimeout, cancellationToken).ConfigureAwait(false);
+
+        if (Name.Length == 0)
+            throw new InvalidDataException("The UCI engine did not report its name.");
+
+        await SendAsync("setoption name Threads value 1").ConfigureAwait(false);
+        await SendAsync("setoption name Hash value 16").ConfigureAwait(false);
+        await SendAsync("isready").ConfigureAwait(false);
+        await ReadUntilAsync("readyok").WaitAsync(StartupTimeout, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task ReadUntilAsync(string expected, Action<string>? observe = null)
+    {
+        while (true)
+        {
+            string line = await ReadLineAsync().ConfigureAwait(false);
+            if (line == expected)
+                return;
+
+            observe?.Invoke(line);
+        }
+    }
+
+    private async Task<string> ReadBestMoveAsync(Action<string>? onSearchInfo)
+    {
+        while (true)
+        {
+            string line = await ReadLineAsync().ConfigureAwait(false);
+            if (line.StartsWith("bestmove ", StringComparison.Ordinal))
+            {
+                return line["bestmove ".Length..].Split(' ', 2)[0] switch
+                {
+                    "0000" or "(none)" => throw new InvalidDataException("Stockfish returned no move."),
+                    string move => RequireUciMove(move)
+                };
+            }
+
+            if (line.StartsWith("info depth ", StringComparison.Ordinal))
+                onSearchInfo?.Invoke(line);
+        }
+    }
+
+    private static string RequireUciMove(string move)
+    {
+        if (move.Length is 4 or 5
+            && move[0] is >= 'a' and <= 'h' && move[1] is >= '1' and <= '8'
+            && move[2] is >= 'a' and <= 'h' && move[3] is >= '1' and <= '8'
+            && (move.Length == 4 || move[4] is 'q' or 'r' or 'b' or 'n'))
+        {
+            return move;
+        }
+
+        throw new InvalidDataException($"Invalid UCI move: {move}");
+    }
+
+    private async Task StopSearchAsync(Task<string> search)
+    {
+        try
+        {
+            await SendAsync("stop").ConfigureAwait(false);
+            await search.WaitAsync(StopTimeout).ConfigureAwait(false);
+        }
+        catch
+        {
+            Kill();
+            throw;
+        }
+    }
+
+    private async Task<string> ReadLineAsync()
+    {
+        return await _output.ReadLineAsync().ConfigureAwait(false)
+            ?? throw new EndOfStreamException("Stockfish closed its UCI output.");
+    }
+
+    private async Task SendAsync(string command)
+    {
+        await _input.WriteLineAsync(command).ConfigureAwait(false);
+        await _input.FlushAsync().ConfigureAwait(false);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _operation.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_disposed)
+                return;
+
+            _disposed = true;
+            try
+            {
+                if (!_process.HasExited)
+                {
+                    await SendAsync("quit").ConfigureAwait(false);
+                    await _process.WaitForExitAsync().WaitAsync(StopTimeout).ConfigureAwait(false);
+                }
+            }
+            catch (Exception error) when (error is IOException or TimeoutException)
+            {
+                Kill();
+            }
+            finally
+            {
+                using (_process)
+                using (_output)
+                {
+                    _input.Dispose();
+                }
+            }
+        }
+        finally
+        {
+            _operation.Release();
+        }
+    }
+
+    private void Kill()
+    {
+        if (!_process.HasExited)
+        {
+            try
+            {
+                _process.Kill();
+            }
+            catch (InvalidOperationException) when (_process.HasExited)
+            {
+                // The engine exited between the check and the kill.
+            }
+        }
+    }
+}

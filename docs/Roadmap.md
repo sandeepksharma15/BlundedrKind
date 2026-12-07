@@ -17,4 +17,5 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 - The solution restores and builds with stable .NET SDK `11.0.100`, Android workload `37.2.31/11.0.100` and centrally pinned stable packages. The Windows smoke launch displayed the BlunderKind window.
 - A signed debug APK installed and displayed the shared startup screen on an Android 16 (API 36) x64 phone emulator. The APK includes its managed assemblies and uses AppCompat 1.7.1.4 for compatible AndroidX dependencies.
 - Two xUnit.net v3 smoke tests cover Domain assembly dependencies and a SQLite query through EF Core. The four other test projects are starter shells.
-- Stockfish transport and licensing proof, release packaging, minimum supported operating systems, native ABI coverage and physical Android devices remain M0 validation items. No iOS project is needed for this baseline.
+- The Stockfish 19 UCI process started, returned a move, cancelled an active search and returned a reply from the same session on Windows x64 and on the Android API 36 x64 emulator. [Smoke test and packaging blockers](StockfishSmoke.md)
+- Stockfish release packaging and licensing, minimum supported operating systems, native ABI coverage, physical Android devices and 16 KB Android runtime validation remain open. iOS remains future scope.

@@ -4,8 +4,8 @@ Stockfish is the first engine for play and analysis. Use a UCI boundary so the g
 
 ## Integration and validation
 
-- On Windows, validate a separate process and redirected UCI streams. On Android, prototype the execution or native binding strategy on device before committing to a distribution approach.
-- Implement asynchronous handshake, readiness, position commands, bounded searches, stop and teardown. Prevent a late search result from updating a newer game position. Add timeout handling, clear failure messages and controlled restart.
+- The M0 diagnostic verified a separate UCI process on Windows x64 and in an Android x64 debug APK. Its asynchronous session handles startup, position commands, depth-limited search and cancellation. It drains the cancelled search's `bestmove` before allowing the next search. See [Stockfish smoke test and packaging blockers](StockfishSmoke.md).
+- Expand the session for game integration. Validate recovery after engine failure, app lifecycle handling and release packaging on supported Android hardware.
 - Keep play and analysis settings independent. Allow configurable CPU and memory limits, separate budgets, and MultiPV where supported. Use conservative mobile defaults and benchmark battery impact.
 - Exercise first launch, handshake, move search, MultiPV parsing, cancellation, background/resume and recovery on both platforms. Validate target ABIs and the exact engine release and packaging obligations before shipment.
 
