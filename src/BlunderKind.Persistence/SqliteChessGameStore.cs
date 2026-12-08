@@ -56,7 +56,7 @@ public sealed class SqliteChessGameStore : IChessGameStore
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
-                SELECT p.id, p.name, p.id = s.active_profile_id
+                SELECT p.id, p.name, p.id = s.active_profile_id, p.introduction_seen
                 FROM local_profiles AS p CROSS JOIN profile_state AS s
                 WHERE s.id = 1 ORDER BY p.name_key, p.id
                 """;
@@ -66,7 +66,7 @@ public sealed class SqliteChessGameStore : IChessGameStore
             LocalProfile? active = null;
             while (reader.Read())
             {
-                LocalProfile profile = new(Guid.Parse(reader.GetString(0)), reader.GetString(1));
+                LocalProfile profile = new(Guid.Parse(reader.GetString(0)), reader.GetString(1), reader.GetBoolean(3));
                 profiles.Add(profile);
                 if (reader.GetBoolean(2))
                     active = profile;
@@ -106,6 +106,19 @@ public sealed class SqliteChessGameStore : IChessGameStore
             command.CommandText = "UPDATE profile_state SET active_profile_id = $profile WHERE id = 1";
             command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
             return command.ExecuteNonQuery();
+        }, cancellationToken);
+
+    public Task MarkIntroductionSeenAsync(Guid profileId, CancellationToken cancellationToken = default)
+        => RunAsync(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "UPDATE local_profiles SET introduction_seen = 1 WHERE id = $profile";
+            command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
+            if (command.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("The local profile no longer exists.");
+
+            return true;
         }, cancellationToken);
 
     public Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default)
@@ -177,9 +190,9 @@ public sealed class SqliteChessGameStore : IChessGameStore
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "PRAGMA user_version";
             long version = (long)command.ExecuteScalar()!;
-            if (version == 3)
+            if (version == 4)
                 return connection;
-            if (version is not (0 or 1 or 2))
+            if (version is not (0 or 1 or 2 or 3))
                 throw new InvalidDataException($"Unsupported game database version {version}.");
 
             Migrate(connection);
@@ -214,8 +227,20 @@ public sealed class SqliteChessGameStore : IChessGameStore
                 PRAGMA user_version = 3;
                 """;
             command.ExecuteNonQuery();
+            version = 3;
         }
-        else if (version != 3)
+
+        if (version == 3)
+        {
+            command.CommandText = """
+                ALTER TABLE local_profiles ADD COLUMN introduction_seen INTEGER NOT NULL DEFAULT 0 CHECK (introduction_seen IN (0, 1));
+                UPDATE local_profiles SET introduction_seen = 1
+                WHERE EXISTS (SELECT 1 FROM chess_saves WHERE profile_id = local_profiles.id);
+                PRAGMA user_version = 4;
+                """;
+            command.ExecuteNonQuery();
+        }
+        else if (version != 4)
         {
             throw new InvalidDataException($"Unsupported game database version {version}.");
         }

@@ -28,6 +28,7 @@ public sealed partial class PlayView : UserControl
     private bool? _wideLayout;
     private double _pieceSize;
     private int _shownMoves;
+    private TextBlock? _latestMoveCell;
     private Guid _shownGame;
     private IInputElement? _focusBeforeDecision;
 
@@ -117,6 +118,9 @@ public sealed partial class PlayView : UserControl
     private void SizeBoard(Size size)
     {
         DecisionPanel.MaxHeight = Math.Max(0, size.Height - 32);
+        LayoutNewGame(size.Width);
+        AssessmentSquares.Width = AssessmentSquares.Height = Math.Clamp(size.Width - 86, 170, 296);
+        SizeHome(size.Width);
         double portraitSize = Math.Clamp(Math.Min(size.Width - 48, size.Height - 152), 90, 280);
         StartupPortrait.Width = portraitSize;
         StartupPortrait.Height = portraitSize;
@@ -124,18 +128,19 @@ public sealed partial class PlayView : UserControl
         if (_wideLayout != wide)
         {
             _wideLayout = wide;
-            Workspace.ColumnDefinitions = new ColumnDefinitions(wide ? "*,20,296" : "*");
+            Workspace.ColumnDefinitions = new ColumnDefinitions(wide ? "*,16,304" : "*");
+            HistoryScroll.MaxHeight = wide ? 280 : 140;
             Workspace.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,14,Auto");
             Grid.SetColumn(Sidebar, wide ? 2 : 0);
             Grid.SetRow(Sidebar, wide ? 0 : 2);
         }
 
-        double availableWidth = Math.Min(1060, size.Width - 26) - (wide ? 316 : 0);
-        double limit = wide ? Math.Max(250, size.Height - (ClockStrip.IsVisible ? 163 : 108)) : 620;
+        double availableWidth = Math.Min(1060, size.Width - 26) - (wide ? 320 : 0);
+        double limit = wide ? Math.Max(246, size.Height - 222) : 620;
         double boardSize = Math.Max(0, Math.Min(availableWidth, limit));
         BoardFrame.Width = boardSize;
         BoardFrame.Height = boardSize;
-        ClockStrip.Width = boardSize;
+        WhiteClockPanel.Width = BlackClockPanel.Width = boardSize;
         double pieceSize = Math.Max(0, Math.Floor((boardSize - 18) / 8.0 * 0.94));
         if (_pieceSize == pieceSize)
             return;
@@ -158,18 +163,21 @@ public sealed partial class PlayView : UserControl
     private void Refresh()
     {
         StartupOverlay.IsVisible = Model.IsStarting;
-        Header.IsVisible = PlayScroll.IsVisible = !Model.IsSettingsOpen;
+        Header.IsVisible = PlayScroll.IsVisible = !Model.IsHome && !Model.IsSettingsOpen && !Model.IsIntroductionOpen;
+        RefreshHome();
         Header.IsEnabled = !Model.IsStarting;
         RefreshSettings();
         ApplyAppearance();
+        RefreshIntroduction();
         GameStatus.Text = Model.Status;
         GameHint.Text = Model.Hint;
-        TurnPiece.Source = PieceImage(Model.IsWhiteTurn ? 'K' : 'k');
+
         ClaimDrawButton.IsVisible = Model.CanClaimDraw;
         SavedGamesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
         ProfilesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
-        ProfilesButton.Content = Model.Profile is { } profile ? $"Profile: {profile.Name}" : "Profiles";
+
         GameMode.Text = Model.DescribeGameMode(Model.Settings);
+        RefreshMatchSeats();
         PauseEngineMatchButton.IsVisible = Model.CanPauseEngineMatch;
         PauseEngineMatchButton.Content = Model.IsEngineMatchPaused ? "Resume match" : "Pause match";
         GameNotice.Text = Model.Notice;
@@ -180,7 +188,8 @@ public sealed partial class PlayView : UserControl
         RefreshHistory();
         RefreshDecision();
         SettingsButton.IsEnabled = !Model.IsLoading && !DecisionOverlay.IsVisible;
-        PlayScroll.IsEnabled = !Model.IsStarting && !DecisionOverlay.IsVisible && !Model.IsSettingsOpen;
+        HomePage.IsEnabled = HomeDestinationPage.IsEnabled = !DecisionOverlay.IsVisible;
+        PlayScroll.IsEnabled = !Model.IsStarting && !DecisionOverlay.IsVisible && !Model.IsSettingsOpen && !Model.IsIntroductionOpen;
     }
 
     private void RefreshSquares()
@@ -239,9 +248,10 @@ public sealed partial class PlayView : UserControl
         {
             MoveRows.Children.Clear();
             _shownMoves = 0;
+            _latestMoveCell = null;
             _shownGame = Model.GameId;
             EmptyHistory.IsVisible = moves.Count == 0;
-            HistoryScroll.IsVisible = moves.Count != 0;
+            HistoryHeading.IsVisible = HistoryScroll.IsVisible = moves.Count != 0;
         }
 
         if (moves.Count == _shownMoves)
@@ -251,6 +261,7 @@ public sealed partial class PlayView : UserControl
         {
             MoveRows.Children.Clear();
             _shownMoves = 0;
+            _latestMoveCell = null;
         }
 
         while (_shownMoves < moves.Count)
@@ -267,17 +278,24 @@ public sealed partial class PlayView : UserControl
             }
 
             Grid current = (Grid)MoveRows.Children[^1];
-            AddHistoryCell(current, _shownMoves % 2 + 1, moves[_shownMoves], Parchment, $"move-{_shownMoves + 1}");
+            if (_latestMoveCell is { } previous)
+            {
+                previous.Foreground = Parchment;
+                previous.FontWeight = FontWeight.Normal;
+            }
+
+            _latestMoveCell = AddHistoryCell(current, _shownMoves % 2 + 1, moves[_shownMoves], Accent, $"move-{_shownMoves + 1}");
+            _latestMoveCell.FontWeight = FontWeight.SemiBold;
             _shownMoves++;
         }
 
         EmptyHistory.IsVisible = moves.Count == 0;
-        HistoryScroll.IsVisible = moves.Count != 0;
+        HistoryHeading.IsVisible = HistoryScroll.IsVisible = moves.Count != 0;
         if (moves.Count != 0)
             Dispatcher.UIThread.Post(HistoryScroll.ScrollToEnd);
     }
 
-    private static void AddHistoryCell(Grid row, int column, string text, IBrush color, string? automationId)
+    private static TextBlock AddHistoryCell(Grid row, int column, string text, IBrush color, string? automationId)
     {
         TextBlock cell = new()
         {
@@ -291,6 +309,7 @@ public sealed partial class PlayView : UserControl
 
         Grid.SetColumn(cell, column);
         row.Children.Add(cell);
+        return cell;
     }
 
     private void RefreshDecision()
@@ -310,6 +329,7 @@ public sealed partial class PlayView : UserControl
             _focusBeforeDecision = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
 
         DecisionOverlay.IsVisible = visible;
+        LayoutNewGame(Bounds.Width);
 
         NewGameButton.IsEnabled = !visible;
 
@@ -397,6 +417,27 @@ public sealed partial class PlayView : UserControl
 
     private void View_KeyDown(object? sender, KeyEventArgs e)
     {
+        if (Model.IsIntroductionOpen)
+        {
+            if (_introductionStep == IntroductionStep.Assessment)
+            {
+                if (e.Key == Key.Escape)
+                {
+                    SkipAssessment();
+                    e.Handled = true;
+                }
+                else
+                    NavigateAssessmentBoard(e);
+            }
+            else if (e.Key == Key.Escape && !IntroductionExperience.IsDropDownOpen)
+            {
+                _ = CloseIntroductionAsync(setUpGame: false);
+                e.Handled = true;
+            }
+
+            return;
+        }
+
         if (Model.IsSettingsOpen)
         {
             if (e.Key == Key.Escape && !BoardThemeChoice.IsDropDownOpen && !PieceThemeChoice.IsDropDownOpen)
@@ -405,6 +446,13 @@ public sealed partial class PlayView : UserControl
                 e.Handled = true;
             }
 
+            return;
+        }
+
+        if (e.Key == Key.Escape && HomeDestinationPage.IsVisible)
+        {
+            CloseHomeDestination();
+            e.Handled = true;
             return;
         }
 

@@ -31,3 +31,12 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 - Clock expiry awards a loss unless the opponent is proven unable to checkmate. The shared rules cover material-based cases and short legal continuations. Automated tests cover timeout draws. The Windows app and Android 16 x64 emulator verified a loss at zero and rejection of late input.
 - CHA-Solver adds offline proof of position-specific timeout draws and dead positions. Its search limit and lack of game-history input leave some cases unresolved. [Adjudication build and verification](ChessAdjudication.md)
 - Local Windows x64 ZIP and Android APK/App Bundle packaging include both engines, notices and a Stockfish corresponding-source archive. Both engines passed on Windows and from the APK and Release splits on Android 16 x64 at 4 KB and 16 KB page sizes. The ARM64 split passed payload checks. Physical ARM64 runtime verification and production signing remain open. [Local packages and blockers](M1Packaging.md)
+
+## M2 status · 2026-12-08
+
+- New Game offers Mira Moss, Calder Slate and Lady Vesper with three fixed Stockfish skill levels. Unfinished games retain the opponent through restart. [Illustrated opponents and verification](Opponents.md)
+- Custom strength offers Stockfish Elo targets from 1400–3100 in steps of 100 and saves the target with the game.
+- The roster now has six illustrated personalities with style-based move selection, from Mira Moss the Blunderer to Lady Vesper the Strategist. Existing saved personality games keep their original settings.
+- The skippable introduction provides a pawn practice move and an experience-based opponent recommendation. Local profiles remember dismissal and can replay it from Settings.
+- The optional assessment uses three offline positions to refine the first opponent recommendation. The score is for the introduction session. Player ratings are separate future work.
+- Home is the startup destination. It links directly to play, saved games, the introductory recommendation, and the assessment. Themed Windows chrome and shared navigation frame those features and the planned Learn, Analyze, and Progress destinations.

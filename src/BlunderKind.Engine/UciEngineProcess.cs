@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Globalization;
+using BlunderKind.Application;
 
 namespace BlunderKind.Engine;
 
@@ -23,10 +25,22 @@ public sealed class UciEngineProcess : IAsyncDisposable
 
     public string Name { get; private set; } = string.Empty;
 
+    public StockfishEloRange? EloRange { get; private set; }
+
     public static async Task<UciEngineProcess> StartAsync(
         string executablePath,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        int? skillLevel = null,
+        int? targetElo = null,
+        int candidateCount = 1)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(candidateCount, 1);
+        if (skillLevel is < 0 or > 20)
+            throw new ArgumentOutOfRangeException(nameof(skillLevel));
+
+        if (skillLevel.HasValue && targetElo.HasValue)
+            throw new ArgumentException("Select either a Stockfish skill level or an Elo target.", nameof(targetElo));
+
         cancellationToken.ThrowIfCancellationRequested();
         executablePath = Path.GetFullPath(executablePath);
         if (!File.Exists(executablePath))
@@ -45,7 +59,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
 
         try
         {
-            await engine.InitializeAsync(cancellationToken).ConfigureAwait(false);
+            await engine.InitializeAsync(skillLevel, targetElo, candidateCount, cancellationToken).ConfigureAwait(false);
             return engine;
         }
         catch
@@ -97,13 +111,25 @@ public sealed class UciEngineProcess : IAsyncDisposable
         }
     }
 
-    private async Task InitializeAsync(CancellationToken cancellationToken)
+    private async Task InitializeAsync(int? skillLevel, int? targetElo, int candidateCount, CancellationToken cancellationToken)
     {
+        bool supportsSkillLevel = false;
+        bool supportsMultiPv = false;
+        bool supportsLimitStrength = false;
+        StockfishEloRange? advertisedElo = null;
         await SendAsync("uci").ConfigureAwait(false);
         await ReadUntilAsync("uciok", line =>
         {
             if (line.StartsWith("id name ", StringComparison.Ordinal))
                 Name = line["id name ".Length..];
+            else if (line.StartsWith("option name Skill Level type spin", StringComparison.Ordinal))
+                supportsSkillLevel = true;
+            else if (line.StartsWith("option name MultiPV type spin ", StringComparison.Ordinal))
+                supportsMultiPv = true;
+            else if (line.StartsWith("option name UCI_LimitStrength type check ", StringComparison.Ordinal))
+                supportsLimitStrength = true;
+            else if (line.StartsWith("option name UCI_Elo type spin ", StringComparison.Ordinal))
+                advertisedElo = ReadEloRange(line);
         }).WaitAsync(StartupTimeout, cancellationToken).ConfigureAwait(false);
 
         if (Name.Length == 0)
@@ -111,8 +137,45 @@ public sealed class UciEngineProcess : IAsyncDisposable
 
         await SendAsync("setoption name Threads value 1").ConfigureAwait(false);
         await SendAsync("setoption name Hash value 16").ConfigureAwait(false);
+        if (skillLevel is { } level)
+        {
+            if (!supportsSkillLevel)
+                throw new InvalidDataException("This Stockfish build does not offer a skill level.");
+
+            await SendAsync(FormattableString.Invariant($"setoption name Skill Level value {level}")).ConfigureAwait(false);
+        }
+
+        if (candidateCount > 1)
+        {
+            if (!supportsMultiPv)
+                throw new InvalidDataException("This engine does not provide multiple candidate moves.");
+
+            await SendAsync(FormattableString.Invariant($"setoption name MultiPV value {candidateCount}")).ConfigureAwait(false);
+        }
+
+        EloRange = supportsLimitStrength ? advertisedElo : null;
+        if (targetElo is { } elo)
+        {
+            if (EloRange?.Contains(elo) != true)
+                throw new InvalidDataException("This Stockfish build does not support the selected Elo target.");
+
+            await SendAsync(FormattableString.Invariant($"setoption name UCI_Elo value {elo}")).ConfigureAwait(false);
+            await SendAsync("setoption name UCI_LimitStrength value true").ConfigureAwait(false);
+        }
+
         await SendAsync("isready").ConfigureAwait(false);
         await ReadUntilAsync("readyok").WaitAsync(StartupTimeout, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static StockfishEloRange? ReadEloRange(string option)
+    {
+        string[] parts = option.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        int min = Array.IndexOf(parts, "min");
+        int max = Array.IndexOf(parts, "max");
+        return min >= 0 && max >= 0 && min + 1 < parts.Length && max + 1 < parts.Length
+            && int.TryParse(parts[min + 1], CultureInfo.InvariantCulture, out int minimum)
+            && int.TryParse(parts[max + 1], CultureInfo.InvariantCulture, out int maximum)
+            && minimum <= maximum ? new StockfishEloRange(minimum, maximum) : null;
     }
 
     private async Task ReadUntilAsync(string expected, Action<string>? observe = null)

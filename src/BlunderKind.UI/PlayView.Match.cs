@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using BlunderKind.Application;
+using BlunderKind.Domain;
 
 namespace BlunderKind.UI;
 
@@ -56,6 +57,7 @@ public sealed partial class PlayView
             Model.ClockChanged -= Model_ClockChanged;
             _clockTimer.Stop();
             _checkingEngines?.Cancel();
+            _eloProbe?.Cancel();
             _downloadingStockfish?.Cancel();
         }
 
@@ -71,24 +73,63 @@ public sealed partial class PlayView
 
     private void Model_ClockChanged(object? sender, EventArgs e) => RefreshClocks();
 
+    private void RefreshMatchSeats()
+    {
+        Grid.SetRow(WhiteClockPanel, Model.IsFlipped ? 0 : 4);
+        Grid.SetRow(BlackClockPanel, Model.IsFlipped ? 4 : 0);
+        SetSeat(ChessColor.White, WhiteSeatPortrait, WhiteSeatName, WhiteSeatDetail);
+        SetSeat(ChessColor.Black, BlackSeatPortrait, BlackSeatName, BlackSeatDetail);
+    }
+
+    private void SetSeat(ChessColor color, Image portrait, TextBlock name, TextBlock detail)
+    {
+        GameSettings settings = Model.Settings;
+        StockfishOpponent? opponent = null;
+        string? label = null;
+        string subtitle = color.ToString();
+        if (settings.EngineMatch is { } match)
+        {
+            string id = color == ChessColor.White ? match.WhiteEngineId : match.BlackEngineId;
+            label = Model.FindEngine(id)?.Name ?? id;
+        }
+        else if (settings.ComputerOpponent)
+        {
+            if (settings.PlayerColor == color)
+            {
+                label = Model.Profile?.Name;
+            }
+            else
+            {
+                opponent = Model.Opponent;
+                label = opponent?.Name ?? "Stockfish";
+                if (opponent is not null)
+                    subtitle = $"{color} · {(settings.OpponentVersion == 0 ? opponent.Difficulty : opponent.Description)}";
+                else if (settings.StockfishElo is { } strength)
+                    subtitle = $"{color} · {strength.TargetElo} Elo";
+            }
+        }
+
+        portrait.Source = opponent is null ? PieceImage(color == ChessColor.White ? 'K' : 'k')
+            : Artwork($"Opponents/{opponent.Id}.jpg");
+        portrait.Margin = opponent is null ? new Thickness(7) : default;
+        name.Text = label ?? subtitle;
+        detail.Text = subtitle;
+        detail.IsVisible = label is not null;
+        AutomationProperties.SetAutomationId(name, opponent is not null ? "active-opponent"
+            : color == ChessColor.White ? "white-seat-name" : "black-seat-name");
+    }
+
     private void RefreshClocks()
     {
         ClockReading? clock = Model.Clock;
-        bool visible = clock is not null;
-        if (ClockStrip.IsVisible != visible)
-        {
-            ClockStrip.IsVisible = visible;
-            if (Bounds.Width > 0)
-                SizeBoard(Bounds.Size);
-        }
-
-        if (clock is null)
-            return;
-
-        WhiteClock.Text = FormatClock(clock.White);
-        BlackClock.Text = FormatClock(clock.Black);
+        WhiteClockBadge.IsVisible = BlackClockBadge.IsVisible = clock is not null;
         WhiteClockPanel.BorderBrush = !Model.IsFinished && Model.IsWhiteTurn ? Accent : null;
         BlackClockPanel.BorderBrush = !Model.IsFinished && !Model.IsWhiteTurn ? Accent : null;
+        if (clock is not null)
+        {
+            WhiteClock.Text = FormatClock(clock.White);
+            BlackClock.Text = FormatClock(clock.Black);
+        }
     }
 
     private static string FormatClock(TimeSpan remaining)

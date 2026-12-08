@@ -71,6 +71,7 @@ public sealed class LocalProfileTests : IDisposable
         LocalProfileSelection selection = await store.ReadProfilesAsync(cancellation);
 
         Assert.Equal("Player", selection.Active.Name);
+        Assert.True(selection.Active.IntroductionSeen);
         Assert.Single(selection.Profiles);
         ChessGameSave migrated = Assert.Single(await store.ReadUnfinishedAsync(selection.Active.Id, cancellation));
         Assert.Equal(saved.Id, migrated.Id);
@@ -105,7 +106,11 @@ public sealed class LocalProfileTests : IDisposable
         {
             connection.Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "DROP TABLE appearance_settings; PRAGMA user_version = 2;";
+            command.CommandText = """
+                DROP TABLE appearance_settings;
+                ALTER TABLE local_profiles DROP COLUMN introduction_seen;
+                PRAGMA user_version = 2;
+                """;
             command.ExecuteNonQuery();
         }
 
@@ -120,6 +125,24 @@ public sealed class LocalProfileTests : IDisposable
         AppearanceSettings second = first with { PieceSetId = "classic-2d" };
         await reopened.SaveAppearanceAsync(second, cancellation);
         Assert.Equal(second, await new SqliteChessGameStore(_path).ReadAppearanceAsync(cancellation));
+    }
+
+    [Fact]
+    public async Task Introduction_DismissedForOneProfile_ReopensIndependently()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(_path);
+        LocalProfile player = (await store.ReadProfilesAsync(cancellation)).Active;
+        LocalProfile visitor = await store.CreateProfileAsync("Visitor", cancellation);
+
+        Assert.False(player.IntroductionSeen);
+        await store.MarkIntroductionSeenAsync(player.Id, cancellation);
+        await store.MarkIntroductionSeenAsync(player.Id, cancellation);
+        await store.SelectProfileAsync(visitor.Id, cancellation);
+
+        LocalProfileSelection reopened = await new SqliteChessGameStore(_path).ReadProfilesAsync(cancellation);
+        Assert.False(reopened.Active.IntroductionSeen);
+        Assert.True(Assert.Single(reopened.Profiles, profile => profile.Id == player.Id).IntroductionSeen);
     }
 
     public void Dispose()

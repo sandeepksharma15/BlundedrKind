@@ -148,7 +148,7 @@ public sealed partial class PlayView
         _checkingEngines?.Cancel();
         _downloadingStockfish?.Cancel();
         Model.SetSettingsOpen(false);
-        SettingsButton.Focus();
+        (Model.IsHome ? HomeSettingsButton : SettingsButton).Focus();
     }
 
     private async void SaveAppearance_Click(object? sender, RoutedEventArgs e)

@@ -11,7 +11,9 @@ public enum ComputerColorChoice
 
 public sealed record EngineMatchSettings(string WhiteEngineId, string BlackEngineId);
 
-public sealed record ComputerEngine(string Id, string Name, FindComputerMove FindMove, Func<CancellationToken, Task<string>>? ReadName = null)
+public sealed record ComputerEngine(string Id, string Name, FindComputerMove FindMove,
+    Func<CancellationToken, Task<string>>? ReadName = null, FindComputerMoveAtSkill? FindMoveAtSkill = null,
+    StockfishEloControl? EloControl = null, FindComputerCandidates? FindCandidates = null)
 {
     public const string StockfishId = "stockfish";
     public const string BerserkId = "berserk";
@@ -24,7 +26,10 @@ public sealed record GameSettings(
     bool ComputerOpponent,
     ChessColor PlayerColor = ChessColor.White,
     CustomClockSettings? CustomClock = null,
-    EngineMatchSettings? EngineMatch = null)
+    EngineMatchSettings? EngineMatch = null,
+    string? OpponentId = null,
+    StockfishEloSettings? StockfishElo = null,
+    int OpponentVersion = 0)
 {
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
@@ -43,7 +48,7 @@ public sealed record GameSettings(
     }
 }
 
-public sealed record LocalProfile(Guid Id, string Name);
+public sealed record LocalProfile(Guid Id, string Name, bool IntroductionSeen = false);
 
 public sealed record LocalProfileSelection(LocalProfile Active, IReadOnlyList<LocalProfile> Profiles);
 
@@ -70,6 +75,7 @@ public interface IChessGameStore
     Task<LocalProfile> CreateProfileAsync(string name, CancellationToken cancellationToken = default);
 
     Task SelectProfileAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task MarkIntroductionSeenAsync(Guid profileId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default);
 
@@ -77,3 +83,5 @@ public interface IChessGameStore
 }
 
 public delegate Task<string> FindComputerMove(IReadOnlyList<string> moves, CancellationToken cancellationToken);
+
+public delegate Task<string> FindComputerMoveAtSkill(IReadOnlyList<string> moves, int skillLevel, CancellationToken cancellationToken);

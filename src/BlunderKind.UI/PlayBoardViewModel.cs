@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using BlunderKind.Intelligence;
+using BlunderKind.Training;
 
 namespace BlunderKind.UI;
 
@@ -9,6 +11,7 @@ internal sealed class PlayBoardViewModel
     #region Fields
 
     private readonly Func<IChessGame> _createBoard;
+    private readonly Func<string, IChessGame> _loadPosition;
     private readonly IChessGameStore _store;
     private readonly List<ComputerEngine> _engines;
     private readonly Func<CancellationToken, Task<ComputerEngine>>? _installStockfish;
@@ -25,6 +28,7 @@ internal sealed class PlayBoardViewModel
     private bool _initialized;
     private bool _engineFailed;
     private bool _engineMatchPaused;
+    private bool _hasStartedGame;
     private IReadOnlyList<ChessMove> _legalMoves = [];
     private ChessMove[] _promotionMoves = [];
     private char[] _pieces = [];
@@ -34,10 +38,12 @@ internal sealed class PlayBoardViewModel
 
     #region Constructors
 
-    public PlayBoardViewModel(Func<IChessGame> createBoard, IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
+    public PlayBoardViewModel(Func<IChessGame> createBoard, Func<string, IChessGame> loadPosition,
+        IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
         Func<CancellationToken, Task<ComputerEngine>>? installStockfish)
     {
         _createBoard = createBoard;
+        _loadPosition = loadPosition;
         _store = store;
         _engines = [.. engines];
         _installStockfish = installStockfish;
@@ -64,6 +70,14 @@ internal sealed class PlayBoardViewModel
     public bool IsSavedGamesOpen { get; private set; }
 
     public bool IsProfilesOpen { get; private set; }
+
+    public bool IsIntroductionOpen { get; private set; }
+
+    public bool IsHome { get; private set; } = true;
+
+    public bool CanContinue => _hasStartedGame && !IsFinished;
+
+    public bool IsDismissingIntroduction { get; private set; }
 
     public LocalProfile? Profile { get; private set; }
 
@@ -101,6 +115,8 @@ internal sealed class PlayBoardViewModel
 
     public GameSettings Settings => _settings;
 
+    public StockfishOpponent? Opponent => StockfishOpponent.Find(_settings.OpponentId);
+
     public Guid GameId => _id;
 
     public string? Notice { get; private set; }
@@ -125,7 +141,7 @@ internal sealed class PlayBoardViewModel
         { } => "Game over",
         _ when _engineMatchPaused => "Match paused",
         _ when _engineFailed => "Computer play paused",
-        _ when IsComputerTurn => $"{TurnEngine?.Name} is thinking",
+        _ when IsComputerTurn => $"{Opponent?.Name ?? TurnEngine?.Name ?? "Engine"} is thinking",
         _ when _game.IsInCheck => $"{TurnName} to move · in check",
         _ => $"{TurnName} to move"
     };
@@ -150,8 +166,8 @@ internal sealed class PlayBoardViewModel
 
     private string TurnName => IsWhiteTurn ? "White" : "Black";
 
-    private bool CanUseBoard => Profile is not null && !IsLoading && !IsFinished && !IsComputerTurn
-        && !IsPromotionPending && !IsNewGamePending && !IsSavedGamesOpen && !IsProfilesOpen && !IsSettingsOpen;
+    private bool CanUseBoard => Profile is not null && !IsHome && !IsLoading && !IsFinished && !IsComputerTurn
+        && !IsPromotionPending && !IsNewGamePending && !IsSavedGamesOpen && !IsProfilesOpen && !IsSettingsOpen && !IsIntroductionOpen;
 
     #endregion
 
@@ -175,6 +191,7 @@ internal sealed class PlayBoardViewModel
             if (SavedGames.FirstOrDefault() is { } latest)
                 Restore(latest);
             Appearance = await _store.ReadAppearanceAsync();
+
         }
         catch (Exception error)
         {
@@ -188,6 +205,73 @@ internal sealed class PlayBoardViewModel
             RunCurrentTurn();
             Publish();
         }
+    }
+
+    public async Task OpenHomeAsync()
+    {
+        if (IsHome)
+            return;
+
+        PauseTurn();
+        IsHome = true;
+        Publish();
+        await PersistAsync();
+    }
+
+    public void ContinueGame()
+    {
+        if (!CanContinue || IsLoading || Profile is null)
+            return;
+
+        IsSavedGamesOpen = false;
+        IsHome = false;
+        RunCurrentTurn();
+        Publish();
+    }
+
+    public SkillAssessment CreateAssessment() => new(_loadPosition);
+
+    public void OpenIntroduction()
+    {
+        if (IsLoading || Profile is null)
+            return;
+
+        IsSettingsOpen = false;
+        IsIntroductionOpen = true;
+        PauseTurn();
+        Publish();
+    }
+
+    public async Task<bool> DismissIntroductionAsync()
+    {
+        if (!IsIntroductionOpen || IsDismissingIntroduction || Profile is not { } profile)
+            return false;
+
+        IsDismissingIntroduction = true;
+        Publish();
+        try
+        {
+            if (!profile.IntroductionSeen)
+            {
+                await _store.MarkIntroductionSeenAsync(profile.Id);
+                LocalProfile updated = profile with { IntroductionSeen = true };
+                Profiles = Profiles.Select(item => item.Id == updated.Id ? updated : item).ToArray();
+                Profile = updated;
+            }
+        }
+        catch (Exception error)
+        {
+            ReportStorageError("Your introduction preference could not be saved. It may appear again on your next visit.", error);
+        }
+        finally
+        {
+            IsDismissingIntroduction = false;
+            IsIntroductionOpen = false;
+            RunCurrentTurn();
+            Publish();
+        }
+
+        return true;
     }
 
     public void SetSettingsOpen(bool open)
@@ -343,6 +427,8 @@ internal sealed class PlayBoardViewModel
         _ = PersistAsync();
         _id = Guid.NewGuid();
         _settings = settings;
+        _hasStartedGame = true;
+        IsHome = false;
         _engineMatchPaused = false;
         if (settings.EngineMatch is not null)
             IsFlipped = false;
@@ -391,7 +477,7 @@ internal sealed class PlayBoardViewModel
 
         if (saved.Id == _id)
         {
-            Cancel();
+            ContinueGame();
             return;
         }
 
@@ -400,6 +486,7 @@ internal sealed class PlayBoardViewModel
         try
         {
             Restore(saved);
+            IsHome = false;
             Notice = null;
             _ = PersistAsync();
         }
@@ -463,6 +550,7 @@ internal sealed class PlayBoardViewModel
             Profile = selected;
             SavedGames = saves;
             ResetSessionForProfile();
+            IsHome = true;
             if (saves.FirstOrDefault() is { } latest)
             {
                 try
@@ -529,7 +617,10 @@ internal sealed class PlayBoardViewModel
         if (settings.EngineMatch is { } match)
             return $"{EngineName(match.WhiteEngineId)} vs {EngineName(match.BlackEngineId)}";
 
-        return settings.ComputerOpponent ? $"Stockfish · You play {settings.PlayerColor}" : "Local two-player";
+        string name = settings.StockfishElo is { } elo
+            ? $"Stockfish · {elo.TargetElo} Elo"
+            : StockfishOpponent.Find(settings.OpponentId)?.Name ?? "Stockfish";
+        return settings.ComputerOpponent ? $"{name} · You play {settings.PlayerColor}" : "Local two-player";
     }
 
     private string EngineName(string id) => FindEngine(id)?.Name ?? (id == ComputerEngine.StockfishId ? "Stockfish" : id);
@@ -595,7 +686,7 @@ internal sealed class PlayBoardViewModel
 
     private void RunCurrentTurn()
     {
-        if (!_active || Profile is null || IsLoading || IsSettingsOpen || IsFinished || _engineFailed || _engineMatchPaused || CheckFlag())
+        if (!_active || Profile is null || IsHome || IsLoading || IsSettingsOpen || IsIntroductionOpen || IsFinished || _engineFailed || _engineMatchPaused || CheckFlag())
             return;
 
         ComputerEngine? engine = IsComputerTurn ? TurnEngine : null;
@@ -621,7 +712,7 @@ internal sealed class PlayBoardViewModel
             if (_settings.EngineMatch is not null && _clock is null)
                 await Task.Delay(TimeSpan.FromMilliseconds(600), search.Token);
 
-            string reply = await engine.FindMove(_played.ToArray(), search.Token);
+            string reply = await FindComputerMoveAsync(engine, _played.ToArray(), search.Token);
             if (_search != search || search.IsCancellationRequested)
                 return;
 
@@ -647,12 +738,39 @@ internal sealed class PlayBoardViewModel
         }
     }
 
+    private async Task<string> FindComputerMoveAsync(ComputerEngine engine, string[] moves, CancellationToken cancellationToken)
+    {
+        if (_settings.StockfishElo is { } elo)
+        {
+            if (elo.Version != 1 || !StockfishEloSettings.IsSelectable(elo.TargetElo) || engine.EloControl is not { } eloControl)
+                throw new InvalidOperationException("The saved Stockfish strength is unavailable.");
+
+            return await eloControl.FindMove(moves, elo.TargetElo, cancellationToken);
+        }
+
+        if (_settings.OpponentId is null)
+            return await engine.FindMove(moves, cancellationToken);
+
+        StockfishOpponent opponent = Opponent ?? throw new InvalidOperationException("The selected Stockfish opponent is unavailable.");
+        if (_settings.OpponentVersion == 0 && opponent.LegacySkillLevel is { } skill && engine.FindMoveAtSkill is { } findMove)
+            return await findMove(moves, skill, cancellationToken);
+
+        if (_settings.OpponentVersion != StockfishOpponent.CurrentVersion || engine.FindCandidates is not { } findCandidates)
+            throw new InvalidOperationException("The saved opponent configuration is unavailable.");
+
+        char[] pieces = _pieces;
+        IReadOnlyList<ChessMove> legalMoves = _legalMoves;
+        ComputerMoveCandidates search = await findCandidates(moves, opponent.Depth, opponent.CandidateCount, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return PersonalityMoveSelector.Choose(opponent, search, pieces, legalMoves, Random.Shared);
+    }
+
     private void FailComputer(ComputerEngine? engine)
     {
         _engineFailed = true;
         _clock?.Pause();
         Notice = engine is null ? $"The engine for {TurnName} is unavailable on this device."
-            : $"{engine.Name} could not move. Select Retry engine to try again.";
+            : $"{Opponent?.Name ?? engine.Name} could not move. Select Retry engine to try again.";
         _ = PersistAsync();
         Publish();
     }
@@ -680,6 +798,7 @@ internal sealed class PlayBoardViewModel
         ChessClock? restoredClock = CreateClock(saved.Settings, restored.Position.SideToMove, saved.Clock);
         _game = restored;
         _id = saved.Id;
+        _hasStartedGame = true;
         _settings = saved.Settings;
         _engineMatchPaused = saved.EngineMatchPaused && _settings.EngineMatch is not null;
         _clock = restoredClock;
@@ -711,6 +830,7 @@ internal sealed class PlayBoardViewModel
         _game = new(_createBoard());
         _id = Guid.NewGuid();
         _settings = new(ChessTimeControl.Untimed, false);
+        _hasStartedGame = false;
         _engineMatchPaused = false;
         _clock = null;
         _played.Clear();
@@ -723,8 +843,7 @@ internal sealed class PlayBoardViewModel
 
     private async Task<bool> PersistAsync()
     {
-        if (Profile is not { } profile || _played.Count == 0 && _clock is null
-            && !_settings.ComputerOpponent && _settings.EngineMatch is null)
+        if (Profile is not { } profile || !_hasStartedGame)
         {
             return true;
         }
@@ -757,18 +876,9 @@ internal sealed class PlayBoardViewModel
 
     private void ReadPosition()
     {
-        _pieces = new char[64];
-        int index = 0;
         ChessPosition position = _game.Position;
         _turn = position.SideToMove;
-        ReadOnlySpan<char> placement = position.Fen.AsSpan();
-        foreach (char value in placement[..placement.IndexOf(' ')])
-        {
-            if (value is >= '1' and <= '8')
-                index += value - '0';
-            else if (value != '/')
-                _pieces[index++] = value;
-        }
+        _pieces = position.ReadPieces();
 
         _legalMoves = _game.GetLegalMoves();
     }

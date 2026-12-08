@@ -28,6 +28,6 @@ public sealed class AndroidApp : AvaloniaAndroidApplication<App>
         string root = FilesDir?.AbsolutePath ?? throw new InvalidOperationException("Android storage is unavailable.");
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
         return base.CustomizeAppBuilder(builder)
-            .AfterSetup(configured => ((App)configured.Instance!).ConfigureGame(() => new ChessGame(), store, engines));
+            .AfterSetup(configured => ((App)configured.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.FromFen, store, engines));
     }
 }

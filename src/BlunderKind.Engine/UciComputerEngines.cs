@@ -13,8 +13,18 @@ public static class UciComputerEngines
     }
 
     public static ComputerEngine Create(string id, string name, string path)
-        => new(id, name, (moves, cancellationToken) => FindMoveAsync(path, moves, cancellationToken),
-            cancellationToken => ReadNameAsync(path, cancellationToken));
+        => new(id, name,
+            (moves, cancellationToken) => FindMoveAsync(path, moves, cancellationToken),
+            cancellationToken => ReadNameAsync(path, cancellationToken),
+            id == ComputerEngine.StockfishId
+                ? (moves, skillLevel, cancellationToken) => FindMoveAsync(path, moves, cancellationToken, skillLevel: skillLevel)
+                : null,
+            id == ComputerEngine.StockfishId ? new StockfishEloControl(
+                cancellationToken => ReadEloRangeAsync(path, cancellationToken),
+                (moves, elo, cancellationToken) => FindMoveAsync(path, moves, cancellationToken, targetElo: elo)) : null,
+            id == ComputerEngine.StockfishId
+                ? (moves, depth, count, cancellationToken) => FindCandidatesAsync(path, moves, depth, count, cancellationToken)
+                : null);
 
     private static void AddIfPresent(List<ComputerEngine> engines, string id, string name, string path)
     {
@@ -29,10 +39,29 @@ public static class UciComputerEngines
             return engine.Name;
         }, cancellationToken);
 
-    private static Task<string> FindMoveAsync(string path, IReadOnlyList<string> moves, CancellationToken cancellationToken)
+    private static Task<StockfishEloRange?> ReadEloRangeAsync(string path, CancellationToken cancellationToken)
         => Task.Run(async () =>
         {
             await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, cancellationToken).ConfigureAwait(false);
-            return await engine.FindMoveAsync(moves, 8, cancellationToken).ConfigureAwait(false);
+            return engine.EloRange;
+        }, cancellationToken);
+
+    private static Task<ComputerMoveCandidates> FindCandidatesAsync(string path, IReadOnlyList<string> moves,
+        int depth, int count, CancellationToken cancellationToken)
+        => Task.Run(async () =>
+        {
+            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, cancellationToken, candidateCount: count)
+                .ConfigureAwait(false);
+            UciCandidates candidates = new(depth);
+            string best = await engine.FindMoveAsync(moves, depth, cancellationToken, candidates.Read).ConfigureAwait(false);
+            return new ComputerMoveCandidates(best, candidates.Moves);
+        }, cancellationToken);
+
+    private static Task<string> FindMoveAsync(string path, IReadOnlyList<string> moves,
+        CancellationToken cancellationToken, int? skillLevel = null, int? targetElo = null)
+        => Task.Run(async () =>
+        {
+            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, cancellationToken, skillLevel, targetElo).ConfigureAwait(false);
+            return await engine.FindMoveAsync(moves, skillLevel is null && targetElo is null ? 8 : 12, cancellationToken).ConfigureAwait(false);
         }, cancellationToken);
 }

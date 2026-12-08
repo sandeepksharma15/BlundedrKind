@@ -11,9 +11,10 @@ public sealed partial class App : Avalonia.Application
 {
     private PlayBoardViewModel? _play;
 
-    public void ConfigureGame(Func<IChessGame> createGame, IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
+    public void ConfigureGame(Func<IChessGame> createGame, Func<string, IChessGame> loadPosition,
+        IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
         Func<CancellationToken, Task<ComputerEngine>>? installStockfish = null)
-        => _play = new PlayBoardViewModel(createGame, store, engines, installStockfish);
+        => _play = new PlayBoardViewModel(createGame, loadPosition, store, engines, installStockfish);
 
     public void ActivateGame() => _play?.Activate();
 
@@ -30,15 +31,8 @@ public sealed partial class App : Avalonia.Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            Window window = new()
-            {
-                Title = "BlunderKind",
-                Width = 1056,
-                Height = 764,
-                MinWidth = 360,
-                MinHeight = 480,
-                Content = new PlayView(play)
-            };
+            GameWindow window = new();
+            window.GameContent.Content = new PlayView(play);
             bool closing = false;
             bool closeRequested = false;
             window.Activated += (_, _) =>

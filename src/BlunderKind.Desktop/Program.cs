@@ -38,7 +38,7 @@ internal static class Program
 
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), store, engines, installStockfish))
+            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.FromFen, store, engines, installStockfish))
             .StartWithClassicDesktopLifetime(args);
     }
 

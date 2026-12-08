@@ -12,9 +12,25 @@ The interface is warm, elegant and contemporary. Give the board visual priority.
 
 Settings sit outside the five core areas. Keep ordinary controls close to the board and put technical engine options in Advanced.
 
+## Game shell and Home
+
+The loading screen leads to Home for both new and returning players. The dashboard places the chess-study illustration beside the play actions on Windows and above them on phone screens. **Continue previous game**, **Start a new game**, **Saved games**, **Choose a first game**, and **Skill assessment** are direct actions. The local profile switcher and Settings sit at the top. Learn opens the guided introduction and assessment. Analyze and Progress show the planned features. The Play screen has a Home button, and returning Home pauses the clock and the engine search and saves the game.
+
+The Windows title bar draws the game’s name and knight mark with the same brass and forest-green colors as the rest of the shell. It retains window controls and uses Avalonia’s title-bar drag region. The shared styled controls and modal panels also cover New Game, saved games, profiles, promotion, and Settings.
+
+The built-in image generator created the Home artwork in src/BlunderKind.UI/Assets/Home/chess-study.jpg. The prompt called for a landscape, candlelit wizard’s study with a carved chess set on a walnut-and-maple board, a dark green tabletop, amber light and no text. The artwork was exported locally as a 1,200-pixel-wide JPEG.
+
+Windows x64 verified the restored Home, assessment, recommendation, saved games, planned destinations, window maximize/restore/close, and the paused clock while at Home. The Android phone emulator verified Home on startup, direct assessment access and continuation of the saved position after restart.
+
 ## First use and return
 
-Welcome the player and create or select a local profile. Offer the guided introduction and skill assessment, each with a visible skip action. Recommend a computer opponent and make starting the match easy. Afterward, offer a concise review and one relevant follow-up exercise or game. Returning players can resume directly from Home and browse all unfinished games.
+A new local profile can follow a welcome, try a pawn move on a separate practice board, and choose a starting opponent based on self-reported experience. The recommendation opens the ordinary New Game dialog with the opponent preselected. If Stockfish is unavailable, the flow offers local two-player setup.
+
+**Skip introduction** returns to the screen where the introduction was opened. Completion and skipping are saved for the active profile. Players with game history can continue from Home. **Settings → Replay introduction** opens it again on demand. Home also links directly to the assessment and first-game recommendation. The **Try the skill assessment** action on the introduction’s first-game step offers three offline positions covering a capture, a knight fork, and mate in one. Players get feedback on the first legal move in each position. An illegal move consumes no attempt. **Skip assessment** returns to the experience-based recommendation. Completed assessments refine the suggested opponent for that setup. The score only guides the opponent recommendation for that introduction session. Post-game review is later M2 work.
+
+Windows x64 verified all three positions, an illegal attempt, skipping the assessment and resuming the recommended game. The Android API 36 emulator verified correct and incorrect answers, the two-out-of-three recommendation and resuming the recommended game in airplane mode.
+
+Windows x64 verified per-profile completion and skipping after a restart. The Android API 36 x86_64 emulator verified skipping, replay, practice, a recommendation and saved game restore in airplane mode. A Windows build without Stockfish verified the local two-player route.
 
 ## Board artwork and startup
 
@@ -44,3 +60,7 @@ The new-game prompt offers preset and custom clocks, and shows the Stockfish opt
 - Use restrained move and capture animation, last-move and check cues, optional coordinates and legal-move markers. Keep sounds and haptics configurable.
 - Include readable contrast, visible focus and basic keyboard operability. Convey important state with more than color. Give accessible names to controls and coordinate or piece cues to board interaction as it is developed.
 - Show review as a move timeline with evaluations, continuations and explanations one level deeper. Mark rating eligibility in setup and when assistance changes it. Keep post-game review separate from live assistance.
+
+## Illustrated opponents
+
+Choose **Play against Stockfish** in **New game** to preview six illustrated opponents. Each shows a fixed difficulty and playing style. The selected opponent also appears on the play screen and in saved games. Stockfish (standard) is available in the same picker. Older Stockfish games resume with that standard configuration.

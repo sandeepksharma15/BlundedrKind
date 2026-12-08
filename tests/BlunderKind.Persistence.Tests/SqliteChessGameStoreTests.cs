@@ -7,12 +7,18 @@ namespace BlunderKind.Persistence.Tests;
 
 public sealed class SqliteChessGameStoreTests
 {
-    [Fact]
-    public async Task SaveAsync_UnfinishedGames_ReopenWithMovesAndClocks()
+    [Theory]
+    [InlineData(null, 0)]
+    [InlineData(null, 1)]
+    [InlineData(2300, 0)]
+    public async Task SaveAsync_UnfinishedGames_ReopenWithMovesClocksAndComputerStrength(int? targetElo, int opponentVersion)
     {
         string path = Path.Combine(Path.GetTempPath(), $"blunderkind-test-{Guid.NewGuid():N}.db");
         CancellationToken cancellation = TestContext.Current.CancellationToken;
-        GameSettings custom = new(ChessTimeControl.Custom, true, ChessColor.Black, new CustomClockSettings(192, 7));
+        GameSettings custom = new(ChessTimeControl.Custom, true, ChessColor.Black, new CustomClockSettings(192, 7),
+            OpponentId: targetElo is null ? "calder-slate" : null,
+            StockfishElo: targetElo is { } elo ? new StockfishEloSettings(elo) : null,
+            OpponentVersion: opponentVersion);
         ChessGameSave first = new(Guid.NewGuid(), DateTimeOffset.UtcNow, custom,
             ["e2e4"], new(TimeSpan.FromSeconds(299), TimeSpan.FromMinutes(5), TimeSpan.Zero), null, true);
         EngineMatchSettings match = new(ComputerEngine.StockfishId, "test-engine");
@@ -34,6 +40,7 @@ public sealed class SqliteChessGameStoreTests
             Assert.Equal(["e2e4", "e7e5"], games[1].Moves);
             Assert.Equal(first.Clock, games[1].Clock);
             Assert.Equal(custom, games[1].Settings);
+            Assert.Equal(targetElo, games[1].Settings.StockfishElo?.TargetElo);
             Assert.True(games[1].Flipped);
             Assert.False(games[1].EngineMatchPaused);
             Assert.Equal(match, games[0].Settings.EngineMatch);

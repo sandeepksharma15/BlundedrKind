@@ -11,10 +11,12 @@
 
   <ItemGroup>
     <ProjectReference Include="../BlunderKind.Application/BlunderKind.Application.csproj" />
+    <ProjectReference Include="../BlunderKind.Intelligence/BlunderKind.Intelligence.csproj" />
+    <ProjectReference Include="../BlunderKind.Training/BlunderKind.Training.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets/Board/*.jpg;Assets/Pieces/*.png;Assets/Startup/*.jpg;Assets/Themes/catalog.json;Assets/Themes/Boards/*/*.png;Assets/Themes/PieceSets/classic-2d/*.png" />
+    <AvaloniaResource Include="Assets/Board/*.jpg;Assets/Pieces/*.png;Assets/Startup/*.jpg;Assets/Home/*.jpg;Assets/Opponents/*.jpg;Assets/Themes/catalog.json;Assets/Themes/Boards/*/*.png;Assets/Themes/PieceSets/classic-2d/*.png" />
     <Content Include="Assets/Themes/PieceSets/classic-2d/LICENSE.txt" Link="Classic2D-LICENSE.txt"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets/Pieces/LICENSE.txt" Link="ChessPieces-LICENSE.txt" CopyToOutputDirectory="PreserveNewest"

@@ -24,10 +24,28 @@
         </ControlTheme>
     </UserControl.Resources>
     <UserControl.Styles>
-        <Style Selector="Button.tool">
-            <Setter Property="Background" Value="#293730" />
+        <Style Selector="Button.home-action">
+            <Setter Property="Background" Value="#24392F" />
+            <Setter Property="BorderBrush" Value="#6F6247" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#F9E8C8" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="ComboBox, TextBox">
+            <Setter Property="Background" Value="#101E19" />
+            <Setter Property="BorderBrush" Value="#71664D" />
             <Setter Property="Foreground" Value="#F0E7D8" />
-            <Setter Property="BorderBrush" Value="#43534A" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.tool">
+            <Setter Property="Background" Value="#293B31" />
+            <Setter Property="Foreground" Value="#F0E7D8" />
+            <Setter Property="BorderBrush" Value="#6F6247" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="7" />
             <Setter Property="MinHeight" Value="42" />
@@ -41,8 +59,8 @@
             <Setter Property="BorderBrush" Value="#E1B87C" />
         </Style>
         <Style Selector="Border.panel">
-            <Setter Property="Background" Value="#1C2923" />
-            <Setter Property="BorderBrush" Value="#35443B" />
+            <Setter Property="Background" Value="#1B2B23" />
+            <Setter Property="BorderBrush" Value="#69583D" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="17" />
@@ -64,64 +82,101 @@
                 </Border>
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
                     <TextBlock Text="BlunderKind" FontFamily="Georgia, serif" FontSize="22" />
-                    <TextBlock x:Name="GameMode" Text="Local two-player" FontSize="12" Foreground="#BDCBBC" />
+                    <TextBlock x:Name="GameMode" Text="Local two-player" FontSize="12" Foreground="#BDCBBC"
+                               TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="game-mode" />
                 </StackPanel>
                 <Button x:Name="NewGameButton" Grid.Column="2" Classes="tool primary"
                         VerticalAlignment="Center" Content="New game" Click="NewGame_Click"
                         AutomationProperties.AutomationId="new-game" />
                 <Button x:Name="SettingsButton" Grid.Column="3" Classes="tool" Margin="6,0,0,0" Padding="8,8"
-                        VerticalAlignment="Center" Content="Settings" Click="Settings_Click"
-                        AutomationProperties.AutomationId="settings" />
+                        VerticalAlignment="Center" Content="Home" Click="ReturnHome_Click"
+                        AutomationProperties.AutomationId="return-home" />
             </Grid>
         </Border>
 
         <ScrollViewer x:Name="PlayScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
             <Grid x:Name="Workspace" MaxWidth="1060" Margin="12,15,12,18">
-                <StackPanel x:Name="BoardColumn" Spacing="8">
-                    <Grid x:Name="ClockStrip" IsVisible="False" ColumnDefinitions="*,8,*" HorizontalAlignment="Center">
-                        <Border x:Name="WhiteClockPanel" Classes="panel" Padding="10,6">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="White" VerticalAlignment="Center" />
-                                <TextBlock x:Name="WhiteClock" Grid.Column="1" FontSize="18" FontWeight="SemiBold"
-                                           AutomationProperties.AutomationId="white-clock" />
-                            </Grid>
-                        </Border>
-                        <Border x:Name="BlackClockPanel" Grid.Column="2" Classes="panel" Padding="10,6">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Black" VerticalAlignment="Center" />
-                                <TextBlock x:Name="BlackClock" Grid.Column="1" FontSize="18" FontWeight="SemiBold"
+                <Grid x:Name="BoardColumn" RowDefinitions="Auto,8,Auto,8,Auto" VerticalAlignment="Top">
+                    <Border x:Name="BlackClockPanel" Grid.Row="0" Classes="panel" Background="#21372B"
+                            HorizontalAlignment="Center" Padding="9,7"
+                            AutomationProperties.AutomationId="black-seat">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Border Width="44" Height="44" CornerRadius="7" ClipToBounds="True" Background="#50604C">
+                                <Image x:Name="BlackSeatPortrait" Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                <TextBlock x:Name="BlackSeatName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                           AutomationProperties.AutomationId="black-seat-name" />
+                                <TextBlock x:Name="BlackSeatDetail" Foreground="#D6C6A5" FontSize="12"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Border x:Name="BlackClockBadge" Grid.Column="2" Background="#111D18" CornerRadius="6"
+                                    Padding="9,4" MinWidth="58" VerticalAlignment="Center">
+                                <TextBlock x:Name="BlackClock" FontFamily="Consolas, monospace" FontSize="20"
+                                           FontWeight="SemiBold" HorizontalAlignment="Center"
                                            AutomationProperties.AutomationId="black-clock" />
-                            </Grid>
-                        </Border>
-                    </Grid>
-                    <Border x:Name="BoardFrame" Padding="8" Background="#35251A" BorderBrush="#967652"
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border x:Name="BoardFrame" Grid.Row="2" Padding="8" Background="#35251A" BorderBrush="#967652"
                             BorderThickness="1" CornerRadius="8" HorizontalAlignment="Center"
-                            VerticalAlignment="Top" BoxShadow="0 10 24 0 #50000000">
+                            VerticalAlignment="Top" BoxShadow="0 8 18 0 #50000000">
                         <Grid>
-                            <UniformGrid x:Name="Squares" Rows="8" Columns="8"
-                                         KeyboardNavigation.TabNavigation="Once" />
+                            <UniformGrid x:Name="Squares" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
                             <Canvas IsHitTestVisible="False">
                                 <Image x:Name="DraggedPiece" IsVisible="False" Stretch="Uniform" Opacity="0.92" />
                             </Canvas>
                         </Grid>
                     </Border>
-                </StackPanel>
+                    <Border x:Name="WhiteClockPanel" Grid.Row="4" Classes="panel" Background="#21372B"
+                            HorizontalAlignment="Center" Padding="9,7"
+                            AutomationProperties.AutomationId="white-seat">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Border Width="44" Height="44" CornerRadius="7" ClipToBounds="True" Background="#50604C">
+                                <Image x:Name="WhiteSeatPortrait" Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                <TextBlock x:Name="WhiteSeatName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                           AutomationProperties.AutomationId="white-seat-name" />
+                                <TextBlock x:Name="WhiteSeatDetail" Foreground="#D6C6A5" FontSize="12"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Border x:Name="WhiteClockBadge" Grid.Column="2" Background="#111D18" CornerRadius="6"
+                                    Padding="9,4" MinWidth="58" VerticalAlignment="Center">
+                                <TextBlock x:Name="WhiteClock" FontFamily="Consolas, monospace" FontSize="20"
+                                           FontWeight="SemiBold" HorizontalAlignment="Center"
+                                           AutomationProperties.AutomationId="white-clock" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
 
-                <StackPanel x:Name="Sidebar" Spacing="12">
-                    <Border Classes="panel">
-                        <StackPanel Spacing="12">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Border Width="40" Height="40" Background="#53604C" BorderBrush="#75816A"
-                                        BorderThickness="1" CornerRadius="8">
-                                    <Image x:Name="TurnPiece" Width="30" Height="30" IsHitTestVisible="False" />
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0" Spacing="3">
-                                    <TextBlock x:Name="GameStatus" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
-                                               AutomationProperties.AutomationId="game-status"
-                                               AutomationProperties.LiveSetting="Polite" />
-                                    <TextBlock x:Name="GameHint" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
-                                </StackPanel>
+                <StackPanel x:Name="Sidebar" Spacing="10">
+                    <Border Classes="panel" Padding="13">
+                        <StackPanel Spacing="10">
+                            <StackPanel Spacing="3">
+                                <TextBlock x:Name="GameStatus" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="game-status" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock x:Name="GameHint" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Grid x:Name="HistoryHeading" ColumnDefinitions="34,*,*">
+                                <TextBlock Text="Move" Foreground="#D6C6A5" FontSize="11" />
+                                <TextBlock Grid.Column="1" Text="White" Foreground="#D6C6A5" FontSize="11" Margin="7,0" />
+                                <TextBlock Grid.Column="2" Text="Black" Foreground="#D6C6A5" FontSize="11" Margin="7,0" />
                             </Grid>
+                            <TextBlock x:Name="EmptyHistory" Text="Moves will appear here."
+                                       Foreground="#BDCBBC" FontSize="13" />
+                            <ScrollViewer x:Name="HistoryScroll" MaxHeight="244"
+                                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="MoveRows" Spacing="2" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="panel" Padding="13">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="GameNotice" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False" />
+                            <Button x:Name="RetryEngineButton" Classes="tool" Content="Retry engine"
+                                    HorizontalAlignment="Stretch" Click="RetryEngine_Click" IsVisible="False" />
                             <Button x:Name="PauseEngineMatchButton" Classes="tool" Content="Pause match"
                                     HorizontalAlignment="Stretch" Click="PauseEngineMatch_Click" IsVisible="False"
                                     AutomationProperties.AutomationId="pause-engine-match" />
@@ -133,101 +188,208 @@
                                         Margin="8,0,0,0" Content="Claim draw" Click="ClaimDraw_Click"
                                         AutomationProperties.AutomationId="claim-draw" />
                             </Grid>
-                            <Button x:Name="ProfilesButton" Classes="tool" Content="Profiles"
-                                    HorizontalAlignment="Stretch" Click="Profiles_Click"
-                                    AutomationProperties.AutomationId="profiles" />
-                            <Button x:Name="SavedGamesButton" Classes="tool" Content="Saved games"
-                                    HorizontalAlignment="Stretch" Click="SavedGames_Click"
-                                    AutomationProperties.AutomationId="saved-games" />
-                            <TextBlock x:Name="GameNotice" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False" />
-                            <Button x:Name="RetryEngineButton" Classes="tool" Content="Retry engine"
-                                    HorizontalAlignment="Stretch" Click="RetryEngine_Click" IsVisible="False" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Classes="panel">
-                        <StackPanel Spacing="12">
-                            <TextBlock Text="Move history" FontSize="16" FontWeight="SemiBold" />
-                            <TextBlock x:Name="EmptyHistory" Text="Moves will appear here."
-                                       Foreground="#BDCBBC" FontSize="13" />
-                            <ScrollViewer x:Name="HistoryScroll" MaxHeight="244"
-                                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                                <StackPanel x:Name="MoveRows" Spacing="2" />
-                            </ScrollViewer>
+                            <UniformGrid Rows="1" Columns="2">
+                                <Button x:Name="ProfilesButton" Classes="tool" Content="Profiles" Margin="0,0,4,0"
+                                        HorizontalAlignment="Stretch" Click="Profiles_Click"
+                                        AutomationProperties.AutomationId="profiles" />
+                                <Button x:Name="SavedGamesButton" Classes="tool" Content="Saved games" Margin="4,0,0,0"
+                                        HorizontalAlignment="Stretch" Click="SavedGames_Click"
+                                        AutomationProperties.AutomationId="saved-games" />
+                            </UniformGrid>
                         </StackPanel>
                     </Border>
                 </StackPanel>
             </Grid>
         </ScrollViewer>
 
-        <Grid x:Name="DecisionOverlay" Grid.RowSpan="2" Background="#B5111815" IsVisible="False"
+        <ScrollViewer x:Name="HomePage" Grid.RowSpan="2" IsVisible="False" HorizontalScrollBarVisibility="Disabled"
+                      AutomationProperties.AutomationId="home-page">
+            <StackPanel MaxWidth="1070" Margin="22,18,22,25" Spacing="17">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Button x:Name="HomeProfileButton" Classes="tool" HorizontalAlignment="Left"
+                            Click="Profiles_Click" AutomationProperties.AutomationId="home-profile" />
+                    <Button x:Name="HomeSettingsButton" Grid.Column="1" Classes="tool" Content="Settings"
+                            Click="Settings_Click" AutomationProperties.AutomationId="home-settings" />
+                </Grid>
+                <Grid x:Name="HomeLayout" ColumnSpacing="18" RowSpacing="16">
+                    <Border x:Name="HomeHero" CornerRadius="16" BorderThickness="1" BorderBrush="#8C6943"
+                            Background="#182C23" ClipToBounds="True" MinHeight="310">
+                        <Grid>
+                            <Image x:Name="HomeArtworkImage" Stretch="UniformToFill" />
+                            <Border>
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                        <GradientStop Color="#00101914" Offset="0.2" />
+                                        <GradientStop Color="#E8101914" Offset="0.92" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <TextBlock Text="BlunderKind" FontFamily="Georgia, serif" FontSize="41" Foreground="#FFEAC8"
+                                       VerticalAlignment="Bottom" Margin="22,0,18,17"
+                                       AutomationProperties.AutomationId="home-title" />
+                        </Grid>
+                    </Border>
+                    <StackPanel x:Name="HomeActions" Spacing="9" VerticalAlignment="Center">
+                        <Button x:Name="HomeContinueButton" Classes="home-action primary" Click="HomeContinue_Click"
+                                AutomationProperties.AutomationId="home-continue">
+                            <StackPanel Spacing="3" IsHitTestVisible="False">
+                                <TextBlock Text="Continue previous game" FontWeight="SemiBold" />
+                                <TextBlock x:Name="HomeContinueDetail" FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="HomeNewGameButton" Classes="home-action" Content="Start a new game"
+                                Click="NewGame_Click" AutomationProperties.AutomationId="home-new-game" />
+                        <Button x:Name="HomeSavedButton" Classes="home-action" Content="Saved games"
+                                Click="SavedGames_Click" AutomationProperties.AutomationId="home-saved-games" />
+                        <Button Classes="home-action" Content="Choose a first game"
+                                Click="HomeFirstGame_Click" AutomationProperties.AutomationId="home-first-game" />
+                        <Button Classes="home-action" Content="Skill assessment"
+                                Click="HomeAssessment_Click" AutomationProperties.AutomationId="home-assessment" />
+                    </StackPanel>
+                </Grid>
+                <WrapPanel ItemSpacing="9" LineSpacing="9">
+                    <Button Classes="tool" Content="Learn" Tag="Learn" Click="HomeDestination_Click" AutomationProperties.AutomationId="home-learn" />
+                    <Button Classes="tool" Content="Analyze" Tag="Analyze" Click="HomeDestination_Click" AutomationProperties.AutomationId="home-analyze" />
+                    <Button Classes="tool" Content="Progress" Tag="Progress" Click="HomeDestination_Click" AutomationProperties.AutomationId="home-progress" />
+                </WrapPanel>
+                <TextBlock x:Name="HomeNotice" Foreground="#F0BF9D" TextWrapping="Wrap"
+                           IsVisible="False" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="HomeDestinationPage" Grid.RowSpan="2" IsVisible="False"
+                      Background="#14241C" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="650" Margin="24" Spacing="16">
+                <Button x:Name="CloseHomeDestinationButton" Classes="tool" Content="Back to Home"
+                        Click="CloseHomeDestination_Click" AutomationProperties.AutomationId="destination-home" />
+                <TextBlock x:Name="HomeDestinationTitle" FontFamily="Georgia, serif" FontSize="32"
+                           AutomationProperties.AutomationId="destination-title" />
+                <StackPanel x:Name="HomeLearnActions" Spacing="10">
+                    <Button Classes="home-action" Content="Guided introduction" Click="HomeIntroduction_Click"
+                            AutomationProperties.AutomationId="learn-introduction" />
+                    <Button Classes="home-action" Content="Skill assessment" Click="HomeAssessment_Click"
+                            AutomationProperties.AutomationId="learn-assessment" />
+                </StackPanel>
+                <Border Classes="panel">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Coming later" Foreground="#E0B97F" FontWeight="SemiBold" />
+                        <TextBlock x:Name="HomeDestinationDescription" TextWrapping="Wrap" Foreground="#F0E7D8" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid x:Name="DecisionOverlay" Grid.RowSpan="2" Background="#D00D1812" IsVisible="False"
               KeyboardNavigation.TabNavigation="Cycle">
             <Border x:Name="DecisionPanel" Classes="panel" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Margin="16" MaxWidth="380" Padding="20">
                 <ScrollViewer x:Name="DecisionScroll" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="15">
-                        <TextBlock x:Name="DecisionTitle" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DecisionTitle" FontFamily="Georgia, serif" FontSize="26" />
                         <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
                         <StackPanel x:Name="GameOptions" Spacing="7" IsVisible="False">
                             <TextBlock Text="Play mode" />
                             <ComboBox x:Name="ModePicker" HorizontalAlignment="Stretch"
                                       AutomationProperties.Name="Play mode" AutomationProperties.AutomationId="play-mode" />
-                            <StackPanel x:Name="EngineOptions" IsVisible="False" Spacing="6">
-                                <Grid ColumnDefinitions="*,8,*">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="White engine" />
-                                        <ComboBox x:Name="WhiteEnginePicker" HorizontalAlignment="Stretch"
-                                                  AutomationProperties.Name="White engine" AutomationProperties.AutomationId="white-engine" />
+                            <Grid x:Name="NewGameLayout" ColumnSpacing="18" RowSpacing="14" Margin="0,8,0,0">
+                                <StackPanel x:Name="OpponentOptions" IsVisible="False" Spacing="6">
+                                    <TextBlock Text="Opponent" />
+                                    <ComboBox x:Name="OpponentPicker" HorizontalAlignment="Stretch" MinHeight="42"
+                                              AutomationProperties.Name="Opponent" AutomationProperties.AutomationId="opponent-picker" />
+                                    <StackPanel x:Name="CustomStrengthOptions" IsVisible="False" Spacing="6">
+                                        <TextBlock Text="Target Elo" />
+                                        <ComboBox x:Name="EloPicker" HorizontalAlignment="Stretch" MinHeight="42" MaxDropDownHeight="280"
+                                                  AutomationProperties.Name="Target Elo" AutomationProperties.AutomationId="target-elo" />
+                                        <TextBlock x:Name="EloHelp" Foreground="#BDCBBC" FontSize="13" TextWrapping="Wrap"
+                                                   AutomationProperties.AutomationId="elo-help" AutomationProperties.LiveSetting="Polite" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2" Spacing="4">
-                                        <TextBlock Text="Black engine" />
-                                        <ComboBox x:Name="BlackEnginePicker" HorizontalAlignment="Stretch"
-                                                  AutomationProperties.Name="Black engine" AutomationProperties.AutomationId="black-engine" />
+                                    <Border x:Name="OpponentPreview" Classes="panel" Background="#263B2E" Padding="10">
+                                        <StackPanel Spacing="10">
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
+                                                <Border x:Name="OpponentPortraitFrame" Width="112" Height="112"
+                                                        VerticalAlignment="Center" CornerRadius="7" ClipToBounds="True"
+                                                        BorderBrush="#99724B" BorderThickness="1">
+                                                    <Image x:Name="OpponentPreviewPortrait" Stretch="UniformToFill" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
+                                                    <TextBlock x:Name="OpponentPreviewName" FontFamily="Georgia, serif" FontSize="22"
+                                                               TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-preview-name" />
+                                                    <TextBlock x:Name="OpponentPreviewDifficulty" Foreground="#E1B87C" FontSize="13"
+                                                               TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-difficulty" />
+                                                    <TextBlock x:Name="OpponentPreviewStyle" Foreground="#EDE0C7" FontSize="13" TextWrapping="Wrap"
+                                                               AutomationProperties.AutomationId="opponent-style" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                                <Button Classes="tool" Content="‹ Previous" HorizontalAlignment="Stretch"
+                                                        Tag="-1" Click="BrowseOpponent_Click"
+                                                        AutomationProperties.Name="Previous opponent" AutomationProperties.AutomationId="opponent-previous" />
+                                                <Button Grid.Column="1" Classes="tool" Content="Next ›" HorizontalAlignment="Stretch"
+                                                        Tag="1" Click="BrowseOpponent_Click"
+                                                        AutomationProperties.Name="Next opponent" AutomationProperties.AutomationId="opponent-next" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel x:Name="MatchRules" Spacing="8">
+                                    <StackPanel x:Name="EngineOptions" IsVisible="False" Spacing="6">
+                                        <Grid ColumnDefinitions="*,8,*">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="White engine" />
+                                                <ComboBox x:Name="WhiteEnginePicker" HorizontalAlignment="Stretch"
+                                                          AutomationProperties.Name="White engine" AutomationProperties.AutomationId="white-engine" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Spacing="4">
+                                                <TextBlock Text="Black engine" />
+                                                <ComboBox x:Name="BlackEnginePicker" HorizontalAlignment="Stretch"
+                                                          AutomationProperties.Name="Black engine" AutomationProperties.AutomationId="black-engine" />
+                                            </StackPanel>
+                                        </Grid>
                                     </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                            <TextBlock Text="Time control" />
-                            <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
-                                      AutomationProperties.Name="Time control"
-                                      AutomationProperties.AutomationId="time-control" />
-                            <StackPanel x:Name="CustomClockOptions" IsVisible="False" Spacing="6">
-                                <Grid ColumnDefinitions="*,8,*">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="Base minutes" />
-                                        <TextBox x:Name="CustomMinutes" MaxLength="3" AutomationProperties.Name="Base minutes"
-                                                 AutomationProperties.AutomationId="custom-minutes" />
+                                    <TextBlock Text="Time control" />
+                                    <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
+                                              AutomationProperties.Name="Time control"
+                                              AutomationProperties.AutomationId="time-control" />
+                                    <StackPanel x:Name="CustomClockOptions" IsVisible="False" Spacing="6">
+                                        <Grid ColumnDefinitions="*,8,*">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="Base minutes" />
+                                                <TextBox x:Name="CustomMinutes" MaxLength="3" AutomationProperties.Name="Base minutes"
+                                                         AutomationProperties.AutomationId="custom-minutes" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Spacing="4">
+                                                <TextBlock Text="Base seconds" />
+                                                <TextBox x:Name="CustomSeconds" MaxLength="2" AutomationProperties.Name="Base seconds"
+                                                         AutomationProperties.AutomationId="custom-seconds" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,8,*">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="Extra time" />
+                                                <ComboBox x:Name="BonusPicker" HorizontalAlignment="Stretch"
+                                                          AutomationProperties.Name="Extra time type"
+                                                          AutomationProperties.AutomationId="bonus-type" />
+                                            </StackPanel>
+                                            <StackPanel x:Name="BonusAmount" Grid.Column="2" Spacing="4">
+                                                <TextBlock Text="Seconds per move" TextWrapping="Wrap" />
+                                                <TextBox x:Name="BonusSeconds" MaxLength="3" AutomationProperties.Name="Seconds per move"
+                                                         AutomationProperties.AutomationId="bonus-seconds" />
+                                            </StackPanel>
+                                        </Grid>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2" Spacing="4">
-                                        <TextBlock Text="Base seconds" />
-                                        <TextBox x:Name="CustomSeconds" MaxLength="2" AutomationProperties.Name="Base seconds"
-                                                 AutomationProperties.AutomationId="custom-seconds" />
+                                    <StackPanel x:Name="ColorOptions" IsVisible="False" Spacing="4">
+                                        <TextBlock Text="Your color" />
+                                        <UniformGrid Rows="1" Columns="3">
+                                            <RadioButton x:Name="PlayWhite" GroupName="PlayerColor" Content="White"
+                                                         AutomationProperties.AutomationId="color-white" />
+                                            <RadioButton x:Name="PlayBlack" GroupName="PlayerColor" Content="Black"
+                                                         AutomationProperties.AutomationId="color-black" />
+                                            <RadioButton x:Name="PlayRandom" GroupName="PlayerColor" Content="Random"
+                                                         AutomationProperties.AutomationId="color-random" />
+                                        </UniformGrid>
                                     </StackPanel>
-                                </Grid>
-                                <Grid ColumnDefinitions="*,8,*">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="Extra time" />
-                                        <ComboBox x:Name="BonusPicker" HorizontalAlignment="Stretch"
-                                                  AutomationProperties.Name="Extra time type"
-                                                  AutomationProperties.AutomationId="bonus-type" />
-                                    </StackPanel>
-                                    <StackPanel x:Name="BonusAmount" Grid.Column="2" Spacing="4">
-                                        <TextBlock Text="Seconds per move" TextWrapping="Wrap" />
-                                        <TextBox x:Name="BonusSeconds" MaxLength="3" AutomationProperties.Name="Seconds per move"
-                                                 AutomationProperties.AutomationId="bonus-seconds" />
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                            <StackPanel x:Name="ColorOptions" IsVisible="False" Spacing="4">
-                                <TextBlock Text="Your color" />
-                                <UniformGrid Rows="1" Columns="3">
-                                    <RadioButton x:Name="PlayWhite" GroupName="PlayerColor" Content="White"
-                                                 AutomationProperties.AutomationId="color-white" />
-                                    <RadioButton x:Name="PlayBlack" GroupName="PlayerColor" Content="Black"
-                                                 AutomationProperties.AutomationId="color-black" />
-                                    <RadioButton x:Name="PlayRandom" GroupName="PlayerColor" Content="Random"
-                                                 AutomationProperties.AutomationId="color-random" />
-                                </UniformGrid>
-                            </StackPanel>
+                                </StackPanel>
+                            </Grid>
                             <TextBlock x:Name="ComputerUnavailable" Text="This play mode needs a local engine."
                                        Foreground="#BDCBBC" TextWrapping="Wrap" IsVisible="False" />
                             <Button x:Name="EngineSettingsButton" Classes="tool" Content="Open engine settings"
@@ -335,7 +497,88 @@
                         <TextBlock x:Name="EngineUpdateHelp" Foreground="#BDCBBC" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
+                <Border Classes="panel">
+                    <Button Classes="tool" Content="Replay introduction" Click="ReplayIntroduction_Click"
+                            AutomationProperties.AutomationId="replay-introduction" />
+                </Border>
             </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="IntroductionPage" Grid.RowSpan="2" Background="#14221B" IsVisible="False"
+                      KeyboardNavigation.TabNavigation="Cycle" HorizontalScrollBarVisibility="Disabled">
+            <Border Classes="panel" MaxWidth="490" Margin="18" Padding="22"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="15">
+                    <TextBlock x:Name="IntroductionTitle" FontFamily="Georgia, serif" FontSize="26" TextWrapping="Wrap"
+                               AutomationProperties.AutomationId="intro-title" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock x:Name="IntroductionDescription" Foreground="#BDCBBC" TextWrapping="Wrap" MaxWidth="410" />
+                    <Image x:Name="IntroductionWizard" Stretch="UniformToFill" Height="160" Width="160"
+                           HorizontalAlignment="Left" Source="avares://BlunderKind.UI/Assets/Startup/wizard.jpg" />
+                    <StackPanel x:Name="IntroductionPractice" Spacing="10" IsVisible="False">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <StackPanel>
+                                <Button x:Name="PracticeE4" Width="58" Height="58" Theme="{StaticResource ChessSquare}"
+                                        Click="PracticeE4_Click" AutomationProperties.Name="e4"
+                                        AutomationProperties.AutomationId="intro-e4">
+                                    <Grid IsHitTestVisible="False">
+                                        <Image x:Name="PracticeDestinationPiece" Width="39" Height="39" />
+                                        <TextBlock Text="e4" FontSize="10" Foreground="#302016" Margin="4,2" />
+                                    </Grid>
+                                </Button>
+                                <Border x:Name="PracticeE3" Width="58" Height="58">
+                                    <TextBlock Text="e3" FontSize="10" Foreground="#FBF0D4" Margin="4,2" />
+                                </Border>
+                                <Button x:Name="PracticeE2" Width="58" Height="58" Theme="{StaticResource ChessSquare}"
+                                        Click="PracticeE2_Click" AutomationProperties.Name="e2, white pawn"
+                                        AutomationProperties.AutomationId="intro-e2">
+                                    <Grid IsHitTestVisible="False">
+                                        <Image x:Name="PracticeStartPiece" Width="39" Height="39" />
+                                        <TextBlock Text="e2" FontSize="10" Foreground="#302016" Margin="4,2" />
+                                        <Border x:Name="PracticeSelection" IsVisible="False" BorderThickness="3" BorderBrush="#E1B87C" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock x:Name="PracticeHint" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       AutomationProperties.AutomationId="intro-practice-hint" AutomationProperties.LiveSetting="Polite" />
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel x:Name="AssessmentPanel" Spacing="10" IsVisible="False">
+                        <UniformGrid x:Name="AssessmentSquares" Rows="8" Columns="8" Width="288" Height="288"
+                                     HorizontalAlignment="Center" KeyboardNavigation.TabNavigation="Once" />
+                        <TextBlock x:Name="AssessmentFeedback" TextWrapping="Wrap" Foreground="#E1B87C"
+                                   AutomationProperties.AutomationId="assessment-feedback" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <TextBlock x:Name="AssessmentSummary" IsVisible="False" TextWrapping="Wrap"
+                               AutomationProperties.AutomationId="assessment-summary" AutomationProperties.LiveSetting="Polite" />
+                    <StackPanel x:Name="IntroductionRecommendation" Spacing="8" IsVisible="False">
+                        <TextBlock x:Name="IntroductionExperienceLabel" Text="Your chess experience" />
+                        <ComboBox x:Name="IntroductionExperience" HorizontalAlignment="Stretch" MinHeight="44"
+                                  SelectionChanged="IntroductionExperience_Changed"
+                                  AutomationProperties.Name="Your chess experience" AutomationProperties.AutomationId="intro-experience" />
+                        <Border Classes="panel" Background="#26352C" Padding="10">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Image x:Name="RecommendedPortrait" Width="60" Height="60" Stretch="UniformToFill" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                    <TextBlock x:Name="RecommendedName" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               AutomationProperties.AutomationId="intro-opponent" />
+                                    <TextBlock x:Name="RecommendedDifficulty" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                    <Button x:Name="StartAssessment" Classes="tool" Content="Try the skill assessment"
+                            Click="StartAssessment_Click" IsVisible="False"
+                            AutomationProperties.AutomationId="start-assessment" />
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                        <Button x:Name="IntroductionSkip" Classes="tool" Content="Skip introduction"
+                                Click="IntroductionSkip_Click" AutomationProperties.AutomationId="intro-skip" />
+                        <Button x:Name="IntroductionBack" Classes="tool" Content="Back"
+                                Click="IntroductionBack_Click" AutomationProperties.AutomationId="intro-back" />
+                        <Button x:Name="IntroductionNext" Classes="tool primary" Content="Next"
+                                Click="IntroductionNext_Click" AutomationProperties.AutomationId="intro-next" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
         </ScrollViewer>
 
         <Grid x:Name="StartupOverlay" Grid.RowSpan="2" IsVisible="True">

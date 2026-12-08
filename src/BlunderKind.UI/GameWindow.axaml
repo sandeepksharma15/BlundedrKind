@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BlunderKind.UI.GameWindow" Title="BlunderKind"
+        Width="1120" Height="790" MinWidth="360" MinHeight="480"
+        ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly"
+        Background="#0F1C16">
+    <Window.Styles>
+        <Style Selector="Button.caption">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#F4DEB6" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+    </Window.Styles>
+    <Grid RowDefinitions="40,*">
+        <Border BorderBrush="#8C6943" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Color="#243A2E" Offset="0" />
+                    <GradientStop Color="#101E18" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid ColumnDefinitions="*,Auto">
+                <Border Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
+                    <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" Margin="14,0">
+                        <Image Source="avares://BlunderKind.UI/Assets/Themes/PieceSets/classic-2d/white-knight.png" Width="21" Height="23" />
+                        <TextBlock Text="BlunderKind" FontFamily="Georgia, serif" FontSize="15"
+                                   VerticalAlignment="Center" Foreground="#F4DEB6" />
+                    </StackPanel>
+                </Border>
+                <StackPanel Orientation="Horizontal" Grid.Column="1" Margin="0,1,4,1">
+                    <Button Classes="caption" Content="−" Click="Minimize_Click" AutomationProperties.Name="Minimize"
+                            AutomationProperties.AutomationId="window-minimize" />
+                    <Button x:Name="MaximizeButton" Classes="caption" Content="□" Click="Maximize_Click"
+                            AutomationProperties.Name="Maximize" AutomationProperties.AutomationId="window-maximize" />
+                    <Button Classes="caption" Content="×" Click="Close_Click" AutomationProperties.Name="Close"
+                            AutomationProperties.AutomationId="window-close" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <ContentControl x:Name="GameContent" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    </Grid>
+</Window>

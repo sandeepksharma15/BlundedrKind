@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 using BlunderKind.Application;
 using BlunderKind.Domain;
 
@@ -7,6 +9,11 @@ namespace BlunderKind.UI;
 
 public sealed partial class PlayView
 {
+    private const string StandardStockfish = "Stockfish (standard)";
+    private const string CustomStrength = "Custom strength";
+    private CancellationTokenSource? _eloProbe;
+    private int _preferredElo = StockfishEloSettings.DefaultTarget;
+
     private static readonly string[] GameModes = ["Local two-player", "Play against Stockfish", "Computer vs computer"];
 
     private enum GameModeChoice
@@ -24,6 +31,12 @@ public sealed partial class PlayView
         TimeControlPicker.SelectionChanged += (_, _) => RefreshGameOptions();
         BonusPicker.SelectionChanged += (_, _) => RefreshGameOptions();
         ModePicker.ItemsSource = GameModes;
+        OpponentPicker.ItemsSource = StockfishOpponent.All.Cast<object>().Concat([StandardStockfish, CustomStrength]);
+        OpponentPicker.SelectionChanged += async (_, _) =>
+        {
+            RefreshOpponentPreview();
+            await RefreshEloOptionsAsync();
+        };
 
         ModePicker.SelectionChanged += (_, _) => RefreshGameOptions();
     }
@@ -38,6 +51,14 @@ public sealed partial class PlayView
         GameModeChoice mode = settings.EngineMatch is not null ? GameModeChoice.EngineMatch
             : settings.ComputerOpponent ? GameModeChoice.Stockfish : GameModeChoice.Local;
         ModePicker.SelectedIndex = (int)mode;
+        OpponentPicker.SelectedItem = null;
+        _preferredElo = settings.StockfishElo?.TargetElo ?? StockfishEloSettings.DefaultTarget;
+        OpponentPicker.SelectedItem = settings switch
+        {
+            { StockfishElo: not null } => CustomStrength,
+            { ComputerOpponent: true } => (object?)StockfishOpponent.Find(settings.OpponentId) ?? StandardStockfish,
+            _ => StockfishOpponent.All[0]
+        };
         WhiteEnginePicker.SelectedItem = settings.EngineMatch is { } match ? Model.FindEngine(match.WhiteEngineId)
             : Model.Engines.FirstOrDefault();
         BlackEnginePicker.SelectedItem = settings.EngineMatch is { } other ? Model.FindEngine(other.BlackEngineId)
@@ -61,11 +82,14 @@ public sealed partial class PlayView
         CustomClockOptions.IsVisible = TimeControlPicker.SelectedItem is TimeOption { Control: ChessTimeControl.Custom };
         BonusAmount.IsVisible = BonusPicker.SelectedIndex > 0;
         GameModeChoice mode = (GameModeChoice)ModePicker.SelectedIndex;
-        ColorOptions.IsVisible = mode == GameModeChoice.Stockfish && Model.CanPlayComputer;
+        bool stockfishAvailable = mode == GameModeChoice.Stockfish && Model.CanPlayComputer;
+        ColorOptions.IsVisible = stockfishAvailable;
+        OpponentOptions.IsVisible = stockfishAvailable;
         EngineOptions.IsVisible = mode == GameModeChoice.EngineMatch && Model.Engines.Count > 0;
         ComputerUnavailable.IsVisible = (mode == GameModeChoice.Stockfish && !Model.CanPlayComputer)
             || (mode == GameModeChoice.EngineMatch && Model.Engines.Count == 0);
         EngineSettingsButton.IsVisible = ComputerUnavailable.IsVisible;
+        LayoutNewGame(Bounds.Width);
     }
 
     private bool TryReadGameOptions([NotNullWhen(true)] out GameSettings? settings)
@@ -127,9 +151,134 @@ public sealed partial class PlayView
             _ => ComputerColorChoice.White
         };
 
-        settings = GameSettings.ForNewGame(option.Control, computer, color, clock);
+        StockfishEloSettings? elo = null;
+        if (computer && OpponentPicker.SelectedItem is CustomStrength)
+        {
+            if (EloPicker.SelectedItem is not int target)
+            {
+                ShowNewGameError("Select an available Elo target or choose another opponent.");
+                return false;
+            }
+
+            elo = new StockfishEloSettings(target);
+        }
+
+        string? opponentId = computer && OpponentPicker.SelectedItem is StockfishOpponent opponent ? opponent.Id : null;
+        settings = GameSettings.ForNewGame(option.Control, computer, color, clock) with
+        {
+            OpponentId = opponentId,
+            StockfishElo = elo,
+            OpponentVersion = opponentId is null ? 0 : StockfishOpponent.CurrentVersion
+        };
         return true;
     }
+
+    private async Task RefreshEloOptionsAsync()
+    {
+        if (EloPicker.SelectedItem is int previous)
+            _preferredElo = previous;
+
+        _eloProbe?.Cancel();
+        CustomStrengthOptions.IsVisible = OpponentPicker.SelectedItem is CustomStrength;
+        EloPicker.ItemsSource = null;
+        EloPicker.IsEnabled = false;
+        if (!CustomStrengthOptions.IsVisible)
+            return;
+
+        if (Model.FindEngine(ComputerEngine.StockfishId)?.EloControl is not { } eloControl)
+        {
+            EloHelp.Text = "This Stockfish build does not offer custom strength.";
+            return;
+        }
+
+        using CancellationTokenSource probe = new();
+        _eloProbe = probe;
+        EloHelp.Text = "Checking the local Stockfish build…";
+        try
+        {
+            StockfishEloRange? range = await eloControl.ReadRange(probe.Token);
+            if (probe.IsCancellationRequested)
+                return;
+
+            const int step = StockfishEloSettings.TargetIncrement;
+            int[] targets = Enumerable.Range(StockfishEloSettings.MinimumTarget / step,
+                (StockfishEloSettings.MaximumTarget - StockfishEloSettings.MinimumTarget) / step + 1)
+                .Select(value => value * step)
+                .Where(value => range?.Contains(value) == true)
+                .ToArray();
+            EloPicker.ItemsSource = targets;
+            if (targets.Length == 0)
+            {
+                EloHelp.Text = "This Stockfish build does not offer a supported Elo target.";
+                return;
+            }
+
+            EloPicker.SelectedItem = targets.Contains(_preferredElo) ? _preferredElo : targets[0];
+            EloPicker.IsEnabled = true;
+            EloHelp.Text = "Stockfish strength target · Unrated game";
+        }
+        catch (OperationCanceledException) when (probe.IsCancellationRequested)
+        {
+        }
+        catch (Exception error)
+        {
+            System.Diagnostics.Trace.TraceError(error.ToString());
+            if (!probe.IsCancellationRequested)
+                EloHelp.Text = "Could not check this Stockfish build. Select Custom strength again to retry.";
+        }
+        finally
+        {
+            if (ReferenceEquals(_eloProbe, probe))
+                _eloProbe = null;
+        }
+    }
+
+    private void RefreshOpponentPreview()
+    {
+        StockfishOpponent? opponent = OpponentPicker.SelectedItem as StockfishOpponent;
+        OpponentPreview.IsVisible = opponent is not null;
+        OpponentPreviewPortrait.Source = opponent is null ? null : Artwork($"Opponents/{opponent.Id}.jpg");
+        OpponentPreviewName.Text = opponent?.Name;
+        OpponentPreviewDifficulty.Text = opponent?.Description;
+        OpponentPreviewStyle.Text = opponent is null ? null : DescribeOpponentStyle(opponent.Style);
+    }
+
+    private void LayoutNewGame(double width)
+    {
+        if (width <= 0)
+            return;
+
+        bool wide = Model.IsNewGamePending && OpponentOptions.IsVisible && width >= 750;
+        DecisionPanel.MaxWidth = wide ? 810 : Model.IsNewGamePending ? 470 : 380;
+        DecisionPanel.Width = Math.Min(width - 32, DecisionPanel.MaxWidth);
+        NewGameLayout.ColumnDefinitions = new ColumnDefinitions(wide ? "3*,2*" : "*");
+        NewGameLayout.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,Auto");
+        Grid.SetColumn(MatchRules, wide ? 1 : 0);
+        Grid.SetRow(MatchRules, wide ? 0 : 1);
+        OpponentPortraitFrame.Width = OpponentPortraitFrame.Height = wide ? 146 : width >= 390 ? 112 : 96;
+    }
+
+    private void BrowseOpponent_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string direction } || OpponentPicker.SelectedItem is not StockfishOpponent current)
+            return;
+
+        IReadOnlyList<StockfishOpponent> opponents = StockfishOpponent.All;
+        int offset = direction == "-1" ? -1 : 1;
+        int index = Array.IndexOf(opponents.ToArray(), current);
+        OpponentPicker.SelectedItem = opponents[(index + offset + opponents.Count) % opponents.Count];
+    }
+
+    private static string DescribeOpponentStyle(OpponentStyle style) => style switch
+    {
+        OpponentStyle.Blunderer => "Considers many moves with a shallow search, leaving room for mistakes.",
+        OpponentStyle.Opportunist => "Looks for chances to capture valuable pieces, even when quieter moves are available.",
+        OpponentStyle.Gambler => "Pushes forward and heads for the center, accepting more risk.",
+        OpponentStyle.Solid => "Brings out knights and bishops and looks for chances to castle.",
+        OpponentStyle.Tactician => "Favors promising captures with smaller pieces and looks for promotions.",
+        OpponentStyle.Strategist => "Favors central activity and rooks on open files among close alternatives.",
+        _ => string.Empty
+    };
 
     private void ShowNewGameError(string message)
     {
