@@ -27,6 +27,8 @@ public sealed partial class PlayView
 
     private void ConfigureNewGameControls()
     {
+        PlayRulesPicker.ItemsSource = new[] { "Practice", "Unassisted" };
+        PlayRulesPicker.SelectionChanged += (_, _) => RefreshPlayRulesHelp();
         BonusPicker.ItemsSource = BonusTypes;
         TimeControlPicker.SelectionChanged += (_, _) => RefreshGameOptions();
         BonusPicker.SelectionChanged += (_, _) => RefreshGameOptions();
@@ -47,6 +49,8 @@ public sealed partial class PlayView
         WhiteEnginePicker.ItemsSource = engines;
         BlackEnginePicker.ItemsSource = engines;
         GameSettings settings = Model.Settings;
+        PlayRulesPicker.SelectedIndex = settings.EngineMatch is null && settings.Rules == PlayRules.Unassisted ? 1 : 0;
+        RefreshPlayRulesHelp();
         TimeControlPicker.SelectedItem = TimeOptions.First(option => option.Control == settings.TimeControl);
         GameModeChoice mode = settings.EngineMatch is not null ? GameModeChoice.EngineMatch
             : settings.ComputerOpponent ? GameModeChoice.Stockfish : GameModeChoice.Local;
@@ -83,6 +87,7 @@ public sealed partial class PlayView
         BonusAmount.IsVisible = BonusPicker.SelectedIndex > 0;
         GameModeChoice mode = (GameModeChoice)ModePicker.SelectedIndex;
         bool stockfishAvailable = mode == GameModeChoice.Stockfish && Model.CanPlayComputer;
+        PlayRulesOptions.IsVisible = mode != GameModeChoice.EngineMatch;
         ColorOptions.IsVisible = stockfishAvailable;
         OpponentOptions.IsVisible = stockfishAvailable;
         EngineOptions.IsVisible = mode == GameModeChoice.EngineMatch && Model.Engines.Count > 0;
@@ -90,6 +95,13 @@ public sealed partial class PlayView
             || (mode == GameModeChoice.EngineMatch && Model.Engines.Count == 0);
         EngineSettingsButton.IsVisible = ComputerUnavailable.IsVisible;
         LayoutNewGame(Bounds.Width);
+    }
+
+    private void RefreshPlayRulesHelp()
+    {
+        PlayRulesHelp.Text = PlayRulesPicker.SelectedIndex == 1
+            ? "Play without coaching or takebacks. The match is unrated."
+            : "Use Chess Coach while playing. Takebacks are available in untimed games.";
     }
 
     private bool TryReadGameOptions([NotNullWhen(true)] out GameSettings? settings)
@@ -133,7 +145,7 @@ public sealed partial class PlayView
                 return false;
             }
 
-            settings = new(option.Control, false, CustomClock: clock, EngineMatch: new(white.Id, black.Id));
+            settings = new(option.Control, false, CustomClock: clock, EngineMatch: new(white.Id, black.Id), Rules: PlayRules.Unassisted);
             return true;
         }
 
@@ -168,7 +180,8 @@ public sealed partial class PlayView
         {
             OpponentId = opponentId,
             StockfishElo = elo,
-            OpponentVersion = opponentId is null ? 0 : StockfishOpponent.CurrentVersion
+            OpponentVersion = opponentId is null ? 0 : StockfishOpponent.CurrentVersion,
+            Rules = PlayRulesPicker.SelectedIndex == 1 ? PlayRules.Unassisted : PlayRules.Practice
         };
         return true;
     }
@@ -245,7 +258,7 @@ public sealed partial class PlayView
 
     private void LayoutNewGame(double width)
     {
-        if (width <= 0)
+        if (width <= 32)
             return;
 
         bool wide = Model.IsNewGamePending && OpponentOptions.IsVisible && width >= 750;

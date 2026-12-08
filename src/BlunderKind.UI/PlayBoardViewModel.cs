@@ -6,7 +6,7 @@ using BlunderKind.Training;
 
 namespace BlunderKind.UI;
 
-internal sealed class PlayBoardViewModel
+internal sealed partial class PlayBoardViewModel
 {
     #region Fields
 
@@ -138,6 +138,10 @@ internal sealed class PlayBoardViewModel
         { Reason: ChessEndReason.Timeout, Winner: ChessColor.White } => "White wins on time",
         { Reason: ChessEndReason.Timeout, Winner: ChessColor.Black } => "Black wins on time",
         { Reason: ChessEndReason.Timeout } => "Draw on time",
+        { Reason: ChessEndReason.Resignation, Winner: ChessColor.White } => "White wins by resignation",
+        { Reason: ChessEndReason.Resignation, Winner: ChessColor.Black } => "Black wins by resignation",
+        { Reason: ChessEndReason.Resignation } => "Draw on resignation",
+        { Reason: ChessEndReason.DrawAgreement } => "Draw by agreement",
         { } => "Game over",
         _ when _engineMatchPaused => "Match paused",
         _ when _engineFailed => "Computer play paused",
@@ -151,7 +155,7 @@ internal sealed class PlayBoardViewModel
         : IsFinished ? "Start a new game to play again."
         : _settings.EngineMatch is not null ? $"{TurnName} to move."
         : IsComputerTurn ? $"You play {_settings.PlayerColor}."
-        : SelectedSquare is null ? "Select a piece to see its legal moves."
+        : SelectedSquare is null ? (ShowLegalMarkers ? "Select a piece to see its legal moves." : "Select a piece to move.")
         : $"Choose a destination for {SelectedSquare}.";
 
     public bool IsStarting { get; private set; } = true;
@@ -166,8 +170,7 @@ internal sealed class PlayBoardViewModel
 
     private string TurnName => IsWhiteTurn ? "White" : "Black";
 
-    private bool CanUseBoard => Profile is not null && !IsHome && !IsLoading && !IsFinished && !IsComputerTurn
-        && !IsPromotionPending && !IsNewGamePending && !IsSavedGamesOpen && !IsProfilesOpen && !IsSettingsOpen && !IsIntroductionOpen;
+    private bool CanUseBoard => IsMatchActionAvailable && !IsComputerTurn && PendingMatchDecision is null;
 
     #endregion
 
@@ -315,7 +318,7 @@ internal sealed class PlayBoardViewModel
     {
         _active = false;
         PauseTurn();
-        return Task.WhenAll(PersistAsync(), _engineJob);
+        return Task.WhenAll(PersistAsync(), _engineJob, _blunderAlertJob);
     }
 
     public void Tick()
@@ -398,7 +401,9 @@ internal sealed class PlayBoardViewModel
         if (IsLoading && IsProfilesOpen)
             return;
 
-        if (IsNewGamePending)
+        if (PendingMatchDecision is not null)
+            PendingMatchDecision = null;
+        else if (IsNewGamePending)
             IsNewGamePending = false;
         else if (IsSavedGamesOpen)
             IsSavedGamesOpen = false;
@@ -417,6 +422,8 @@ internal sealed class PlayBoardViewModel
         if (IsLoading || Profile is null)
             return;
 
+        ClearCoach();
+        ClearBlunderAlert();
         IsNewGamePending = true;
         Publish();
     }
@@ -647,6 +654,7 @@ internal sealed class PlayBoardViewModel
         if (CheckFlag())
             return;
 
+        bool humanMove = !IsComputerTurn;
         if (!_game.TryPlay(move))
         {
             if (wasRunning)
@@ -654,6 +662,10 @@ internal sealed class PlayBoardViewModel
 
             return;
         }
+
+        ClearCoach();
+        if (humanMove)
+            ClearBlunderAlert();
 
         _clock?.CompleteTurn();
         _played.Add(move.Uci);
@@ -663,7 +675,14 @@ internal sealed class PlayBoardViewModel
         _promotionMoves = [];
         ReadPosition();
         if (IsFinished)
-            PauseTurn();
+        {
+            PendingMatchDecision = null;
+            PauseTurn(keepBlunderAlert: !humanMove);
+        }
+        else if (humanMove && BlunderAlertsEnabled && BlunderAnalysis is { } analyze)
+        {
+            _blunderAlertJob = CheckForBlunderAsync(analyze, _played.ToArray(), _moves[^1], _blunderAlertJob);
+        }
 
         _ = PersistAsync();
         RunCurrentTurn();
@@ -678,6 +697,7 @@ internal sealed class PlayBoardViewModel
         SelectedSquare = null;
         _promotionMoves = [];
         _legalMoves = [];
+        PendingMatchDecision = null;
         PauseTurn();
         _ = PersistAsync();
         Publish();
@@ -775,8 +795,12 @@ internal sealed class PlayBoardViewModel
         Publish();
     }
 
-    private void PauseTurn()
+    private void PauseTurn(bool keepBlunderAlert = false)
     {
+        ClearCoach();
+        if (!keepBlunderAlert)
+            ClearBlunderAlert();
+
         _clock?.Pause();
         CancellationTokenSource? previous = _search;
         _search = null;
@@ -816,6 +840,7 @@ internal sealed class PlayBoardViewModel
 
     private void ResetBoardUi()
     {
+        PendingMatchDecision = null;
         IsSavedGamesOpen = false;
         IsNewGamePending = false;
         IsProfilesOpen = false;

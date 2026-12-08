@@ -69,6 +69,25 @@ public sealed class LocalChessGame
 
     public bool CanClaimDraw(DrawClaim claim) => GetDrawClaimOutcome(claim, null) is not null;
 
+    public bool TryResign(ChessColor side)
+    {
+        if (Outcome is not null)
+            return false;
+
+        ChessColor opponent = side == ChessColor.White ? ChessColor.Black : ChessColor.White;
+        Outcome = new(ChessEndReason.Resignation, _board.IsCheckmateImpossible(opponent) ? null : opponent);
+        return true;
+    }
+
+    public bool TryAgreeDraw()
+    {
+        if (Outcome is not null)
+            return false;
+
+        Outcome = new(ChessEndReason.DrawAgreement);
+        return true;
+    }
+
     public bool FlagOnTime(ChessColor side)
     {
         if (Outcome is not null || Position.SideToMove != side)

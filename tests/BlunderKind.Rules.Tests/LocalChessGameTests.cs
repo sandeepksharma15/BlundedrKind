@@ -11,6 +11,30 @@ public sealed class LocalChessGameTests
     private const string RookEndgame = "8/8/8/3k4/8/8/5R2/K7 w - - ";
 
     [Fact]
+    public void TryAgreeDraw_EndsTheGameWithoutAWinner()
+    {
+        LocalChessGame game = new(new ChessGame());
+
+        Assert.True(game.TryAgreeDraw());
+        Assert.Equal(new ChessOutcome(ChessEndReason.DrawAgreement), game.Outcome);
+        Assert.False(game.TryPlay(new ChessMove("e2e4")));
+        Assert.False(game.TryResign(ChessColor.White));
+    }
+
+    [Theory]
+    [InlineData(ChessColor.Black, ChessColor.White)]
+    [InlineData(ChessColor.White, null)]
+    public void TryResign_WhenOnlyWhiteCanMate_UsesTheResigningSide(ChessColor side, ChessColor? winner)
+    {
+        LocalChessGame game = new(ChessGame.FromFen("7k/8/8/8/8/8/8/K1R5 w - - 0 1"));
+
+        Assert.True(game.TryResign(side));
+
+        Assert.Equal(new ChessOutcome(ChessEndReason.Resignation, winner), game.Outcome);
+        Assert.False(game.TryAgreeDraw());
+    }
+
+    [Fact]
     public void TryClaimDraw_ThirdOccurrence_IsClaimable()
     {
         LocalChessGame game = new(new ChessGame());

@@ -32,6 +32,18 @@ Windows x64 verified all three positions, an illegal attempt, skipping the asses
 
 Windows x64 verified per-profile completion and skipping after a restart. The Android API 36 x86_64 emulator verified skipping, replay, practice, a recommendation and saved game restore in airplane mode. A Windows build without Stockfish verified the local two-player route.
 
+## Match controls
+
+Choose **Practice** or **Unassisted** under Match rules in New Game. The choice travels with the saved game. Unassisted games are unrated and turn off the coach, legal-move markers, takebacks and swapping sides. Engine-vs-engine games also run without coaching.
+
+Chess Coach sits to the left of the board in wide windows and opens below the board on smaller screens. In Practice, toggle legal-move markers, ask for a quick hint to highlight a piece, or request a specific move from Stockfish with **Advice**. Without Stockfish, Quick hint can still point to a piece with a legal move.
+
+In Practice, turn **Blunder alerts** on in Chess Coach to have Stockfish check human moves in the background. When a move allows a forced mate or significantly worsens the position, an alert names the move below the board. This analysis requires Stockfish, leaves the clock and move flow running, and stops if it takes too long. The switch defaults to off for each new match and is saved with that match. Unassisted and engine-vs-engine matches keep the switch and analysis off.
+
+The bar below the board holds Flip board and the actions available for the current match. Untimed Practice lets local players take back one move, or a player facing Stockfish take back their last turn and any reply. Swap sides exchanges seats with Stockfish in untimed Practice. Local players can agree to a draw, and players can resign in either rule set. Draw claims remain available under the chess rules. New Game stays in the header.
+
+Windows x64 and the Android 16 x86_64 emulator verified Stockfish hints and advice, takebacks, restoring Unassisted rules after restart, and accepting a local draw. Windows also verified swapping sides and confirming or canceling resignation. Both platforms verified that allowing forced mate produces an alert with Blunder alerts on, that turning the switch off clears it, and that the same move produces no alert in restored Unassisted games.
+
 ## Board artwork and startup
 
 The default play screen pairs the flat Classic 2D pieces with maple and walnut textures. In Settings, choose the board and piece set independently, preview the combination and select Save appearance. The choice applies to all local profiles on the device. Shared piece artwork appears on the board, while dragging, in the turn badge and in the promotion picker. Squares keep their accessible names, focus outlines and move and check indicators.
@@ -60,6 +72,14 @@ The new-game prompt offers preset and custom clocks, and shows the Stockfish opt
 - Use restrained move and capture animation, last-move and check cues, optional coordinates and legal-move markers. Keep sounds and haptics configurable.
 - Include readable contrast, visible focus and basic keyboard operability. Convey important state with more than color. Give accessible names to controls and coordinate or piece cues to board interaction as it is developed.
 - Show review as a move timeline with evaluations, continuations and explanations one level deeper. Mark rating eligibility in setup and when assistance changes it. Keep post-game review separate from live assistance.
+
+## New Game and the match table
+
+New Game opens a wider layout on desktop with an opponent card beside the time and color controls. On phones, the card comes before match settings in one scrollable column. The portrait has room for the opponent’s difficulty, style, and a short description of how they play. Previous and Next browse the illustrated roster. The picker also offers standard Stockfish and custom strength.
+
+Each side has a panel directly above or below the board with its name, portrait or king symbol, and clock for timed games. The highlighted border follows the side to move. Flipping the board moves both panels with their respective colors. The move record sits beside the board on wide screens and directly below it on phones. It labels each color and highlights the latest move.
+
+The Windows and Android phone checks exercised portrait browsing, style descriptions, timed computer play, the move record, seat placement after flipping the board, and restoration after restart. Windows also exercised custom strength, a custom clock, playing Black, and an untimed Stockfish/Berserk match.
 
 ## Illustrated opponents
 

@@ -19,13 +19,14 @@ public sealed partial class PlayView : UserControl
 
     private static readonly IBrush PreviousMoveTint = Brush.Parse("#80DEBF57");
     private static readonly IBrush SelectedTint = Brush.Parse("#B8F6CB73");
+    private static readonly IBrush CoachTint = Brush.Parse("#B95CA79A");
     private static readonly IBrush CheckTint = Brush.Parse("#BFD45545");
     private static readonly IBrush Ink = Brush.Parse("#302016");
     private static readonly IBrush Parchment = Brush.Parse("#FBF0D4");
     private static readonly IBrush Accent = Brush.Parse("#C99652");
     private readonly PlayBoardViewModel? _model;
     private readonly SquareVisual[] _squares = new SquareVisual[64];
-    private bool? _wideLayout;
+    private int _layoutColumns;
     private double _pieceSize;
     private int _shownMoves;
     private TextBlock? _latestMoveCell;
@@ -125,19 +126,27 @@ public sealed partial class PlayView : UserControl
         StartupPortrait.Width = portraitSize;
         StartupPortrait.Height = portraitSize;
         bool wide = size.Width >= 780;
-        if (_wideLayout != wide)
+        bool coachOnLeft = size.Width >= 1020;
+        int layoutColumns = coachOnLeft ? 3 : wide ? 2 : 1;
+        if (_layoutColumns != layoutColumns)
         {
-            _wideLayout = wide;
-            Workspace.ColumnDefinitions = new ColumnDefinitions(wide ? "*,16,304" : "*");
+            _layoutColumns = layoutColumns;
+            Workspace.ColumnDefinitions = new ColumnDefinitions(coachOnLeft ? "185,14,*,16,278" : wide ? "*,16,278" : "*");
+            Workspace.RowDefinitions = new RowDefinitions(coachOnLeft ? "Auto" : wide ? "Auto,10,Auto" : "Auto,10,Auto,10,Auto");
+            Grid.SetColumn(BoardColumn, coachOnLeft ? 2 : 0);
+            Grid.SetColumn(CoachPanel, 0);
+            Grid.SetRow(CoachPanel, coachOnLeft ? 0 : 2);
+            Grid.SetColumn(Sidebar, coachOnLeft ? 4 : wide ? 2 : 0);
+            Grid.SetRow(Sidebar, wide ? 0 : 4);
             HistoryScroll.MaxHeight = wide ? 280 : 140;
-            Workspace.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,14,Auto");
-            Grid.SetColumn(Sidebar, wide ? 2 : 0);
-            Grid.SetRow(Sidebar, wide ? 0 : 2);
+            CoachExpander.IsExpanded = coachOnLeft;
         }
 
-        double availableWidth = Math.Min(1060, size.Width - 26) - (wide ? 320 : 0);
-        double limit = wide ? Math.Max(246, size.Height - 222) : 620;
+        int sidebarWidth = coachOnLeft ? 493 : wide ? 294 : 0;
+        double availableWidth = Math.Min(1310, size.Width - 26) - sidebarWidth;
+        double limit = wide ? Math.Max(246, size.Height - 292) : 620;
         double boardSize = Math.Max(0, Math.Min(availableWidth, limit));
+        Workspace.Width = boardSize + sidebarWidth;
         BoardFrame.Width = boardSize;
         BoardFrame.Height = boardSize;
         WhiteClockPanel.Width = BlackClockPanel.Width = boardSize;
@@ -172,7 +181,7 @@ public sealed partial class PlayView : UserControl
         GameStatus.Text = Model.Status;
         GameHint.Text = Model.Hint;
 
-        ClaimDrawButton.IsVisible = Model.CanClaimDraw;
+        RefreshMatchCommands();
         SavedGamesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
         ProfilesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
 
@@ -204,14 +213,17 @@ public sealed partial class PlayView : UserControl
             char piece = Model.PieceAt(square);
             bool light = (row + column) % 2 == 0;
             bool selected = Model.SelectedSquare == square;
-            bool destination = Model.IsDestination(square);
+            bool destination = Model.ShowLegalMarkers && Model.IsDestination(square);
             bool previous = last is not null && (last[..2] == square || last[2..4] == square);
             bool inCheck = Model.IsCheckedKing(piece);
-            visual.Highlight.Background = (selected, inCheck, previous) switch
+            string? coach = Model.CoachMove?.Uci;
+            bool suggested = coach is not null && (coach[..2] == square || (Model.ShowCoachDestination && coach[2..4] == square));
+            visual.Highlight.Background = (selected, inCheck, suggested, previous) switch
             {
-                (_, true, _) => CheckTint,
-                (true, _, _) => SelectedTint,
-                (_, _, true) => PreviousMoveTint,
+                (_, true, _, _) => CheckTint,
+                (true, _, _, _) => SelectedTint,
+                (_, _, true, _) => CoachTint,
+                (_, _, _, true) => PreviousMoveTint,
                 _ => null
             };
             visual.Piece.Source = PieceImage(piece);
@@ -224,7 +236,8 @@ public sealed partial class PlayView : UserControl
             UpdateMarker(visual.Marker, destination, piece != '\0', light);
             string suffix = selected ? ", selected" : destination ? ", legal destination" : string.Empty;
             string check = inCheck ? ", in check" : string.Empty;
-            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}");
+            string suggestion = suggested ? ", coach suggestion" : string.Empty;
+            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}");
             AutomationProperties.SetAutomationId(visual.Button, $"square-{square}");
         }
     }
@@ -317,7 +330,8 @@ public sealed partial class PlayView : UserControl
         bool promotion = Model.IsPromotionPending;
         bool savedGames = Model.IsSavedGamesOpen;
         bool profiles = Model.IsProfilesOpen;
-        bool visible = promotion || Model.IsNewGamePending || savedGames || profiles;
+        MatchDecision? decision = Model.PendingMatchDecision;
+        bool visible = promotion || Model.IsNewGamePending || savedGames || profiles || decision is not null;
         if (savedGames)
             RefreshSavedGames();
         if (profiles)
@@ -342,8 +356,15 @@ public sealed partial class PlayView : UserControl
 
         DecisionScroll.Offset = default;
 
-        DecisionTitle.Text = promotion ? "Promote pawn" : savedGames ? "Saved games" : profiles ? "Local profiles" : "New game";
-        DecisionMessage.Text = promotion ? "Choose the piece your pawn becomes."
+        DecisionTitle.Text = decision switch
+        {
+            MatchDecision.Draw => "Offer draw",
+            MatchDecision.Resign => "Resign",
+            _ => promotion ? "Promote pawn" : savedGames ? "Saved games" : profiles ? "Local profiles" : "New game"
+        };
+        DecisionMessage.Text = decision == MatchDecision.Draw ? "Both players must agree to end the game as a draw."
+            : decision == MatchDecision.Resign ? "Resigning ends this match. Are you sure?"
+            : promotion ? "Choose the piece your pawn becomes."
             : savedGames ? "Select a game to resume." : profiles ? "Each profile has its own saved games."
             : "Unfinished games can be resumed later.";
         PromotionChoices.IsVisible = promotion;
@@ -352,6 +373,8 @@ public sealed partial class PlayView : UserControl
         if (profiles)
             ProfileName.Text = string.Empty;
         ConfirmNewGameButton.IsVisible = Model.IsNewGamePending;
+        ConfirmMatchDecisionButton.IsVisible = decision is not null;
+        ConfirmMatchDecisionButton.Content = decision == MatchDecision.Draw ? "Accept draw" : "Resign";
         GameOptions.IsVisible = Model.IsNewGamePending;
         SavedGamesScroll.IsVisible = savedGames;
         if (Model.IsNewGamePending)

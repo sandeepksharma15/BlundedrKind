@@ -21,6 +21,12 @@ public sealed record ComputerEngine(string Id, string Name, FindComputerMove Fin
     public override string ToString() => Name;
 }
 
+public enum PlayRules
+{
+    Practice,
+    Unassisted
+}
+
 public sealed record GameSettings(
     ChessTimeControl TimeControl,
     bool ComputerOpponent,
@@ -29,7 +35,9 @@ public sealed record GameSettings(
     EngineMatchSettings? EngineMatch = null,
     string? OpponentId = null,
     StockfishEloSettings? StockfishElo = null,
-    int OpponentVersion = 0)
+    int OpponentVersion = 0,
+    PlayRules Rules = PlayRules.Practice,
+    bool BlunderAlertsEnabled = false)
 {
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)

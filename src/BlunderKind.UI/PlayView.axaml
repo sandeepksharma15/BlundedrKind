@@ -95,8 +95,8 @@
         </Border>
 
         <ScrollViewer x:Name="PlayScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <Grid x:Name="Workspace" MaxWidth="1060" Margin="12,15,12,18">
-                <Grid x:Name="BoardColumn" RowDefinitions="Auto,8,Auto,8,Auto" VerticalAlignment="Top">
+            <Grid x:Name="Workspace" MaxWidth="1310" Margin="12,15,12,18">
+                <Grid x:Name="BoardColumn" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto" VerticalAlignment="Top">
                     <Border x:Name="BlackClockPanel" Grid.Row="0" Classes="panel" Background="#21372B"
                             HorizontalAlignment="Center" Padding="9,7"
                             AutomationProperties.AutomationId="black-seat">
@@ -149,7 +149,56 @@
                             </Border>
                         </Grid>
                     </Border>
+                    <StackPanel Grid.Row="6" Spacing="8">
+                        <Border x:Name="BlunderAlertPanel" Classes="panel" Padding="12,8"
+                                Background="#3D2C22" BorderBrush="#BF8257" IsVisible="False">
+                            <TextBlock x:Name="BlunderAlertText" Foreground="#FFE0B8" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="blunder-alert" />
+                        </Border>
+                        <Border Classes="panel" Padding="8" Background="#21352B">
+                            <WrapPanel x:Name="MatchCommands" ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="FlipButton" Classes="tool" Content="Flip board" Click="Flip_Click"
+                                        AutomationProperties.AutomationId="flip-board" />
+                                <Button x:Name="TakeBackButton" Classes="tool" Content="Take back" Click="TakeBack_Click"
+                                        AutomationProperties.AutomationId="take-back" />
+                                <Button x:Name="SwapSidesButton" Classes="tool" Content="Swap sides" Click="SwapSides_Click"
+                                        AutomationProperties.AutomationId="swap-sides" />
+                                <Button x:Name="OfferDrawButton" Classes="tool" Content="Offer draw" Click="OfferDraw_Click"
+                                        AutomationProperties.AutomationId="offer-draw" />
+                                <Button x:Name="ClaimDrawButton" Classes="tool" Content="Claim draw" Click="ClaimDraw_Click"
+                                        AutomationProperties.AutomationId="claim-draw" />
+                                <Button x:Name="ResignButton" Classes="tool" Content="Resign" Foreground="#F2C4AB"
+                                        Click="Resign_Click" AutomationProperties.AutomationId="resign" />
+                            </WrapPanel>
+                        </Border>
+                    </StackPanel>
                 </Grid>
+
+                <Border x:Name="CoachPanel" Classes="panel" Padding="9" Background="#21352B" VerticalAlignment="Top">
+                    <Expander x:Name="CoachExpander" Header="Chess Coach" HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch" Padding="8" Background="#1B2B23"
+                              AutomationProperties.AutomationId="coach-panel">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="CoachModeText" Foreground="#E1B87C" FontSize="12" FontWeight="SemiBold"
+                                       AutomationProperties.AutomationId="coach-mode" />
+                            <StackPanel x:Name="CoachOptions" Spacing="7">
+                                <Button x:Name="LegalMarkersButton" Classes="tool" HorizontalAlignment="Stretch"
+                                        Click="LegalMarkers_Click" AutomationProperties.AutomationId="legal-markers" />
+                                <Button x:Name="BlunderAlertsButton" Classes="tool" HorizontalAlignment="Stretch"
+                                        Click="BlunderAlerts_Click" AutomationProperties.AutomationId="blunder-alerts" />
+                                <Button x:Name="QuickHintButton" Classes="tool" Content="Quick hint"
+                                        HorizontalAlignment="Stretch" Click="QuickHint_Click"
+                                        AutomationProperties.AutomationId="quick-hint" />
+                                <Button x:Name="AdviceButton" Classes="tool" Content="Advice"
+                                        HorizontalAlignment="Stretch" Click="Advice_Click"
+                                        ToolTip.Tip="Show a move suggested by Stockfish"
+                                        AutomationProperties.AutomationId="advice" />
+                            </StackPanel>
+                            <TextBlock x:Name="CoachStatus" TextWrapping="Wrap" Foreground="#F9E8C8" FontSize="13"
+                                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="coach-status" />
+                        </StackPanel>
+                    </Expander>
+                </Border>
 
                 <StackPanel x:Name="Sidebar" Spacing="10">
                     <Border Classes="panel" Padding="13">
@@ -159,6 +208,7 @@
                                            AutomationProperties.AutomationId="game-status" AutomationProperties.LiveSetting="Polite" />
                                 <TextBlock x:Name="GameHint" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
                             </StackPanel>
+                            <TextBlock Text="Move record" FontFamily="Georgia, serif" FontSize="17" Foreground="#E1B87C" />
                             <Grid x:Name="HistoryHeading" ColumnDefinitions="34,*,*">
                                 <TextBlock Text="Move" Foreground="#D6C6A5" FontSize="11" />
                                 <TextBlock Grid.Column="1" Text="White" Foreground="#D6C6A5" FontSize="11" Margin="7,0" />
@@ -180,14 +230,6 @@
                             <Button x:Name="PauseEngineMatchButton" Classes="tool" Content="Pause match"
                                     HorizontalAlignment="Stretch" Click="PauseEngineMatch_Click" IsVisible="False"
                                     AutomationProperties.AutomationId="pause-engine-match" />
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Button x:Name="FlipButton" Classes="tool" Content="Flip board"
-                                        HorizontalAlignment="Stretch" Click="Flip_Click"
-                                        AutomationProperties.AutomationId="flip-board" />
-                                <Button x:Name="ClaimDrawButton" Grid.Column="1" Classes="tool primary"
-                                        Margin="8,0,0,0" Content="Claim draw" Click="ClaimDraw_Click"
-                                        AutomationProperties.AutomationId="claim-draw" />
-                            </Grid>
                             <UniformGrid Rows="1" Columns="2">
                                 <Button x:Name="ProfilesButton" Classes="tool" Content="Profiles" Margin="0,0,4,0"
                                         HorizontalAlignment="Stretch" Click="Profiles_Click"
@@ -346,6 +388,13 @@
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
+                                    <StackPanel x:Name="PlayRulesOptions" Spacing="5">
+                                        <TextBlock Text="Match rules" />
+                                        <ComboBox x:Name="PlayRulesPicker" HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="Match rules"
+                                                  AutomationProperties.AutomationId="match-rules" />
+                                        <TextBlock x:Name="PlayRulesHelp" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                                    </StackPanel>
                                     <TextBlock Text="Time control" />
                                     <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
                                               AutomationProperties.Name="Time control"
@@ -435,6 +484,8 @@
                                     AutomationProperties.AutomationId="cancel-decision" />
                             <Button x:Name="ConfirmNewGameButton" Classes="tool primary" Content="Start new game"
                                     Click="ConfirmNewGame_Click" AutomationProperties.AutomationId="confirm-new-game" />
+                            <Button x:Name="ConfirmMatchDecisionButton" Classes="tool primary" IsVisible="False"
+                                    Click="ConfirmMatchDecision_Click" AutomationProperties.AutomationId="confirm-match-decision" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
