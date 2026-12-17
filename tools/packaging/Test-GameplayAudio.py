@@ -1,4 +1,4 @@
-"""Verify the WAV assets in a Windows publish directory and an Android APK."""
+"""Verify the WAV assets in Windows, Android, and iOS packages."""
 
 import argparse
 import hashlib
@@ -29,11 +29,11 @@ def read_source():
     return assets
 
 
-def check_windows(folder, assets):
+def check_folder(folder, assets, platform):
     for clip, data in assets.items():
         if (folder / "sounds" / clip).read_bytes() != data:
-            raise ValueError(f"Windows copy differs from source: {clip}")
-    print("Windows: all eight packaged WAV files match the source.")
+            raise ValueError(f"{platform} copy differs from source: {clip}")
+    print(f"{platform}: all eight packaged WAV files match the source.")
 
 
 def check_android(path, assets):
@@ -51,14 +51,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--windows", type=Path, help="Windows publish directory")
     parser.add_argument("--android", type=Path, help="Path to the Android APK")
+    parser.add_argument("--ios", type=Path, help="Path to the iOS .app bundle")
     args = parser.parse_args()
     assets = read_source()
     for clip, data in assets.items():
         print(f"{hashlib.sha256(data).hexdigest()}  {clip}")
     if args.windows is not None:
-        check_windows(args.windows, assets)
+        check_folder(args.windows, assets, "Windows")
     if args.android is not None:
         check_android(args.android, assets)
+    if args.ios is not None:
+        check_folder(args.ios, assets, "iOS")
 
 
 if __name__ == "__main__":

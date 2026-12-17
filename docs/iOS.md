@@ -1,6 +1,6 @@
 # iOS build and verification
 
-The iPhone and iPad development host opens the shared board, local profiles, analysis board, and training. Games and appearance settings are saved in the app’s Application Support directory. The iOS host runs without a computer opponent or gameplay audio.
+The iPhone and iPad development host opens the shared board, local profiles, analysis board, and training. Games and appearance settings are saved in the app’s Application Support directory. The iOS host includes gameplay audio using the same cues and mute setting as Windows and Android.
 
 ## Build for Simulator
 
@@ -21,6 +21,7 @@ The iOS project is built directly so it can use Apple’s workload independently
 - Start a timed local game, play a move, then background the app. Confirm the clock resumes without charging background time.
 - Terminate and relaunch the app. Confirm **Continue previous game** restores the board, move history, and paused clock. Confirm profiles and appearance settings survive the restart.
 - Open a lesson and an analysis study. Confirm the shared assets load and board interaction works by touch.
+- Verify the eight cues and saved mute. On a physical device, check silent mode, confirm cues mix with other audio, and make a move after returning from the background. [Gameplay audio checks](GameplayAudio.md)
 - Repeat local play and save/resume on a physical device.
 
 The Linux development environment can compile the host source against the Apple and Avalonia reference assemblies. Native bundling, signing, and Simulator or device behavior require the Apple toolchain.

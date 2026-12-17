@@ -16,5 +16,6 @@
     <ProjectReference Include="../BlunderKind.Persistence/BlunderKind.Persistence.csproj" />
     <BundleResource Include="../BlunderKind.UI/Assets/Themes/PieceSets/classic-2d/LICENSE.txt" Link="Classic2D-LICENSE.txt" />
     <BundleResource Include="../BlunderKind.UI/Assets/Pieces/LICENSE.txt" Link="ChessPieces-LICENSE.txt" />
+    <BundleResource Include="../../sounds/*.wav" Link="sounds/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

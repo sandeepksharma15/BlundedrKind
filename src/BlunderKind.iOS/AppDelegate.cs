@@ -20,9 +20,14 @@ public sealed partial class AppDelegate : AvaloniaAppDelegate<App>
         return base.CustomizeAppBuilder(builder).AfterSetup(configured =>
         {
             App app = (App)configured.Instance!;
-            app.ConfigureGame(() => new ChessGame(), ChessGame.LoadPosition, store, []);
+            IosGameplayAudio audio = new();
+            app.ConfigureGame(() => new ChessGame(), ChessGame.LoadPosition, store, [], playSound: audio.Play);
             NSNotificationCenter.DefaultCenter.AddObserver(UIApplication.DidBecomeActiveNotification, _ => app.ActivateGame());
-            NSNotificationCenter.DefaultCenter.AddObserver(UIApplication.WillResignActiveNotification, _ => SaveInBackground(app));
+            NSNotificationCenter.DefaultCenter.AddObserver(UIApplication.WillResignActiveNotification, _ =>
+            {
+                audio.Stop();
+                SaveInBackground(app);
+            });
         });
     }
 
