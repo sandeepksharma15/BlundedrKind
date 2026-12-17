@@ -427,6 +427,8 @@
                             AutomationProperties.AutomationId="home-first-game" />
                     <Button x:Name="FirstChessLessonsButton" Classes="home-action" Content="First chess lessons"
                             Click="FirstChessLessons_Click" AutomationProperties.AutomationId="learn-first-chess-lessons" />
+                    <Button x:Name="RulesChessLessonsButton" Classes="home-action" Content="Rules and fundamentals"
+                            Click="RulesChessLessons_Click" AutomationProperties.AutomationId="learn-rules-chess-lessons" />
                     <Button x:Name="CustomMateButton" Classes="home-action" Content="Custom mate puzzle" Click="OpenStudy_Click"
                             AutomationProperties.AutomationId="learn-custom-mate" />
                     <Button x:Name="SavedPracticeButton" Classes="home-action" Content="Saved practice"
@@ -483,6 +485,8 @@
                     </Border>
                     <StackPanel x:Name="LessonActions" Spacing="8">
                         <StackPanel x:Name="LessonChoices" Spacing="5" />
+                        <WrapPanel x:Name="LessonPromotionChoices" ItemSpacing="6" LineSpacing="6" IsVisible="False"
+                                   AutomationProperties.AutomationId="lesson-promotion-choices" />
                         <TextBlock x:Name="LessonFeedback" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="lesson-feedback" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel ItemSpacing="8" LineSpacing="6">

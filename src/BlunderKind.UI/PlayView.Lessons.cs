@@ -13,10 +13,14 @@ public sealed partial class PlayView
     private readonly List<TrainingSquare> _lessonSquares = [];
     private ChessLessonSession? _lessonSession;
     private string? _lessonSource;
+    private ChessMove[] _lessonPromotions = [];
     private Button? _lessonReturnButton;
 
     private void FirstChessLessons_Click(object? sender, RoutedEventArgs e)
         => OpenLessonTrack("First chess lessons", FirstChessLessons.All, FirstChessLessonsButton);
+
+    private void RulesChessLessons_Click(object? sender, RoutedEventArgs e)
+        => OpenLessonTrack("Rules and fundamentals", RulesChessLessons.All, RulesChessLessonsButton);
 
     private void OpenLessonTrack(string title, IReadOnlyList<ChessLesson> lessons, Button returnButton)
     {
@@ -40,7 +44,7 @@ public sealed partial class PlayView
     private void CloseLesson()
     {
         _lessonSession = null;
-        _lessonSource = null;
+        ClearLessonSelection();
         LessonPicker.ItemsSource = null;
         Refresh();
         _lessonReturnButton?.Focus();
@@ -76,7 +80,7 @@ public sealed partial class PlayView
         if (_lessonSession is not { } session)
             return;
 
-        _lessonSource = null;
+        ClearLessonSelection();
         LessonPrompt.Text = session.Exercise.Prompt;
         LessonFeedback.Text = session.Exercise is LessonMove ? "Select a piece, then its destination." : null;
         LessonBoardFrame.IsVisible = session.Position is not null;
@@ -116,7 +120,7 @@ public sealed partial class PlayView
             bool selected = square.Name == _lessonSource;
             bool answer = session.Answered && session.Exercise is LessonSquare question && square.Name == question.Square;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
-            square.Button.IsEnabled = !session.Answered;
+            square.Button.IsEnabled = !session.Answered && session.Exercise is not LessonChoice;
             square.Piece.Source = PieceImage(piece);
             square.Highlight.Background = selected ? _selectedTint : answer ? _coachTint : null;
             AutomationProperties.SetName(square.Button,
@@ -136,6 +140,9 @@ public sealed partial class PlayView
             return;
 
         string target = _lessonSquares[index].Name;
+        if (session.Exercise is LessonChoice)
+            return;
+
         if (session.Exercise is LessonSquare)
         {
             CheckLessonAnswer(session, session.ChooseSquare(target));
@@ -145,20 +152,73 @@ public sealed partial class PlayView
         if (_lessonSource is { } source && source != target)
         {
             string coordinates = source + target;
-            foreach (ChessMove move in session.LegalMoves)
+            ChessMove[] matches = [.. session.LegalMoves.Where(move => move.Uci.StartsWith(coordinates, StringComparison.Ordinal))];
+            if (matches.Length == 1)
             {
-                if (!move.Uci.StartsWith(coordinates, StringComparison.Ordinal))
-                    continue;
+                CheckLessonAnswer(session, session.TryMove(matches[0]));
+                return;
+            }
 
-                CheckLessonAnswer(session, session.TryMove(move));
+            if (matches.Length > 1)
+            {
+                ShowLessonPromotionChoices(matches);
                 return;
             }
         }
 
+        ClearLessonPromotionChoices();
         _lessonSource = _lessonSource != target && session.LegalMoves.Any(move => move.Uci[..2] == target)
             ? target : null;
         LessonFeedback.Text = _lessonSource is null ? "Choose a piece that can move." : "Select its destination.";
         PaintLessonBoard(session);
+    }
+
+    private void ShowLessonPromotionChoices(ChessMove[] moves)
+    {
+        ClearLessonPromotionChoices();
+        _lessonPromotions = moves;
+        foreach (ChessMove move in moves)
+        {
+            string kind = PieceKind(move.Uci[^1]);
+            Button choice = new()
+            {
+                Content = char.ToUpperInvariant(kind[0]) + kind[1..],
+                Tag = move,
+                Classes = { "tool" }
+            };
+            AutomationProperties.SetAutomationId(choice, $"lesson-promote-{kind}");
+            choice.Click += LessonPromotion_Click;
+            LessonPromotionChoices.Children.Add(choice);
+        }
+
+        LessonPromotionChoices.IsVisible = true;
+        LessonFeedback.Text = "Choose a piece for promotion.";
+        ((Button)LessonPromotionChoices.Children[0]).Focus();
+    }
+
+    private void LessonPromotion_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_lessonSession is { Answered: false } session && sender is Button { Tag: ChessMove move }
+            && _lessonPromotions.Contains(move))
+        {
+            CheckLessonAnswer(session, session.TryMove(move));
+        }
+    }
+
+    private void ClearLessonSelection()
+    {
+        _lessonSource = null;
+        ClearLessonPromotionChoices();
+    }
+
+    private void ClearLessonPromotionChoices()
+    {
+        if (_lessonPromotions.Length == 0)
+            return;
+
+        _lessonPromotions = [];
+        LessonPromotionChoices.IsVisible = false;
+        LessonPromotionChoices.Children.Clear();
     }
 
     private void CheckLessonAnswer(ChessLessonSession session, bool correct)
@@ -180,7 +240,7 @@ public sealed partial class PlayView
 
     private void FinishLessonExercise(ChessLessonSession session)
     {
-        _lessonSource = null;
+        ClearLessonSelection();
         if (session.Exercise is LessonChoice choice && LessonChoices.Children[choice.Answer] is Button answer)
             answer.Classes.Add("primary");
 
@@ -213,9 +273,9 @@ public sealed partial class PlayView
             return;
         }
 
-        if (LessonBoardFrame.IsVisible)
-            _lessonSquares[0].Button.Focus();
-        else if (LessonChoices.Children.FirstOrDefault() is Button option)
+        if (LessonChoices.Children.FirstOrDefault() is Button option)
             option.Focus();
+        else if (LessonBoardFrame.IsVisible)
+            _lessonSquares[0].Button.Focus();
     }
 }

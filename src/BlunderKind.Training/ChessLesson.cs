@@ -4,7 +4,7 @@ namespace BlunderKind.Training;
 
 public abstract record LessonExercise(string Prompt, string Explanation);
 
-public sealed record LessonChoice(string Prompt, string Explanation, IReadOnlyList<string> Options, int Answer)
+public sealed record LessonChoice(string Prompt, string Explanation, IReadOnlyList<string> Options, int Answer, string? Fen = null)
     : LessonExercise(Prompt, Explanation);
 
 public sealed record LessonSquare(string Prompt, string Explanation, string Fen, string Square)
@@ -101,6 +101,7 @@ public sealed class ChessLessonSession
     {
         _board = Exercise switch
         {
+            LessonChoice { Fen: { } fen } => _loadPosition(fen),
             LessonSquare square => _loadPosition(square.Fen),
             LessonMove move => _loadPosition(move.Fen),
             _ => null

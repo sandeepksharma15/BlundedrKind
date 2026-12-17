@@ -6,10 +6,13 @@ namespace BlunderKind.Training.Tests;
 
 public sealed class ChessLessonTests
 {
-    [Fact]
-    public void FirstChessLessons_EveryAuthoredAnswer_AdvancesThroughTheTrack()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Lessons_EveryAuthoredAnswer_AdvancesThroughTheTrack(bool rulesTrack)
     {
-        foreach (ChessLesson lesson in FirstChessLessons.All)
+        IReadOnlyList<ChessLesson> track = rulesTrack ? RulesChessLessons.All : FirstChessLessons.All;
+        foreach (ChessLesson lesson in track)
         {
             ChessLessonSession session = new(lesson, ChessGame.FromFen);
             for (int index = 0; index < lesson.Exercises.Count; index++)
@@ -57,5 +60,19 @@ public sealed class ChessLessonTests
         Assert.True(session.Answered);
         ChessGame board = ChessGame.FromFen(session.Position!.Fen);
         Assert.Equal(ChessEndReason.Checkmate, board.BoardOutcome?.Reason);
+    }
+
+    [Fact]
+    public void TryMove_UnderpromotionExercise_RequiresTheSelectedPiece()
+    {
+        ChessLessonSession session = new(RulesChessLessons.All[1], ChessGame.FromFen);
+        Assert.True(session.TryMove(new ChessMove("e5d6")));
+        Assert.True(session.Advance());
+        ChessPosition? start = session.Position;
+
+        Assert.False(session.TryMove(new ChessMove("a7a8q")));
+        Assert.Equal(start, session.Position);
+        Assert.True(session.TryMove(new ChessMove("a7a8n")));
+        Assert.Equal('N', session.Position!.ReadPieces()[0]);
     }
 }
