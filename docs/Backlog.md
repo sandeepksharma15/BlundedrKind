@@ -8,6 +8,7 @@
 | Force a computer move in Practice | Let the player choose one legal move for the computer to play on its next turn so they can steer into a variation. Return control to the selected engine after the forced move. Keep the action out of Unassisted play. |
 | Piece movement settings | Build on the existing input controls. Let players configure drag-and-drop and click or tap selection, with a piece-slide animation toggle. Review how the reference's Quick Entry option fits the current input behavior. |
 | Last-move indicator | Offer a choice of colored origin and destination squares, a directional arrow, or faded circles on both squares. |
+| Gameplay sounds | Use the WAV files in [`sounds/`](../sounds/) for live play on Windows and Android. Play `wmove.wav` or `bmove.wav` for an ordinary move and the matching `capture.wav`, `castle.wav`, `promo.wav`, `check.wav`, `mate.wav`, or `draw.wav` for special moves, check, and game outcomes. Play one cue when events coincide, with mate and draw taking precedence. Verify playback for player and engine moves, and let players mute gameplay sounds in Settings. |
 | Board coordinates and turn cue | Make file letters and rank numbers more prominent across themes and phone layouts. Add a small light or dark turn marker at the board corner nearest the side to move, with a contrasting outline for Black. Keep the existing turn text and update the marker and coordinates when the board flips. |
 
 ## Learn
@@ -21,12 +22,14 @@ Add these tracks alongside the guided introduction, assessment, and practice fro
 | Beginning strategy | Making a plan, opening principles, pawn structure, developing rooks, bishops, knights, and the queen, and choosing plans based on the pawn structure. Pair lessons with short quizzes. |
 | Tactical drills | Capture an undefended piece, find a fork, give check, pin a piece, move to safety, and find mate in one. Offer drills by moving piece where applicable, including queen, rook, bishop, and knight. |
 | Mating and visualization drills | Practice king-and-queen mate, king-and-rook mate, and mating positions with a king and two pawns. Add exercises to memorize a position with 4–6 pieces and follow a sequence of 3–5 moves. |
+| Custom mate puzzles | Use the board editor to set up a legal position and choose the side to move. Ask for a forced mate within a specified number of moves or the shortest forced mate against best defense. Show the solution line and distinguish a completed search with no mate in the requested range from an incomplete search. |
 
 ## Other planned and deferred work
 
 | Status | Work |
 | --- | --- |
-| Next | Chess960, material odds games, dedicated custom-position games, opening-position games and FEN challenges |
+| Next | Chess960, material odds games, opening-position games and FEN challenges |
+| Next | Custom-position games. Use the same board editor to set up a legal starting position and choose ranked or practice play. Practice games are unrated. Define eligible starting positions and rating rules for ranked custom games before enabling them. |
 | Next | Additional compatible UCI engines and an iOS host |
 | Later | Opening explorer, repertoire building and spaced-repetition training |
 | Later | Larger licensed puzzle packs, expanded endgame content and additional visual themes and piece sets |
