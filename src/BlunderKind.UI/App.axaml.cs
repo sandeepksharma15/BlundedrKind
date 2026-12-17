@@ -63,6 +63,10 @@ public sealed partial class App : Avalonia.Application
         {
             activity.MainViewFactory = () => new PlayView(play);
         }
+        else if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
+        {
+            singleView.MainView = new PlayView(play);
+        }
 
         base.OnFrameworkInitializationCompleted();
     }

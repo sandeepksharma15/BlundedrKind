@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <ApplicationId>org.blunderkind.app</ApplicationId>
+    <ApplicationTitle>BlunderKind</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.iOS" />
+    <ProjectReference Include="../BlunderKind.UI/BlunderKind.UI.csproj" />
+    <ProjectReference Include="../BlunderKind.Rules/BlunderKind.Rules.csproj" />
+    <ProjectReference Include="../BlunderKind.Persistence/BlunderKind.Persistence.csproj" />
+    <BundleResource Include="../BlunderKind.UI/Assets/Themes/PieceSets/classic-2d/LICENSE.txt" Link="Classic2D-LICENSE.txt" />
+    <BundleResource Include="../BlunderKind.UI/Assets/Pieces/LICENSE.txt" Link="ChessPieces-LICENSE.txt" />
+  </ItemGroup>
+</Project>

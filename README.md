@@ -4,7 +4,7 @@ BlunderKind is an offline-first chess project for Windows and Android. Both host
 
 ## Build and run
 
-Install stable .NET SDK `11.0.100`, which is pinned in `global.json`. To build the full solution, use the .NET Android workload and a compatible Android SDK and JDK.
+Install stable .NET SDK `11.0.101`, which is pinned in `global.json`. To build the full solution, use the .NET Android workload and a compatible Android SDK and JDK.
 
 ```powershell
 dotnet --version
@@ -28,6 +28,8 @@ dotnet build src/BlunderKind.Android/BlunderKind.Android.csproj
 ```
 
 The signed debug APK is under `src/BlunderKind.Android/bin/Debug/net11.0-android/`. Install it on a chosen emulator or device using `adb -s <serial> install -r <signed-apk>` and open BlunderKind from the launcher. The scaffold uses `org.blunderkind.app` as its development ID.
+
+For the separate iPhone and iPad host, see [iOS build and verification](docs/iOS.md).
 
 Select a piece and then a legal destination, or drag the piece to its destination. On Windows, Tab enters the board, the arrow keys move between squares, and Enter or Space selects a square. Escape clears the selection or closes a prompt. Use **Flip board** to change the view.
 

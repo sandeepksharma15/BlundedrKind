@@ -13,7 +13,8 @@ BlunderKind is a local modular monolith. The stable baseline uses .NET 11, C# 15
 | Persistence | SQLite storage, repositories and migrations | Application |
 | UI | Shared Avalonia views, ViewModels, theme, custom board and navigation | Application |
 | Desktop | Windows entry point and platform composition | UI, Rules, Engine |
-| Android | Android application, activity and platform composition | UI, Rules, Engine |
+| Android | Android application, activity and platform composition | UI, Rules, Engine, Persistence |
+| iOS | iPhone and iPad entry point, lifecycle and local storage | UI, Rules, Persistence |
 
 Tests cover rules and session adjudication, Domain dependencies and SQLite. The hosts compose the rules diagnostic and own platform services, including app-data paths, lifecycle hooks and engine execution. View models use application contracts.
 
@@ -23,6 +24,6 @@ Domain defines the board contract. Rules generates and applies legal moves. Appl
 
 ## Platform decisions
 
-The Desktop executable targets `net11.0`, with Windows as its supported platform for the initial product. Android targets `net11.0-android`. API 24 is the Avalonia template's scaffold floor and `org.blunderkind.app` is the development application ID. Confirm both support policy and release ID before distribution. A future iOS host can reuse the shared UI and core and supply its own launcher, storage paths, lifecycle and native engine adapter. Validate on macOS with the appropriate iOS workload and Xcode when scheduled.
+The Desktop executable targets `net11.0`, with Windows as its supported platform for the initial product. Android targets `net11.0-android`. API 24 is the Avalonia template's scaffold floor and `org.blunderkind.app` is the development application ID. Confirm both support policy and release ID before distribution. The iOS host targets `net11.0-ios` and uses the same development application ID. Its local database lives in Application Support. It uses Avalonia’s single-view lifetime and UIKit lifecycle notifications to resume play and checkpoint the clock and board on deactivation. Building and running the host requires macOS, the iOS workload, and compatible Xcode. See the [iOS build and verification steps](iOS.md).
 
 See [decisions](decisions/README.md) and the [Avalonia platform support guide](https://docs.avaloniaui.net/docs/supported-platforms).
