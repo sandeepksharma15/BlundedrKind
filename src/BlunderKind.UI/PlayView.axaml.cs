@@ -27,6 +27,7 @@ public sealed partial class PlayView : UserControl
     private readonly PlayBoardViewModel? _model;
     private readonly SquareVisual[] _squares = new SquareVisual[64];
     private int _layoutColumns;
+    private int _matchSidebarWidth;
     private double _pieceSize;
     private int _shownMoves;
     private TextBlock? _latestMoveCell;
@@ -122,16 +123,26 @@ public sealed partial class PlayView : UserControl
         LayoutNewGame(size.Width);
         AssessmentSquares.Width = AssessmentSquares.Height = Math.Clamp(size.Width - 86, 170, 296);
         SizeHome(size.Width);
+        SizeReview(size.Width);
         double portraitSize = Math.Clamp(Math.Min(size.Width - 48, size.Height - 152), 90, 280);
         StartupPortrait.Width = portraitSize;
         StartupPortrait.Height = portraitSize;
         bool wide = size.Width >= 780;
         bool coachOnLeft = size.Width >= 1020;
         int layoutColumns = coachOnLeft ? 3 : wide ? 2 : 1;
-        if (_layoutColumns != layoutColumns)
+        double limit = wide ? Math.Max(246, size.Height - 292) : 620;
+        double usableWidth = Math.Max(0, size.Width - 26);
+        int coachWidth = coachOnLeft ? 223 : 0;
+        int rightWidth = wide ? (int)Math.Clamp(usableWidth - coachWidth - limit - 16, 278, 460) : 0;
+        if (_layoutColumns != layoutColumns || _matchSidebarWidth != rightWidth)
         {
+            if (_layoutColumns != layoutColumns)
+                CoachExpander.IsExpanded = coachOnLeft;
+
             _layoutColumns = layoutColumns;
-            Workspace.ColumnDefinitions = new ColumnDefinitions(coachOnLeft ? "185,14,*,16,278" : wide ? "*,16,278" : "*");
+            _matchSidebarWidth = rightWidth;
+            Workspace.ColumnDefinitions = new ColumnDefinitions(coachOnLeft ? $"209,14,*,16,{rightWidth}"
+                : wide ? $"*,16,{rightWidth}" : "*");
             Workspace.RowDefinitions = new RowDefinitions(coachOnLeft ? "Auto" : wide ? "Auto,10,Auto" : "Auto,10,Auto,10,Auto");
             Grid.SetColumn(BoardColumn, coachOnLeft ? 2 : 0);
             Grid.SetColumn(CoachPanel, 0);
@@ -139,12 +150,11 @@ public sealed partial class PlayView : UserControl
             Grid.SetColumn(Sidebar, coachOnLeft ? 4 : wide ? 2 : 0);
             Grid.SetRow(Sidebar, wide ? 0 : 4);
             HistoryScroll.MaxHeight = wide ? 280 : 140;
-            CoachExpander.IsExpanded = coachOnLeft;
+
         }
 
-        int sidebarWidth = coachOnLeft ? 493 : wide ? 294 : 0;
-        double availableWidth = Math.Min(1310, size.Width - 26) - sidebarWidth;
-        double limit = wide ? Math.Max(246, size.Height - 292) : 620;
+        int sidebarWidth = coachWidth + (wide ? 16 + rightWidth : 0);
+        double availableWidth = Math.Min(1600, usableWidth) - sidebarWidth;
         double boardSize = Math.Max(0, Math.Min(availableWidth, limit));
         Workspace.Width = boardSize + sidebarWidth;
         BoardFrame.Width = boardSize;
@@ -172,7 +182,10 @@ public sealed partial class PlayView : UserControl
     private void Refresh()
     {
         StartupOverlay.IsVisible = Model.IsStarting;
-        Header.IsVisible = PlayScroll.IsVisible = !Model.IsHome && !Model.IsSettingsOpen && !Model.IsIntroductionOpen;
+        ReviewPage.IsVisible = _reviewGame is not null;
+        Header.IsVisible = PlayScroll.IsVisible = !Model.IsHome && !Model.IsSettingsOpen
+            && !Model.IsIntroductionOpen && !ReviewPage.IsVisible;
+        ReviewCompletedButton.IsVisible = Model.CanReviewCompletedGame;
         RefreshHome();
         Header.IsEnabled = !Model.IsStarting;
         RefreshSettings();
@@ -204,6 +217,9 @@ public sealed partial class PlayView : UserControl
     private void RefreshSquares()
     {
         string? last = Model.LastMove?.Uci;
+        IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
+        MoveArrows.SetMoves(Model.IsFlipped, last, lines.Count > 0 ? lines[0].Move : null,
+            lines.Count > 1 ? lines[1].Move : null);
         for (int index = 0; index < _squares.Length; index++)
         {
             SquareVisual visual = _squares[index];
@@ -362,7 +378,8 @@ public sealed partial class PlayView : UserControl
             MatchDecision.Resign => "Resign",
             _ => promotion ? "Promote pawn" : savedGames ? "Saved games" : profiles ? "Local profiles" : "New game"
         };
-        DecisionMessage.Text = decision == MatchDecision.Draw ? "Both players must agree to end the game as a draw."
+        DecisionMessage.Text = decision == MatchDecision.Draw
+            ? (Model.Settings.ComputerOpponent ? "Ask your opponent to end the game as a draw." : "Both players must agree to end the game as a draw.")
             : decision == MatchDecision.Resign ? "Resigning ends this match. Are you sure?"
             : promotion ? "Choose the piece your pawn becomes."
             : savedGames ? "Select a game to resume." : profiles ? "Each profile has its own saved games."
@@ -374,7 +391,8 @@ public sealed partial class PlayView : UserControl
             ProfileName.Text = string.Empty;
         ConfirmNewGameButton.IsVisible = Model.IsNewGamePending;
         ConfirmMatchDecisionButton.IsVisible = decision is not null;
-        ConfirmMatchDecisionButton.Content = decision == MatchDecision.Draw ? "Accept draw" : "Resign";
+        ConfirmMatchDecisionButton.Content = decision == MatchDecision.Draw
+            ? (Model.Settings.ComputerOpponent ? "Send offer" : "Accept draw") : "Resign";
         GameOptions.IsVisible = Model.IsNewGamePending;
         SavedGamesScroll.IsVisible = savedGames;
         if (Model.IsNewGamePending)
@@ -466,6 +484,17 @@ public sealed partial class PlayView : UserControl
             if (e.Key == Key.Escape && !BoardThemeChoice.IsDropDownOpen && !PieceThemeChoice.IsDropDownOpen)
             {
                 CloseSettings();
+                e.Handled = true;
+            }
+
+            return;
+        }
+
+        if (ReviewPage.IsVisible)
+        {
+            if (e.Key == Key.Escape)
+            {
+                CloseReview();
                 e.Handled = true;
             }
 

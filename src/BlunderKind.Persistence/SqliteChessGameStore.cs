@@ -122,15 +122,22 @@ public sealed class SqliteChessGameStore : IChessGameStore
         }, cancellationToken);
 
     public Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default)
+        => ReadGamesAsync(profileId, finished: false, cancellationToken);
+
+    public Task<IReadOnlyList<ChessGameSave>> ReadCompletedAsync(Guid profileId, CancellationToken cancellationToken = default)
+        => ReadGamesAsync(profileId, finished: true, cancellationToken);
+
+    private Task<IReadOnlyList<ChessGameSave>> ReadGamesAsync(Guid profileId, bool finished, CancellationToken cancellationToken)
         => RunAsync<IReadOnlyList<ChessGameSave>>(() =>
         {
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
                 SELECT data FROM chess_saves
-                WHERE profile_id = $profile AND finished = 0 ORDER BY updated DESC, id DESC
+                WHERE profile_id = $profile AND finished = $finished ORDER BY updated DESC, id DESC
                 """;
             command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
+            command.Parameters.AddWithValue("$finished", finished);
             using SqliteDataReader reader = command.ExecuteReader();
             List<ChessGameSave> games = [];
             while (reader.Read())

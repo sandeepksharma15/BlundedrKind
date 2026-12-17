@@ -56,6 +56,8 @@ public sealed partial class PlayView
             Model.Changed -= Model_Changed;
             Model.ClockChanged -= Model_ClockChanged;
             _clockTimer.Stop();
+            Model.CancelGameReview();
+            _loadingReviewLibrary?.Cancel();
             _checkingEngines?.Cancel();
             _eloProbe?.Cancel();
             _downloadingStockfish?.Cancel();

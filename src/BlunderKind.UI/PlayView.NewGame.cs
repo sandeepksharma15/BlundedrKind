@@ -252,7 +252,8 @@ public sealed partial class PlayView
         OpponentPreview.IsVisible = opponent is not null;
         OpponentPreviewPortrait.Source = opponent is null ? null : Artwork($"Opponents/{opponent.Id}.jpg");
         OpponentPreviewName.Text = opponent?.Name;
-        OpponentPreviewDifficulty.Text = opponent?.Description;
+        OpponentPreviewDifficulty.Text = opponent is null ? null
+            : $"{opponent.Description} · Suggested player Elo {opponent.SuggestedElo}";
         OpponentPreviewStyle.Text = opponent is null ? null : DescribeOpponentStyle(opponent.Style);
     }
 

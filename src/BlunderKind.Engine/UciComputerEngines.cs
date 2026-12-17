@@ -24,6 +24,9 @@ public static class UciComputerEngines
                 (moves, elo, cancellationToken) => FindMoveAsync(path, moves, cancellationToken, targetElo: elo)) : null,
             id == ComputerEngine.StockfishId
                 ? (moves, depth, count, cancellationToken) => FindCandidatesAsync(path, moves, depth, count, cancellationToken)
+                : null,
+            id == ComputerEngine.StockfishId
+                ? (moves, count, progress, cancellationToken) => AnalyzePositionsAsync(path, moves, count, progress, cancellationToken)
                 : null);
 
     private static void AddIfPresent(List<ComputerEngine> engines, string id, string name, string path)
@@ -55,6 +58,25 @@ public static class UciComputerEngines
             UciCandidates candidates = new(depth);
             string best = await engine.FindMoveAsync(moves, depth, cancellationToken, candidates.Read).ConfigureAwait(false);
             return new ComputerMoveCandidates(best, candidates.Moves);
+        }, cancellationToken);
+
+    private static Task<IReadOnlyList<ComputerMoveCandidate?>> AnalyzePositionsAsync(string path, string[] moves,
+        int positionCount, IProgress<(int Done, int Total)> progress, CancellationToken cancellationToken)
+        => Task.Run<IReadOnlyList<ComputerMoveCandidate?>>(async () =>
+        {
+            const int depth = 11;
+            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, cancellationToken).ConfigureAwait(false);
+            ComputerMoveCandidate?[] scores = new ComputerMoveCandidate?[positionCount];
+            for (int ply = 0; ply < positionCount; ply++)
+            {
+                UciCandidates candidates = new(depth);
+                string best = await engine.FindMoveAsync(new ArraySegment<string>(moves, 0, ply), depth,
+                    cancellationToken, candidates.Read).ConfigureAwait(false);
+                scores[ply] = candidates.Moves.FirstOrDefault(candidate => candidate.Move == best);
+                progress.Report((ply + 1, positionCount));
+            }
+
+            return scores;
         }, cancellationToken);
 
     private static Task<string> FindMoveAsync(string path, IReadOnlyList<string> moves,

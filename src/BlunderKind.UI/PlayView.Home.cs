@@ -26,8 +26,8 @@ public sealed partial class PlayView
     private void RefreshHome()
     {
         bool home = Model.IsHome && !Model.IsStarting && !Model.IsIntroductionOpen && !Model.IsSettingsOpen;
-        HomePage.IsVisible = home && _homeDestination is null;
-        HomeDestinationPage.IsVisible = home && _homeDestination is not null;
+        HomePage.IsVisible = home && _homeDestination is null && _reviewGame is null;
+        HomeDestinationPage.IsVisible = home && _homeDestination is not null && _reviewGame is null;
         if (!home)
             return;
 
@@ -78,7 +78,7 @@ public sealed partial class PlayView
             StartAssessment_Click(sender, e);
     }
 
-    private void HomeDestination_Click(object? sender, RoutedEventArgs e)
+    private async void HomeDestination_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string destination })
             return;
@@ -86,20 +86,25 @@ public sealed partial class PlayView
         _homeDestination = destination;
         HomeDestinationTitle.Text = destination;
         HomeLearnActions.IsVisible = destination == "Learn";
+        ReviewLibrary.IsVisible = destination == "Analyze";
+        DestinationPlaceholder.IsVisible = !ReviewLibrary.IsVisible;
         HomeDestinationDescription.Text = destination switch
         {
             "Learn" => "Guided lessons, tactical puzzles, and endgame practice.",
-            "Analyze" => "Game review, an analysis board, and a library for studying saved games.",
+
             _ => "Playing strength, rating history, and practice progress."
         };
         RefreshHome();
         CloseHomeDestinationButton.Focus();
+        if (ReviewLibrary.IsVisible)
+            await LoadReviewLibraryAsync();
     }
 
     private void CloseHomeDestination_Click(object? sender, RoutedEventArgs e) => CloseHomeDestination();
 
     private void CloseHomeDestination()
     {
+        _loadingReviewLibrary?.Cancel();
         _homeDestination = null;
         RefreshHome();
         HomeNewGameButton.Focus();

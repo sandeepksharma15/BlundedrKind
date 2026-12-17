@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:BlunderKind.UI"
              x:Class="BlunderKind.UI.PlayView"
              Foreground="#F0E7D8">
     <UserControl.Resources>
@@ -38,9 +39,21 @@
         </Style>
         <Style Selector="ComboBox, TextBox">
             <Setter Property="Background" Value="#101E19" />
-            <Setter Property="BorderBrush" Value="#71664D" />
+            <Setter Property="BorderBrush" Value="#A98B60" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="#F0E7D8" />
             <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="CheckBox.coach-option">
+            <Setter Property="MinHeight" Value="37" />
+            <Setter Property="Foreground" Value="#F0E7D8" />
+        </Style>
+        <Style Selector="ComboBox /template/ Border#PopupBorder">
+            <Setter Property="Background" Value="#1B2B23" />
+            <Setter Property="BorderBrush" Value="#A98B60" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="ClipToBounds" Value="True" />
         </Style>
         <Style Selector="Button.tool">
             <Setter Property="Background" Value="#293B31" />
@@ -52,6 +65,18 @@
             <Setter Property="Padding" Value="14,8" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="WrapPanel#MatchCommands > Button.tool">
+            <Setter Property="Padding" Value="9,8" />
+        </Style>
+        <Style Selector="Border.picker-frame">
+            <Setter Property="BorderBrush" Value="#A98B60" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Margin" Value="0,0,1,0" />
+        </Style>
+        <Style Selector="Border.picker-frame > ComboBox">
+            <Setter Property="BorderThickness" Value="0" />
         </Style>
         <Style Selector="Button.primary">
             <Setter Property="Background" Value="#E1B87C" />
@@ -95,7 +120,7 @@
         </Border>
 
         <ScrollViewer x:Name="PlayScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <Grid x:Name="Workspace" MaxWidth="1310" Margin="12,15,12,18">
+            <Grid x:Name="Workspace" MaxWidth="1600" Margin="12,15,12,18">
                 <Grid x:Name="BoardColumn" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto" VerticalAlignment="Top">
                     <Border x:Name="BlackClockPanel" Grid.Row="0" Classes="panel" Background="#21372B"
                             HorizontalAlignment="Center" Padding="9,7"
@@ -123,6 +148,7 @@
                             VerticalAlignment="Top" BoxShadow="0 8 18 0 #50000000">
                         <Grid>
                             <UniformGrid x:Name="Squares" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+                            <local:BoardArrows x:Name="MoveArrows" IsHitTestVisible="False" ClipToBounds="True" />
                             <Canvas IsHitTestVisible="False">
                                 <Image x:Name="DraggedPiece" IsVisible="False" Stretch="Uniform" Opacity="0.92" />
                             </Canvas>
@@ -157,6 +183,9 @@
                         </Border>
                         <Border Classes="panel" Padding="8" Background="#21352B">
                             <WrapPanel x:Name="MatchCommands" ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="ReviewCompletedButton" Classes="tool primary" Content="Review game"
+                                        Click="ReviewCompleted_Click" IsVisible="False"
+                                        AutomationProperties.AutomationId="review-completed" />
                                 <Button x:Name="FlipButton" Classes="tool" Content="Flip board" Click="Flip_Click"
                                         AutomationProperties.AutomationId="flip-board" />
                                 <Button x:Name="TakeBackButton" Classes="tool" Content="Take back" Click="TakeBack_Click"
@@ -182,10 +211,12 @@
                             <TextBlock x:Name="CoachModeText" Foreground="#E1B87C" FontSize="12" FontWeight="SemiBold"
                                        AutomationProperties.AutomationId="coach-mode" />
                             <StackPanel x:Name="CoachOptions" Spacing="7">
-                                <Button x:Name="LegalMarkersButton" Classes="tool" HorizontalAlignment="Stretch"
-                                        Click="LegalMarkers_Click" AutomationProperties.AutomationId="legal-markers" />
-                                <Button x:Name="BlunderAlertsButton" Classes="tool" HorizontalAlignment="Stretch"
-                                        Click="BlunderAlerts_Click" AutomationProperties.AutomationId="blunder-alerts" />
+                                <CheckBox x:Name="LegalMarkersButton" Classes="coach-option" Content="Legal moves"
+                                          Click="LegalMarkers_Click" AutomationProperties.AutomationId="legal-markers" />
+                                <CheckBox x:Name="BlunderAlertsButton" Classes="coach-option" Content="Blunder alerts"
+                                          Click="BlunderAlerts_Click" AutomationProperties.AutomationId="blunder-alerts" />
+                                <CheckBox x:Name="PracticeAnalysisToggle" Classes="coach-option" Content="Stockfish analysis"
+                                          Click="PracticeAnalysis_Click" AutomationProperties.AutomationId="practice-analysis" />
                                 <Button x:Name="QuickHintButton" Classes="tool" Content="Quick hint"
                                         HorizontalAlignment="Stretch" Click="QuickHint_Click"
                                         AutomationProperties.AutomationId="quick-hint" />
@@ -201,6 +232,14 @@
                 </Border>
 
                 <StackPanel x:Name="Sidebar" Spacing="10">
+                    <Border x:Name="PracticeAnalysisPanel" Classes="panel" Padding="13" IsVisible="False">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Stockfish analysis" FontFamily="Georgia, serif" FontSize="18" Foreground="#E1B87C" />
+                            <TextBlock x:Name="PracticeEvaluation" TextWrapping="Wrap" FontWeight="SemiBold"
+                                       AutomationProperties.AutomationId="practice-evaluation" />
+                            <StackPanel x:Name="PracticeVariations" Spacing="6" />
+                        </StackPanel>
+                    </Border>
                     <Border Classes="panel" Padding="13">
                         <StackPanel Spacing="10">
                             <StackPanel Spacing="3">
@@ -224,7 +263,7 @@
                     </Border>
                     <Border Classes="panel" Padding="13">
                         <StackPanel Spacing="8">
-                            <TextBlock x:Name="GameNotice" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False" />
+                            <TextBlock x:Name="GameNotice" AutomationProperties.AutomationId="game-notice" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False" />
                             <Button x:Name="RetryEngineButton" Classes="tool" Content="Retry engine"
                                     HorizontalAlignment="Stretch" Click="RetryEngine_Click" IsVisible="False" />
                             <Button x:Name="PauseEngineMatchButton" Classes="tool" Content="Pause match"
@@ -254,23 +293,25 @@
                             Click="Settings_Click" AutomationProperties.AutomationId="home-settings" />
                 </Grid>
                 <Grid x:Name="HomeLayout" ColumnSpacing="18" RowSpacing="16">
-                    <Border x:Name="HomeHero" CornerRadius="16" BorderThickness="1" BorderBrush="#8C6943"
-                            Background="#182C23" ClipToBounds="True" MinHeight="310">
-                        <Grid>
-                            <Image x:Name="HomeArtworkImage" Stretch="UniformToFill" />
-                            <Border>
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                        <GradientStop Color="#00101914" Offset="0.2" />
-                                        <GradientStop Color="#E8101914" Offset="0.92" />
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                            </Border>
-                            <TextBlock Text="BlunderKind" FontFamily="Georgia, serif" FontSize="41" Foreground="#FFEAC8"
-                                       VerticalAlignment="Bottom" Margin="22,0,18,17"
-                                       AutomationProperties.AutomationId="home-title" />
-                        </Grid>
-                    </Border>
+                    <Grid x:Name="HomeHero" MinHeight="310">
+                        <Border CornerRadius="16" Background="#182C23" ClipToBounds="True" Margin="1">
+                            <Grid>
+                                <Image x:Name="HomeArtworkImage" Stretch="UniformToFill" />
+                                <Border>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Color="#00101914" Offset="0.2" />
+                                            <GradientStop Color="#E8101914" Offset="0.92" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <TextBlock Text="BlunderKind" FontFamily="Georgia, serif" FontSize="41" Foreground="#FFEAC8"
+                                           VerticalAlignment="Bottom" Margin="22,0,18,17"
+                                           AutomationProperties.AutomationId="home-title" />
+                            </Grid>
+                        </Border>
+                        <Border CornerRadius="16" BorderThickness="1.5" BorderBrush="#B48B5D" IsHitTestVisible="False" />
+                    </Grid>
                     <StackPanel x:Name="HomeActions" Spacing="9" VerticalAlignment="Center">
                         <Button x:Name="HomeContinueButton" Classes="home-action primary" Click="HomeContinue_Click"
                                 AutomationProperties.AutomationId="home-continue">
@@ -312,12 +353,67 @@
                     <Button Classes="home-action" Content="Skill assessment" Click="HomeAssessment_Click"
                             AutomationProperties.AutomationId="learn-assessment" />
                 </StackPanel>
-                <Border Classes="panel">
+                <StackPanel x:Name="ReviewLibrary" IsVisible="False" Spacing="10">
+                    <TextBlock Text="Completed games" FontFamily="Georgia, serif" FontSize="21" />
+                    <TextBlock x:Name="ReviewLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
+                               AutomationProperties.AutomationId="review-library-status" />
+                    <StackPanel x:Name="ReviewLibraryGames" Spacing="8" />
+                </StackPanel>
+                <Border x:Name="DestinationPlaceholder" Classes="panel">
                     <StackPanel Spacing="8">
                         <TextBlock Text="Coming later" Foreground="#E0B97F" FontWeight="SemiBold" />
                         <TextBlock x:Name="HomeDestinationDescription" TextWrapping="Wrap" Foreground="#F0E7D8" />
                     </StackPanel>
                 </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="ReviewPage" Grid.RowSpan="2" IsVisible="False" Background="#14241C"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="1030" Margin="18" Spacing="12">
+                <Button x:Name="ReviewBackButton" Classes="tool" Content="Back" Click="CloseReview_Click"
+                        AutomationProperties.AutomationId="review-back" />
+                <TextBlock Text="Game review" FontFamily="Georgia, serif" FontSize="30" />
+                <TextBlock x:Name="ReviewGameDetail" TextWrapping="Wrap" Foreground="#D6C6A5" />
+                <TextBlock x:Name="ReviewStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
+                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-status" />
+                <ProgressBar x:Name="ReviewProgress" Minimum="0" Maximum="100" IsVisible="False" />
+                <Button x:Name="ReviewRetryButton" Classes="tool" Content="Run review" Click="RetryReview_Click"
+                        IsVisible="False" AutomationProperties.AutomationId="run-review" />
+                <Grid x:Name="ReviewLayout" IsVisible="False" ColumnSpacing="14" RowSpacing="12">
+                    <Border x:Name="ReviewBoardFrame" Classes="panel" Padding="7" Background="#35251A"
+                            HorizontalAlignment="Center" VerticalAlignment="Top">
+                        <UniformGrid x:Name="ReviewBoard" Rows="8" Columns="8" />
+                    </Border>
+                    <Border x:Name="ReviewDetail" Classes="panel" VerticalAlignment="Top">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="ReviewCount" Foreground="#E1B87C" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="review-count" />
+                            <TextBlock x:Name="ReviewReason" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="review-reason" />
+                            <TextBlock x:Name="ReviewPlayedMove" Foreground="#F2C4AB" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="review-played-move" />
+                            <TextBlock x:Name="ReviewBetterMove" Foreground="#C9E4BC" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="review-better-move" />
+                            <TextBlock x:Name="ReviewBoardCaption" Foreground="#BDCBBC" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="review-board-caption" />
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="ReviewBeforeButton" Classes="tool" Content="Before" Tag="Before"
+                                        Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-before" />
+                                <Button x:Name="ReviewPlayedButton" Classes="tool" Content="Played" Tag="Played"
+                                        Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-played" />
+                                <Button x:Name="ReviewBetterButton" Classes="tool" Content="Better" Tag="Better"
+                                        Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-better" />
+                            </WrapPanel>
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="ReviewPreviousButton" Classes="tool" Content="Previous mistake"
+                                        Click="PreviousMistake_Click" AutomationProperties.AutomationId="review-previous" />
+                                <Button x:Name="ReviewNextButton" Classes="tool" Content="Next mistake"
+                                        Click="NextMistake_Click" AutomationProperties.AutomationId="review-next" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </StackPanel>
         </ScrollViewer>
 
@@ -348,11 +444,13 @@
                                     <Border x:Name="OpponentPreview" Classes="panel" Background="#263B2E" Padding="10">
                                         <StackPanel Spacing="10">
                                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
-                                                <Border x:Name="OpponentPortraitFrame" Width="112" Height="112"
-                                                        VerticalAlignment="Center" CornerRadius="7" ClipToBounds="True"
-                                                        BorderBrush="#99724B" BorderThickness="1">
-                                                    <Image x:Name="OpponentPreviewPortrait" Stretch="UniformToFill" />
-                                                </Border>
+                                                <Grid x:Name="OpponentPortraitFrame" Width="112" Height="112" VerticalAlignment="Center">
+                                                    <Border CornerRadius="7" ClipToBounds="True" Margin="1">
+                                                        <Image x:Name="OpponentPreviewPortrait" Stretch="UniformToFill" />
+                                                    </Border>
+                                                    <Border CornerRadius="7" BorderBrush="#B48B5D" BorderThickness="1.5"
+                                                            IsHitTestVisible="False" />
+                                                </Grid>
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
                                                     <TextBlock x:Name="OpponentPreviewName" FontFamily="Georgia, serif" FontSize="22"
                                                                TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-preview-name" />
@@ -390,15 +488,19 @@
                                     </StackPanel>
                                     <StackPanel x:Name="PlayRulesOptions" Spacing="5">
                                         <TextBlock Text="Match rules" />
-                                        <ComboBox x:Name="PlayRulesPicker" HorizontalAlignment="Stretch"
-                                                  AutomationProperties.Name="Match rules"
-                                                  AutomationProperties.AutomationId="match-rules" />
+                                        <Border Classes="picker-frame">
+                                            <ComboBox x:Name="PlayRulesPicker" HorizontalAlignment="Stretch"
+                                                      AutomationProperties.Name="Match rules"
+                                                      AutomationProperties.AutomationId="match-rules" />
+                                        </Border>
                                         <TextBlock x:Name="PlayRulesHelp" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <TextBlock Text="Time control" />
-                                    <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
-                                              AutomationProperties.Name="Time control"
-                                              AutomationProperties.AutomationId="time-control" />
+                                    <Border Classes="picker-frame">
+                                        <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="Time control"
+                                                  AutomationProperties.AutomationId="time-control" />
+                                    </Border>
                                     <StackPanel x:Name="CustomClockOptions" IsVisible="False" Spacing="6">
                                         <Grid ColumnDefinitions="*,8,*">
                                             <StackPanel Spacing="4">

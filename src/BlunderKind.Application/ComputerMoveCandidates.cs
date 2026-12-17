@@ -1,8 +1,11 @@
 namespace BlunderKind.Application;
 
-public sealed record ComputerMoveCandidate(string Move, int Centipawns, int? MateIn);
+public sealed record ComputerMoveCandidate(string Move, int Centipawns, int? MateIn, IReadOnlyList<string>? Continuation = null);
 
 public sealed record ComputerMoveCandidates(string BestMove, IReadOnlyList<ComputerMoveCandidate> Candidates);
 
 public delegate Task<ComputerMoveCandidates> FindComputerCandidates(IReadOnlyList<string> moves,
     int depth, int candidateCount, CancellationToken cancellationToken);
+
+public delegate Task<IReadOnlyList<ComputerMoveCandidate?>> AnalyzeGamePositions(string[] moves, int positionCount,
+    IProgress<(int Done, int Total)> progress, CancellationToken cancellationToken);

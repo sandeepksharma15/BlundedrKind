@@ -13,11 +13,10 @@ internal enum MatchDecision
 internal sealed partial class PlayBoardViewModel
 {
     private CancellationTokenSource? _coachSearch;
-    private bool _legalMarkersEnabled = true;
 
     public bool IsPractice => _settings.Rules == PlayRules.Practice && _settings.EngineMatch is null;
 
-    public bool ShowLegalMarkers => IsPractice && _legalMarkersEnabled;
+    public bool ShowLegalMarkers => IsPractice && _settings.LegalMarkersEnabled;
 
     public bool CanAskCoach => IsPractice && CanUseBoard && _coachSearch is null && _legalMoves.Count > 0;
 
@@ -31,7 +30,8 @@ internal sealed partial class PlayBoardViewModel
 
     public MatchDecision? PendingMatchDecision { get; private set; }
 
-    public bool CanOfferDraw => IsMatchActionAvailable && !_settings.ComputerOpponent && _settings.EngineMatch is null;
+    public bool CanOfferDraw => IsMatchActionAvailable && _settings.EngineMatch is null
+        && (!_settings.ComputerOpponent || (!IsComputerTurn && _drawOfferSearch is null));
 
     public bool CanResign => IsMatchActionAvailable && _settings.EngineMatch is null;
 
@@ -53,7 +53,11 @@ internal sealed partial class PlayBoardViewModel
         if (!IsPractice)
             return;
 
-        _legalMarkersEnabled = enabled;
+        if (_settings.LegalMarkersEnabled == enabled)
+            return;
+
+        _settings = _settings with { LegalMarkersEnabled = enabled };
+        _ = PersistAsync();
         Publish();
     }
 
@@ -108,6 +112,7 @@ internal sealed partial class PlayBoardViewModel
             return;
 
         ClearCoach();
+        ClearPracticeAnalysis();
         PendingMatchDecision = decision;
         Publish();
     }
@@ -119,6 +124,14 @@ internal sealed partial class PlayBoardViewModel
         if (CheckFlag())
             return;
 
+        if (decision == MatchDecision.Draw && _settings.ComputerOpponent && CanOfferDraw)
+        {
+            _drawOfferJob = EvaluateDrawOfferAsync(_drawOfferJob);
+            RefreshPracticeAnalysis();
+            Publish();
+            return;
+        }
+
         ChessColor side = _settings.ComputerOpponent ? _settings.PlayerColor : _turn;
         bool ended = decision switch
         {
@@ -127,15 +140,18 @@ internal sealed partial class PlayBoardViewModel
             _ => false
         };
         if (ended)
-        {
-            PauseTurn();
-            SelectedSquare = null;
-            _promotionMoves = [];
-            _legalMoves = [];
-            _ = PersistAsync();
-        }
+            CompleteMatchDecision();
 
         Publish();
+    }
+
+    private void CompleteMatchDecision()
+    {
+        PauseTurn();
+        SelectedSquare = null;
+        _promotionMoves = [];
+        _legalMoves = [];
+        _ = PersistAsync();
     }
 
     public void TakeBack()

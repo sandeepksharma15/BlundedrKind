@@ -12,5 +12,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/BlunderKind.Intelligence/BlunderKind.Intelligence.csproj" />
+    <ProjectReference Include="../../src/BlunderKind.Rules/BlunderKind.Rules.csproj" />
   </ItemGroup>
 </Project>

@@ -13,7 +13,8 @@ public sealed record EngineMatchSettings(string WhiteEngineId, string BlackEngin
 
 public sealed record ComputerEngine(string Id, string Name, FindComputerMove FindMove,
     Func<CancellationToken, Task<string>>? ReadName = null, FindComputerMoveAtSkill? FindMoveAtSkill = null,
-    StockfishEloControl? EloControl = null, FindComputerCandidates? FindCandidates = null)
+    StockfishEloControl? EloControl = null, FindComputerCandidates? FindCandidates = null,
+    AnalyzeGamePositions? AnalyzePositions = null)
 {
     public const string StockfishId = "stockfish";
     public const string BerserkId = "berserk";
@@ -37,7 +38,9 @@ public sealed record GameSettings(
     StockfishEloSettings? StockfishElo = null,
     int OpponentVersion = 0,
     PlayRules Rules = PlayRules.Practice,
-    bool BlunderAlertsEnabled = false)
+    bool BlunderAlertsEnabled = false,
+    bool PracticeAnalysisEnabled = false,
+    bool LegalMarkersEnabled = true)
 {
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
@@ -86,6 +89,8 @@ public interface IChessGameStore
     Task MarkIntroductionSeenAsync(Guid profileId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ChessGameSave>> ReadCompletedAsync(Guid profileId, CancellationToken cancellationToken = default);
 
     Task SaveAsync(Guid profileId, ChessGameSave game, CancellationToken cancellationToken = default);
 }

@@ -24,10 +24,11 @@ internal sealed class UciCandidates(int targetDepth)
             return;
 
         string move = parts[pvIndex + 1];
+        string[] continuation = parts[(pvIndex + 1)..];
         if (parts[scoreIndex + 1] == "cp")
-            _moves[rank] = new(move, score, null);
+            _moves[rank] = new(move, score, null, continuation);
         else if (parts[scoreIndex + 1] == "mate")
-            _moves[rank] = new(move, 0, score);
+            _moves[rank] = new(move, 0, score, continuation);
     }
 
     private static int? Parse(string value)

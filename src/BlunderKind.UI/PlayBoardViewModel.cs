@@ -125,7 +125,12 @@ internal sealed partial class PlayBoardViewModel
 
     public IReadOnlyList<string> Moves => _moves;
 
-    public string Status => _game.Outcome switch
+    public string Status => DescribeOutcome(_game.Outcome) ?? (_engineMatchPaused ? "Match paused"
+        : _engineFailed ? "Computer play paused"
+        : IsComputerTurn ? $"{Opponent?.Name ?? TurnEngine?.Name ?? "Engine"} is thinking"
+        : _game.IsInCheck ? $"{TurnName} to move · in check" : $"{TurnName} to move");
+
+    public static string? DescribeOutcome(ChessOutcome? outcome) => outcome switch
     {
         { Reason: ChessEndReason.Checkmate, Winner: ChessColor.White } => "White wins by checkmate",
         { Reason: ChessEndReason.Checkmate, Winner: ChessColor.Black } => "Black wins by checkmate",
@@ -143,11 +148,7 @@ internal sealed partial class PlayBoardViewModel
         { Reason: ChessEndReason.Resignation } => "Draw on resignation",
         { Reason: ChessEndReason.DrawAgreement } => "Draw by agreement",
         { } => "Game over",
-        _ when _engineMatchPaused => "Match paused",
-        _ when _engineFailed => "Computer play paused",
-        _ when IsComputerTurn => $"{Opponent?.Name ?? TurnEngine?.Name ?? "Engine"} is thinking",
-        _ when _game.IsInCheck => $"{TurnName} to move · in check",
-        _ => $"{TurnName} to move"
+        _ => null
     };
 
     public string Hint => _game.Outcome is { Reason: ChessEndReason.Timeout, Winner: null }
@@ -318,7 +319,8 @@ internal sealed partial class PlayBoardViewModel
     {
         _active = false;
         PauseTurn();
-        return Task.WhenAll(PersistAsync(), _engineJob, _blunderAlertJob);
+        CancelGameReview();
+        return Task.WhenAll(PersistAsync(), _engineJob, _blunderAlertJob, _reviewFinished, _practiceJob, _drawOfferJob);
     }
 
     public void Tick()
@@ -414,6 +416,7 @@ internal sealed partial class PlayBoardViewModel
         else
             SelectedSquare = null;
 
+        RefreshPracticeAnalysis();
         Publish();
     }
 
@@ -424,6 +427,8 @@ internal sealed partial class PlayBoardViewModel
 
         ClearCoach();
         ClearBlunderAlert();
+        ClearPracticeAnalysis();
+        CancelDrawOffer();
         IsNewGamePending = true;
         Publish();
     }
@@ -664,6 +669,8 @@ internal sealed partial class PlayBoardViewModel
         }
 
         ClearCoach();
+        ClearPracticeAnalysis();
+        CancelDrawOffer();
         if (humanMove)
             ClearBlunderAlert();
 
@@ -717,6 +724,7 @@ internal sealed partial class PlayBoardViewModel
         }
 
         _clock?.Start();
+        RefreshPracticeAnalysis();
         if (engine is not null && _search is null)
             _engineJob = PlayComputerAsync(engine, _engineJob);
     }
@@ -798,6 +806,8 @@ internal sealed partial class PlayBoardViewModel
     private void PauseTurn(bool keepBlunderAlert = false)
     {
         ClearCoach();
+        ClearPracticeAnalysis();
+        CancelDrawOffer();
         if (!keepBlunderAlert)
             ClearBlunderAlert();
 

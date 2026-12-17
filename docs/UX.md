@@ -14,7 +14,7 @@ Settings sit outside the five core areas. Keep ordinary controls close to the bo
 
 ## Game shell and Home
 
-The loading screen leads to Home for both new and returning players. The dashboard places the chess-study illustration beside the play actions on Windows and above them on phone screens. **Continue previous game**, **Start a new game**, **Saved games**, **Choose a first game**, and **Skill assessment** are direct actions. The local profile switcher and Settings sit at the top. Learn opens the guided introduction and assessment. Analyze and Progress show the planned features. The Play screen has a Home button, and returning Home pauses the clock and the engine search and saves the game.
+The loading screen leads to Home for both new and returning players. The dashboard places the chess-study illustration beside the play actions on Windows and above them on phone screens. **Continue previous game**, **Start a new game**, **Saved games**, **Choose a first game**, and **Skill assessment** are direct actions. The local profile switcher and Settings sit at the top. Learn opens the guided introduction and assessment. Analyze lists completed games for the active profile. Progress shows planned features. The Play screen has a Home button, and returning Home pauses the clock and the engine search and saves the game.
 
 The Windows title bar draws the game’s name and knight mark with the same brass and forest-green colors as the rest of the shell. It retains window controls and uses Avalonia’s title-bar drag region. The shared styled controls and modal panels also cover New Game, saved games, profiles, promotion, and Settings.
 
@@ -26,7 +26,7 @@ Windows x64 verified the restored Home, assessment, recommendation, saved games,
 
 A new local profile can follow a welcome, try a pawn move on a separate practice board, and choose a starting opponent based on self-reported experience. The recommendation opens the ordinary New Game dialog with the opponent preselected. If Stockfish is unavailable, the flow offers local two-player setup.
 
-**Skip introduction** returns to the screen where the introduction was opened. Completion and skipping are saved for the active profile. Players with game history can continue from Home. **Settings → Replay introduction** opens it again on demand. Home also links directly to the assessment and first-game recommendation. The **Try the skill assessment** action on the introduction’s first-game step offers three offline positions covering a capture, a knight fork, and mate in one. Players get feedback on the first legal move in each position. An illegal move consumes no attempt. **Skip assessment** returns to the experience-based recommendation. Completed assessments refine the suggested opponent for that setup. The score only guides the opponent recommendation for that introduction session. Post-game review is later M2 work.
+**Skip introduction** returns to the screen where the introduction was opened. Completion and skipping are saved for the active profile. Players with game history can continue from Home. **Settings → Replay introduction** opens it again on demand. Home also links directly to the assessment and first-game recommendation. The **Try the skill assessment** action on the introduction’s first-game step offers three offline positions covering a capture, a knight fork, and mate in one. Players get feedback on the first legal move in each position. An illegal move consumes no attempt. **Skip assessment** returns to the experience-based recommendation. Completed assessments refine the suggested opponent for that setup. The score only guides the opponent recommendation for that introduction session.
 
 Windows x64 verified all three positions, an illegal attempt, skipping the assessment and resuming the recommended game. The Android API 36 emulator verified correct and incorrect answers, the two-out-of-three recommendation and resuming the recommended game in airplane mode.
 
@@ -40,7 +40,7 @@ Chess Coach sits to the left of the board in wide windows and opens below the bo
 
 In Practice, turn **Blunder alerts** on in Chess Coach to have Stockfish check human moves in the background. When a move allows a forced mate or significantly worsens the position, an alert names the move below the board. This analysis requires Stockfish, leaves the clock and move flow running, and stops if it takes too long. The switch defaults to off for each new match and is saved with that match. Unassisted and engine-vs-engine matches keep the switch and analysis off.
 
-The bar below the board holds Flip board and the actions available for the current match. Untimed Practice lets local players take back one move, or a player facing Stockfish take back their last turn and any reply. Swap sides exchanges seats with Stockfish in untimed Practice. Local players can agree to a draw, and players can resign in either rule set. Draw claims remain available under the chess rules. New Game stays in the header.
+The bar below the board holds Flip board and the actions available for the current match. Untimed Practice lets local players take back one move, or a player facing Stockfish take back their last turn and any reply. Swap sides exchanges seats with Stockfish in untimed Practice. Local players can agree to a draw, and players can resign in either rule set. Against Stockfish, offer a draw on your turn. The computer declines early offers and considers accepting an even position after both sides have played ten moves. Draw claims remain available under the chess rules. New Game stays in the header.
 
 Windows x64 and the Android 16 x86_64 emulator verified Stockfish hints and advice, takebacks, restoring Unassisted rules after restart, and accepting a local draw. Windows also verified swapping sides and confirming or canceling resignation. Both platforms verified that allowing forced mate produces an alert with Blunder alerts on, that turning the switch off clears it, and that the same move produces no alert in restored Unassisted games.
 
@@ -60,6 +60,20 @@ The built-in image generator produced the bundled wizard portrait and maple and 
 > Use case: photorealistic-natural. Asset type: chessboard surface textures, two separate photographic wood veneers in one SQUARE 1:1 material contact sheet divided exactly at horizontal center into equal upper and lower bands. Upper half: pale warm natural maple, soft beige/honey, very subtle tight horizontal grain. Lower half: medium warm walnut, muted cognac brown, very subtle fine horizontal grain, lighter than dark chocolate so ebony pieces remain visible. Full-bleed each band to all edges with a hard straight horizontal split at center, no margins, no labels, no border, no lighting falloff. True orthographic flat texture scan, matte oil finish, subtle elegant grain, no knots or repeating stripes, no perspective, no chessboard or pieces, no objects, no shadows, no watermarks. Intended to be cropped into two low-contrast game-board material textures.
 
 </details>
+
+The last move is shown with a faded arrow. In Practice, the **Stockfish analysis** checkbox enables a position evaluation and up to three continuations in the sidebar. The two strongest moves also appear as arrows with different weights. The analysis runs separately from the opponent and the clock. The checkbox defaults to off and its state is saved with the Practice match.
+
+The opponent previews include suggested Elo bands for players choosing a difficulty. The bands are guidance and have not been calibrated as opponent ratings.
+
+Windows and the Android 16 emulator verified the Practice checkboxes, scored continuations, move arrows, and the absence of live analysis in Unassisted. Windows verified that Stockfish declines an early draw offer and accepts one in an even position after the opening. Android verified local draw agreement.
+
+## Post-game review
+
+Select **Review game** after a match or choose a completed game from **Home → Analyze**. Existing completed saves with moves are available to their original profile. The review runs locally with Stockfish and is available after both Practice and Unassisted games. Leaving the review cancels the search. Reopening a game runs a fresh analysis.
+
+Stockfish checks successive positions from the recorded moves. The review keeps up to eight key mistakes from either side, prioritizing newly allowed forced mates, missed forced mates and large evaluation losses. The results appear in move order. For each mistake, **Before**, **Played** and **Better** show the original position, the recorded move and the Stockfish alternative on a read-only board. The analysis uses a fixed search depth, so a review with no flagged mistakes reflects the positions Stockfish could evaluate at that depth.
+
+Windows x64 and the Android 16 x86_64 emulator verified opening review after checkmate and again from Analyze after restarting. Both showed that the recorded g4 allowed forced mate and displayed the position after Stockfish's Nc3 alternative.
 
 ## Board and review
 

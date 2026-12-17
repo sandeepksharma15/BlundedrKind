@@ -49,6 +49,12 @@ public sealed class SqliteChessGameStoreTests
             await store.SaveAsync(owner, second with { Outcome = new ChessOutcome(ChessEndReason.Timeout, ChessColor.White) },
                 cancellation);
             Assert.Equal(first.Id, Assert.Single(await reopened.ReadUnfinishedAsync(owner, cancellation)).Id);
+            ChessGameSave completed = Assert.Single(await reopened.ReadCompletedAsync(owner, cancellation));
+            Assert.Equal(second.Id, completed.Id);
+            Assert.Equal(ChessEndReason.Timeout, completed.Outcome?.Reason);
+
+            LocalProfile other = await store.CreateProfileAsync("Another player", cancellation);
+            Assert.Empty(await reopened.ReadCompletedAsync(other.Id, cancellation));
         }
         finally
         {
