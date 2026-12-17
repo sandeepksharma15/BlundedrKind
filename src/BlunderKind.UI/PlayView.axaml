@@ -1175,6 +1175,27 @@
                         <TextBlock x:Name="EngineUpdateHelp" Foreground="#BDCBBC" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="engine-install-help" />
                     </StackPanel>
                 </Border>
+                <Border x:Name="BackupSettings" Classes="panel" IsVisible="False">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Backup and restore" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Text="Save your BlunderKind data or transfer it to another device."
+                                   FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                        <WrapPanel ItemSpacing="7" LineSpacing="7">
+                            <Button x:Name="ExportBackupButton" Classes="tool" Content="Save backup…"
+                                    Click="ExportBackup_Click" AutomationProperties.AutomationId="save-backup" />
+                            <Button x:Name="ChooseBackupButton" Classes="tool" Content="Open backup…"
+                                    Click="ChooseBackup_Click" AutomationProperties.AutomationId="open-backup" />
+                        </WrapPanel>
+                        <TextBlock x:Name="BackupStatus" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="backup-status" AutomationProperties.LiveSetting="Polite" />
+                        <WrapPanel x:Name="BackupConfirmation" ItemSpacing="7" LineSpacing="7" IsVisible="False">
+                            <Button x:Name="CancelBackupButton" Classes="tool" Content="Cancel"
+                                    Click="CancelBackup_Click" AutomationProperties.AutomationId="cancel-backup" />
+                            <Button x:Name="ApplyBackupButton" Classes="tool primary" Content="Replace device data"
+                                    Click="ApplyBackup_Click" AutomationProperties.AutomationId="restore-backup" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
                 <Border Classes="panel">
                     <StackPanel Spacing="7">
                         <Button Classes="tool" Content="Replay introduction" Click="ReplayIntroduction_Click"

@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 
 namespace BlunderKind.Persistence;
 
-public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
+public sealed partial class SqliteChessGameStore(string path) : IChessGameStore, IChessDataBackup
 {
     #region Fields
 

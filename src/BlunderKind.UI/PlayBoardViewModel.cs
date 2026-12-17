@@ -993,7 +993,7 @@ internal sealed partial class PlayBoardViewModel
 
     private async Task<bool> PersistAsync()
     {
-        if (Profile is not { } profile || !_hasStartedGame)
+        if (_restoringBackup || Profile is not { } profile || !_hasStartedGame)
         {
             return true;
         }

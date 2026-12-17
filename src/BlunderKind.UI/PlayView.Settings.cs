@@ -179,29 +179,40 @@ public sealed partial class PlayView
     private void RefreshSettings()
     {
         RefreshEngineSettings();
+        RefreshBackupSettings();
         if (SettingsPage.IsVisible == Model.IsSettingsOpen)
             return;
 
         SettingsPage.IsVisible = Model.IsSettingsOpen;
         if (Model.IsSettingsOpen)
         {
-            BoardThemeChoice.SelectedItem = Themes.Board(Model.Appearance);
-            PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
-            LastMoveIndicatorChoice.SelectedItem = _lastMoveIndicatorOptions.First(option => option.Value == CurrentLastMoveIndicator);
-            MuteGameplaySounds.IsChecked = Model.GameplaySoundsMuted;
-            PieceInputChoice.SelectedItem = _pieceInputOptions.First(option => option.Value == CurrentPieceInput);
-            AnimatePieceMoves.IsChecked = PieceSlidesEnabled;
-            AppearanceMessage.IsVisible = false;
-            UpdateAppearanceSave();
+            LoadAppearanceSettings();
+            BackupStatus.Text = "";
             SettingsPage.Offset = default;
         }
+        else
+        {
+            DiscardBackupSelection();
+        }
+    }
+
+    private void LoadAppearanceSettings()
+    {
+        BoardThemeChoice.SelectedItem = Themes.Board(Model.Appearance);
+        PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
+        LastMoveIndicatorChoice.SelectedItem = _lastMoveIndicatorOptions.First(option => option.Value == CurrentLastMoveIndicator);
+        MuteGameplaySounds.IsChecked = Model.GameplaySoundsMuted;
+        PieceInputChoice.SelectedItem = _pieceInputOptions.First(option => option.Value == CurrentPieceInput);
+        AnimatePieceMoves.IsChecked = PieceSlidesEnabled;
+        AppearanceMessage.IsVisible = false;
+        UpdateAppearanceSave();
     }
 
     private void CloseSettings_Click(object? sender, RoutedEventArgs e) => CloseSettings();
 
     private async void SettingsHome_Click(object? sender, RoutedEventArgs e)
     {
-        if (_savingAppearance)
+        if (_savingAppearance || _transferringBackup)
             return;
 
         _homeDestination = null;
@@ -214,7 +225,7 @@ public sealed partial class PlayView
 
     private void CloseSettings()
     {
-        if (_savingAppearance)
+        if (_savingAppearance || _transferringBackup)
             return;
 
         _checkingEngines?.Cancel();
@@ -233,6 +244,7 @@ public sealed partial class PlayView
             return;
 
         _savingAppearance = true;
+        RefreshBackupSettings();
         CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = SaveAppearanceButton.IsEnabled = false;
         AppearanceMessage.IsVisible = false;
         SetAppearanceControlsEnabled(false);
@@ -255,6 +267,7 @@ public sealed partial class PlayView
         finally
         {
             _savingAppearance = false;
+            RefreshBackupSettings();
             CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = true;
             SetAppearanceControlsEnabled(true);
             UpdateAppearanceSave();

@@ -142,3 +142,7 @@ The Windows and Android phone checks exercised portrait browsing, style descript
 ## Illustrated opponents
 
 Choose **Play against Stockfish** in **New game** to preview six illustrated opponents. Each shows a fixed difficulty and playing style. The selected opponent also appears on the play screen and in saved games. Stockfish (standard) is available in the same picker. Older Stockfish games resume with that standard configuration.
+
+## Backup and restore
+
+In **Settings → Backup and restore**, choose **Save backup…** to export your profiles, games, studies, progress, and game settings to a `.bkbackup` file. Move that file to the other device using your usual file-sharing method. On the receiving device, choose **Open backup…**, select the file, and confirm **Replace device data**. Restore uses the snapshot in the file, so save a separate backup of the receiving device first if you want to keep its current data.
