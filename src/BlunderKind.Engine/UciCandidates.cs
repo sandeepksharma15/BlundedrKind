@@ -3,7 +3,7 @@ using BlunderKind.Application;
 
 namespace BlunderKind.Engine;
 
-internal sealed class UciCandidates(int targetDepth)
+internal sealed class UciCandidates(int? targetDepth = null)
 {
     private readonly SortedDictionary<int, ComputerMoveCandidate> _moves = [];
 
@@ -12,7 +12,8 @@ internal sealed class UciCandidates(int targetDepth)
     public void Read(string line)
     {
         string[] parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length < 4 || parts[1] != "depth" || Parse(parts[2]) != targetDepth)
+        if (parts.Length < 4 || parts[1] != "depth" || Parse(parts[2]) is not { } depth
+            || (targetDepth.HasValue && depth != targetDepth))
             return;
 
         int rankIndex = Array.IndexOf(parts, "multipv");

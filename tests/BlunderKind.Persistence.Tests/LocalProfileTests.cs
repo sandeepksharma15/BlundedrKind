@@ -107,6 +107,7 @@ public sealed class LocalProfileTests : IDisposable
             connection.Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
+                DROP TABLE analysis_studies;
                 DROP TABLE saved_practice;
                 DROP TABLE game_reviews;
                 DROP TABLE appearance_settings;

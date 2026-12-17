@@ -96,12 +96,27 @@ public sealed class UciEngineProcess : IAsyncDisposable
         IReadOnlyList<string>? searchMoves,
         CancellationToken cancellationToken)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depth ?? 1);
         string moveList = string.Join(' ', moves.Select(RequireUciMove));
+        string position = moveList.Length == 0 ? "position startpos" : $"position startpos moves {moveList}";
+        return await SearchAsync(position, depth, onSearchInfo, searchMoves, cancellationToken).ConfigureAwait(false);
+    }
+
+    internal Task<string> FindPositionMoveAsync(string fen, int depth, Action<string> onSearchInfo,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(fen) || fen.IndexOfAny(['\r', '\n']) >= 0)
+            throw new ArgumentException("Expected a single FEN position.", nameof(fen));
+
+        return SearchAsync($"position fen {fen}", depth, onSearchInfo, null, cancellationToken);
+    }
+
+    private async Task<string> SearchAsync(string position, int? depth, Action<string>? onSearchInfo,
+        IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depth ?? 1);
         string go = depth is int limit ? FormattableString.Invariant($"go depth {limit}") : "go infinite";
         if (searchMoves is { Count: > 0 })
             go += $" searchmoves {string.Join(' ', searchMoves.Select(RequireUciMove))}";
-        string position = moveList.Length == 0 ? "position startpos" : $"position startpos moves {moveList}";
         await _operation.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {

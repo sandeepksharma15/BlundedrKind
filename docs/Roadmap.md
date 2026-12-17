@@ -48,3 +48,11 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 - Home highlights the previous game and groups navigation under Play, Learn, Analyze, and Progress. Progress shows the completed-game count for the active local profile.
 - Practice includes on-demand assessment of legal destinations for the selected piece. Windows Settings can register local UCI engines.
 - Game Review now saves completed analyses locally, marks key moments in a move timeline, and lets each local profile save mistakes for later retries under Learn.
+
+## M3 status · 2026-12-17
+
+- Analyze includes a standalone board for editing a position, creating and stepping through move variations, and importing and exporting PGN and FEN. Windows x64 and the Android 16 x64 phone emulator verified editing, branch navigation, and saving and reopening both formats through the system file picker. [Analysis Board workflow](UX.md#standalone-analysis-board)
+- Stockfish evaluates the current study position, including custom FEN setups. Its top three available continuations can be previewed on the board without adding moves to the study. Windows x64 and the Android 16 x64 phone emulator verified evaluation, line selection, stepping, and a custom Black-to-move position.
+- The local Analysis Library stores named, profile-specific studies. Windows x64 and the Android 16 x64 phone emulator verified saving two named studies and reopening both the existing and added Stockfish variations after restarting.
+- Analysis Board moves support editable notes and the six common move symbols. Windows x64 and the Android 16 x64 phone emulator verified that marks and notes on two branches survive reopening from the library and exporting and reimporting a PGN file.
+- Individual Analysis Board moves can carry arrows and square highlights. Windows x64 and the Android 16 x64 phone emulator verified that both types of marks on separate branches survive a restart and a PGN file round trip.

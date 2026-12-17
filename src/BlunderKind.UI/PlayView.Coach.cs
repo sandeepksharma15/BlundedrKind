@@ -96,9 +96,12 @@ public sealed partial class PlayView
     }
 
     private string FormatEvaluation(ComputerMoveCandidate candidate)
+        => FormatEvaluation(candidate, Model.IsWhiteTurn);
+
+    private static string FormatEvaluation(ComputerMoveCandidate candidate, bool whiteToMove)
     {
         bool favorsMover = (candidate.MateIn ?? candidate.Centipawns) >= 0;
-        ChessColor favored = Model.IsWhiteTurn == favorsMover ? ChessColor.White : ChessColor.Black;
+        ChessColor favored = whiteToMove == favorsMover ? ChessColor.White : ChessColor.Black;
         return candidate.MateIn is int mate ? $"{favored} mate in {Math.Abs(mate)}"
             : candidate.Centipawns == 0 ? "Even · 0.00"
             : $"{favored} +{Math.Abs(candidate.Centipawns) / 100.0:0.00}";

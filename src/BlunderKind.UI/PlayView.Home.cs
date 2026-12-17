@@ -30,8 +30,8 @@ public sealed partial class PlayView
     private void RefreshHome()
     {
         bool home = Model.IsHome && !Model.IsStarting && !Model.IsIntroductionOpen && !Model.IsSettingsOpen;
-        HomePage.IsVisible = home && _homeDestination is null && !IsReviewOpen;
-        HomeDestinationPage.IsVisible = home && _homeDestination is not null && !IsReviewOpen;
+        HomePage.IsVisible = home && _homeDestination is null && !IsReviewOpen && !_studyOpen;
+        HomeDestinationPage.IsVisible = home && _homeDestination is not null && !IsReviewOpen && !_studyOpen;
         if (!home)
             return;
 
@@ -101,7 +101,7 @@ public sealed partial class PlayView
         CloseHomeDestinationButton.Content = "Back to Home";
         CloseHomeDestinationButton.Focus();
         if (ReviewLibrary.IsVisible)
-            await LoadReviewLibraryAsync();
+            await Task.WhenAll(LoadReviewLibraryAsync(), LoadStudyLibraryAsync());
         else if (HomeProgressPanel.IsVisible)
             await LoadHomeProgressAsync();
     }
@@ -124,6 +124,7 @@ public sealed partial class PlayView
         }
 
         _loadingReviewLibrary?.Cancel();
+        _loadingStudyLibrary?.Cancel();
         _loadingHomeProgress?.Cancel();
         _homeDestination = null;
         RefreshHome();

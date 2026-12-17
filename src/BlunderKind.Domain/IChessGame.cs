@@ -26,6 +26,8 @@ public interface IChessGame
 
     bool TryPlay(ChessMove move);
 
+    ChessMove? TryPlaySan(string notation);
+
     bool TryPreview(ChessMove move, [NotNullWhen(true)] out ChessPosition? position);
 
     string ToPgn();

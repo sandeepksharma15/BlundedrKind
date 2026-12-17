@@ -1,4 +1,9 @@
+using BlunderKind.Domain;
+
 namespace BlunderKind.Application;
+
+public delegate Task<ComputerMoveCandidates> AnalyzeChessPosition(ChessPosition position, int depth,
+    int candidateCount, CancellationToken cancellationToken);
 
 public sealed record ComputerMoveCandidate(string Move, int Centipawns, int? MateIn, IReadOnlyList<string>? Continuation = null);
 

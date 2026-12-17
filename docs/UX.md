@@ -16,7 +16,7 @@ Settings sit outside the five core areas. Keep ordinary controls close to the bo
 
 Home opens with the chess-study illustration and **Continue previous game** as the primary action when a save is available. **Start a new game** takes prominence on a fresh profile. Below these actions, Play, Learn, Analyze, and Progress share one row on wide windows and form a two-column grid on phones. The local profile switcher and Settings sit at the top.
 
-Play opens New Game and the unfinished-game list. Learn groups the guided introduction, skill assessment, and first-game recommendation. Analyze opens completed games for review and mistake practice. Progress shows the number of completed games on the active profile. Returning Home from a match pauses the clock and engine search and saves the game.
+Play opens New Game and the unfinished-game list. Learn groups the guided introduction, skill assessment, and first-game recommendation. Analyze opens the standalone Analysis Board and completed games for review and mistake practice. Progress shows the number of completed games on the active profile. Returning Home from a match pauses the clock and engine search and saves the game.
 
 The Windows title bar draws the game’s name and knight mark with the same brass and forest-green colors as the rest of the shell. It retains window controls and uses Avalonia’s title-bar drag region. The shared styled controls and modal panels also cover New Game, saved games, profiles, promotion, and Settings.
 
@@ -88,6 +88,22 @@ Windows and the Android 16 emulator verified playing the mistake again, retrying
 Choose **Save for later** on a flagged move to add that position to **Home → Learn → Saved practice** for the active profile. Selecting a saved item starts a retry with the answer hidden. Removing a saved item clears it from the practice list.
 
 Windows and the Android 16 emulator verified marked and unmarked timeline moves, reopening the saved review after restarting, and retrying and removing a saved mistake. Windows also reopened the saved review and practice position in a build without Stockfish.
+
+## Standalone Analysis Board
+
+Open **Home → Analyze → Analysis board** to study a position independently of an active match. Select a piece and a legal destination to play a move. Use **Start**, **Previous**, and **Next** to step through the study. At any position, choose a continuation or play a different move to create a branch.
+
+The **Stockfish analysis** panel evaluates the current study position automatically and shows up to three continuations. Select a line to play its first move in a preview, then use **Previous** and **Next** to step through it. The score stays anchored to the position where Stockfish calculated the line. **Return to position** closes the preview without adding moves. **Add line to study** keeps the full Stockfish continuation as a branch from the position where it was calculated. If the study already has a library entry, the app saves the branch immediately.
+
+Use **Edit position** to place or erase pieces and choose whose turn it is. Applying a valid edit starts a new study with fresh move counters and clears castling and en passant rights. Import a FEN to set those fields explicitly.
+
+Under **Import and export**, paste notation or open a local file. Export to the text box to copy notation or save it as a file. PGN handles one standard chess game and its nested move variations. It preserves header tags, moves, comments, and numeric annotation glyphs. FEN captures the selected position. Enter a **Study name** and choose **Save study** to keep the position and all branches in your local profile. Reopen it from **Home → Analyze → Analysis library** and use the continuation buttons to pick a branch. Studies open at their starting position. Choose **Save study** again after making ordinary board moves or renaming the study. **New study**, importing notation, and applying a position edit start a separate study.
+
+Select a played move on the Analysis Board to edit its annotation. Choose a symbol, enter a note, and select **Apply annotation**. Choose **None** or clear the note to remove it. Applying an annotation updates an existing library entry immediately. In a new study, use **Save study** to retain your annotations in the library. PGN export writes the notes as comments and the move symbols as numeric annotation glyphs. Import accepts both these glyphs and familiar suffixes such as **!** and **?**. [PGN specification](https://www.saremba.de/chessgml/standards/pgn/pgn-complete.htm)
+
+For arrows and square highlights, select a played move and open **Visual annotations**. Choose **Arrow** and select its start and destination, or choose **Highlight** and select a square. Choose Green, Red, Yellow, or Blue. Repeating a mark in the same color removes it. **Clear marks** removes the marks for that move, and **Cancel** discards the draft. **Apply marks** saves the edit immediately for an existing library study. For a new study, apply the marks and then use **Save study**.
+
+Arrows and highlights stay attached to their moves in the library and in PGN export. PGN stores the coordinates in the same colored-arrow and colored-square comment directives used by Lichess. [Lichess PGN examples](https://github.com/lichess-org/lila/issues/11983)
 
 ## Board and review
 

@@ -425,6 +425,16 @@
                     <StackPanel x:Name="SavedPracticeEntries" Spacing="8" />
                 </StackPanel>
                 <StackPanel x:Name="ReviewLibrary" IsVisible="False" Spacing="10">
+                    <TextBlock Text="Analysis library" FontFamily="Georgia, serif" FontSize="21" />
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                        <Button x:Name="OpenStudyButton" Classes="primary" Content="Analysis board" Click="OpenStudy_Click"
+                                AutomationProperties.AutomationId="analysis-board" />
+                        <Button Classes="tool" Content="New study" Click="NewStudy_Click"
+                                AutomationProperties.AutomationId="study-new" />
+                    </WrapPanel>
+                    <TextBlock x:Name="StudyLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
+                               AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-library-status" />
+                    <StackPanel x:Name="StudyLibraryEntries" Spacing="6" />
                     <TextBlock Text="Completed games" FontFamily="Georgia, serif" FontSize="21" />
                     <TextBlock x:Name="ReviewLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                                AutomationProperties.AutomationId="review-library-status" />
@@ -439,6 +449,178 @@
                                    AutomationProperties.AutomationId="progress-summary" />
                     </StackPanel>
                 </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="AnalysisPage" Grid.RowSpan="2" IsVisible="False" Background="#14241C"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="1100" Margin="16" Spacing="12">
+                <Button Classes="tool" Content="Back to Analyze" Click="CloseStudy_Click"
+                        AutomationProperties.AutomationId="study-back" />
+                <TextBlock Text="Analysis board" FontFamily="Georgia, serif" FontSize="30" />
+                <Grid x:Name="StudyLayout" ColumnSpacing="14" RowSpacing="12">
+                    <StackPanel Spacing="8">
+                        <Button x:Name="OpenStudyMarksButton" Classes="tool" Content="Visual annotations" IsVisible="False"
+                                Click="OpenStudyMarks_Click" AutomationProperties.AutomationId="study-visual-annotations" />
+                        <StackPanel x:Name="StudyMarksTools" Spacing="6" IsVisible="False">
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="StudyArrowTool" Classes="tool" Content="Arrow" Tag="arrow"
+                                        Click="StudyMarkTool_Click" AutomationProperties.AutomationId="study-arrow-tool" />
+                                <Button x:Name="StudyHighlightTool" Classes="tool" Content="Highlight" Tag="highlight"
+                                        Click="StudyMarkTool_Click" AutomationProperties.AutomationId="study-highlight-tool" />
+                                <ComboBox x:Name="StudyMarkColorChoice" SelectedIndex="0" AutomationProperties.Name="Annotation color"
+                                          AutomationProperties.AutomationId="study-mark-color">
+                                    <ComboBoxItem Content="Green" />
+                                    <ComboBoxItem Content="Red" />
+                                    <ComboBoxItem Content="Yellow" />
+                                    <ComboBoxItem Content="Blue" />
+                                </ComboBox>
+                            </WrapPanel>
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button Classes="primary" Content="Apply marks" Click="ApplyStudyMarks_Click"
+                                        AutomationProperties.AutomationId="study-apply-marks" />
+                                <Button Classes="tool" Content="Clear marks" Click="ClearStudyMarks_Click"
+                                        AutomationProperties.AutomationId="study-clear-marks" />
+                                <Button Classes="tool" Content="Cancel" Click="CancelStudyMarks_Click"
+                                        AutomationProperties.AutomationId="study-cancel-marks" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <TextBlock x:Name="StudyMarksStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#E0B97F"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-marks-status" />
+                        <Border x:Name="StudyBoardFrame" Classes="panel" Background="#35251A" Padding="5"
+                                HorizontalAlignment="Center">
+                            <Grid>
+                                <UniformGrid x:Name="StudySquares" Rows="8" Columns="8" />
+                                <local:BoardArrows x:Name="StudyMarksOverlay" IsHitTestVisible="False" ClipToBounds="True" />
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="StudyPosition" TextWrapping="Wrap" HorizontalAlignment="Center"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-position" />
+                        <WrapPanel x:Name="StudyNavigation" ItemSpacing="6" LineSpacing="6" HorizontalAlignment="Center">
+                            <Button x:Name="StudyStart" Classes="tool" Content="Start" Click="StudyStep_Click" Tag="start"
+                                AutomationProperties.AutomationId="study-start" />
+                            <Button x:Name="StudyPrevious" Classes="tool" Content="Previous" Click="StudyStep_Click" Tag="previous"
+                                AutomationProperties.AutomationId="study-previous" />
+                            <Button x:Name="StudyNext" Classes="tool" Content="Next" Click="StudyStep_Click" Tag="next"
+                                AutomationProperties.AutomationId="study-next" />
+                            <Button x:Name="StudyReturnFromLine" Classes="tool" Content="Return to position" IsVisible="False"
+                                    Click="StudyReturnFromLine_Click" AutomationProperties.AutomationId="study-return-from-line" />
+                            <Button x:Name="KeepStudyLineButton" Classes="primary" Content="Add line to study" IsVisible="False"
+                                    Click="KeepStudyLine_Click" AutomationProperties.AutomationId="study-keep-line" />
+                        </WrapPanel>
+                        <TextBlock x:Name="StudyKeepStatus" HorizontalAlignment="Center" TextWrapping="Wrap" Foreground="#E0B97F"
+                                   IsVisible="False" AutomationProperties.LiveSetting="Polite"
+                                   AutomationProperties.AutomationId="study-keep-status" />
+                        <WrapPanel x:Name="StudyPromotions" ItemSpacing="6" LineSpacing="6" IsVisible="False">
+                            <Button Classes="tool" Content="Queen" Tag="q" Click="StudyPromote_Click" />
+                            <Button Classes="tool" Content="Rook" Tag="r" Click="StudyPromote_Click" />
+                            <Button Classes="tool" Content="Bishop" Tag="b" Click="StudyPromote_Click" />
+                            <Button Classes="tool" Content="Knight" Tag="n" Click="StudyPromote_Click" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <StackPanel x:Name="StudyDetails" Spacing="10">
+                        <Border x:Name="StudySavePanel" Classes="panel">
+                            <StackPanel Spacing="7">
+                                <TextBlock Text="Study name" />
+                                <TextBox x:Name="StudyName" MaxLength="80" PlaceholderText="Name this study"
+                                         AutomationProperties.AutomationId="study-name" />
+                                <Button x:Name="SaveStudyButton" Classes="tool" Content="Save study" Click="SaveStudy_Click"
+                                        AutomationProperties.AutomationId="study-save" />
+                                <TextBlock x:Name="StudySaveStatus" TextWrapping="Wrap" Foreground="#E0B97F"
+                                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-save-status" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="panel">
+                            <StackPanel Spacing="8">
+                                <Button x:Name="EditStudyButton" Classes="tool" Content="Edit position" Click="EditStudy_Click"
+                                    AutomationProperties.AutomationId="study-edit" />
+                                <StackPanel x:Name="StudyEditor" Spacing="8" IsVisible="False">
+                                    <TextBlock Text="Choose a piece or Erase, then select a square." TextWrapping="Wrap" />
+                                    <WrapPanel x:Name="StudyPalette" ItemSpacing="4" LineSpacing="4" />
+                                    <CheckBox x:Name="StudyBlackToMove" Content="Black to move"
+                                              AutomationProperties.AutomationId="study-black-to-move" />
+                                    <TextBlock Foreground="#BDCBBC" TextWrapping="Wrap"
+                                               Text="Apply starts a new study with fresh move counters and clears castling and en passant rights. Import FEN to set those fields." />
+                                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                        <Button Classes="primary" Content="Apply position" Click="ApplyStudyEdit_Click"
+                                            AutomationProperties.AutomationId="study-apply-edit" />
+                                        <Button Classes="tool" Content="Cancel edit" Click="CancelStudyEdit_Click"
+                                            AutomationProperties.AutomationId="study-cancel-edit" />
+                                        <Button Classes="tool" Content="Clear board" Click="ClearStudyEdit_Click"
+                                            AutomationProperties.AutomationId="study-clear-edit" />
+                                    </WrapPanel>
+                                </StackPanel>
+                                <TextBlock x:Name="StudyEditError" Foreground="#F2C4AB" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="StudyAnnotationPanel" Classes="panel" IsVisible="False">
+                            <StackPanel Spacing="7">
+                                <TextBlock x:Name="StudyAnnotationTitle" FontFamily="Georgia, serif" FontSize="21" />
+                                <TextBlock Text="Move symbol" />
+                                <ComboBox x:Name="StudyMoveMark" HorizontalAlignment="Stretch"
+                                          AutomationProperties.AutomationId="study-move-mark">
+                                    <ComboBoxItem Content="None" />
+                                    <ComboBoxItem Content="! Good move" />
+                                    <ComboBoxItem Content="? Mistake" />
+                                    <ComboBoxItem Content="!! Brilliant move" />
+                                    <ComboBoxItem Content="?? Blunder" />
+                                    <ComboBoxItem Content="!? Interesting move" />
+                                    <ComboBoxItem Content="?! Dubious move" />
+                                </ComboBox>
+                                <TextBox x:Name="StudyMoveNote" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxHeight="180"
+                                         PlaceholderText="Add a note about this move" AutomationProperties.Name="Move note"
+                                         AutomationProperties.AutomationId="study-move-note" />
+                                <Button x:Name="ApplyStudyAnnotationButton" Classes="tool" Content="Apply annotation"
+                                        Click="ApplyStudyAnnotation_Click" AutomationProperties.AutomationId="study-apply-annotation" />
+                                <TextBlock x:Name="StudyAnnotationStatus" TextWrapping="Wrap" Foreground="#E0B97F"
+                                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-annotation-status" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="StudyEnginePanel" Classes="panel">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Stockfish analysis" FontFamily="Georgia, serif" FontSize="21" />
+                                <TextBlock x:Name="StudyEvaluation" Foreground="#E0B97F" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-evaluation" />
+                                <StackPanel x:Name="StudyEngineLines" Spacing="6" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="StudyVariationPanel" Classes="panel">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Continuations" FontFamily="Georgia, serif" FontSize="21" />
+                                <TextBlock x:Name="StudyVariationHelp" TextWrapping="Wrap" Foreground="#BDCBBC"
+                                           Text="Play a move on the board to add a continuation. Step back to try an alternative." />
+                                <WrapPanel x:Name="StudyBranches" ItemSpacing="6" LineSpacing="6" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="StudyTransferPanel" Classes="panel">
+                            <Expander Header="Import and export" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                      AutomationProperties.AutomationId="study-transfer">
+                                <StackPanel Spacing="8">
+                                    <ComboBox x:Name="StudyFormat" HorizontalAlignment="Stretch" SelectedIndex="0"
+                                              AutomationProperties.AutomationId="study-format">
+                                        <ComboBoxItem Content="PGN · game and variations" />
+                                        <ComboBoxItem Content="FEN · current position" />
+                                    </ComboBox>
+                                    <TextBox x:Name="StudyText" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="92" MaxHeight="230"
+                                             PlaceholderText="Paste or export notation here" AutomationProperties.AutomationId="study-text" />
+                                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                        <Button Classes="tool" Content="Import text" Click="ImportStudyText_Click"
+                                            AutomationProperties.AutomationId="study-import-text" />
+                                        <Button Classes="tool" Content="Export to text" Click="ExportStudyText_Click"
+                                            AutomationProperties.AutomationId="study-export-text" />
+                                        <Button Classes="tool" Content="Open file" Click="OpenStudyFile_Click"
+                                            AutomationProperties.AutomationId="study-open-file" />
+                                        <Button Classes="tool" Content="Save file" Click="SaveStudyFile_Click"
+                                            AutomationProperties.AutomationId="study-save-file" />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="StudyTransferStatus" TextWrapping="Wrap" Foreground="#E0B97F"
+                                               AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-transfer-status" />
+                                </StackPanel>
+                            </Expander>
+                        </Border>
+                    </StackPanel>
+                </Grid>
             </StackPanel>
         </ScrollViewer>
 

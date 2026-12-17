@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using BlunderKind.Application;
 
 namespace BlunderKind.UI;
 
@@ -16,6 +17,12 @@ public sealed class BoardArrows : Control
     private static readonly IBrush _labelInk = Brush.Parse("#14241C");
     private static readonly Pen _labelOutline = new(_labelInk, 1.25);
 
+    private static readonly IBrush[] _studyStrokes =
+        [Brush.Parse("#DE38AB7E"), Brush.Parse("#DEEA5A56"), Brush.Parse("#E8F2BD43"), Brush.Parse("#E54C9DF2")];
+    private static readonly IBrush[] _studyFills =
+        [Brush.Parse("#5538AB7E"), Brush.Parse("#55EA5A56"), Brush.Parse("#55F2BD43"), Brush.Parse("#554C9DF2")];
+
+    private IReadOnlyList<AnalysisBoardMark>? _studyMarks;
     private bool _flipped;
     private bool _numbered;
     private string? _last;
@@ -42,11 +49,23 @@ public sealed class BoardArrows : Control
         InvalidateVisual();
     }
 
+    public void SetStudyMarks(IReadOnlyList<AnalysisBoardMark> marks)
+    {
+        _studyMarks = marks;
+        InvalidateVisual();
+    }
+
     public override void Render(DrawingContext context)
     {
         double cell = Bounds.Width / 8;
         if (cell <= 0)
             return;
+
+        if (_studyMarks is { } marks)
+        {
+            DrawStudyMarks(context, marks, cell);
+            return;
+        }
 
         if (_numbered)
         {
@@ -60,6 +79,25 @@ public sealed class BoardArrows : Control
         DrawArrow(context, _last, cell, 0.11, _lastMoveBrush);
         DrawArrow(context, _alternate, cell, 0.09, _alternateMoveBrush);
         DrawArrow(context, _best, cell, 0.17, _bestMoveBrush);
+    }
+
+    private void DrawStudyMarks(DrawingContext context, IReadOnlyList<AnalysisBoardMark> marks, double cell)
+    {
+        foreach (AnalysisBoardMark mark in marks.Where(mark => mark.End is null))
+        {
+            Point center = SquareCenter(mark.Start[0], mark.Start[1], cell);
+            double inset = cell * 0.05;
+            double size = cell - (inset * 2);
+            Rect square = new(center.X - size / 2, center.Y - size / 2, size, size);
+            context.DrawRectangle(_studyFills[(int)mark.Color], new Pen(_studyStrokes[(int)mark.Color], cell * 0.055),
+                square, cell * 0.09, cell * 0.09);
+        }
+
+        foreach (AnalysisBoardMark mark in marks)
+        {
+            if (mark.End is { } end)
+                DrawArrow(context, mark.Start + end, cell, 0.19, _studyStrokes[(int)mark.Color]);
+        }
     }
 
     private void DrawArrow(DrawingContext context, string? move, double cell, double thickness, IBrush brush)
