@@ -30,6 +30,10 @@ internal sealed partial class PlayBoardViewModel
 
     #region Methods
 
+    public AnalysisStudy OpenAnalysisFen(string fen = AnalysisStudy.InitialFen) => new(_loadPosition, fen);
+
+    public AnalysisStudy OpenAnalysisPgn(string pgn) => AnalysisStudy.FromPgn(_loadPosition, pgn);
+
     public void SetPracticeAnalysis(bool enabled)
     {
         if (!CanAnalyzePractice || _settings.PracticeAnalysisEnabled == enabled)

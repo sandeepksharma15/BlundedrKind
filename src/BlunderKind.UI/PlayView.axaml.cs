@@ -137,6 +137,7 @@ public sealed partial class PlayView : UserControl
         AssessmentSquares.Width = AssessmentSquares.Height = Math.Clamp(size.Width - 86, 170, 296);
         SizeHome(size.Width);
         SizeReview(size.Width);
+        SizeStudy(size.Width);
         double portraitSize = Math.Clamp(Math.Min(size.Width - 48, size.Height - 152), 90, 280);
         StartupPortrait.Width = portraitSize;
         StartupPortrait.Height = portraitSize;
@@ -197,6 +198,7 @@ public sealed partial class PlayView : UserControl
     {
         StartupOverlay.IsVisible = Model.IsStarting;
         ReviewPage.IsVisible = IsReviewOpen;
+        AnalysisPage.IsVisible = _studyOpen;
         Header.IsVisible = PlayScroll.IsVisible = !Model.IsHome && !Model.IsSettingsOpen
             && !Model.IsIntroductionOpen && !ReviewPage.IsVisible;
         ReviewCompletedButton.IsVisible = Model.CanReviewCompletedGame;
@@ -520,6 +522,17 @@ public sealed partial class PlayView : UserControl
             if (e.Key == Key.Escape && !BoardThemeChoice.IsDropDownOpen && !PieceThemeChoice.IsDropDownOpen)
             {
                 CloseSettings();
+                e.Handled = true;
+            }
+
+            return;
+        }
+
+        if (_studyOpen)
+        {
+            if (e.Key == Key.Escape && !StudyFormat.IsDropDownOpen)
+            {
+                CloseStudy();
                 e.Handled = true;
             }
 

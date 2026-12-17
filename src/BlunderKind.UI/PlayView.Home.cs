@@ -30,8 +30,8 @@ public sealed partial class PlayView
     private void RefreshHome()
     {
         bool home = Model.IsHome && !Model.IsStarting && !Model.IsIntroductionOpen && !Model.IsSettingsOpen;
-        HomePage.IsVisible = home && _homeDestination is null && !IsReviewOpen;
-        HomeDestinationPage.IsVisible = home && _homeDestination is not null && !IsReviewOpen;
+        HomePage.IsVisible = home && _homeDestination is null && !IsReviewOpen && !_studyOpen;
+        HomeDestinationPage.IsVisible = home && _homeDestination is not null && !IsReviewOpen && !_studyOpen;
         if (!home)
             return;
 

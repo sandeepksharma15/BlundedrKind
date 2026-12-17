@@ -48,3 +48,7 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 - Home highlights the previous game and groups navigation under Play, Learn, Analyze, and Progress. Progress shows the completed-game count for the active local profile.
 - Practice includes on-demand assessment of legal destinations for the selected piece. Windows Settings can register local UCI engines.
 - Game Review now saves completed analyses locally, marks key moments in a move timeline, and lets each local profile save mistakes for later retries under Learn.
+
+## M3 status · 2026-12-17
+
+- Analyze includes a standalone board for editing a position, creating and stepping through move variations, and importing and exporting PGN and FEN. Windows x64 and the Android 16 x64 phone emulator verified editing, branch navigation, and saving and reopening both formats through the system file picker. [Analysis Board workflow](UX.md#standalone-analysis-board)

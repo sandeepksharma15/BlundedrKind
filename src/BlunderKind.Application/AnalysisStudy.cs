@@ -1,0 +1,291 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using BlunderKind.Domain;
+
+namespace BlunderKind.Application;
+
+public sealed class AnalysisNode
+{
+    private readonly List<AnalysisNode> _variations = [];
+
+    internal AnalysisNode(ChessPosition position, AnalysisNode? parent = null, ChessMove? move = null, string? notation = null)
+        => (Position, Parent, Move, Notation) = (position, parent, move, notation);
+
+    public ChessPosition Position { get; }
+    public AnalysisNode? Parent { get; }
+    public ChessMove? Move { get; }
+    public string? Notation { get; }
+    public IReadOnlyList<AnalysisNode> Variations => _variations;
+    public AnalysisNode? Next => Preferred ?? (_variations.Count > 0 ? _variations[0] : null);
+    internal AnalysisNode? Preferred { get; set; }
+    internal int MoveNumber => int.Parse(Position.Fen[(Position.Fen.LastIndexOf(' ') + 1)..], CultureInfo.InvariantCulture);
+
+    internal AnalysisNode Add(ChessMove move, IChessGame board)
+    {
+        AnalysisNode? existing = _variations.FirstOrDefault(node => node.Move == move);
+        if (existing is not null)
+            return existing;
+
+        AnalysisNode variation = new(board.Position, this, move, board.LastMoveNotation ?? move.Uci);
+        _variations.Add(variation);
+        return variation;
+    }
+}
+
+public sealed partial class AnalysisStudy
+{
+    public const string InitialFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    private const int _maximumPgnLength = 512_000;
+    private const int _maximumVariationDepth = 64;
+    private static readonly string[] _standardTags = ["Event", "Site", "Date", "Round", "White", "Black", "Result"];
+    private readonly Dictionary<string, string> _tags = [with(StringComparer.Ordinal)];
+    private readonly Func<string, IChessGame> _load;
+    private IChessGame _board;
+
+    public AnalysisStudy(Func<string, IChessGame> load, string fen = InitialFen)
+    {
+        _load = load;
+        _board = LoadPosition(fen);
+        Root = Current = new(_board.Position);
+    }
+
+    public AnalysisNode Root { get; }
+    public AnalysisNode Current { get; private set; }
+    public IReadOnlyList<ChessMove> LegalMoves => _board.GetLegalMoves();
+
+    public bool TryPlay(ChessMove move)
+    {
+        if (!_board.TryPlay(move))
+            return false;
+
+        AnalysisNode parent = Current;
+        Current = parent.Add(move, _board);
+        parent.Preferred = Current;
+        return true;
+    }
+
+    public void GoTo(AnalysisNode node)
+    {
+        if (node != Root && node != Current.Parent && node.Parent != Current)
+            throw new ArgumentException("Choose the start or an adjacent position in the study.", nameof(node));
+
+        if (node.Parent is { } parent && parent == Current)
+            parent.Preferred = node;
+
+        _board = _load(node.Position.Fen);
+        Current = node;
+    }
+
+    public static AnalysisStudy FromPgn(Func<string, IChessGame> load, string pgn)
+    {
+        if (string.IsNullOrWhiteSpace(pgn) || pgn.Length > _maximumPgnLength)
+            throw new FormatException("Choose one PGN game up to 512,000 characters.");
+
+        Dictionary<string, string> tags = [with(StringComparer.Ordinal)];
+        int offset = pgn.Length > 0 && pgn[0] == '\uFEFF' ? 1 : 0;
+        while (true)
+        {
+            offset = SkipTrivia(pgn, offset);
+            Match header = PgnTag().Match(pgn, offset);
+            if (!header.Success)
+                break;
+
+            tags[header.Groups["name"].Value] = header.Groups["value"].Value;
+            offset += header.Length;
+        }
+
+        if (tags.GetValueOrDefault("SetUp") == "1" && !tags.ContainsKey("FEN"))
+            throw new FormatException("The PGN setup tag requires a FEN position.");
+
+        if (tags.TryGetValue("Variant", out string? variant)
+            && !variant.Equals("Standard", StringComparison.OrdinalIgnoreCase)
+            && !variant.Equals("Chess", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new FormatException("Choose a standard chess PGN.");
+        }
+
+        AnalysisStudy study = new(load, tags.GetValueOrDefault("FEN") ?? InitialFen);
+        foreach ((string name, string value) in tags)
+            study._tags[name] = value;
+
+        AnalysisNode current = study.Root;
+        IChessGame board = study._board;
+        Stack<AnalysisNode> resume = new();
+        while ((offset = SkipTrivia(pgn, offset)) < pgn.Length)
+        {
+            Match token = PgnToken().Match(pgn, offset);
+            if (!token.Success)
+                throw new FormatException("The PGN contains an invalid token.");
+
+            offset += token.Length;
+            string value = token.Value;
+            if (value == "(")
+            {
+                if (current.Parent is null || resume.Count >= _maximumVariationDepth)
+                    throw new FormatException("The PGN contains an invalid variation.");
+
+                resume.Push(current);
+                current = current.Parent;
+                board = load(current.Position.Fen);
+            }
+            else if (value == ")")
+            {
+                if (!resume.TryPop(out AnalysisNode? previous))
+                    throw new FormatException("The PGN contains an unmatched closing parenthesis.");
+
+                current = previous;
+                board = load(current.Position.Fen);
+            }
+            else if (value is "1-0" or "0-1" or "1/2-1/2" or "*")
+            {
+                if (resume.Count == 0)
+                {
+                    study._tags["Result"] = value;
+                    if (SkipTrivia(pgn, offset) != pgn.Length)
+                        throw new FormatException("Import one PGN game at a time.");
+
+                    break;
+                }
+            }
+            else if (!token.Groups["number"].Success && !token.Groups["annotation"].Success)
+            {
+                string notation = value.TrimEnd('!', '?').Replace('0', 'O');
+                if (board.TryPlaySan(notation) is not { } move)
+                    throw new FormatException($"Illegal PGN move {value} at move {current.MoveNumber}.");
+
+                current = current.Add(move, board);
+            }
+        }
+
+        if (resume.Count != 0)
+            throw new FormatException("The PGN contains an unclosed variation.");
+
+        study.GoTo(study.Root);
+        return study;
+    }
+
+    public string ToPgn()
+    {
+        string? recorded = _tags.GetValueOrDefault("Result");
+        string result = recorded is "1-0" or "0-1" or "1/2-1/2" ? recorded : "*";
+        StringBuilder text = new();
+        foreach (string tag in _standardTags)
+        {
+            string fallback = tag == "Date" ? "????.??.??" : "?";
+            text.Append('[').Append(tag).Append(" \"").Append(tag == "Result" ? result : _tags.GetValueOrDefault(tag, fallback)).AppendLine("\"]");
+        }
+
+        foreach ((string name, string value) in _tags)
+        {
+            if (name is not ("FEN" or "SetUp") && !_standardTags.Contains(name))
+                text.Append('[').Append(name).Append(" \"").Append(value).AppendLine("\"]");
+        }
+
+        if (Root.Position.Fen != InitialFen)
+        {
+            text.AppendLine("[SetUp \"1\"]");
+            text.Append("[FEN \"").Append(Root.Position.Fen).AppendLine("\"]");
+        }
+
+        text.AppendLine();
+        if ((Root.Variations.Count > 0 ? Root.Variations[0] : null) is { } first)
+        {
+            WritePgnLine(text, first, includeSiblings: true, depth: 0);
+            text.Append(' ');
+        }
+
+        text.AppendLine(result);
+        return text.ToString();
+    }
+
+    private IChessGame LoadPosition(string fen)
+    {
+        string[] fields = fen.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (fields.Length != 6 || fields[1] is not ("w" or "b") || !CastlingRights().IsMatch(fields[2])
+            || !EnPassantSquare().IsMatch(fields[3])
+            || !int.TryParse(fields[4], NumberStyles.None, CultureInfo.InvariantCulture, out _)
+            || !int.TryParse(fields[5], NumberStyles.None, CultureInfo.InvariantCulture, out int number) || number < 1)
+        {
+            throw new FormatException("Enter a FEN with six valid fields.");
+        }
+
+        string[] ranks = fields[0].Split('/');
+        if (ranks.Length != 8 || ranks.Any(rank => rank.Any(symbol => !"12345678prnbqkPRNBQK".Contains(symbol))
+            || rank.Sum(symbol => char.IsDigit(symbol) ? symbol - '0' : 1) != 8))
+        {
+            throw new FormatException("Each FEN rank must describe eight squares.");
+        }
+
+        if (fields[0].Count(symbol => symbol == 'K') != 1 || fields[0].Count(symbol => symbol == 'k') != 1
+            || ranks[0].IndexOfAny(['P', 'p']) >= 0 || ranks[7].IndexOfAny(['P', 'p']) >= 0)
+        {
+            throw new FormatException("Use one king per side and place pawns on ranks two through seven.");
+        }
+
+        IChessGame board = _load(string.Join(' ', fields));
+        char[] pieces = board.Position.ReadPieces();
+        int white = Array.IndexOf(pieces, 'K');
+        int black = Array.IndexOf(pieces, 'k');
+        if (Math.Abs(white / 8 - black / 8) <= 1 && Math.Abs(white % 8 - black % 8) <= 1)
+            throw new FormatException("The kings must occupy nonadjacent squares.");
+
+        return board;
+    }
+
+    private static int SkipTrivia(string pgn, int offset)
+    {
+        Match match = PgnTrivia().Match(pgn, offset);
+        return match.Success ? offset + match.Length : offset;
+    }
+
+    private static void WritePgnLine(StringBuilder text, AnalysisNode first, bool includeSiblings, int depth)
+    {
+        if (depth > _maximumVariationDepth)
+            throw new InvalidOperationException("The study has too many nested variations to export.");
+
+        AnalysisNode? node = first;
+        bool showBlackNumber = true;
+        while (node is not null)
+        {
+            AnalysisNode parent = node.Parent!;
+            if (parent.Position.SideToMove == ChessColor.White)
+                text.Append(parent.MoveNumber).Append(". ");
+            else if (showBlackNumber)
+                text.Append(parent.MoveNumber).Append("... ");
+
+            text.Append(node.Notation);
+            showBlackNumber = false;
+            if (includeSiblings)
+            {
+                foreach (AnalysisNode sibling in parent.Variations.Where(variation => variation != node))
+                {
+                    text.Append(" (");
+                    WritePgnLine(text, sibling, includeSiblings: false, depth + 1);
+                    text.Append(')');
+                    showBlackNumber = true;
+                }
+            }
+
+            node = node.Variations.Count > 0 ? node.Variations[0] : null;
+            if (node is not null)
+                text.Append(' ');
+            includeSiblings = true;
+        }
+    }
+
+    [GeneratedRegex("""\G\[\s*(?<name>[A-Za-z0-9_]+)\s+"(?<value>[^"\\\r\n]*(?:\\["\\][^"\\\r\n]*)*)"\s*\]""")]
+    private static partial Regex PgnTag();
+
+    [GeneratedRegex("""\G(?:\s+|\{[^}]*\}|[;%][^\r\n]*)+""")]
+    private static partial Regex PgnTrivia();
+
+    [GeneratedRegex("""\G(?:[()*]|1/2-1/2|1-0|0-1|(?<number>\d+\.+|\.+)|(?<annotation>\$\d+|[!?]+)|[^\s()[\]{};$%*]+)""")]
+    private static partial Regex PgnToken();
+
+    [GeneratedRegex(@"^(?:-|K?Q?k?q?)$")]
+    private static partial Regex CastlingRights();
+
+    [GeneratedRegex(@"^(?:-|[a-h][36])$")]
+    private static partial Regex EnPassantSquare();
+}

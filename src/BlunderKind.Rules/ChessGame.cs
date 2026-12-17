@@ -84,6 +84,18 @@ public sealed partial class ChessGame : IChessGame
     public bool TryPlay(ChessMove move)
         => TryFindMove(move, out Move? legalMove) && _board.Move(legalMove);
 
+    public ChessMove? TryPlaySan(string notation)
+    {
+        try
+        {
+            return _board.Move(notation) ? ConvertMove(_board.ExecutedMoves[^1]) : null;
+        }
+        catch (ChessException)
+        {
+            return null;
+        }
+    }
+
     public bool TryPreview(ChessMove move, [NotNullWhen(true)] out ChessPosition? position)
     {
         ChessGame preview = FromFen(_board.ToFen());
