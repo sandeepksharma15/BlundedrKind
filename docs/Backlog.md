@@ -4,7 +4,7 @@
 
 | Status | Work |
 | --- | --- |
-| Research | Ranked custom-position games. Define eligible starting positions and how to calibrate the effect of the starting position and side before allowing these games to count toward a rating. |
+| Depends on rating calibration | Ranked custom-position games. The pilot criteria are documented. A calibrated standard-game rating and human results from both sides of the starting positions are required before custom results can count. [Rating design](RatingSystem.md#ranked-custom-positions) |
 | Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local and computer gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Complete playback and mute checks on Windows, an Android device, and iOS. The Android emulator confirmed quiet moves, checkmate, and persistent mute. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
