@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -51,18 +52,18 @@ public sealed partial class PlayView
         if (count == 0)
         {
             StudyEvaluation.Text = study.IsInCheck
-                ? $"{(node.Position.SideToMove == ChessColor.White ? ChessColor.Black : ChessColor.White)} wins by checkmate."
-                : "Draw by stalemate.";
+                ? Translate(node.Position.SideToMove == ChessColor.White ? "BlackWinsByCheckmate" : "WhiteWinsByCheckmate")
+                : Translate("DrawByStalemate");
             return;
         }
 
         if (Model.StudyAnalysis is not { } analyze)
         {
-            StudyEvaluation.Text = "Stockfish unavailable. Open Settings to check installed engines.";
+            StudyEvaluation.Text = Translate("StockfishStudyUnavailable");
             return;
         }
 
-        StudyEvaluation.Text = "Analyzing position…";
+        StudyEvaluation.Text = Translate("AnalyzingPosition");
         CancellationTokenSource search = new();
         _studySearch = search;
         _studySearchJob = AnalyzeStudyAsync(study, node, analyze, count, search, _studySearchJob);
@@ -115,13 +116,13 @@ public sealed partial class PlayView
         catch (OperationCanceledException) when (search.IsCancellationRequested)
         {
             if (_studySearch == search)
-                StudyEvaluation.Text = "Stockfish timed out. Move or reopen the board to try again.";
+                StudyEvaluation.Text = Translate("StockfishStudyTimeout");
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
             if (_studySearch == search)
-                StudyEvaluation.Text = "Stockfish could not analyze this position.";
+                StudyEvaluation.Text = Translate("StockfishStudyFailed");
         }
         finally
         {
@@ -133,13 +134,13 @@ public sealed partial class PlayView
 
     private void ShowStudyScore()
     {
-        string label = _studyLine is null ? "Position evaluation" : "Study position evaluation";
-        StudyEvaluation.Text = _studyScore is null ? "Stockfish returned no playable lines." : $"{label} · {_studyScore}";
+        string label = Translate(_studyLine is null ? "PositionEvaluation" : "StudyPositionEvaluation");
+        StudyEvaluation.Text = _studyScore is null ? Translate("StockfishNoLines") : $"{label} · {_studyScore}";
     }
 
     private void AddStudyEngineLine(StudyEngineLine line, string evaluation, string moves)
     {
-        string title = $"Line {line.Rank} · {evaluation}";
+        string title = Translate("EngineLineEvaluation", line.Rank, evaluation);
         TextBlock heading = new() { Text = title, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold };
         TextBlock notation = new() { Text = moves, TextWrapping = TextWrapping.Wrap, Foreground = _parchment };
         StackPanel content = new() { Spacing = 3, Children = { heading, notation } };

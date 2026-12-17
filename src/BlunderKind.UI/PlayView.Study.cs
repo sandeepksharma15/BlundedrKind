@@ -146,7 +146,7 @@ public sealed partial class PlayView
             bool legal = destinations.Contains(square.Name);
             bool previous = lastMove is not null && (square.Name == lastMove[..2] || square.Name == lastMove[2..4]);
             square.Highlight.Background = selected ? _selectedTint : legal ? _coachTint : previous ? _previousMoveTint : null;
-            string description = selected ? ", selected" : legal ? ", legal destination" : "";
+            string description = selected ? Translate("SelectedSquare") : legal ? Translate("LegalDestination") : "";
             AutomationProperties.SetName(square.Button,
                 $"{square.Name}, {PieceName(pieces[index])}{description}{DescribeStudyMarks(square.Name, marks)}");
         }
@@ -167,8 +167,8 @@ public sealed partial class PlayView
         if (_studyLine is { } selectedLine)
         {
             int move = _studyLinePly + 1;
-            string step = move == 0 ? "Starting position" : $"Move {move} of {selectedLine.Positions.Count}";
-            StudyPosition.Text = $"Stockfish line {selectedLine.Rank} · {step} · {StudyPosition.Text}";
+            string step = move == 0 ? Translate("StartingPosition") : Translate("EnginePreviewMove", move, selectedLine.Positions.Count);
+            StudyPosition.Text = Translate("StockfishPreviewPosition", selectedLine.Rank, step, StudyPosition.Text ?? "");
             StudyStart.IsEnabled = StudyPrevious.IsEnabled = move > 0;
             StudyNext.IsEnabled = move < selectedLine.Positions.Count;
         }

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using BlunderKind.Application;
 using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
@@ -23,6 +24,10 @@ public sealed partial class PlayView
             StudyText.Text = text;
             StudyTransferStatus.Text = fen ? Translate("FenPositionOpened") : Translate("PgnStudyOpened");
             PaintStudy();
+        }
+        catch (IllegalPgnMoveException error)
+        {
+            StudyTransferStatus.Text = Translate("IllegalPgnMove", error.Notation, error.MoveNumber);
         }
         catch (FormatException error)
         {

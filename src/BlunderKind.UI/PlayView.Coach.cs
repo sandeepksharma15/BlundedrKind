@@ -66,7 +66,7 @@ public sealed partial class PlayView
         PracticeAnalysisPanel.IsVisible = Model.PracticeAnalysisEnabled && !Model.IsFinished;
         IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
         PracticeEvaluation.Text = lines.Count > 0 ? FormatEvaluation(lines[0])
-            : Model.IsAnalyzingPractice ? "Evaluating the position…" : "Evaluation unavailable";
+            : Model.IsAnalyzingPractice ? Translate("EvaluatingPosition") : Translate("EvaluationUnavailable");
         if (!PracticeAnalysisPanel.IsVisible)
             _selectedVariation = 0;
 
@@ -108,9 +108,9 @@ public sealed partial class PlayView
     {
         bool favorsMover = (candidate.MateIn ?? candidate.Centipawns) >= 0;
         ChessColor favored = whiteToMove == favorsMover ? ChessColor.White : ChessColor.Black;
-        return candidate.MateIn is int mate ? $"{favored} mate in {Math.Abs(mate)}"
-            : candidate.Centipawns == 0 ? "Even · 0.00"
-            : $"{favored} +{Math.Abs(candidate.Centipawns) / 100.0:0.00}";
+        return candidate.MateIn is int mate ? Translate("EngineScoreMate", SideName(favored), Math.Abs(mate))
+            : candidate.Centipawns == 0 ? Translate("EngineScoreEven", 0.0)
+            : Translate("EngineScoreAdvantage", ColorName(favored), Math.Abs(candidate.Centipawns) / 100.0);
     }
 
     private async void AssessDestinations_Click(object? sender, RoutedEventArgs e) => await Model.AssessDestinationsAsync();

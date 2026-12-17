@@ -12,6 +12,12 @@
   <data xml:space="preserve" name="Add">
     <value>Add</value>
   </data>
+  <data xml:space="preserve" name="AddLineToStudy">
+    <value>Add line to study</value>
+  </data>
+  <data xml:space="preserve" name="AddMoveNote">
+    <value>Add a note about this move</value>
+  </data>
   <data xml:space="preserve" name="AddUCIEngine">
     <value>Add UCI engine</value>
   </data>
@@ -30,8 +36,29 @@
   <data xml:space="preserve" name="Analyze">
     <value>Analyze</value>
   </data>
+  <data xml:space="preserve" name="AnalyzingPosition">
+    <value>Analyzing position…</value>
+  </data>
   <data xml:space="preserve" name="AnimatePieceSlides">
     <value>Animate piece slides</value>
+  </data>
+  <data xml:space="preserve" name="AnnotateMove">
+    <value>Annotate {0}</value>
+  </data>
+  <data xml:space="preserve" name="AnnotationAppliedUnsaved">
+    <value>Annotation applied. Save the study to keep it.</value>
+  </data>
+  <data xml:space="preserve" name="AnnotationColor">
+    <value>Annotation color</value>
+  </data>
+  <data xml:space="preserve" name="AnnotationSaveRetry">
+    <value>Annotation applied. Use Save study to retry saving.</value>
+  </data>
+  <data xml:space="preserve" name="AnnotationSaved">
+    <value>Annotation saved.</value>
+  </data>
+  <data xml:space="preserve" name="AnotherArrowOrApply">
+    <value>Select another starting square, or apply the marks.</value>
   </data>
   <data xml:space="preserve" name="AnswerSquare">
     <value>, answer</value>
@@ -42,11 +69,23 @@
   <data xml:space="preserve" name="AppearanceSaveError">
     <value>Appearance could not be saved. Try again.</value>
   </data>
+  <data xml:space="preserve" name="ApplyAnnotation">
+    <value>Apply annotation</value>
+  </data>
+  <data xml:space="preserve" name="ApplyMarks">
+    <value>Apply marks</value>
+  </data>
   <data xml:space="preserve" name="ApplyPosition">
     <value>Apply position</value>
   </data>
   <data xml:space="preserve" name="Arrow">
     <value>Arrow</value>
+  </data>
+  <data xml:space="preserve" name="ArrowDestinationSquare">
+    <value>Select the arrow’s destination from {0}.</value>
+  </data>
+  <data xml:space="preserve" name="ArrowStartSquare">
+    <value>Select the arrow’s starting square.</value>
   </data>
   <data xml:space="preserve" name="AskYourOpponentToEndTheGameAsADraw">
     <value>Ask your opponent to end the game as a draw.</value>
@@ -132,8 +171,14 @@
   <data xml:space="preserve" name="Blitz5Min3Sec">
     <value>Blitz · 5 min + 3 sec</value>
   </data>
+  <data xml:space="preserve" name="Blue">
+    <value>Blue</value>
+  </data>
   <data xml:space="preserve" name="BlunderAlerts">
     <value>Blunder alerts</value>
+  </data>
+  <data xml:space="preserve" name="BlunderSymbol">
+    <value>?? Blunder</value>
   </data>
   <data xml:space="preserve" name="Board">
     <value>Board</value>
@@ -143,6 +188,9 @@
   </data>
   <data xml:space="preserve" name="BothPlayersMustAgreeToEndTheGameInADraw">
     <value>Both players must agree to end the game in a draw.</value>
+  </data>
+  <data xml:space="preserve" name="BrilliantMoveSymbol">
+    <value>!! Brilliant move</value>
   </data>
   <data xml:space="preserve" name="BrowseForUciEngine">
     <value>Add UCI engine…</value>
@@ -237,6 +285,9 @@
   <data xml:space="preserve" name="ClearBoard">
     <value>Clear board</value>
   </data>
+  <data xml:space="preserve" name="ClearMarks">
+    <value>Clear marks</value>
+  </data>
   <data xml:space="preserve" name="ClickOrTapOnly">
     <value>Click or tap only</value>
   </data>
@@ -275,6 +326,9 @@
   </data>
   <data xml:space="preserve" name="ComputerVsComputer">
     <value>Computer vs computer</value>
+  </data>
+  <data xml:space="preserve" name="Continuations">
+    <value>Continuations</value>
   </data>
   <data xml:space="preserve" name="ContinuePreviousGame">
     <value>Continue previous game</value>
@@ -342,6 +396,9 @@
   <data xml:space="preserve" name="DrawOnTime">
     <value>Draw on time</value>
   </data>
+  <data xml:space="preserve" name="DubiousMoveSymbol">
+    <value>?! Dubious move</value>
+  </data>
   <data xml:space="preserve" name="EachProfileHasItsOwnSavedGames">
     <value>Each profile has its own saved games.</value>
   </data>
@@ -357,8 +414,23 @@
   <data xml:space="preserve" name="Engine">
     <value>Engine</value>
   </data>
+  <data xml:space="preserve" name="EngineLineEvaluation">
+    <value>Line {0} · {1}</value>
+  </data>
   <data xml:space="preserve" name="EngineMatch">
     <value>Engine match</value>
+  </data>
+  <data xml:space="preserve" name="EnginePreviewMove">
+    <value>Move {0} of {1}</value>
+  </data>
+  <data xml:space="preserve" name="EngineScoreAdvantage">
+    <value>{0} +{1:0.00}</value>
+  </data>
+  <data xml:space="preserve" name="EngineScoreEven">
+    <value>Even · {0:0.00}</value>
+  </data>
+  <data xml:space="preserve" name="EngineScoreMate">
+    <value>{0} mate in {1}</value>
   </data>
   <data xml:space="preserve" name="EngineThinking">
     <value>{0} is thinking</value>
@@ -374,6 +446,12 @@
   </data>
   <data xml:space="preserve" name="Erase">
     <value>Erase</value>
+  </data>
+  <data xml:space="preserve" name="EvaluatingPosition">
+    <value>Evaluating the position…</value>
+  </data>
+  <data xml:space="preserve" name="EvaluationUnavailable">
+    <value>Evaluation unavailable</value>
   </data>
   <data xml:space="preserve" name="ExportToText">
     <value>Export to text</value>
@@ -453,6 +531,12 @@
   <data xml:space="preserve" name="GetBerserkForWindows">
     <value>Get Berserk for Windows</value>
   </data>
+  <data xml:space="preserve" name="GoodMoveSymbol">
+    <value>! Good move</value>
+  </data>
+  <data xml:space="preserve" name="Green">
+    <value>Green</value>
+  </data>
   <data xml:space="preserve" name="GuidedIntroduction">
     <value>Guided introduction</value>
   </data>
@@ -461,6 +545,15 @@
   </data>
   <data xml:space="preserve" name="HidePieces">
     <value>Hide pieces</value>
+  </data>
+  <data xml:space="preserve" name="HighlightSelectSquare">
+    <value>Select a square to highlight it.</value>
+  </data>
+  <data xml:space="preserve" name="HighlightSquare">
+    <value>Highlight</value>
+  </data>
+  <data xml:space="preserve" name="HighlightToggleSquare">
+    <value>Select a square to add or remove its highlight.</value>
   </data>
   <data xml:space="preserve" name="Home">
     <value>Home</value>
@@ -474,6 +567,9 @@
   <data xml:space="preserve" name="HorizontalCropPosition">
     <value>Horizontal crop position</value>
   </data>
+  <data xml:space="preserve" name="IllegalPgnMove">
+    <value>Illegal PGN move {0} at move {1}.</value>
+  </data>
   <data xml:space="preserve" name="ImportAndExport">
     <value>Import and export</value>
   </data>
@@ -485,6 +581,9 @@
   </data>
   <data xml:space="preserve" name="InCheck">
     <value>, in check</value>
+  </data>
+  <data xml:space="preserve" name="InterestingMoveSymbol">
+    <value>!? Interesting move</value>
   </data>
   <data xml:space="preserve" name="IntroductionAndSkillAssessment">
     <value>Introduction and skill assessment</value>
@@ -579,6 +678,18 @@
   <data xml:space="preserve" name="LocalTwoPlayer">
     <value>Local two-player</value>
   </data>
+  <data xml:space="preserve" name="MarksAppliedUnsaved">
+    <value>Marks applied. Save the study to keep them.</value>
+  </data>
+  <data xml:space="preserve" name="MarksCleared">
+    <value>Marks cleared. Apply to keep the change.</value>
+  </data>
+  <data xml:space="preserve" name="MarksSaveRetry">
+    <value>Marks applied. Use Save study to retry saving.</value>
+  </data>
+  <data xml:space="preserve" name="MarksSaved">
+    <value>Marks saved.</value>
+  </data>
   <data xml:space="preserve" name="MatchPaused">
     <value>Match paused</value>
   </data>
@@ -606,14 +717,23 @@
   <data xml:space="preserve" name="MatingVisualization">
     <value>Mating and visualization</value>
   </data>
+  <data xml:space="preserve" name="MistakeSymbol">
+    <value>? Mistake</value>
+  </data>
   <data xml:space="preserve" name="MoveBetweenSquares">
     <value>{0} to {1}</value>
+  </data>
+  <data xml:space="preserve" name="MoveNote">
+    <value>Move note</value>
   </data>
   <data xml:space="preserve" name="MoveNumberHeading">
     <value>Move</value>
   </data>
   <data xml:space="preserve" name="MoveRecord">
     <value>Move record</value>
+  </data>
+  <data xml:space="preserve" name="MoveSymbol">
+    <value>Move symbol</value>
   </data>
   <data xml:space="preserve" name="MovesWillAppearHere">
     <value>Moves will appear here.</value>
@@ -692,6 +812,9 @@
   </data>
   <data xml:space="preserve" name="NoGameToResume">
     <value>No game to resume</value>
+  </data>
+  <data xml:space="preserve" name="NoReplyInLine">
+    <value>1 {0}   ·   No reply in line</value>
   </data>
   <data xml:space="preserve" name="NoUnfinishedGames">
     <value>No unfinished games.</value>
@@ -849,6 +972,9 @@
   <data xml:space="preserve" name="PositionEditorHelp">
     <value>Choose a piece or Erase, then select a square.</value>
   </data>
+  <data xml:space="preserve" name="PositionEvaluation">
+    <value>Position evaluation</value>
+  </data>
   <data xml:space="preserve" name="Practice">
     <value>Practice</value>
   </data>
@@ -879,8 +1005,20 @@
   <data xml:space="preserve" name="Progress">
     <value>Progress</value>
   </data>
+  <data xml:space="preserve" name="PromoteBishopChoice">
+    <value>Bishop</value>
+  </data>
+  <data xml:space="preserve" name="PromoteKnightChoice">
+    <value>Knight</value>
+  </data>
   <data xml:space="preserve" name="PromotePawn">
     <value>Promote pawn</value>
+  </data>
+  <data xml:space="preserve" name="PromoteQueenChoice">
+    <value>Queen</value>
+  </data>
+  <data xml:space="preserve" name="PromoteRookChoice">
+    <value>Rook</value>
   </data>
   <data xml:space="preserve" name="PromoteToBishop">
     <value>Promote to bishop</value>
@@ -933,6 +1071,9 @@
   <data xml:space="preserve" name="RecordedPuzzleLine">
     <value>Recorded line {0}. Lichess puzzle {1} · Rating {2}.</value>
   </data>
+  <data xml:space="preserve" name="Red">
+    <value>Red</value>
+  </data>
   <data xml:space="preserve" name="RepertoireMoveRequired">
     <value>Add at least one move for {0} before saving to that repertoire.</value>
   </data>
@@ -981,6 +1122,9 @@
   <data xml:space="preserve" name="RetryEngine">
     <value>Retry engine</value>
   </data>
+  <data xml:space="preserve" name="ReturnToPosition">
+    <value>Return to position</value>
+  </data>
   <data xml:space="preserve" name="ReviewGame">
     <value>Review game</value>
   </data>
@@ -1019,6 +1163,12 @@
   </data>
   <data xml:space="preserve" name="SavedToRepertoire">
     <value>Saved to your {0} repertoire.</value>
+  </data>
+  <data xml:space="preserve" name="SavingAnnotation">
+    <value>Saving annotation…</value>
+  </data>
+  <data xml:space="preserve" name="SavingMarks">
+    <value>Saving marks…</value>
   </data>
   <data xml:space="preserve" name="SavingStudyLine">
     <value>Saving line…</value>
@@ -1113,6 +1263,12 @@
   <data xml:space="preserve" name="StockfishIsUnavailableInThisInstallation">
     <value>Stockfish is unavailable in this installation.</value>
   </data>
+  <data xml:space="preserve" name="StockfishNoLines">
+    <value>Stockfish returned no playable lines.</value>
+  </data>
+  <data xml:space="preserve" name="StockfishPreviewPosition">
+    <value>Stockfish line {0} · {1} · {2}</value>
+  </data>
   <data xml:space="preserve" name="StockfishStandard">
     <value>Stockfish (standard)</value>
   </data>
@@ -1121,6 +1277,15 @@
   </data>
   <data xml:space="preserve" name="StockfishStrengthTargetUnratedGame">
     <value>Stockfish strength target · Unrated game</value>
+  </data>
+  <data xml:space="preserve" name="StockfishStudyFailed">
+    <value>Stockfish could not analyze this position.</value>
+  </data>
+  <data xml:space="preserve" name="StockfishStudyTimeout">
+    <value>Stockfish timed out. Move or reopen the board to try again.</value>
+  </data>
+  <data xml:space="preserve" name="StockfishStudyUnavailable">
+    <value>Stockfish unavailable. Open Settings to check installed engines.</value>
   </data>
   <data xml:space="preserve" name="StudyCollection">
     <value>Study collection</value>
@@ -1146,11 +1311,23 @@
   <data xml:space="preserve" name="StudyOpenFailed">
     <value>This study could not be opened.</value>
   </data>
+  <data xml:space="preserve" name="StudyPositionEvaluation">
+    <value>Study position evaluation</value>
+  </data>
   <data xml:space="preserve" name="StudySaveFailed">
     <value>The study could not be saved.</value>
   </data>
   <data xml:space="preserve" name="StudySaved">
     <value>Study saved.</value>
+  </data>
+  <data xml:space="preserve" name="StudySquareArrowFrom">
+    <value>{0} arrow from {1}</value>
+  </data>
+  <data xml:space="preserve" name="StudySquareArrowTo">
+    <value>{0} arrow to {1}</value>
+  </data>
+  <data xml:space="preserve" name="StudySquareHighlight">
+    <value>{0} highlight</value>
   </data>
   <data xml:space="preserve" name="StudyStart">
     <value>Start</value>
@@ -1163,6 +1340,9 @@
   </data>
   <data xml:space="preserve" name="StudyUnavailable">
     <value>This study is unavailable.</value>
+  </data>
+  <data xml:space="preserve" name="StudyVariationHelp">
+    <value>Play a move on the board to add a continuation. Step back to try an alternative.</value>
   </data>
   <data xml:space="preserve" name="SuggestedPlayerElo">
     <value>Suggested player Elo {0}</value>
@@ -1236,6 +1416,9 @@
   <data xml:space="preserve" name="VerticalCropPosition">
     <value>Vertical crop position</value>
   </data>
+  <data xml:space="preserve" name="VisualAnnotations">
+    <value>Visual annotations</value>
+  </data>
   <data xml:space="preserve" name="VisualizationMove">
     <value>{0}: {1}</value>
   </data>
@@ -1265,6 +1448,9 @@
   </data>
   <data xml:space="preserve" name="WhiteWinsOnTime">
     <value>White wins on time</value>
+  </data>
+  <data xml:space="preserve" name="Yellow">
+    <value>Yellow</value>
   </data>
   <data xml:space="preserve" name="YouPlay">
     <value>You play {0}.</value>

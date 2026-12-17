@@ -308,7 +308,7 @@ public sealed partial class AnalysisStudy
             {
                 string notation = value.Replace('0', 'O');
                 if (board.TryPlaySan(notation) is not { } move)
-                    throw new FormatException($"Illegal PGN move {value} at move {current.MoveNumber}.");
+                    throw new IllegalPgnMoveException(value, current.MoveNumber);
 
                 current = current.Add(move, board);
                 if (startingVariation)

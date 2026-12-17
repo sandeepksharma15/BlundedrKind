@@ -84,7 +84,7 @@ public sealed partial class PlayView
         }
         catch (FormatException error)
         {
-            StudyPlayError.Text = error.Message;
+            StudyPlayError.Text = LessonText.Translate(error.Message);
             StudyPlayError.IsVisible = true;
         }
     }

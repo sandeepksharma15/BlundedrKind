@@ -572,26 +572,26 @@
                 <TextBlock Text="{local:Localized AnalysisBoard}" FontFamily="Georgia, serif" FontSize="30" />
                 <Grid x:Name="StudyLayout" ColumnSpacing="14" RowSpacing="12">
                     <StackPanel Spacing="8">
-                        <Button x:Name="OpenStudyMarksButton" Classes="tool" Content="Visual annotations" IsVisible="False"
+                        <Button x:Name="OpenStudyMarksButton" Classes="tool" Content="{local:Localized VisualAnnotations}" IsVisible="False"
                                 Click="OpenStudyMarks_Click" AutomationProperties.AutomationId="study-visual-annotations" />
                         <StackPanel x:Name="StudyMarksTools" Spacing="6" IsVisible="False">
                             <WrapPanel ItemSpacing="6" LineSpacing="6">
                                 <Button x:Name="StudyArrowTool" Classes="tool" Content="{local:Localized Arrow}" Tag="arrow"
                                         Click="StudyMarkTool_Click" AutomationProperties.AutomationId="study-arrow-tool" />
-                                <Button x:Name="StudyHighlightTool" Classes="tool" Content="Highlight" Tag="highlight"
+                                <Button x:Name="StudyHighlightTool" Classes="tool" Content="{local:Localized HighlightSquare}" Tag="highlight"
                                         Click="StudyMarkTool_Click" AutomationProperties.AutomationId="study-highlight-tool" />
-                                <ComboBox x:Name="StudyMarkColorChoice" SelectedIndex="0" AutomationProperties.Name="Annotation color"
+                                <ComboBox x:Name="StudyMarkColorChoice" SelectedIndex="0" AutomationProperties.Name="{local:Localized AnnotationColor}"
                                           AutomationProperties.AutomationId="study-mark-color">
-                                    <ComboBoxItem Content="Green" />
-                                    <ComboBoxItem Content="Red" />
-                                    <ComboBoxItem Content="Yellow" />
-                                    <ComboBoxItem Content="Blue" />
+                                    <ComboBoxItem Content="{local:Localized Green}" />
+                                    <ComboBoxItem Content="{local:Localized Red}" />
+                                    <ComboBoxItem Content="{local:Localized Yellow}" />
+                                    <ComboBoxItem Content="{local:Localized Blue}" />
                                 </ComboBox>
                             </WrapPanel>
                             <WrapPanel ItemSpacing="6" LineSpacing="6">
-                                <Button Classes="primary" Content="Apply marks" Click="ApplyStudyMarks_Click"
+                                <Button Classes="primary" Content="{local:Localized ApplyMarks}" Click="ApplyStudyMarks_Click"
                                         AutomationProperties.AutomationId="study-apply-marks" />
-                                <Button Classes="tool" Content="Clear marks" Click="ClearStudyMarks_Click"
+                                <Button Classes="tool" Content="{local:Localized ClearMarks}" Click="ClearStudyMarks_Click"
                                         AutomationProperties.AutomationId="study-clear-marks" />
                                 <Button Classes="tool" Content="{local:Localized Cancel}" Click="CancelStudyMarks_Click"
                                         AutomationProperties.AutomationId="study-cancel-marks" />
@@ -615,19 +615,19 @@
                                 AutomationProperties.AutomationId="study-previous" />
                             <Button x:Name="StudyNext" Classes="tool" Content="{local:Localized Next}" Click="StudyStep_Click" Tag="next"
                                 AutomationProperties.AutomationId="study-next" />
-                            <Button x:Name="StudyReturnFromLine" Classes="tool" Content="Return to position" IsVisible="False"
+                            <Button x:Name="StudyReturnFromLine" Classes="tool" Content="{local:Localized ReturnToPosition}" IsVisible="False"
                                     Click="StudyReturnFromLine_Click" AutomationProperties.AutomationId="study-return-from-line" />
-                            <Button x:Name="KeepStudyLineButton" Classes="primary" Content="Add line to study" IsVisible="False"
+                            <Button x:Name="KeepStudyLineButton" Classes="primary" Content="{local:Localized AddLineToStudy}" IsVisible="False"
                                     Click="KeepStudyLine_Click" AutomationProperties.AutomationId="study-keep-line" />
                         </WrapPanel>
                         <TextBlock x:Name="StudyKeepStatus" HorizontalAlignment="Center" TextWrapping="Wrap" Foreground="#E0B97F"
                                    IsVisible="False" AutomationProperties.LiveSetting="Polite"
                                    AutomationProperties.AutomationId="study-keep-status" />
                         <WrapPanel x:Name="StudyPromotions" ItemSpacing="6" LineSpacing="6" IsVisible="False">
-                            <Button Classes="tool" Content="Queen" Tag="q" Click="StudyPromote_Click" />
-                            <Button Classes="tool" Content="Rook" Tag="r" Click="StudyPromote_Click" />
-                            <Button Classes="tool" Content="Bishop" Tag="b" Click="StudyPromote_Click" />
-                            <Button Classes="tool" Content="Knight" Tag="n" Click="StudyPromote_Click" />
+                            <Button Classes="tool" Content="{local:Localized PromoteQueenChoice}" Tag="q" Click="StudyPromote_Click" />
+                            <Button Classes="tool" Content="{local:Localized PromoteRookChoice}" Tag="r" Click="StudyPromote_Click" />
+                            <Button Classes="tool" Content="{local:Localized PromoteBishopChoice}" Tag="b" Click="StudyPromote_Click" />
+                            <Button Classes="tool" Content="{local:Localized PromoteKnightChoice}" Tag="n" Click="StudyPromote_Click" />
                         </WrapPanel>
                     </StackPanel>
                     <StackPanel x:Name="StudyDetails" Spacing="10">
@@ -707,21 +707,21 @@
                         <Border x:Name="StudyAnnotationPanel" Classes="panel" IsVisible="False">
                             <StackPanel Spacing="7">
                                 <TextBlock x:Name="StudyAnnotationTitle" FontFamily="Georgia, serif" FontSize="21" />
-                                <TextBlock Text="Move symbol" />
+                                <TextBlock Text="{local:Localized MoveSymbol}" />
                                 <ComboBox x:Name="StudyMoveMark" HorizontalAlignment="Stretch"
                                           AutomationProperties.AutomationId="study-move-mark">
                                     <ComboBoxItem Content="{local:Localized None}" />
-                                    <ComboBoxItem Content="! Good move" />
-                                    <ComboBoxItem Content="? Mistake" />
-                                    <ComboBoxItem Content="!! Brilliant move" />
-                                    <ComboBoxItem Content="?? Blunder" />
-                                    <ComboBoxItem Content="!? Interesting move" />
-                                    <ComboBoxItem Content="?! Dubious move" />
+                                    <ComboBoxItem Content="{local:Localized GoodMoveSymbol}" />
+                                    <ComboBoxItem Content="{local:Localized MistakeSymbol}" />
+                                    <ComboBoxItem Content="{local:Localized BrilliantMoveSymbol}" />
+                                    <ComboBoxItem Content="{local:Localized BlunderSymbol}" />
+                                    <ComboBoxItem Content="{local:Localized InterestingMoveSymbol}" />
+                                    <ComboBoxItem Content="{local:Localized DubiousMoveSymbol}" />
                                 </ComboBox>
                                 <TextBox x:Name="StudyMoveNote" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxHeight="180"
-                                         PlaceholderText="Add a note about this move" AutomationProperties.Name="Move note"
+                                         PlaceholderText="{local:Localized AddMoveNote}" AutomationProperties.Name="{local:Localized MoveNote}"
                                          AutomationProperties.AutomationId="study-move-note" />
-                                <Button x:Name="ApplyStudyAnnotationButton" Classes="tool" Content="Apply annotation"
+                                <Button x:Name="ApplyStudyAnnotationButton" Classes="tool" Content="{local:Localized ApplyAnnotation}"
                                         Click="ApplyStudyAnnotation_Click" AutomationProperties.AutomationId="study-apply-annotation" />
                                 <TextBlock x:Name="StudyAnnotationStatus" TextWrapping="Wrap" Foreground="#E0B97F"
                                            AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-annotation-status" />
@@ -737,9 +737,9 @@
                         </Border>
                         <Border x:Name="StudyVariationPanel" Classes="panel">
                             <StackPanel Spacing="8">
-                                <TextBlock Text="Continuations" FontFamily="Georgia, serif" FontSize="21" />
+                                <TextBlock Text="{local:Localized Continuations}" FontFamily="Georgia, serif" FontSize="21" />
                                 <TextBlock x:Name="StudyVariationHelp" TextWrapping="Wrap" Foreground="#BDCBBC"
-                                           Text="Play a move on the board to add a continuation. Step back to try an alternative." />
+                                           Text="{local:Localized StudyVariationHelp}" />
                                 <WrapPanel x:Name="StudyBranches" ItemSpacing="6" LineSpacing="6" />
                             </StackPanel>
                         </Border>

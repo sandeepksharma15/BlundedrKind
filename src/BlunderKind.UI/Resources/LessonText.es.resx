@@ -1035,4 +1035,40 @@
   <data xml:space="preserve" name="Caro-Kann Defense, Advance">
     <value>Defensa Caro-Kann, variante del avance</value>
   </data>
+  <data xml:space="preserve" name="Choose one PGN game up to 512,000 characters.">
+    <value>Elige una sola partida PGN de hasta 512 000 caracteres.</value>
+  </data>
+  <data xml:space="preserve" name="The PGN setup tag requires a FEN position.">
+    <value>La etiqueta de configuración del PGN requiere una posición FEN.</value>
+  </data>
+  <data xml:space="preserve" name="Choose a standard chess or Chess960 PGN.">
+    <value>Elige un PGN de ajedrez estándar o Chess960.</value>
+  </data>
+  <data xml:space="preserve" name="Chess960 PGN requires a FEN with rook-file castling rights, or a dash if castling is unavailable.">
+    <value>Un PGN de Chess960 requiere una posición FEN con las letras de las columnas de las torres para el enroque, o un guion si no se puede enrocar.</value>
+  </data>
+  <data xml:space="preserve" name="The PGN contains an invalid token.">
+    <value>El PGN contiene un elemento no válido.</value>
+  </data>
+  <data xml:space="preserve" name="The PGN contains an invalid variation.">
+    <value>El PGN contiene una variante no válida.</value>
+  </data>
+  <data xml:space="preserve" name="The PGN contains an invalid closing parenthesis.">
+    <value>El PGN contiene un paréntesis de cierre no válido.</value>
+  </data>
+  <data xml:space="preserve" name="The PGN contains an unclosed variation.">
+    <value>El PGN contiene una variante sin cerrar.</value>
+  </data>
+  <data xml:space="preserve" name="Import one PGN game at a time.">
+    <value>Importa una sola partida PGN a la vez.</value>
+  </data>
+  <data xml:space="preserve" name="The study has too many nested variations to export.">
+    <value>El estudio contiene demasiadas variantes anidadas para exportarlo.</value>
+  </data>
+  <data xml:space="preserve" name="The chess game has an invalid PGN.">
+    <value>La partida tiene un PGN no válido.</value>
+  </data>
+  <data xml:space="preserve" name="Choose a position in which the game is still in play.">
+    <value>Elige una posición en la que la partida siga en juego.</value>
+  </data>
 </root>
