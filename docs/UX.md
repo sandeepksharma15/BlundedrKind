@@ -149,8 +149,14 @@ In **Settings → Backup and restore**, choose **Save backup…** to export your
 
 ## Keyboard board controls
 
-Use **Tab** to enter or leave a board and the arrow keys to move one square in the direction shown on screen. **Space** or **Enter** selects a square when the current board accepts moves. The same keys let you inspect read-only boards in review, lessons, and analysis previews. Square accessibility labels include coordinates and piece names. During a match, the status panel also exposes turn changes and the last move as live text. In the Linux desktop check, Orca 48.1 spoke the application window title. Moving between board squares and playing a move produced no board speech in that session.
+Use **Tab** to enter or leave a board and the arrow keys to move one square in the direction shown on screen. **Space** or **Enter** selects a square when the current board accepts moves. The same keys let you inspect read-only boards in review, lessons, and analysis previews. Square accessibility labels include coordinates and piece names. During a match, the status panel also exposes turn changes and the last move as live text.
 
 ## Display language
 
 BlunderKind uses the device’s language preference when it launches. Spanish is available for Home, new-game setup, live match controls and status, and Settings, including appearance choices, engine setup and updates, and backup and restore. Guided introduction, skill assessment, the six authored lesson tracks, licensed puzzle packs, imported FEN challenges, custom mate search, the analysis board, opening repertoire practice, game review, and saved mistake practice also provide Spanish instructions and feedback. English is the fallback for content still awaiting translation. You can resume the same saved games after switching the device language.
+
+## Screen reader verification
+
+On Linux X11, Orca 48.1 read the BlunderKind window title. Arrow-key movement through the board produced square and piece speech after an AT-SPI client enumerated the live board. It was silent before that enumeration. Avalonia 12.2.1 attaches accessibility nodes when clients query them. Its focus handler refreshes only the window’s immediate children when the focused node has yet to be attached. [Avalonia X11 focus handler](https://github.com/AvaloniaUI/Avalonia/blob/f82550b9cd828c89a362de308cf57e433b6f147f/src/Avalonia.FreeDesktop.AtSpi/RootAtSpiNode.cs#L48-L60)
+
+After enumeration, moving the white knight from g1 to f3 produced accessible-name changes for “Black to move” and “Last move. g1 to f3.” Orca spoke the focused squares and accepted the move by keyboard. The turn and last move produced no speech. Avalonia added AT-SPI live-region announcements upstream after the latest stable release available during this check, 12.2.2. [Live-region support](https://github.com/AvaloniaUI/Avalonia/pull/22863)
