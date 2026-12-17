@@ -1,13 +1,5 @@
 # Backlog
 
-## Learn
-
-Add these tracks alongside the guided introduction, assessment, and practice from saved mistakes. Use the screenshots as curriculum references for original BlunderKind lessons, quizzes, and positions.
-
-| Track | Planned content |
-| --- | --- |
-| Mating and visualization drills | Practice king-and-queen mate, king-and-rook mate, and mating positions with a king and two pawns. Add exercises to memorize a position with 4–6 pieces and follow a sequence of 3–5 moves. |
-
 ## Other planned and deferred work
 
 | Status | Work |
@@ -40,3 +32,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Rules and fundamentals. Learn includes six lessons with 17 questions on special moves, material and defense, pins, forks, discovered attacks, stalemate, notation, opening basics, and tournament play.
 - Beginning strategy. Learn includes five lessons and 13 questions on planning, the center, piece development, rook activity, pawn structure, and pawn breaks.
 - Tactical drills. Learn includes 23 board positions for undefended captures, forks, checks, pins, escapes, and mate in one, with filters for queen, rook, bishop, and knight.
+- Mating and visualization. Practice king and queen, king and rook, and king with two pawns. Three visualization exercises hide the pieces while the player follows sequences of three to five moves, then reveal the final board.

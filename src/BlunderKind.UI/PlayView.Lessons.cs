@@ -39,6 +39,9 @@ public sealed partial class PlayView
     private void BeginningStrategy_Click(object? sender, RoutedEventArgs e)
         => OpenLessonTrack("Beginning strategy", BeginningStrategyLessons.All, BeginningStrategyButton);
 
+    private void MatingVisualization_Click(object? sender, RoutedEventArgs e)
+        => OpenLessonTrack("Mating and visualization", MatingVisualizationLessons.All, MatingVisualizationButton);
+
     private void TacticalDrills_Click(object? sender, RoutedEventArgs e)
     {
         TacticalPiecePicker.ItemsSource = _tacticalPieces;
@@ -115,7 +118,7 @@ public sealed partial class PlayView
             return;
 
         ClearLessonSelection();
-        LessonPrompt.Text = session.Exercise.Prompt;
+        RefreshLessonPrompt(session);
         LessonFeedback.Text = session.Exercise is LessonMove ? "Select a piece, then its destination." : null;
         LessonBoardFrame.IsVisible = session.Position is not null;
         LessonChoices.Children.Clear();
@@ -146,7 +149,7 @@ public sealed partial class PlayView
         if (session.Position is not { } position || _boardTheme is not { } theme)
             return;
 
-        char[] pieces = position.ReadPieces();
+        char[] pieces = session.PiecesHidden ? new char[64] : position.ReadPieces();
         for (int index = 0; index < _lessonSquares.Count; index++)
         {
             TrainingSquare square = _lessonSquares[index];
@@ -160,6 +163,33 @@ public sealed partial class PlayView
             AutomationProperties.SetName(square.Button,
                 $"{square.Name}, {PieceName(piece)}{(selected ? ", selected" : answer ? ", answer" : "")}");
         }
+    }
+
+    private void RefreshLessonPrompt(ChessLessonSession session)
+    {
+        LessonPrompt.Text = session.StudyingDiagram ? "Study the starting board." : session.Exercise.Prompt;
+        VisualizationMoves.IsVisible = session.VisualizationMoves.Count > 0;
+        VisualizationMoves.Text = string.Join("  ·  ", session.VisualizationMoves);
+    }
+
+    private void ToggleLessonDiagram_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_lessonSession is not { Answered: false } session)
+            return;
+
+        if (session.StudyingDiagram)
+            session.HideDiagram();
+        else
+            session.StudyDiagramAgain();
+
+        LessonFeedback.Text = null;
+        RefreshLessonPrompt(session);
+        PaintLessonBoard(session);
+        RefreshLessonActions(session);
+        if (session.PiecesHidden && LessonChoices.Children.FirstOrDefault() is Button option)
+            option.Focus();
+        else
+            ToggleLessonDiagram.Focus();
     }
 
     private void LessonOption_Click(object? sender, RoutedEventArgs e)
@@ -285,10 +315,13 @@ public sealed partial class PlayView
 
     private void RefreshLessonActions(ChessLessonSession session)
     {
-        RevealLessonAnswer.IsVisible = !session.Answered;
+        ToggleLessonDiagram.IsVisible = session.Exercise is LessonVisualization && !session.Answered;
+        ToggleLessonDiagram.Content = session.StudyingDiagram ? "Hide pieces" : "Study the starting board again";
+        RevealLessonAnswer.IsVisible = !session.Answered && !session.StudyingDiagram;
         NextLessonExercise.IsVisible = session.Answered;
         NextLessonExercise.Content = !session.IsLastExercise ? "Next question"
             : LessonPicker.SelectedIndex + 1 < LessonPicker.ItemCount ? "Next lesson" : "Finish track";
+        LessonChoices.IsVisible = !session.StudyingDiagram;
         LessonChoices.IsEnabled = !session.Answered;
     }
 
@@ -307,7 +340,9 @@ public sealed partial class PlayView
             return;
         }
 
-        if (LessonChoices.Children.FirstOrDefault() is Button option)
+        if (session.StudyingDiagram)
+            ToggleLessonDiagram.Focus();
+        else if (LessonChoices.Children.FirstOrDefault() is Button option)
             option.Focus();
         else if (LessonBoardFrame.IsVisible)
             _lessonSquares[0].Button.Focus();

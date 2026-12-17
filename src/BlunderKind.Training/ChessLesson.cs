@@ -4,8 +4,11 @@ namespace BlunderKind.Training;
 
 public abstract record LessonExercise(string Prompt, string Explanation);
 
-public sealed record LessonChoice(string Prompt, string Explanation, IReadOnlyList<string> Options, int Answer, string? Fen = null)
+public record LessonChoice(string Prompt, string Explanation, IReadOnlyList<string> Options, int Answer, string? Fen = null)
     : LessonExercise(Prompt, Explanation);
+
+public sealed record LessonVisualization(string Prompt, string Explanation, IReadOnlyList<string> Options, int Answer,
+    string Fen, IReadOnlyList<string> Moves) : LessonChoice(Prompt, Explanation, Options, Answer, Fen);
 
 public sealed record LessonSquare(string Prompt, string Explanation, string Fen, string Square)
     : LessonExercise(Prompt, Explanation);
@@ -34,6 +37,7 @@ public sealed class ChessLessonSession
     private readonly Func<string, IChessGame> _loadPosition;
     private IChessGame? _board;
     private ChessMove[] _legalMoves = [];
+    private IChessGame? _visualizationEnd;
 
     public ChessLessonSession(ChessLesson lesson, Func<string, IChessGame> loadPosition)
     {
@@ -57,8 +61,14 @@ public sealed class ChessLessonSession
 
     public bool IsLastExercise => Index == Lesson.Exercises.Count - 1;
 
+    public bool StudyingDiagram => Exercise is LessonVisualization && _visualizationEnd is null;
+
+    public bool PiecesHidden => _visualizationEnd is not null && !Answered;
+
+    public IReadOnlyList<string> VisualizationMoves { get; private set; } = [];
+
     public bool ChooseOption(int index)
-        => !Answered && Exercise is LessonChoice choice && Answer(index == choice.Answer);
+        => !Answered && !StudyingDiagram && Exercise is LessonChoice choice && Answer(index == choice.Answer);
 
     public bool ChooseSquare(string square)
         => !Answered && Exercise is LessonSquare question && Answer(square == question.Square);
@@ -88,15 +98,44 @@ public sealed class ChessLessonSession
         return Answer(true);
     }
 
+    public void HideDiagram()
+    {
+        if (Exercise is not LessonVisualization exercise || !StudyingDiagram || _board is not { } board)
+            return;
+
+        IChessGame final = _loadPosition(board.Position.Fen);
+        List<string> notation = [];
+        foreach (string coordinates in exercise.Moves)
+        {
+            ChessColor side = final.Position.SideToMove;
+            if (!final.TryPlay(new ChessMove(coordinates)))
+                throw new InvalidOperationException("A visualization move could not be played.");
+
+            notation.Add($"{side}: {final.LastMoveNotation ?? coordinates}");
+        }
+
+        _visualizationEnd = final;
+        VisualizationMoves = notation;
+    }
+
+    public void StudyDiagramAgain()
+    {
+        if (!PiecesHidden)
+            return;
+
+        _visualizationEnd = null;
+        VisualizationMoves = [];
+    }
+
     public void Reveal()
     {
-        if (Answered)
+        if (Answered || StudyingDiagram)
             return;
 
         if (Exercise is LessonMove move)
             TryMove(new ChessMove(move.Solution));
 
-        Answered = true;
+        Answer(true);
     }
 
     public bool Advance()
@@ -112,6 +151,9 @@ public sealed class ChessLessonSession
     private bool Answer(bool correct)
     {
         Answered = correct;
+        if (correct && _visualizationEnd is { } final)
+            _board = final;
+
         return correct;
     }
 
@@ -125,6 +167,8 @@ public sealed class ChessLessonSession
             _ => null
         };
         _legalMoves = Exercise is LessonMove && _board is { } board ? [.. board.GetLegalMoves()] : [];
+        _visualizationEnd = null;
+        VisualizationMoves = [];
         Answered = false;
     }
 }

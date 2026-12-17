@@ -433,6 +433,8 @@
                             Click="BeginningStrategy_Click" AutomationProperties.AutomationId="learn-beginning-strategy" />
                     <Button x:Name="TacticalDrillsButton" Classes="home-action" Content="Tactical drills"
                             Click="TacticalDrills_Click" AutomationProperties.AutomationId="learn-tactical-drills" />
+                    <Button x:Name="MatingVisualizationButton" Classes="home-action" Content="Mating and visualization"
+                            Click="MatingVisualization_Click" AutomationProperties.AutomationId="learn-mating-and-visualization" />
                     <Button x:Name="CustomMateButton" Classes="home-action" Content="Custom mate puzzle" Click="OpenStudy_Click"
                             AutomationProperties.AutomationId="learn-custom-mate" />
                     <Button x:Name="SavedPracticeButton" Classes="home-action" Content="Saved practice"
@@ -493,6 +495,10 @@
                         <UniformGrid x:Name="LessonSquares" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
                     </Border>
                     <StackPanel x:Name="LessonActions" Spacing="8">
+                        <TextBlock x:Name="VisualizationMoves" IsVisible="False" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="visualization-moves" />
+                        <Button x:Name="ToggleLessonDiagram" Classes="tool" IsVisible="False" Click="ToggleLessonDiagram_Click"
+                                AutomationProperties.AutomationId="lesson-toggle-diagram" />
                         <StackPanel x:Name="LessonChoices" Spacing="5" />
                         <WrapPanel x:Name="LessonPromotionChoices" ItemSpacing="6" LineSpacing="6" IsVisible="False"
                                    AutomationProperties.AutomationId="lesson-promotion-choices" />
