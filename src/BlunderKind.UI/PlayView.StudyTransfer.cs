@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -20,12 +21,12 @@ public sealed partial class PlayView
             ClearStudySelection();
             StudyFormat.SelectedIndex = fen ? 1 : 0;
             StudyText.Text = text;
-            StudyTransferStatus.Text = fen ? "FEN position opened." : "PGN study opened.";
+            StudyTransferStatus.Text = fen ? Translate("FenPositionOpened") : Translate("PgnStudyOpened");
             PaintStudy();
         }
         catch (FormatException error)
         {
-            StudyTransferStatus.Text = error.Message;
+            StudyTransferStatus.Text = LessonText.Translate(error.Message);
         }
     }
 
@@ -34,11 +35,11 @@ public sealed partial class PlayView
         try
         {
             StudyText.Text = ExportStudy(StudyFormat.SelectedIndex == 1);
-            StudyTransferStatus.Text = "Notation is ready to copy.";
+            StudyTransferStatus.Text = Translate("NotationReadyToCopy");
         }
         catch (InvalidOperationException error)
         {
-            StudyTransferStatus.Text = error.Message;
+            StudyTransferStatus.Text = LessonText.Translate(error.Message);
         }
     }
 
@@ -49,13 +50,13 @@ public sealed partial class PlayView
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
         {
-            StudyTransferStatus.Text = "File browsing is unavailable. Paste notation to import it.";
+            StudyTransferStatus.Text = Translate("NotationFileBrowsingUnavailable");
             return;
         }
 
         try
         {
-            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new() { Title = "Open chess notation" });
+            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new() { Title = Translate("OpenChessNotation") });
             using IStorageFile? file = files.Count == 0 ? null : files[0];
             if (file is null)
                 return;
@@ -66,7 +67,7 @@ public sealed partial class PlayView
             int length = await reader.ReadBlockAsync(buffer.AsMemory());
             if (length == buffer.Length)
             {
-                StudyTransferStatus.Text = "Choose a notation file up to 512,000 characters.";
+                StudyTransferStatus.Text = Translate("NotationFileTooLarge");
                 return;
             }
 
@@ -81,7 +82,7 @@ public sealed partial class PlayView
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             Debug.WriteLine(error);
-            StudyTransferStatus.Text = "The notation file could not be opened.";
+            StudyTransferStatus.Text = Translate("NotationFileOpenFailed");
         }
     }
 
@@ -89,13 +90,13 @@ public sealed partial class PlayView
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanSave: true } storage)
         {
-            StudyTransferStatus.Text = "File saving is unavailable. Use Export to text to copy the notation.";
+            StudyTransferStatus.Text = Translate("NotationFileSavingUnavailable");
             return;
         }
 
         bool fen = StudyFormat.SelectedIndex == 1;
         string extension = fen ? "fen" : "pgn";
-        FilePickerFileType format = new(fen ? "FEN position" : "PGN study")
+        FilePickerFileType format = new(fen ? Translate("FenPosition") : Translate("PgnStudy"))
         {
             Patterns = [$"*.{extension}"],
             MimeTypes = ["text/plain"]
@@ -105,7 +106,7 @@ public sealed partial class PlayView
             string notation = ExportStudy(fen);
             using IStorageFile? file = await storage.SaveFilePickerAsync(new()
             {
-                Title = "Save chess notation",
+                Title = Translate("SaveChessNotation"),
                 SuggestedFileName = "blunderkind",
                 DefaultExtension = extension,
                 FileTypeChoices = [format]
@@ -117,12 +118,12 @@ public sealed partial class PlayView
             await using (StreamWriter writer = new(stream))
                 await writer.WriteAsync(notation);
 
-            StudyTransferStatus.Text = $"Saved {file.Name}.";
+            StudyTransferStatus.Text = Translate("NotationFileSaved", file.Name);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             Debug.WriteLine(error);
-            StudyTransferStatus.Text = "The notation file could not be saved. Use Export to text to copy it.";
+            StudyTransferStatus.Text = Translate("NotationFileSaveFailed");
         }
     }
 

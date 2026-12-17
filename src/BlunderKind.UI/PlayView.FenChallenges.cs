@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Avalonia.Interactivity;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -12,7 +13,7 @@ public sealed partial class PlayView
     {
         FenChallengeInput.Text = null;
         FenChallengeStatus.Text = null;
-        OpenLessonTrack("FEN challenges", FenMateChallenge.Examples, FenChallengesButton);
+        OpenLessonTrack(Translate("FenChallenges"), FenMateChallenge.Examples, FenChallengesButton);
     }
 
     private void ShowFenExamples_Click(object? sender, RoutedEventArgs e)
@@ -30,7 +31,7 @@ public sealed partial class PlayView
         using CancellationTokenSource import = new();
         _fenChallengeImport = import;
         FenChallengeInput.IsEnabled = LoadFenChallengeButton.IsEnabled = false;
-        FenChallengeStatus.Text = "Checking the position…";
+        FenChallengeStatus.Text = Translate("CheckingPosition");
 
         try
         {
@@ -48,13 +49,13 @@ public sealed partial class PlayView
         catch (FormatException error)
         {
             if (_fenChallengeImport == import)
-                FenChallengeStatus.Text = error.Message;
+                FenChallengeStatus.Text = LessonText.Translate(error.Message);
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
             if (_fenChallengeImport == import)
-                FenChallengeStatus.Text = "The app could not verify a challenge from this position.";
+                FenChallengeStatus.Text = Translate("CouldNotVerifyChallenge");
         }
         finally
         {

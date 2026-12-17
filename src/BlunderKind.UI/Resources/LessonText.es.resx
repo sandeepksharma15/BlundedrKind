@@ -855,4 +855,85 @@
   <data xml:space="preserve" name="Kxg2 stops Black’s promotion and leaves White’s c-pawn free to advance. Immediate promotion to a queen allows a draw.">
     <value>Kxg2 impide la coronación de las negras y deja libre para avanzar al peón blanco de la columna c. Si las blancas coronan en dama de inmediato, la partida termina en tablas.</value>
   </data>
+  <data xml:space="preserve" name="Find a checkmating move. Any legal mate counts.">
+    <value>Encuentra una jugada de mate. Cuenta cualquier mate legal.</value>
+  </data>
+  <data xml:space="preserve" name="Mate in two">
+    <value>Mate en dos</value>
+  </data>
+  <data xml:space="preserve" name="Find the first move, then deliver mate after the recorded reply.">
+    <value>Encuentra la primera jugada y da mate después de la respuesta registrada.</value>
+  </data>
+  <data xml:space="preserve" name="Tactical combinations">
+    <value>Combinaciones tácticas</value>
+  </data>
+  <data xml:space="preserve" name="Find the best move and continue after the recorded reply.">
+    <value>Encuentra la mejor jugada y continúa después de la respuesta registrada.</value>
+  </data>
+  <data xml:space="preserve" name="Example: rook mate">
+    <value>Ejemplo de mate con torre</value>
+  </data>
+  <data xml:space="preserve" name="Find one move that leaves the opposing king in check with no legal reply.">
+    <value>Encuentra una jugada que dé jaque al rey rival y no le deje ninguna respuesta legal.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Find mate in one.">
+    <value>Juegan las blancas. Encuentra mate en una.</value>
+  </data>
+  <data xml:space="preserve" name="One solution is Rc8#. The rook covers the back rank and the king guards g7 and h7.">
+    <value>Rc8# es una solución. La torre cubre la última fila y el rey controla g7 y h7.</value>
+  </data>
+  <data xml:space="preserve" name="Example: Black to move">
+    <value>Ejemplo con turno de las negras</value>
+  </data>
+  <data xml:space="preserve" name="The active color comes from the FEN. Here Black has the move.">
+    <value>La posición FEN indica a quién le toca mover. Aquí mueven las negras.</value>
+  </data>
+  <data xml:space="preserve" name="Black to move. Find mate in one.">
+    <value>Juegan las negras. Encuentra mate en una.</value>
+  </data>
+  <data xml:space="preserve" name="One solution is Qg2#. The black king protects the queen on g2.">
+    <value>Qg2# es una solución. El rey negro protege la dama de g2.</value>
+  </data>
+  <data xml:space="preserve" name="Imported FEN">
+    <value>FEN importado</value>
+  </data>
+  <data xml:space="preserve" name="Find a legal checkmate for the side to move. Any mating move counts.">
+    <value>Encuentra un mate legal para el bando que mueve. Cuenta cualquier jugada de mate.</value>
+  </data>
+  <data xml:space="preserve" name="Enter a FEN with six fields.">
+    <value>Introduce una posición FEN de seis campos.</value>
+  </data>
+  <data xml:space="preserve" name="The game is already over in this position.">
+    <value>La partida ya ha terminado en esta posición.</value>
+  </data>
+  <data xml:space="preserve" name="The side to move has no mate in one in this position.">
+    <value>El bando que mueve no tiene mate en una en esta posición.</value>
+  </data>
+  <data xml:space="preserve" name="Enter a FEN with six valid fields.">
+    <value>Introduce una posición FEN con seis campos válidos.</value>
+  </data>
+  <data xml:space="preserve" name="Each FEN rank must describe eight squares.">
+    <value>Cada fila de la posición FEN debe describir ocho casillas.</value>
+  </data>
+  <data xml:space="preserve" name="Use one king per side and place pawns on ranks two through seven.">
+    <value>Coloca un rey por bando y pon los peones entre la segunda y la séptima fila.</value>
+  </data>
+  <data xml:space="preserve" name="The kings must occupy nonadjacent squares.">
+    <value>Los reyes no pueden ocupar casillas contiguas.</value>
+  </data>
+  <data xml:space="preserve" name="The side waiting to move cannot already be in check.">
+    <value>El bando al que no le toca mover no puede estar en jaque.</value>
+  </data>
+  <data xml:space="preserve" name="Each of the eight FEN ranks must describe exactly eight squares.">
+    <value>Cada una de las ocho filas de la posición FEN debe describir exactamente ocho casillas.</value>
+  </data>
+  <data xml:space="preserve" name="The chess position has an invalid FEN.">
+    <value>La posición tiene un FEN no válido.</value>
+  </data>
+  <data xml:space="preserve" name="Use rook-file letters for Chess960 castling rights.">
+    <value>Usa las letras de las columnas de las torres para indicar los derechos de enroque en Chess960.</value>
+  </data>
+  <data xml:space="preserve" name="Chess960 castling rights require a king and one rook per side of it on their back rank.">
+    <value>Para indicar derechos de enroque en Chess960, el rey y una torre a cada lado deben estar en su fila inicial.</value>
+  </data>
 </root>

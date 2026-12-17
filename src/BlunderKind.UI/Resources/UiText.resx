@@ -21,6 +21,9 @@
   <data xml:space="preserve" name="AllPieces">
     <value>All pieces</value>
   </data>
+  <data xml:space="preserve" name="AnalysisBoard">
+    <value>Analysis board</value>
+  </data>
   <data xml:space="preserve" name="Analyze">
     <value>Analyze</value>
   </data>
@@ -35,6 +38,9 @@
   </data>
   <data xml:space="preserve" name="AppearanceSaveError">
     <value>Appearance could not be saved. Try again.</value>
+  </data>
+  <data xml:space="preserve" name="ApplyPosition">
+    <value>Apply position</value>
   </data>
   <data xml:space="preserve" name="Arrow">
     <value>Arrow</value>
@@ -51,11 +57,17 @@
   <data xml:space="preserve" name="Back">
     <value>Back</value>
   </data>
+  <data xml:space="preserve" name="BackToAnalyze">
+    <value>Back to Analyze</value>
+  </data>
   <data xml:space="preserve" name="BackToHome">
     <value>Back to Home</value>
   </data>
   <data xml:space="preserve" name="BackToLearn">
     <value>Back to Learn</value>
+  </data>
+  <data xml:space="preserve" name="BackToPlay">
+    <value>Back to Play</value>
   </data>
   <data xml:space="preserve" name="BackupAndRestore">
     <value>Backup and restore</value>
@@ -86,6 +98,9 @@
   </data>
   <data xml:space="preserve" name="BlackSide">
     <value>Black</value>
+  </data>
+  <data xml:space="preserve" name="BlackToMove">
+    <value>Black to move</value>
   </data>
   <data xml:space="preserve" name="BlackWinsByCheckmate">
     <value>Black wins by checkmate</value>
@@ -123,6 +138,12 @@
   <data xml:space="preserve" name="CancelDownload">
     <value>Cancel download</value>
   </data>
+  <data xml:space="preserve" name="CancelEdit">
+    <value>Cancel edit</value>
+  </data>
+  <data xml:space="preserve" name="CancelSearch">
+    <value>Cancel search</value>
+  </data>
   <data xml:space="preserve" name="CastledKingside">
     <value>Castled kingside</value>
   </data>
@@ -131,6 +152,12 @@
   </data>
   <data xml:space="preserve" name="CheckForUpdates">
     <value>Check for updates</value>
+  </data>
+  <data xml:space="preserve" name="CheckingLegalReplies">
+    <value>Checking legal replies…</value>
+  </data>
+  <data xml:space="preserve" name="CheckingPosition">
+    <value>Checking the position…</value>
   </data>
   <data xml:space="preserve" name="CheckingTheLocalStockfishBuild">
     <value>Checking the local Stockfish build…</value>
@@ -183,6 +210,9 @@
   <data xml:space="preserve" name="Classical30Min">
     <value>Classical · 30 min</value>
   </data>
+  <data xml:space="preserve" name="ClearBoard">
+    <value>Clear board</value>
+  </data>
   <data xml:space="preserve" name="ClickOrTapOnly">
     <value>Click or tap only</value>
   </data>
@@ -227,6 +257,9 @@
   </data>
   <data xml:space="preserve" name="CorrectWithExplanation">
     <value>Correct. {0}</value>
+  </data>
+  <data xml:space="preserve" name="CouldNotVerifyChallenge">
+    <value>The app could not verify a challenge from this position.</value>
   </data>
   <data xml:space="preserve" name="CropZoom">
     <value>Crop zoom</value>
@@ -285,6 +318,12 @@
   <data xml:space="preserve" name="EachProfileHasItsOwnSavedGames">
     <value>Each profile has its own saved games.</value>
   </data>
+  <data xml:space="preserve" name="EditPosition">
+    <value>Edit position</value>
+  </data>
+  <data xml:space="preserve" name="EditingPosition">
+    <value>Editing position</value>
+  </data>
   <data xml:space="preserve" name="Empty">
     <value>empty</value>
   </data>
@@ -306,6 +345,12 @@
   <data xml:space="preserve" name="EnterAChess960PositionNumberFrom0To959">
     <value>Enter a Chess960 position number from 0 to 959.</value>
   </data>
+  <data xml:space="preserve" name="Erase">
+    <value>Erase</value>
+  </data>
+  <data xml:space="preserve" name="ExportToText">
+    <value>Export to text</value>
+  </data>
   <data xml:space="preserve" name="ExtraTime">
     <value>Extra time</value>
   </data>
@@ -315,8 +360,35 @@
   <data xml:space="preserve" name="FadedCircles">
     <value>Faded circles</value>
   </data>
+  <data xml:space="preserve" name="FenChallengeHelp">
+    <value>Paste a FEN with mate in one, or try an example.</value>
+  </data>
   <data xml:space="preserve" name="FenChallenges">
     <value>FEN challenges</value>
+  </data>
+  <data xml:space="preserve" name="FenCurrentPosition">
+    <value>FEN · current position</value>
+  </data>
+  <data xml:space="preserve" name="FenPosition">
+    <value>FEN position</value>
+  </data>
+  <data xml:space="preserve" name="FenPositionOpened">
+    <value>FEN position opened.</value>
+  </data>
+  <data xml:space="preserve" name="FindForcedMate">
+    <value>Find a forced mate</value>
+  </data>
+  <data xml:space="preserve" name="FindMate">
+    <value>Find mate</value>
+  </data>
+  <data xml:space="preserve" name="FindMateInOne">
+    <value>Find mate in one.</value>
+  </data>
+  <data xml:space="preserve" name="FindMateInTwo">
+    <value>Find mate in two.</value>
+  </data>
+  <data xml:space="preserve" name="FindTacticalContinuation">
+    <value>Find the tactical continuation.</value>
   </data>
   <data xml:space="preserve" name="FinishPacks">
     <value>Finish packs</value>
@@ -335,6 +407,9 @@
   </data>
   <data xml:space="preserve" name="FlipBoard">
     <value>Flip board</value>
+  </data>
+  <data xml:space="preserve" name="ForcedMateHelp">
+    <value>Set up a position above. The side to move is the attacker.</value>
   </data>
   <data xml:space="preserve" name="FullPathToTheUCIExecutable">
     <value>Full path to the UCI executable</value>
@@ -372,8 +447,14 @@
   <data xml:space="preserve" name="HorizontalCropPosition">
     <value>Horizontal crop position</value>
   </data>
+  <data xml:space="preserve" name="ImportAndExport">
+    <value>Import and export</value>
+  </data>
   <data xml:space="preserve" name="ImportPhoto">
     <value>Import photo…</value>
+  </data>
+  <data xml:space="preserve" name="ImportText">
+    <value>Import text</value>
   </data>
   <data xml:space="preserve" name="InCheck">
     <value>, in check</value>
@@ -420,6 +501,9 @@
   <data xml:space="preserve" name="Line2">
     <value>Line 2</value>
   </data>
+  <data xml:space="preserve" name="LoadChallenge">
+    <value>Load challenge</value>
+  </data>
   <data xml:space="preserve" name="LoadingCompletedGames">
     <value>Loading completed games…</value>
   </data>
@@ -437,6 +521,21 @@
   </data>
   <data xml:space="preserve" name="MatchRules">
     <value>Match rules</value>
+  </data>
+  <data xml:space="preserve" name="MateSearchBudgetReached">
+    <value>Search limit reached before a result was proven.</value>
+  </data>
+  <data xml:space="preserve" name="MateSearchFailed">
+    <value>The mate search could not finish.</value>
+  </data>
+  <data xml:space="preserve" name="MateSearchLimit">
+    <value>Mate search limit</value>
+  </data>
+  <data xml:space="preserve" name="MateWithinMoves">
+    <value>Mate within {0} moves</value>
+  </data>
+  <data xml:space="preserve" name="MateWithinOneMove">
+    <value>Mate within 1 move</value>
   </data>
   <data xml:space="preserve" name="MaterialOdds">
     <value>Material odds</value>
@@ -501,6 +600,12 @@
   <data xml:space="preserve" name="NoEnginesAreInstalled">
     <value>No engines are installed.</value>
   </data>
+  <data xml:space="preserve" name="NoForcedMateInOne">
+    <value>No forced mate within 1 move.</value>
+  </data>
+  <data xml:space="preserve" name="NoForcedMateWithinMoves">
+    <value>No forced mate within {0} moves.</value>
+  </data>
   <data xml:space="preserve" name="NoGameToResume">
     <value>No game to resume</value>
   </data>
@@ -509,6 +614,27 @@
   </data>
   <data xml:space="preserve" name="None">
     <value>None</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileBrowsingUnavailable">
+    <value>File browsing is unavailable. Paste notation to import it.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileOpenFailed">
+    <value>The notation file could not be opened.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileSaveFailed">
+    <value>The notation file could not be saved. Use Export to text to copy it.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileSaved">
+    <value>Saved {0}.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileSavingUnavailable">
+    <value>File saving is unavailable. Use Export to text to copy the notation.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileTooLarge">
+    <value>Choose a notation file up to 512,000 characters.</value>
+  </data>
+  <data xml:space="preserve" name="NotationReadyToCopy">
+    <value>Notation is ready to copy.</value>
   </data>
   <data xml:space="preserve" name="OddsDescription">
     <value>{0} gives {1} odds</value>
@@ -522,11 +648,20 @@
   <data xml:space="preserve" name="OneCompletedGame">
     <value>1 completed game</value>
   </data>
+  <data xml:space="preserve" name="OneMateSolution">
+    <value>One solution is {0}.</value>
+  </data>
   <data xml:space="preserve" name="OpenBackup">
     <value>Open backup…</value>
   </data>
+  <data xml:space="preserve" name="OpenChessNotation">
+    <value>Open chess notation</value>
+  </data>
   <data xml:space="preserve" name="OpenEngineSettings">
     <value>Open engine settings</value>
+  </data>
+  <data xml:space="preserve" name="OpenFile">
+    <value>Open file</value>
   </data>
   <data xml:space="preserve" name="Opening">
     <value>Opening</value>
@@ -549,6 +684,12 @@
   <data xml:space="preserve" name="OpponentEngine">
     <value>Opponent engine</value>
   </data>
+  <data xml:space="preserve" name="PasteFen">
+    <value>Paste FEN</value>
+  </data>
+  <data xml:space="preserve" name="PasteOrExportNotation">
+    <value>Paste or export notation here</value>
+  </data>
   <data xml:space="preserve" name="PauseMatch">
     <value>Pause match</value>
   </data>
@@ -557,6 +698,15 @@
   </data>
   <data xml:space="preserve" name="PawnEndgames">
     <value>Pawn endgames</value>
+  </data>
+  <data xml:space="preserve" name="PgnGameAndVariations">
+    <value>PGN · game and variations</value>
+  </data>
+  <data xml:space="preserve" name="PgnStudy">
+    <value>PGN study</value>
+  </data>
+  <data xml:space="preserve" name="PgnStudyOpened">
+    <value>PGN study opened.</value>
   </data>
   <data xml:space="preserve" name="PieceMovement">
     <value>Piece movement</value>
@@ -581,6 +731,15 @@
   </data>
   <data xml:space="preserve" name="PlayMode">
     <value>Play mode</value>
+  </data>
+  <data xml:space="preserve" name="PositionAfterMove">
+    <value>After {0} · {1}</value>
+  </data>
+  <data xml:space="preserve" name="PositionEditorApplyHelp">
+    <value>Apply starts a new study with fresh move counters and clears castling and en passant rights. Import FEN to set those fields.</value>
+  </data>
+  <data xml:space="preserve" name="PositionEditorHelp">
+    <value>Choose a piece or Erase, then select a square.</value>
   </data>
   <data xml:space="preserve" name="Practice">
     <value>Practice</value>
@@ -627,11 +786,17 @@
   <data xml:space="preserve" name="PromotionBetweenSquares">
     <value>{0} to {1}, promoted to {2}</value>
   </data>
+  <data xml:space="preserve" name="ProvenMate">
+    <value>Mate in {0}: {1}</value>
+  </data>
   <data xml:space="preserve" name="PuzzleCounterWithInstruction">
     <value>Puzzle {0} of {1}. {2}</value>
   </data>
   <data xml:space="preserve" name="PuzzlePacks">
     <value>Puzzle packs</value>
+  </data>
+  <data xml:space="preserve" name="PuzzleSideAndGoal">
+    <value>{0} to move. {1}</value>
   </data>
   <data xml:space="preserve" name="Queen">
     <value>queen</value>
@@ -650,6 +815,9 @@
   </data>
   <data xml:space="preserve" name="Rapid15Min5SecDelay">
     <value>Rapid · 15 min + 5 sec delay</value>
+  </data>
+  <data xml:space="preserve" name="RecordedPuzzleLine">
+    <value>Recorded line {0}. Lichess puzzle {1} · Rating {2}.</value>
   </data>
   <data xml:space="preserve" name="RepertoirePractice">
     <value>Repertoire practice</value>
@@ -693,11 +861,20 @@
   <data xml:space="preserve" name="SaveBackup">
     <value>Save backup…</value>
   </data>
+  <data xml:space="preserve" name="SaveChessNotation">
+    <value>Save chess notation</value>
+  </data>
+  <data xml:space="preserve" name="SaveFile">
+    <value>Save file</value>
+  </data>
   <data xml:space="preserve" name="SavedGames">
     <value>Saved games</value>
   </data>
   <data xml:space="preserve" name="SavedPractice">
     <value>Saved practice</value>
+  </data>
+  <data xml:space="preserve" name="SearchCancelled">
+    <value>Search cancelled.</value>
   </data>
   <data xml:space="preserve" name="SecondsPerMove">
     <value>Seconds per move</value>
@@ -732,11 +909,17 @@
   <data xml:space="preserve" name="Settings">
     <value>Settings</value>
   </data>
+  <data xml:space="preserve" name="ShortestForcedMate">
+    <value>Shortest forced mate</value>
+  </data>
   <data xml:space="preserve" name="ShowAMoveSuggestedByStockfish">
     <value>Show a move suggested by Stockfish</value>
   </data>
   <data xml:space="preserve" name="ShowAnswer">
     <value>Show answer</value>
+  </data>
+  <data xml:space="preserve" name="ShowExamples">
+    <value>Show examples</value>
   </data>
   <data xml:space="preserve" name="SideGivingOdds">
     <value>Side giving odds</value>

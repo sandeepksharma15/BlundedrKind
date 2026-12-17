@@ -191,7 +191,7 @@ public sealed partial class PlayView
 
     private void RefreshLessonPrompt(ChessLessonSession session)
     {
-        LessonPrompt.Text = session.StudyingDiagram ? Translate("StudyStartingBoard") : LessonText.Translate(session.Exercise.Prompt);
+        LessonPrompt.Text = session.StudyingDiagram ? Translate("StudyStartingBoard") : LessonText.Prompt(session.Exercise);
         VisualizationMoves.IsVisible = session.VisualizationMoves.Count > 0;
         VisualizationMoves.Text = string.Join("  ·  ", session.VisualizationMoves);
     }
@@ -322,7 +322,7 @@ public sealed partial class PlayView
             return;
         }
 
-        LessonFeedback.Text = correct ? Translate("CorrectWithExplanation", LessonText.Translate(session.Exercise.Explanation))
+        LessonFeedback.Text = correct ? Translate("CorrectWithExplanation", LessonText.Explanation(session.Exercise))
             : Translate("TryAgain");
         if (correct)
             FinishLessonExercise(session);
@@ -335,7 +335,7 @@ public sealed partial class PlayView
 
         _ = GradeRepertoireCardAsync(session, recalled: false);
         session.Reveal();
-        LessonFeedback.Text = LessonText.Translate(session.Exercise.Explanation);
+        LessonFeedback.Text = LessonText.Explanation(session.Exercise);
         FinishLessonExercise(session);
     }
 

@@ -20,6 +20,11 @@ public sealed class PuzzlePackTests
             {
                 LessonPuzzle puzzle = Assert.IsType<LessonPuzzle>(session.Exercise);
                 IChessGame expected = ChessGame.LoadPosition(puzzle.Fen);
+                LichessPuzzleSource source = Assert.IsType<LichessPuzzleSource>(puzzle.Source);
+                Assert.Equal(expected.Position.SideToMove, source.SideToMove);
+                Assert.Contains(source.Notation, puzzle.Explanation);
+                Assert.Contains(source.Id, puzzle.Explanation);
+                Assert.Contains(source.Rating, puzzle.Explanation);
                 Assert.True(positions.Add(expected.Position.RepetitionKey));
 
                 for (int move = 0; move < puzzle.Line.Count; move += 2)

@@ -29,7 +29,12 @@ public record LessonMove(string Prompt, string Explanation, string Fen, string S
 }
 
 public sealed record LessonPuzzle(string Prompt, string Explanation, string Fen, IReadOnlyList<string> Line, bool EndsInMate)
-    : LessonMove(Prompt, Explanation, Fen, Line[0]);
+    : LessonMove(Prompt, Explanation, Fen, Line[0])
+{
+    public LichessPuzzleSource? Source { get; init; }
+}
+
+public sealed record LichessPuzzleSource(string Id, string Rating, string Notation, ChessColor SideToMove);
 
 public sealed record ChessLesson(string Title, string Instruction, IReadOnlyList<LessonExercise> Exercises)
 {

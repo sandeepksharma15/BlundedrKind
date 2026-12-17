@@ -21,6 +21,9 @@
   <data xml:space="preserve" name="AllPieces">
     <value>Todas las piezas</value>
   </data>
+  <data xml:space="preserve" name="AnalysisBoard">
+    <value>Tablero de análisis</value>
+  </data>
   <data xml:space="preserve" name="Analyze">
     <value>Analizar</value>
   </data>
@@ -35,6 +38,9 @@
   </data>
   <data xml:space="preserve" name="AppearanceSaveError">
     <value>No se pudo guardar la apariencia. Inténtalo de nuevo.</value>
+  </data>
+  <data xml:space="preserve" name="ApplyPosition">
+    <value>Aplicar posición</value>
   </data>
   <data xml:space="preserve" name="Arrow">
     <value>Flecha</value>
@@ -51,11 +57,17 @@
   <data xml:space="preserve" name="Back">
     <value>Volver</value>
   </data>
+  <data xml:space="preserve" name="BackToAnalyze">
+    <value>Volver a Analizar</value>
+  </data>
   <data xml:space="preserve" name="BackToHome">
     <value>Volver a Inicio</value>
   </data>
   <data xml:space="preserve" name="BackToLearn">
     <value>Volver a Aprender</value>
+  </data>
+  <data xml:space="preserve" name="BackToPlay">
+    <value>Volver a Jugar</value>
   </data>
   <data xml:space="preserve" name="BackupAndRestore">
     <value>Copias de seguridad</value>
@@ -86,6 +98,9 @@
   </data>
   <data xml:space="preserve" name="BlackSide">
     <value>negras</value>
+  </data>
+  <data xml:space="preserve" name="BlackToMove">
+    <value>Juegan las negras</value>
   </data>
   <data xml:space="preserve" name="BlackWinsByCheckmate">
     <value>Las negras ganan por jaque mate</value>
@@ -123,6 +138,12 @@
   <data xml:space="preserve" name="CancelDownload">
     <value>Cancelar descarga</value>
   </data>
+  <data xml:space="preserve" name="CancelEdit">
+    <value>Cancelar edición</value>
+  </data>
+  <data xml:space="preserve" name="CancelSearch">
+    <value>Cancelar búsqueda</value>
+  </data>
   <data xml:space="preserve" name="CastledKingside">
     <value>Enroque corto</value>
   </data>
@@ -131,6 +152,12 @@
   </data>
   <data xml:space="preserve" name="CheckForUpdates">
     <value>Buscar actualizaciones</value>
+  </data>
+  <data xml:space="preserve" name="CheckingLegalReplies">
+    <value>Comprobando las respuestas legales…</value>
+  </data>
+  <data xml:space="preserve" name="CheckingPosition">
+    <value>Comprobando la posición…</value>
   </data>
   <data xml:space="preserve" name="CheckingTheLocalStockfishBuild">
     <value>Comprobando la versión local de Stockfish…</value>
@@ -183,6 +210,9 @@
   <data xml:space="preserve" name="Classical30Min">
     <value>Clásica · 30 min</value>
   </data>
+  <data xml:space="preserve" name="ClearBoard">
+    <value>Vaciar tablero</value>
+  </data>
   <data xml:space="preserve" name="ClickOrTapOnly">
     <value>Solo clic o toque</value>
   </data>
@@ -227,6 +257,9 @@
   </data>
   <data xml:space="preserve" name="CorrectWithExplanation">
     <value>Correcto. {0}</value>
+  </data>
+  <data xml:space="preserve" name="CouldNotVerifyChallenge">
+    <value>No se pudo verificar un reto a partir de esta posición.</value>
   </data>
   <data xml:space="preserve" name="CropZoom">
     <value>Ampliación del recorte</value>
@@ -285,6 +318,12 @@
   <data xml:space="preserve" name="EachProfileHasItsOwnSavedGames">
     <value>Cada perfil tiene sus propias partidas guardadas.</value>
   </data>
+  <data xml:space="preserve" name="EditPosition">
+    <value>Editar posición</value>
+  </data>
+  <data xml:space="preserve" name="EditingPosition">
+    <value>Editando la posición</value>
+  </data>
   <data xml:space="preserve" name="Empty">
     <value>vacía</value>
   </data>
@@ -306,6 +345,12 @@
   <data xml:space="preserve" name="EnterAChess960PositionNumberFrom0To959">
     <value>Introduce un número de posición de Chess960 entre 0 y 959.</value>
   </data>
+  <data xml:space="preserve" name="Erase">
+    <value>Borrar</value>
+  </data>
+  <data xml:space="preserve" name="ExportToText">
+    <value>Exportar a texto</value>
+  </data>
   <data xml:space="preserve" name="ExtraTime">
     <value>Tiempo adicional</value>
   </data>
@@ -315,8 +360,35 @@
   <data xml:space="preserve" name="FadedCircles">
     <value>Círculos tenues</value>
   </data>
+  <data xml:space="preserve" name="FenChallengeHelp">
+    <value>Pega una posición FEN con mate en una o prueba un ejemplo.</value>
+  </data>
   <data xml:space="preserve" name="FenChallenges">
     <value>Retos con FEN</value>
+  </data>
+  <data xml:space="preserve" name="FenCurrentPosition">
+    <value>FEN · posición actual</value>
+  </data>
+  <data xml:space="preserve" name="FenPosition">
+    <value>Posición FEN</value>
+  </data>
+  <data xml:space="preserve" name="FenPositionOpened">
+    <value>Se abrió la posición FEN.</value>
+  </data>
+  <data xml:space="preserve" name="FindForcedMate">
+    <value>Encontrar un mate forzado</value>
+  </data>
+  <data xml:space="preserve" name="FindMate">
+    <value>Buscar mate</value>
+  </data>
+  <data xml:space="preserve" name="FindMateInOne">
+    <value>Encuentra mate en una.</value>
+  </data>
+  <data xml:space="preserve" name="FindMateInTwo">
+    <value>Encuentra mate en dos.</value>
+  </data>
+  <data xml:space="preserve" name="FindTacticalContinuation">
+    <value>Encuentra la continuación táctica.</value>
   </data>
   <data xml:space="preserve" name="FinishPacks">
     <value>Terminar las colecciones</value>
@@ -335,6 +407,9 @@
   </data>
   <data xml:space="preserve" name="FlipBoard">
     <value>Girar tablero</value>
+  </data>
+  <data xml:space="preserve" name="ForcedMateHelp">
+    <value>Configura una posición en el tablero. El bando que mueve es el atacante.</value>
   </data>
   <data xml:space="preserve" name="FullPathToTheUCIExecutable">
     <value>Ruta completa al ejecutable UCI</value>
@@ -372,8 +447,14 @@
   <data xml:space="preserve" name="HorizontalCropPosition">
     <value>Posición horizontal del recorte</value>
   </data>
+  <data xml:space="preserve" name="ImportAndExport">
+    <value>Importar y exportar</value>
+  </data>
   <data xml:space="preserve" name="ImportPhoto">
     <value>Importar foto…</value>
+  </data>
+  <data xml:space="preserve" name="ImportText">
+    <value>Importar texto</value>
   </data>
   <data xml:space="preserve" name="InCheck">
     <value>, en jaque</value>
@@ -420,6 +501,9 @@
   <data xml:space="preserve" name="Line2">
     <value>Línea 2</value>
   </data>
+  <data xml:space="preserve" name="LoadChallenge">
+    <value>Cargar reto</value>
+  </data>
   <data xml:space="preserve" name="LoadingCompletedGames">
     <value>Cargando partidas terminadas…</value>
   </data>
@@ -437,6 +521,21 @@
   </data>
   <data xml:space="preserve" name="MatchRules">
     <value>Reglas de la partida</value>
+  </data>
+  <data xml:space="preserve" name="MateSearchBudgetReached">
+    <value>Se alcanzó el límite de búsqueda sin demostrar un resultado.</value>
+  </data>
+  <data xml:space="preserve" name="MateSearchFailed">
+    <value>No se pudo completar la búsqueda de mate.</value>
+  </data>
+  <data xml:space="preserve" name="MateSearchLimit">
+    <value>Límite de búsqueda de mate</value>
+  </data>
+  <data xml:space="preserve" name="MateWithinMoves">
+    <value>Mate en hasta {0} jugadas</value>
+  </data>
+  <data xml:space="preserve" name="MateWithinOneMove">
+    <value>Mate en 1 jugada</value>
   </data>
   <data xml:space="preserve" name="MaterialOdds">
     <value>Ventaja de material</value>
@@ -501,6 +600,12 @@
   <data xml:space="preserve" name="NoEnginesAreInstalled">
     <value>No hay motores instalados.</value>
   </data>
+  <data xml:space="preserve" name="NoForcedMateInOne">
+    <value>No hay mate forzado en 1 jugada.</value>
+  </data>
+  <data xml:space="preserve" name="NoForcedMateWithinMoves">
+    <value>No hay mate forzado en hasta {0} jugadas.</value>
+  </data>
   <data xml:space="preserve" name="NoGameToResume">
     <value>No hay ninguna partida para continuar</value>
   </data>
@@ -509,6 +614,27 @@
   </data>
   <data xml:space="preserve" name="None">
     <value>Ninguno</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileBrowsingUnavailable">
+    <value>No se pueden explorar archivos. Pega la notación para importarla.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileOpenFailed">
+    <value>No se pudo abrir el archivo de notación.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileSaveFailed">
+    <value>No se pudo guardar el archivo. Usa Exportar a texto para copiar la notación.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileSaved">
+    <value>Se guardó {0}.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileSavingUnavailable">
+    <value>No se pueden guardar archivos. Usa Exportar a texto para copiar la notación.</value>
+  </data>
+  <data xml:space="preserve" name="NotationFileTooLarge">
+    <value>Elige un archivo de notación de hasta 512 000 caracteres.</value>
+  </data>
+  <data xml:space="preserve" name="NotationReadyToCopy">
+    <value>La notación está lista para copiar.</value>
   </data>
   <data xml:space="preserve" name="OddsDescription">
     <value>Las {0} conceden ventaja de {1}</value>
@@ -522,11 +648,20 @@
   <data xml:space="preserve" name="OneCompletedGame">
     <value>1 partida terminada</value>
   </data>
+  <data xml:space="preserve" name="OneMateSolution">
+    <value>Una solución es {0}.</value>
+  </data>
   <data xml:space="preserve" name="OpenBackup">
     <value>Abrir copia…</value>
   </data>
+  <data xml:space="preserve" name="OpenChessNotation">
+    <value>Abrir notación de ajedrez</value>
+  </data>
   <data xml:space="preserve" name="OpenEngineSettings">
     <value>Abrir ajustes de motores</value>
+  </data>
+  <data xml:space="preserve" name="OpenFile">
+    <value>Abrir archivo</value>
   </data>
   <data xml:space="preserve" name="Opening">
     <value>Apertura</value>
@@ -549,6 +684,12 @@
   <data xml:space="preserve" name="OpponentEngine">
     <value>Motor rival</value>
   </data>
+  <data xml:space="preserve" name="PasteFen">
+    <value>Pegar FEN</value>
+  </data>
+  <data xml:space="preserve" name="PasteOrExportNotation">
+    <value>Pega o exporta aquí la notación</value>
+  </data>
   <data xml:space="preserve" name="PauseMatch">
     <value>Pausar partida</value>
   </data>
@@ -557,6 +698,15 @@
   </data>
   <data xml:space="preserve" name="PawnEndgames">
     <value>Finales de peones</value>
+  </data>
+  <data xml:space="preserve" name="PgnGameAndVariations">
+    <value>PGN · partida y variantes</value>
+  </data>
+  <data xml:space="preserve" name="PgnStudy">
+    <value>Estudio PGN</value>
+  </data>
+  <data xml:space="preserve" name="PgnStudyOpened">
+    <value>Se abrió el estudio PGN.</value>
   </data>
   <data xml:space="preserve" name="PieceMovement">
     <value>Movimiento de piezas</value>
@@ -581,6 +731,15 @@
   </data>
   <data xml:space="preserve" name="PlayMode">
     <value>Modo de juego</value>
+  </data>
+  <data xml:space="preserve" name="PositionAfterMove">
+    <value>Tras {0} · {1}</value>
+  </data>
+  <data xml:space="preserve" name="PositionEditorApplyHelp">
+    <value>Al aplicar la posición se inicia un nuevo estudio, se reinician los contadores y se eliminan los derechos de enroque y captura al paso. Para ajustar esos campos, importa una posición FEN.</value>
+  </data>
+  <data xml:space="preserve" name="PositionEditorHelp">
+    <value>Elige una pieza o Borrar y luego selecciona una casilla.</value>
   </data>
   <data xml:space="preserve" name="Practice">
     <value>Práctica</value>
@@ -627,11 +786,17 @@
   <data xml:space="preserve" name="PromotionBetweenSquares">
     <value>de {0} a {1}, coronación en {2}</value>
   </data>
+  <data xml:space="preserve" name="ProvenMate">
+    <value>Mate en {0} · {1}</value>
+  </data>
   <data xml:space="preserve" name="PuzzleCounterWithInstruction">
     <value>Problema {0} de {1}. {2}</value>
   </data>
   <data xml:space="preserve" name="PuzzlePacks">
     <value>Colecciones de problemas</value>
+  </data>
+  <data xml:space="preserve" name="PuzzleSideAndGoal">
+    <value>Juegan las {0}. {1}</value>
   </data>
   <data xml:space="preserve" name="Queen">
     <value>dama</value>
@@ -650,6 +815,9 @@
   </data>
   <data xml:space="preserve" name="Rapid15Min5SecDelay">
     <value>Rápida · 15 min + 5 s de demora</value>
+  </data>
+  <data xml:space="preserve" name="RecordedPuzzleLine">
+    <value>Línea registrada {0}. Problema de Lichess {1} · Puntuación {2}.</value>
   </data>
   <data xml:space="preserve" name="RepertoirePractice">
     <value>Practicar repertorio</value>
@@ -693,11 +861,20 @@
   <data xml:space="preserve" name="SaveBackup">
     <value>Guardar copia…</value>
   </data>
+  <data xml:space="preserve" name="SaveChessNotation">
+    <value>Guardar notación de ajedrez</value>
+  </data>
+  <data xml:space="preserve" name="SaveFile">
+    <value>Guardar archivo</value>
+  </data>
   <data xml:space="preserve" name="SavedGames">
     <value>Partidas guardadas</value>
   </data>
   <data xml:space="preserve" name="SavedPractice">
     <value>Práctica guardada</value>
+  </data>
+  <data xml:space="preserve" name="SearchCancelled">
+    <value>Búsqueda cancelada.</value>
   </data>
   <data xml:space="preserve" name="SecondsPerMove">
     <value>Segundos por jugada</value>
@@ -732,11 +909,17 @@
   <data xml:space="preserve" name="Settings">
     <value>Ajustes</value>
   </data>
+  <data xml:space="preserve" name="ShortestForcedMate">
+    <value>Mate forzado más rápido</value>
+  </data>
   <data xml:space="preserve" name="ShowAMoveSuggestedByStockfish">
     <value>Mostrar una jugada sugerida por Stockfish</value>
   </data>
   <data xml:space="preserve" name="ShowAnswer">
     <value>Mostrar respuesta</value>
+  </data>
+  <data xml:space="preserve" name="ShowExamples">
+    <value>Mostrar ejemplos</value>
   </data>
   <data xml:space="preserve" name="SideGivingOdds">
     <value>Bando que concede la ventaja</value>

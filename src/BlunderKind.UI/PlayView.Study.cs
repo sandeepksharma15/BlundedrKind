@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -47,9 +48,9 @@ public sealed partial class PlayView
         _studyOpen = true;
         CloseStudyButton.Content = _homeDestination switch
         {
-            "Learn" => "Back to Learn",
-            "Play" => "Back to Play",
-            _ => "Back to Analyze"
+            "Learn" => Translate("BackToLearn"),
+            "Play" => Translate("BackToPlay"),
+            _ => Translate("BackToAnalyze")
         };
         InitializeMateSearch();
         AnalysisPage.Offset = default;
@@ -150,8 +151,8 @@ public sealed partial class PlayView
                 $"{square.Name}, {PieceName(pieces[index])}{description}{DescribeStudyMarks(square.Name, marks)}");
         }
 
-        string turn = $"{node.Position.SideToMove} to move";
-        StudyPosition.Text = editing ? "Editing position" : node.Move.HasValue ? $"After {AnnotatedMove(node)} · {turn}" : turn;
+        string turn = Translate("ToMove", SideName(node.Position.SideToMove));
+        StudyPosition.Text = editing ? Translate("EditingPosition") : node.Move.HasValue ? Translate("PositionAfterMove", AnnotatedMove(node), turn) : turn;
         StudyNavigation.IsVisible = !editing && !marking;
         StudyDetails.IsVisible = !marking;
         StudyVariationPanel.IsVisible = StudyTransferPanel.IsVisible = !editing && !previewing;
@@ -312,11 +313,11 @@ public sealed partial class PlayView
             {
                 Classes = { piece == '\0' ? "primary" : "tool" },
                 Tag = piece,
-                Content = piece == '\0' ? "Erase" : new Image { Source = PieceImage(piece), Width = 23, Height = 23 }
+                Content = piece == '\0' ? Translate("Erase") : new Image { Source = PieceImage(piece), Width = 23, Height = 23 }
             };
             AutomationProperties.SetAutomationId(button, piece == '\0' ? "study-palette-erase"
                 : $"study-palette-{(char.IsUpper(piece) ? "white" : "black")}-{char.ToLowerInvariant(piece)}");
-            AutomationProperties.SetName(button, piece == '\0' ? "Erase" : PieceName(piece));
+            AutomationProperties.SetName(button, piece == '\0' ? Translate("Erase") : PieceName(piece));
             button.Click += StudyPalette_Click;
             StudyPalette.Children.Add(button);
         }
@@ -394,7 +395,7 @@ public sealed partial class PlayView
         }
         catch (FormatException error)
         {
-            StudyEditError.Text = error.Message;
+            StudyEditError.Text = LessonText.Translate(error.Message);
         }
     }
 

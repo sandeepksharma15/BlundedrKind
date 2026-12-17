@@ -28,7 +28,10 @@ public sealed class FenMateChallengeTests
         ChessLesson challenge = FenMateChallenge.Create(Fen, ChessGame.FromFen, TestContext.Current.CancellationToken);
         ChessLessonSession session = new(challenge, ChessGame.FromFen);
 
+        ImportedMateExercise exercise = Assert.IsType<ImportedMateExercise>(session.Exercise);
         Assert.Equal(ChessColor.Black, session.Position?.SideToMove);
+        Assert.Equal(ChessColor.Black, exercise.SideToMove);
+        Assert.Equal("Qg2#", exercise.Notation);
         session.Reveal();
 
         Assert.True(session.Answered);

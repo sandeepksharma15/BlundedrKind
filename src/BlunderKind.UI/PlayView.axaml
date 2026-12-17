@@ -465,7 +465,7 @@
                 <StackPanel x:Name="ReviewLibrary" IsVisible="False" Spacing="10">
                     <TextBlock Text="Analysis library" FontFamily="Georgia, serif" FontSize="21" />
                     <WrapPanel ItemSpacing="6" LineSpacing="6">
-                        <Button x:Name="OpenStudyButton" Classes="primary" Content="Analysis board" Click="OpenStudy_Click"
+                        <Button x:Name="OpenStudyButton" Classes="primary" Content="{local:Localized AnalysisBoard}" Click="OpenStudy_Click"
                                 AutomationProperties.AutomationId="analysis-board" />
                         <Button Classes="tool" Content="New study" Click="NewStudy_Click"
                                 AutomationProperties.AutomationId="study-new" />
@@ -521,13 +521,13 @@
                               AutomationProperties.AutomationId="tactical-moving-piece" />
                 </WrapPanel>
                 <StackPanel x:Name="FenChallengeSetup" IsVisible="False" Spacing="6">
-                    <TextBlock Text="Paste a FEN with mate in one, or try an example." TextWrapping="Wrap" />
-                    <TextBox x:Name="FenChallengeInput" PlaceholderText="Paste FEN" MaxLength="128" MinHeight="40"
-                             AutomationProperties.Name="FEN position" AutomationProperties.AutomationId="fen-challenge-input" />
+                    <TextBlock Text="{local:Localized FenChallengeHelp}" TextWrapping="Wrap" />
+                    <TextBox x:Name="FenChallengeInput" PlaceholderText="{local:Localized PasteFen}" MaxLength="128" MinHeight="40"
+                             AutomationProperties.Name="{local:Localized FenPosition}" AutomationProperties.AutomationId="fen-challenge-input" />
                     <WrapPanel ItemSpacing="8" LineSpacing="6">
-                        <Button x:Name="LoadFenChallengeButton" Classes="tool" Content="Load challenge"
+                        <Button x:Name="LoadFenChallengeButton" Classes="tool" Content="{local:Localized LoadChallenge}"
                                 Click="LoadFenChallenge_Click" AutomationProperties.AutomationId="load-fen-challenge" />
-                        <Button x:Name="ShowFenExamplesButton" Classes="tool" Content="Show examples"
+                        <Button x:Name="ShowFenExamplesButton" Classes="tool" Content="{local:Localized ShowExamples}"
                                 Click="ShowFenExamples_Click" AutomationProperties.AutomationId="show-fen-examples" />
                     </WrapPanel>
                     <TextBlock x:Name="FenChallengeStatus" TextWrapping="Wrap" Foreground="#D6C6A5"
@@ -567,9 +567,9 @@
         <ScrollViewer x:Name="AnalysisPage" Grid.RowSpan="2" IsVisible="False" Background="#14241C"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel MaxWidth="1100" Margin="16" Spacing="12">
-                <Button x:Name="CloseStudyButton" Classes="tool" Content="Back to Analyze" Click="CloseStudy_Click"
+                <Button x:Name="CloseStudyButton" Classes="tool" Content="{local:Localized BackToAnalyze}" Click="CloseStudy_Click"
                         AutomationProperties.AutomationId="study-back" />
-                <TextBlock Text="Analysis board" FontFamily="Georgia, serif" FontSize="30" />
+                <TextBlock Text="{local:Localized AnalysisBoard}" FontFamily="Georgia, serif" FontSize="30" />
                 <Grid x:Name="StudyLayout" ColumnSpacing="14" RowSpacing="12">
                     <StackPanel Spacing="8">
                         <Button x:Name="OpenStudyMarksButton" Classes="tool" Content="Visual annotations" IsVisible="False"
@@ -663,21 +663,21 @@
                         </Border>
                         <Border Classes="panel">
                             <StackPanel Spacing="8">
-                                <Button x:Name="EditStudyButton" Classes="tool" Content="Edit position" Click="EditStudy_Click"
+                                <Button x:Name="EditStudyButton" Classes="tool" Content="{local:Localized EditPosition}" Click="EditStudy_Click"
                                     AutomationProperties.AutomationId="study-edit" />
                                 <StackPanel x:Name="StudyEditor" Spacing="8" IsVisible="False">
-                                    <TextBlock Text="Choose a piece or Erase, then select a square." TextWrapping="Wrap" />
+                                    <TextBlock Text="{local:Localized PositionEditorHelp}" TextWrapping="Wrap" />
                                     <WrapPanel x:Name="StudyPalette" ItemSpacing="4" LineSpacing="4" />
-                                    <CheckBox x:Name="StudyBlackToMove" Content="Black to move"
+                                    <CheckBox x:Name="StudyBlackToMove" Content="{local:Localized BlackToMove}"
                                               AutomationProperties.AutomationId="study-black-to-move" />
                                     <TextBlock Foreground="#BDCBBC" TextWrapping="Wrap"
-                                               Text="Apply starts a new study with fresh move counters and clears castling and en passant rights. Import FEN to set those fields." />
+                                               Text="{local:Localized PositionEditorApplyHelp}" />
                                     <WrapPanel ItemSpacing="6" LineSpacing="6">
-                                        <Button Classes="primary" Content="Apply position" Click="ApplyStudyEdit_Click"
+                                        <Button Classes="primary" Content="{local:Localized ApplyPosition}" Click="ApplyStudyEdit_Click"
                                             AutomationProperties.AutomationId="study-apply-edit" />
-                                        <Button Classes="tool" Content="Cancel edit" Click="CancelStudyEdit_Click"
+                                        <Button Classes="tool" Content="{local:Localized CancelEdit}" Click="CancelStudyEdit_Click"
                                             AutomationProperties.AutomationId="study-cancel-edit" />
-                                        <Button Classes="tool" Content="Clear board" Click="ClearStudyEdit_Click"
+                                        <Button Classes="tool" Content="{local:Localized ClearBoard}" Click="ClearStudyEdit_Click"
                                             AutomationProperties.AutomationId="study-clear-edit" />
                                     </WrapPanel>
                                 </StackPanel>
@@ -691,13 +691,13 @@
                                    IsVisible="False" AutomationProperties.LiveSetting="Polite" />
                         <Border x:Name="StudyMatePanel" Classes="panel" IsVisible="False">
                             <StackPanel Spacing="8">
-                                <TextBlock Text="Find a forced mate" FontSize="19" FontWeight="SemiBold" />
-                                <TextBlock Text="Set up a position above. The side to move is the attacker."
+                                <TextBlock Text="{local:Localized FindForcedMate}" FontSize="19" FontWeight="SemiBold" />
+                                <TextBlock Text="{local:Localized ForcedMateHelp}"
                                            TextWrapping="Wrap" />
                                 <ComboBox x:Name="StudyMateLimit" SelectionChanged="StudyMateLimit_Changed"
-                                          AutomationProperties.Name="Mate search limit"
+                                          AutomationProperties.Name="{local:Localized MateSearchLimit}"
                                           AutomationProperties.AutomationId="study-mate-limit" />
-                                <Button x:Name="StudyMateSearchButton" Classes="tool" Content="Find mate" Click="StudyMateSearch_Click"
+                                <Button x:Name="StudyMateSearchButton" Classes="tool" Content="{local:Localized FindMate}" Click="StudyMateSearch_Click"
                                         AutomationProperties.AutomationId="study-find-mate" />
                                 <TextBlock x:Name="StudyMateStatus" TextWrapping="Wrap"
                                            AutomationProperties.LiveSetting="Polite"
@@ -744,24 +744,24 @@
                             </StackPanel>
                         </Border>
                         <Border x:Name="StudyTransferPanel" Classes="panel">
-                            <Expander Header="Import and export" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            <Expander Header="{local:Localized ImportAndExport}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                       AutomationProperties.AutomationId="study-transfer">
                                 <StackPanel Spacing="8">
                                     <ComboBox x:Name="StudyFormat" HorizontalAlignment="Stretch" SelectedIndex="0"
                                               AutomationProperties.AutomationId="study-format">
-                                        <ComboBoxItem Content="PGN · game and variations" />
-                                        <ComboBoxItem Content="FEN · current position" />
+                                        <ComboBoxItem Content="{local:Localized PgnGameAndVariations}" />
+                                        <ComboBoxItem Content="{local:Localized FenCurrentPosition}" />
                                     </ComboBox>
                                     <TextBox x:Name="StudyText" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="92" MaxHeight="230"
-                                             PlaceholderText="Paste or export notation here" AutomationProperties.AutomationId="study-text" />
+                                             PlaceholderText="{local:Localized PasteOrExportNotation}" AutomationProperties.AutomationId="study-text" />
                                     <WrapPanel ItemSpacing="6" LineSpacing="6">
-                                        <Button Classes="tool" Content="Import text" Click="ImportStudyText_Click"
+                                        <Button Classes="tool" Content="{local:Localized ImportText}" Click="ImportStudyText_Click"
                                             AutomationProperties.AutomationId="study-import-text" />
-                                        <Button Classes="tool" Content="Export to text" Click="ExportStudyText_Click"
+                                        <Button Classes="tool" Content="{local:Localized ExportToText}" Click="ExportStudyText_Click"
                                             AutomationProperties.AutomationId="study-export-text" />
-                                        <Button Classes="tool" Content="Open file" Click="OpenStudyFile_Click"
+                                        <Button Classes="tool" Content="{local:Localized OpenFile}" Click="OpenStudyFile_Click"
                                             AutomationProperties.AutomationId="study-open-file" />
-                                        <Button Classes="tool" Content="Save file" Click="SaveStudyFile_Click"
+                                        <Button Classes="tool" Content="{local:Localized SaveFile}" Click="SaveStudyFile_Click"
                                             AutomationProperties.AutomationId="study-save-file" />
                                     </WrapPanel>
                                     <TextBlock x:Name="StudyTransferStatus" TextWrapping="Wrap" Foreground="#E0B97F"

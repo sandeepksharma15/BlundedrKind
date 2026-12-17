@@ -1,3 +1,5 @@
+using BlunderKind.Domain;
+
 namespace BlunderKind.Training;
 
 public static class LicensedPuzzlePacks
@@ -20,7 +22,7 @@ public static class LicensedPuzzlePacks
             if (row.Split('\t') is not [var pack, var id, var rating, var fen, var coordinates, var notation])
                 throw new InvalidDataException("A bundled puzzle row is invalid.");
 
-            string turn = fen.Split(' ', 3)[1] == "w" ? "White" : "Black";
+            ChessColor turn = fen.Split(' ', 3)[1] == "w" ? ChessColor.White : ChessColor.Black;
             (List<LessonExercise> exercises, string goal, bool endsInMate) = pack switch
             {
                 "mate-one" => (mateInOne, "Find mate in one.", true),
@@ -30,7 +32,10 @@ public static class LicensedPuzzlePacks
             };
             LessonPuzzle exercise = new($"{turn} to move. {goal}",
                 $"Recorded line {notation}. Lichess puzzle {id} · Rating {rating}.",
-                fen, coordinates.Split(' '), endsInMate);
+                fen, coordinates.Split(' '), endsInMate)
+            {
+                Source = new(id, rating, notation, turn)
+            };
             exercises.Add(exercise);
         }
 

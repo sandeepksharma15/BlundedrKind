@@ -3,6 +3,10 @@ using BlunderKind.Domain;
 
 namespace BlunderKind.Training;
 
+public sealed record ImportedMateExercise(string Fen, string Solution, ChessColor SideToMove, string Notation)
+    : LessonMove($"{SideToMove} to move. Find mate in one.", $"One solution is {Notation}.",
+        Fen, Solution, LessonMoveGoal.MateWithAnyPiece);
+
 public static class FenMateChallenge
 {
     public const int MaximumFenLength = 128;
@@ -44,8 +48,7 @@ public static class FenMateChallenge
 
         string notation = game.LastMoveNotation ?? solution;
         return new("Imported FEN", "Find a legal checkmate for the side to move. Any mating move counts.", [
-            new LessonMove($"{start.SideToMove} to move. Find mate in one.", $"One solution is {notation}.",
-                start.Fen, solution, LessonMoveGoal.MateWithAnyPiece)
+            new ImportedMateExercise(start.Fen, solution, start.SideToMove, notation)
         ]);
     }
 }

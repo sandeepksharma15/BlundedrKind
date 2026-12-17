@@ -153,4 +153,4 @@ Use **Tab** to enter or leave a board and the arrow keys to move one square in t
 
 ## Display language
 
-BlunderKind uses the device’s language preference when it launches. Spanish is available for Home, new-game setup, live match controls and status, and common Settings controls. The six authored lesson tracks also include Spanish instructions, questions, explanations, and navigation. English is the fallback for content still awaiting translation. You can resume the same saved games after switching the device language.
+BlunderKind uses the device’s language preference when it launches. Spanish is available for Home, new-game setup, live match controls and status, and common Settings controls. The six authored lesson tracks, licensed puzzle packs, imported FEN challenges, and custom mate search also provide Spanish instructions and feedback. English is the fallback for content still awaiting translation. You can resume the same saved games after switching the device language.
