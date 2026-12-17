@@ -11,6 +11,7 @@ public sealed class ChessLessonTests
     [InlineData("First chess lessons")]
     [InlineData("Rules and fundamentals")]
     [InlineData("Beginning strategy")]
+    [InlineData("Tactical drills")]
     public void Lessons_EveryAuthoredAnswer_AdvancesThroughTheTrack(string title)
     {
         IReadOnlyList<ChessLesson> track = title switch
@@ -18,6 +19,7 @@ public sealed class ChessLessonTests
             "First chess lessons" => FirstChessLessons.All,
             "Rules and fundamentals" => RulesChessLessons.All,
             "Beginning strategy" => BeginningStrategyLessons.All,
+            "Tactical drills" => TacticalChessDrills.ForPiece(),
             _ => throw new ArgumentOutOfRangeException(nameof(title))
         };
         foreach (ChessLesson lesson in track)
@@ -29,7 +31,7 @@ public sealed class ChessLessonTests
                 {
                     _ = new AnalysisStudy(ChessGame.FromFen, position.Fen).ReadSetup();
                     if (session.Exercise is LessonMove)
-                        Assert.Null(ChessGame.FromFen(position.Fen).BoardOutcome);
+                        Assert.True(ChessGame.FromFen(position.Fen).BoardOutcome is null, session.Exercise.Prompt);
                 }
 
                 bool correct = session.Exercise switch

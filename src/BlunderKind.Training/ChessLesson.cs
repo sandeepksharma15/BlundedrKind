@@ -10,8 +10,19 @@ public sealed record LessonChoice(string Prompt, string Explanation, IReadOnlyLi
 public sealed record LessonSquare(string Prompt, string Explanation, string Fen, string Square)
     : LessonExercise(Prompt, Explanation);
 
-public sealed record LessonMove(string Prompt, string Explanation, string Fen, string Solution, bool AcceptAnyMate = false)
-    : LessonExercise(Prompt, Explanation);
+public enum LessonMoveGoal
+{
+    Exact,
+    Check,
+    Mate,
+    SafeDestination
+}
+
+public sealed record LessonMove(string Prompt, string Explanation, string Fen, string Solution, LessonMoveGoal Goal = LessonMoveGoal.Exact)
+    : LessonExercise(Prompt, Explanation)
+{
+    public IReadOnlyList<string> Alternatives { get; init; } = [];
+}
 
 public sealed record ChessLesson(string Title, string Instruction, IReadOnlyList<LessonExercise> Exercises)
 {
@@ -61,8 +72,15 @@ public sealed class ChessLessonSession
         if (!trial.TryPlay(move))
             return false;
 
-        bool solved = question.AcceptAnyMate ? trial.BoardOutcome?.Reason == ChessEndReason.Checkmate
-            : move.Uci == question.Solution;
+        bool samePiece = move.Uci.AsSpan(0, 2).SequenceEqual(question.Solution.AsSpan(0, 2));
+        bool solved = question.Goal switch
+        {
+            LessonMoveGoal.Check => samePiece && trial.IsInCheck,
+            LessonMoveGoal.Mate => samePiece && trial.BoardOutcome?.Reason == ChessEndReason.Checkmate,
+            LessonMoveGoal.SafeDestination => samePiece && !trial.GetLegalMoves().Any(
+                reply => reply.Uci.AsSpan(2, 2).SequenceEqual(move.Uci.AsSpan(2, 2))),
+            _ => move.Uci == question.Solution || question.Alternatives.Contains(move.Uci)
+        };
         if (!solved)
             return false;
 

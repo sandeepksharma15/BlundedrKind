@@ -51,7 +51,7 @@ public static class FirstChessLessons
                 "Kxe2 is safe because the rook is undefended.", "7k/8/8/8/8/8/4r3/4K3 w - - 0 1", "e1e2"),
             new LessonMove("White to move. Find checkmate in one.",
                 "Qb7# mates. The white king protects b7, and the queen covers a7 and b8.",
-                "k7/8/2K5/1Q6/8/8/8/8 w - - 0 1", "b5b7", AcceptAnyMate: true)
+                "k7/8/2K5/1Q6/8/8/8/8 w - - 0 1", "b5b7", LessonMoveGoal.Mate)
         ])
     ];
 }

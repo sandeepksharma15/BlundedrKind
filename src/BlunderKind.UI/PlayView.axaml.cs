@@ -532,7 +532,7 @@ public sealed partial class PlayView : UserControl
     {
         if (_lessonSession is not null)
         {
-            if (e.Key == Key.Escape && !LessonPicker.IsDropDownOpen)
+            if (e.Key == Key.Escape && !LessonPicker.IsDropDownOpen && !TacticalPiecePicker.IsDropDownOpen)
             {
                 CloseLesson();
                 e.Handled = true;

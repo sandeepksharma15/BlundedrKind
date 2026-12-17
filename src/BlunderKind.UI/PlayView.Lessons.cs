@@ -10,6 +10,20 @@ namespace BlunderKind.UI;
 
 public sealed partial class PlayView
 {
+    private sealed record TacticalPieceOption(TacticalPiece? Piece, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
+    private static readonly TacticalPieceOption[] _tacticalPieces =
+    [
+        new(null, "All pieces"),
+        new(TacticalPiece.Queen, "Queen"),
+        new(TacticalPiece.Rook, "Rook"),
+        new(TacticalPiece.Bishop, "Bishop"),
+        new(TacticalPiece.Knight, "Knight")
+    ];
+
     private readonly List<TrainingSquare> _lessonSquares = [];
     private ChessLessonSession? _lessonSession;
     private string? _lessonSource;
@@ -25,6 +39,19 @@ public sealed partial class PlayView
     private void BeginningStrategy_Click(object? sender, RoutedEventArgs e)
         => OpenLessonTrack("Beginning strategy", BeginningStrategyLessons.All, BeginningStrategyButton);
 
+    private void TacticalDrills_Click(object? sender, RoutedEventArgs e)
+    {
+        TacticalPiecePicker.ItemsSource = _tacticalPieces;
+        TacticalPiecePicker.SelectedIndex = 0;
+        OpenLessonTrack("Tactical drills", TacticalChessDrills.ForPiece(), TacticalDrillsButton);
+    }
+
+    private void TacticalPiecePicker_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_lessonReturnButton == TacticalDrillsButton && TacticalPiecePicker.SelectedItem is TacticalPieceOption option)
+            SelectLessonList(TacticalChessDrills.ForPiece(option.Piece));
+    }
+
     private void OpenLessonTrack(string title, IReadOnlyList<ChessLesson> lessons, Button returnButton)
     {
         if (_lessonSquares.Count == 0)
@@ -32,14 +59,18 @@ public sealed partial class PlayView
 
         _lessonReturnButton = returnButton;
         LessonTrackTitle.Text = title;
-        LessonPicker.ItemsSource = lessons;
-        LessonPicker.SelectedIndex = 0;
-        if (_lessonSession is null)
-            ShowLesson(lessons[0]);
+        TacticalPiecePicker.IsVisible = returnButton == TacticalDrillsButton;
+        SelectLessonList(lessons);
 
         LessonPage.Offset = default;
         Refresh();
         CloseLessonButton.Focus();
+    }
+
+    private void SelectLessonList(IReadOnlyList<ChessLesson> lessons)
+    {
+        LessonPicker.ItemsSource = lessons;
+        LessonPicker.SelectedItem = lessons[0];
     }
 
     private void CloseLesson_Click(object? sender, RoutedEventArgs e) => CloseLesson();

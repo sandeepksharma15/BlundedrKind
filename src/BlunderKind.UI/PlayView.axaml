@@ -431,6 +431,8 @@
                             Click="RulesChessLessons_Click" AutomationProperties.AutomationId="learn-rules-chess-lessons" />
                     <Button x:Name="BeginningStrategyButton" Classes="home-action" Content="Beginning strategy"
                             Click="BeginningStrategy_Click" AutomationProperties.AutomationId="learn-beginning-strategy" />
+                    <Button x:Name="TacticalDrillsButton" Classes="home-action" Content="Tactical drills"
+                            Click="TacticalDrills_Click" AutomationProperties.AutomationId="learn-tactical-drills" />
                     <Button x:Name="CustomMateButton" Classes="home-action" Content="Custom mate puzzle" Click="OpenStudy_Click"
                             AutomationProperties.AutomationId="learn-custom-mate" />
                     <Button x:Name="SavedPracticeButton" Classes="home-action" Content="Saved practice"
@@ -475,8 +477,13 @@
                 <Button x:Name="CloseLessonButton" Classes="tool" Content="Back to Learn" Click="CloseLesson_Click"
                         AutomationProperties.AutomationId="lesson-back" />
                 <TextBlock x:Name="LessonTrackTitle" FontFamily="Georgia, serif" FontSize="30" TextWrapping="Wrap" />
-                <ComboBox x:Name="LessonPicker" MinHeight="42" SelectionChanged="LessonPicker_Changed"
-                          AutomationProperties.Name="Lesson" AutomationProperties.AutomationId="lesson-picker" />
+                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                    <ComboBox x:Name="LessonPicker" MinHeight="42" SelectionChanged="LessonPicker_Changed"
+                              AutomationProperties.Name="Lesson" AutomationProperties.AutomationId="lesson-picker" />
+                    <ComboBox x:Name="TacticalPiecePicker" MinHeight="42" IsVisible="False"
+                              SelectionChanged="TacticalPiecePicker_Changed" AutomationProperties.Name="Moving piece"
+                              AutomationProperties.AutomationId="tactical-moving-piece" />
+                </WrapPanel>
                 <TextBlock x:Name="LessonInstruction" Foreground="#D6C6A5" TextWrapping="Wrap" />
                 <TextBlock x:Name="LessonPrompt" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"
                            AutomationProperties.AutomationId="lesson-prompt" AutomationProperties.LiveSetting="Polite" />
