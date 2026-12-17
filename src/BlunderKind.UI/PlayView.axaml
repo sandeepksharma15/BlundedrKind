@@ -460,9 +460,39 @@
                 <TextBlock Text="Analysis board" FontFamily="Georgia, serif" FontSize="30" />
                 <Grid x:Name="StudyLayout" ColumnSpacing="14" RowSpacing="12">
                     <StackPanel Spacing="8">
+                        <Button x:Name="OpenStudyMarksButton" Classes="tool" Content="Visual annotations" IsVisible="False"
+                                Click="OpenStudyMarks_Click" AutomationProperties.AutomationId="study-visual-annotations" />
+                        <StackPanel x:Name="StudyMarksTools" Spacing="6" IsVisible="False">
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="StudyArrowTool" Classes="tool" Content="Arrow" Tag="arrow"
+                                        Click="StudyMarkTool_Click" AutomationProperties.AutomationId="study-arrow-tool" />
+                                <Button x:Name="StudyHighlightTool" Classes="tool" Content="Highlight" Tag="highlight"
+                                        Click="StudyMarkTool_Click" AutomationProperties.AutomationId="study-highlight-tool" />
+                                <ComboBox x:Name="StudyMarkColorChoice" SelectedIndex="0" AutomationProperties.Name="Annotation color"
+                                          AutomationProperties.AutomationId="study-mark-color">
+                                    <ComboBoxItem Content="Green" />
+                                    <ComboBoxItem Content="Red" />
+                                    <ComboBoxItem Content="Yellow" />
+                                    <ComboBoxItem Content="Blue" />
+                                </ComboBox>
+                            </WrapPanel>
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button Classes="primary" Content="Apply marks" Click="ApplyStudyMarks_Click"
+                                        AutomationProperties.AutomationId="study-apply-marks" />
+                                <Button Classes="tool" Content="Clear marks" Click="ClearStudyMarks_Click"
+                                        AutomationProperties.AutomationId="study-clear-marks" />
+                                <Button Classes="tool" Content="Cancel" Click="CancelStudyMarks_Click"
+                                        AutomationProperties.AutomationId="study-cancel-marks" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <TextBlock x:Name="StudyMarksStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#E0B97F"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-marks-status" />
                         <Border x:Name="StudyBoardFrame" Classes="panel" Background="#35251A" Padding="5"
                                 HorizontalAlignment="Center">
-                            <UniformGrid x:Name="StudySquares" Rows="8" Columns="8" />
+                            <Grid>
+                                <UniformGrid x:Name="StudySquares" Rows="8" Columns="8" />
+                                <local:BoardArrows x:Name="StudyMarksOverlay" IsHitTestVisible="False" ClipToBounds="True" />
+                            </Grid>
                         </Border>
                         <TextBlock x:Name="StudyPosition" TextWrapping="Wrap" HorizontalAlignment="Center"
                                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-position" />

@@ -530,9 +530,12 @@ public sealed partial class PlayView : UserControl
 
         if (_studyOpen)
         {
-            if (e.Key == Key.Escape && !StudyFormat.IsDropDownOpen)
+            if (e.Key == Key.Escape && !StudyFormat.IsDropDownOpen && !StudyMarkColorChoice.IsDropDownOpen)
             {
-                CloseStudy();
+                if (_studyMarkDraft is not null)
+                    CancelStudyMarks();
+                else
+                    CloseStudy();
                 e.Handled = true;
             }
 

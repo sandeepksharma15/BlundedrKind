@@ -101,6 +101,10 @@ Under **Import and export**, paste notation or open a local file. Export to the 
 
 Select a played move on the Analysis Board to edit its annotation. Choose a symbol, enter a note, and select **Apply annotation**. Choose **None** or clear the note to remove it. Applying an annotation updates an existing library entry immediately. In a new study, use **Save study** to retain your annotations in the library. PGN export writes the notes as comments and the move symbols as numeric annotation glyphs. Import accepts both these glyphs and familiar suffixes such as **!** and **?**. [PGN specification](https://www.saremba.de/chessgml/standards/pgn/pgn-complete.htm)
 
+For arrows and square highlights, select a played move and open **Visual annotations**. Choose **Arrow** and select its start and destination, or choose **Highlight** and select a square. Choose Green, Red, Yellow, or Blue. Repeating a mark in the same color removes it. **Clear marks** removes the marks for that move, and **Cancel** discards the draft. **Apply marks** saves the edit immediately for an existing library study. For a new study, apply the marks and then use **Save study**.
+
+Arrows and highlights stay attached to their moves in the library and in PGN export. PGN stores the coordinates in the same colored-arrow and colored-square comment directives used by Lichess. [Lichess PGN examples](https://github.com/lichess-org/lila/issues/11983)
+
 ## Board and review
 
 The current play screen offers click, tap, or drag input and a resizable board, with the move history beside it on wider screens and beneath it on phones. The history uses standard algebraic notation. The player can choose all four promotion pieces and claim an eligible draw from the current position. The board shows legal destinations, the previous move, and the king in check. On Windows, arrow keys navigate the board, Enter or Space selects a square, and Escape cancels the selection or closes a prompt.

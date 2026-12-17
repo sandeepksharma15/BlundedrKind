@@ -117,6 +117,45 @@ public sealed class AnalysisStudyTests
         Assert.Equal((byte)14, Assert.Single(restored.Current.AnnotationGlyphs));
     }
 
+    [Fact]
+    public void FromPgn_BoardMarksInVariations_RoundTripAlongsideNotesAndGlyphs()
+    {
+        const string pgn = "{[%csl Ye4]} 1.e4! {Center plan [%cal Ge2e4][%csl Rd5]} (1.d4 {[%cal Bb1c3]}) e5 *";
+        AnalysisStudy imported = AnalysisStudy.FromPgn(ChessGame.FromFen, pgn);
+        AnalysisStudy restored = AnalysisStudy.FromPgn(ChessGame.FromFen, imported.ToPgn());
+
+        Assert.Equal(new AnalysisBoardMark(StudyMarkColor.Yellow, "e4"), Assert.Single(restored.Root.BoardMarks));
+        AnalysisNode e4 = restored.Root.Variations[0];
+        Assert.Equal("Center plan", e4.Note);
+        Assert.Equal((byte)1, e4.MoveMark);
+        Assert.Contains(new AnalysisBoardMark(StudyMarkColor.Green, "e2", "e4"), e4.BoardMarks);
+        Assert.Contains(new AnalysisBoardMark(StudyMarkColor.Red, "d5"), e4.BoardMarks);
+        Assert.Equal(2, e4.BoardMarks.Count);
+        Assert.Empty(e4.Next!.BoardMarks);
+        AnalysisNode d4 = restored.Root.Variations[1];
+        Assert.Equal(new AnalysisBoardMark(StudyMarkColor.Blue, "b1", "c3"), Assert.Single(d4.BoardMarks));
+        Assert.Null(d4.Note);
+    }
+
+    [Fact]
+    public void SetCurrentMoveBoardMarks_ReplaceAndClear_KeepOtherMoveAnnotations()
+    {
+        AnalysisStudy study = AnalysisStudy.FromPgn(ChessGame.FromFen, "1.e4! {Keep [%eval 0.15] and [%cal Ga1z9]} *");
+        study.GoTo(study.Root.Variations[0]);
+        AnalysisBoardMark mark = new(StudyMarkColor.Green, "e4");
+
+        study.SetCurrentMoveBoardMarks([mark, mark]);
+        Assert.Equal(mark, Assert.Single(study.Current.BoardMarks));
+        Assert.Contains("[%csl Ge4]", study.ToPgn());
+        study.SetCurrentMoveBoardMarks([]);
+
+        AnalysisStudy restored = AnalysisStudy.FromPgn(ChessGame.FromFen, study.ToPgn());
+        AnalysisNode e4 = restored.Root.Variations[0];
+        Assert.Empty(e4.BoardMarks);
+        Assert.Equal((byte)1, e4.MoveMark);
+        Assert.Equal("Keep [%eval 0.15] and [%cal Ga1z9]", e4.Note);
+    }
+
     [Theory]
     [InlineData("1. e5 *")]
     [InlineData("1. e4 (1. d4 *")]

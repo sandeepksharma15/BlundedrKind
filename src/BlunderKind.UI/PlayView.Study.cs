@@ -55,6 +55,7 @@ public sealed partial class PlayView
         CancelStudyAnalysis();
         _studyLine = null;
         _studyDraft = null;
+        ResetStudyMarks();
         ClearStudySelection();
         Refresh();
         OpenStudyButton.Focus();
@@ -107,6 +108,9 @@ public sealed partial class PlayView
             node = line.Positions[_studyLinePly];
 
         bool editing = _studyDraft is not null;
+        bool marking = _studyMarkDraft is not null;
+        IReadOnlyList<AnalysisBoardMark> marks = editing || previewing ? [] : _studyMarkDraft ?? node.BoardMarks;
+        RefreshStudyMarks(node, marks, !editing && !previewing && node.Move.HasValue && _studyPromotions.Length == 0);
         char[] pieces = _studyDraft ?? node.Position.ReadPieces();
         string? lastMove = editing ? null : node.Move?.Uci;
         string[] destinations = _studySource is { } source
@@ -119,17 +123,19 @@ public sealed partial class PlayView
             square.Button.IsHitTestVisible = square.Button.Focusable = square.Button.IsTabStop = !previewing;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
             square.Piece.Source = PieceImage(pieces[index]);
-            bool selected = square.Name == _studySource;
+            bool selected = square.Name == _studySource || square.Name == _studyMarkStart;
             bool legal = destinations.Contains(square.Name);
             bool previous = lastMove is not null && (square.Name == lastMove[..2] || square.Name == lastMove[2..4]);
             square.Highlight.Background = selected ? SelectedTint : legal ? CoachTint : previous ? PreviousMoveTint : null;
+            string description = selected ? ", selected" : legal ? ", legal destination" : "";
             AutomationProperties.SetName(square.Button,
-                $"{square.Name}, {PieceName(pieces[index])}{(selected ? ", selected" : legal ? ", legal destination" : "")}");
+                $"{square.Name}, {PieceName(pieces[index])}{description}{DescribeStudyMarks(square.Name, marks)}");
         }
 
         string turn = $"{node.Position.SideToMove} to move";
         StudyPosition.Text = editing ? "Editing position" : node.Move.HasValue ? $"After {AnnotatedMove(node)} · {turn}" : turn;
-        StudyNavigation.IsVisible = !editing;
+        StudyNavigation.IsVisible = !editing && !marking;
+        StudyDetails.IsVisible = !marking;
         StudyVariationPanel.IsVisible = StudyTransferPanel.IsVisible = !editing && !previewing;
         StudyEditor.IsVisible = editing;
         EditStudyButton.IsVisible = !editing && !previewing;
@@ -172,7 +178,11 @@ public sealed partial class PlayView
         if (_study is not { } study || sender is not Button { Tag: int index })
             return;
 
-        if (_studyDraft is { } draft)
+        if (_studyMarkDraft is not null)
+        {
+            MarkStudySquare(_studySquares[index].Name);
+        }
+        else if (_studyDraft is { } draft)
         {
             draft[index] = _studyBrush;
             StudyEditError.Text = null;

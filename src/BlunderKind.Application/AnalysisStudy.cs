@@ -9,6 +9,7 @@ public sealed class AnalysisNode
 {
     private readonly List<AnalysisNode> _variations = [];
     private readonly List<byte> _glyphs = [];
+    private readonly List<AnalysisBoardMark> _boardMarks = [];
 
     internal AnalysisNode(ChessPosition position, AnalysisNode? parent = null, ChessMove? move = null, string? notation = null)
         => (Position, Parent, Move, Notation) = (position, parent, move, notation);
@@ -19,6 +20,7 @@ public sealed class AnalysisNode
     public string? Notation { get; }
     public string? Note { get; private set; }
     public IReadOnlyList<byte> AnnotationGlyphs => _glyphs;
+    public IReadOnlyList<AnalysisBoardMark> BoardMarks => _boardMarks;
     public byte MoveMark => _glyphs.Find(glyph => glyph is >= 1 and <= 6);
     public IReadOnlyList<AnalysisNode> Variations => _variations;
     public AnalysisNode? Next => Preferred ?? (_variations.Count > 0 ? _variations[0] : null);
@@ -35,6 +37,19 @@ public sealed class AnalysisNode
         _glyphs.RemoveAll(glyph => glyph is >= 1 and <= 6);
         if (mark != 0)
             _glyphs.Insert(0, mark);
+    }
+
+    internal void SetBoardMarks(IReadOnlyList<AnalysisBoardMark> marks)
+    {
+        AnalysisBoardMark[] distinct = [.. marks.Distinct()];
+        _boardMarks.Clear();
+        _boardMarks.AddRange(distinct);
+    }
+
+    internal void AddBoardMark(AnalysisBoardMark mark)
+    {
+        if (!_boardMarks.Contains(mark))
+            _boardMarks.Add(mark);
     }
 
     internal void AddComment(string note) => Note = Note is null ? note : $"{Note}\n{note}";
@@ -81,6 +96,14 @@ public sealed partial class AnalysisStudy
     public AnalysisNode Current { get; private set; }
     public IReadOnlyList<ChessMove> LegalMoves => _board.GetLegalMoves();
     public bool IsInCheck => _board.IsInCheck;
+
+    public void SetCurrentMoveBoardMarks(IReadOnlyList<AnalysisBoardMark> marks)
+    {
+        if (Current.Move is null)
+            throw new InvalidOperationException("Choose a move to annotate.");
+
+        Current.SetBoardMarks(marks);
+    }
 
     public void AnnotateCurrentMove(string? note, byte mark)
     {
@@ -197,7 +220,7 @@ public sealed partial class AnalysisStudy
 
         AnalysisNode current = study.Root;
         foreach (string comment in openingComments)
-            current.AddComment(comment);
+            ReadBoardComment(current, comment);
 
         IChessGame board = study._board;
         Stack<AnalysisNode> resume = new();
@@ -217,7 +240,7 @@ public sealed partial class AnalysisStudy
                 if (startingVariation)
                     leadingComments.Add(comment);
                 else
-                    current.AddComment(comment);
+                    ReadBoardComment(current, comment);
             }
             else if (token.Groups["annotation"].Success)
             {
@@ -262,7 +285,7 @@ public sealed partial class AnalysisStudy
                 if (startingVariation)
                 {
                     foreach (string comment in leadingComments)
-                        current.AddComment(comment);
+                        ReadBoardComment(current, comment);
 
                     leadingComments.Clear();
                     startingVariation = false;
@@ -304,6 +327,11 @@ public sealed partial class AnalysisStudy
         if (Root.Note is { } openingNote)
         {
             WriteComment(text, openingNote);
+            text.Append(' ');
+        }
+        if (Root.BoardMarks.Count > 0)
+        {
+            WriteBoardMarks(text, Root.BoardMarks);
             text.Append(' ');
         }
 
@@ -365,7 +393,7 @@ public sealed partial class AnalysisStudy
             if (!token.Groups["comment"].Success)
                 throw new FormatException("Import one PGN game at a time.");
 
-            current.AddComment(ReadComment(token.Value));
+            ReadBoardComment(current, ReadComment(token.Value));
             offset += token.Length;
         }
     }
@@ -424,7 +452,13 @@ public sealed partial class AnalysisStudy
                 WriteComment(text, note);
             }
 
-            showBlackNumber = node.Note is not null || node.AnnotationGlyphs.Count > 0;
+            if (node.BoardMarks.Count > 0)
+            {
+                text.Append(' ');
+                WriteBoardMarks(text, node.BoardMarks);
+            }
+
+            showBlackNumber = node.Note is not null || node.AnnotationGlyphs.Count > 0 || node.BoardMarks.Count > 0;
             if (includeSiblings)
             {
                 foreach (AnalysisNode sibling in parent.Variations.Where(variation => variation != node))
