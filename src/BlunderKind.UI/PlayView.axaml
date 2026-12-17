@@ -431,6 +431,8 @@
                             Click="RulesChessLessons_Click" AutomationProperties.AutomationId="learn-rules-chess-lessons" />
                     <Button x:Name="BeginningStrategyButton" Classes="home-action" Content="Beginning strategy"
                             Click="BeginningStrategy_Click" AutomationProperties.AutomationId="learn-beginning-strategy" />
+                    <Button x:Name="PuzzlePacksButton" Classes="home-action" Content="Puzzle packs" Click="PuzzlePacks_Click"
+                            AutomationProperties.AutomationId="learn-puzzle-packs" />
                     <Button x:Name="TacticalDrillsButton" Classes="home-action" Content="Tactical drills"
                             Click="TacticalDrills_Click" AutomationProperties.AutomationId="learn-tactical-drills" />
                     <Button x:Name="MatingVisualizationButton" Classes="home-action" Content="Mating and visualization"

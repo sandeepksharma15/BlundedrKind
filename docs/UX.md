@@ -89,6 +89,10 @@ Choose **Save for later** on a flagged move to add that position to **Home → L
 
 Windows and the Android 16 emulator verified marked and unmarked timeline moves, reopening the saved review after restarting, and retrying and removing a saved mistake. Windows also reopened the saved review and practice position in a build without Stockfish.
 
+## Puzzle packs
+
+Open **Learn → Puzzle packs** and choose a pack from the list. Play a move on the board. In a multi-move puzzle, the recorded reply appears automatically so you can find the next move. **Show answer** plays out the remaining line. [Puzzle sources and selection](PuzzlePacks.md)
+
 ## Standalone Analysis Board
 
 Open **Home → Analyze → Analysis board** to study a position independently of an active match. Select a piece and a legal destination to play a move. Use **Start**, **Previous**, and **Next** to step through the study. At any position, choose a continuation or play a different move to create a branch.

@@ -16,6 +16,7 @@ Berserk 14 is GPL v3 and runs as a separate UCI process. Local engine packages i
 - See the [chess theme library](ThemeAssets.md) for staged artwork and the local Adobe Stock source records.
 - Create a release inventory of direct and transitive dependencies and native binaries, with versions, upstream URLs, terms and notices. Verify the exact package and native payload at release time.
 - Record source, author, license, attribution and redistribution or modification conditions for opening data, puzzles, lessons, games, engine weights and optional offline content packs. Apply the same checks to bundled and downloadable packs.
+- The bundled Lichess puzzle positions and solutions are released under CC0 1.0. The pinned input, selection and packaged checksum are recorded in the [puzzle pack notes](PuzzlePacks.md).
 - The supplied gameplay WAVs have no recorded source or redistribution terms. See the [gameplay audio verification notes](GameplayAudio.md).
 - Keep artwork, fonts, sounds, branding and opponent text original or properly licensed. Record provenance and distribution rights rather than relying on availability online. Obtain permission before using real people as identifiable characters where needed.
 - Ship required notices with each release and keep corresponding source and attribution records discoverable from distributed artifacts.

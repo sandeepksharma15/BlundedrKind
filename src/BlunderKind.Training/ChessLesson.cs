@@ -22,11 +22,14 @@ public enum LessonMoveGoal
     MateWithAnyPiece
 }
 
-public sealed record LessonMove(string Prompt, string Explanation, string Fen, string Solution, LessonMoveGoal Goal = LessonMoveGoal.Exact)
+public record LessonMove(string Prompt, string Explanation, string Fen, string Solution, LessonMoveGoal Goal = LessonMoveGoal.Exact)
     : LessonExercise(Prompt, Explanation)
 {
     public IReadOnlyList<string> Alternatives { get; init; } = [];
 }
+
+public sealed record LessonPuzzle(string Prompt, string Explanation, string Fen, IReadOnlyList<string> Line, bool EndsInMate)
+    : LessonMove(Prompt, Explanation, Fen, Line[0]);
 
 public sealed record ChessLesson(string Title, string Instruction, IReadOnlyList<LessonExercise> Exercises)
 {
@@ -39,6 +42,7 @@ public sealed class ChessLessonSession
     private IChessGame? _board;
     private ChessMove[] _legalMoves = [];
     private IChessGame? _visualizationEnd;
+    private int _puzzleMoveIndex;
 
     public ChessLessonSession(ChessLesson lesson, Func<string, IChessGame> loadPosition)
     {
@@ -79,9 +83,11 @@ public sealed class ChessLessonSession
         if (Answered || Exercise is not LessonMove question || _board is null || !_legalMoves.Contains(move))
             return false;
 
-        IChessGame trial = _loadPosition(question.Fen);
+        IChessGame trial = _loadPosition(_board.Position.Fen);
         if (!trial.TryPlay(move))
             return false;
+        if (question is LessonPuzzle puzzle)
+            return TryPuzzleMove(puzzle, trial, move);
 
         bool samePiece = move.Uci.AsSpan(0, 2).SequenceEqual(question.Solution.AsSpan(0, 2));
         bool solved = question.Goal switch
@@ -98,6 +104,31 @@ public sealed class ChessLessonSession
 
         _board = trial;
         return Answer(true);
+    }
+
+    private bool TryPuzzleMove(LessonPuzzle puzzle, IChessGame trial, ChessMove move)
+    {
+        bool mates = puzzle.EndsInMate && trial.BoardOutcome?.Reason == ChessEndReason.Checkmate;
+        if (!mates && move.Uci != puzzle.Line[_puzzleMoveIndex])
+            return false;
+
+        if (mates || _puzzleMoveIndex + 1 == puzzle.Line.Count)
+        {
+            if (puzzle.EndsInMate && !mates)
+                throw new InvalidDataException("The recorded puzzle line did not end in mate.");
+
+            _board = trial;
+            return Answer(true);
+        }
+
+        ChessMove reply = new(puzzle.Line[_puzzleMoveIndex + 1]);
+        if (!trial.TryPlay(reply))
+            throw new InvalidDataException("The recorded puzzle reply is illegal.");
+
+        _puzzleMoveIndex += 2;
+        _board = trial;
+        _legalMoves = [.. trial.GetLegalMoves()];
+        return true;
     }
 
     public void HideDiagram()
@@ -133,6 +164,17 @@ public sealed class ChessLessonSession
     {
         if (Answered || StudyingDiagram)
             return;
+
+        if (Exercise is LessonPuzzle puzzle)
+        {
+            while (!Answered)
+            {
+                if (!TryMove(new ChessMove(puzzle.Line[_puzzleMoveIndex])))
+                    throw new InvalidDataException("The recorded puzzle solution is illegal.");
+            }
+
+            return;
+        }
 
         if (Exercise is LessonMove move)
             TryMove(new ChessMove(move.Solution));
@@ -170,6 +212,7 @@ public sealed class ChessLessonSession
         };
         _legalMoves = Exercise is LessonMove && _board is { } board ? [.. board.GetLegalMoves()] : [];
         _visualizationEnd = null;
+        _puzzleMoveIndex = 0;
         VisualizationMoves = [];
         Answered = false;
     }

@@ -4,6 +4,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Puzzles/Lichess.tsv" />
     <ProjectReference Include="../BlunderKind.Application/BlunderKind.Application.csproj" />
   </ItemGroup>
 </Project>

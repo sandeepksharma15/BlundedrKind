@@ -9,7 +9,7 @@
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Verify audible gameplay cues and persistent mute on installed Windows and Android builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
 | Later | On-device iOS chess engine and gameplay audio |
-| Later | Larger licensed puzzle packs, expanded endgame content and additional visual themes and piece sets |
+| Later | Expanded endgame content and additional visual themes and piece sets |
 | Later | Optional backup and cross-device sync, advanced accessibility and further localization |
 | Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
 | Under consideration | More variants and a 3D board |
@@ -41,3 +41,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Opening explorer. The Analysis board shows catalog continuations offline from the current position, including transpositions. Selecting a move adds it to the study as a variation. The explorer uses the eight named opening lines.
 - Opening repertoire. Create White and Black lines from the Analysis library or move a study into either collection. The collections are profile-specific and preserve all variations and annotations.
 - Spaced-repetition repertoire practice. Learn quizzes due positions from the active profile’s White and Black collections. It accepts saved alternatives and schedules each position locally.
+- Licensed puzzle packs. Learn includes 120 offline CC0 puzzles from Lichess in mate-in-one, mate-in-two, and tactical combination packs. The board plays the recorded replies and accepts any mating move at the final step. [Puzzle sources and selection](PuzzlePacks.md)

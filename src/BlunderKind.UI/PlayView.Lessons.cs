@@ -42,6 +42,9 @@ public sealed partial class PlayView
     private void MatingVisualization_Click(object? sender, RoutedEventArgs e)
         => OpenLessonTrack("Mating and visualization", MatingVisualizationLessons.All, MatingVisualizationButton);
 
+    private void PuzzlePacks_Click(object? sender, RoutedEventArgs e)
+        => OpenLessonTrack("Puzzle packs", LicensedPuzzlePacks.All, PuzzlePacksButton);
+
     private void TacticalDrills_Click(object? sender, RoutedEventArgs e)
     {
         TacticalPiecePicker.ItemsSource = _tacticalPieces;
@@ -130,6 +133,8 @@ public sealed partial class PlayView
         RepertoireReviewStatus.IsVisible = _repertoireSession is not null;
         if (_repertoireSession is { } cards)
             LessonInstruction.Text = $"Position {session.Index + 1} of {cards.Count}";
+        else if (session.Exercise is LessonPuzzle)
+            LessonInstruction.Text = $"Puzzle {session.Index + 1} of {session.Lesson.Exercises.Count}. {session.Lesson.Instruction}";
         LessonFeedback.Text = session.Exercise is LessonMove ? "Select a piece, then its destination." : null;
         LessonBoardFrame.IsVisible = session.Position is not null;
         LessonChoices.Children.Clear();
@@ -299,6 +304,14 @@ public sealed partial class PlayView
     private void CheckLessonAnswer(ChessLessonSession session, bool correct)
     {
         _ = GradeRepertoireCardAsync(session, correct);
+        if (correct && !session.Answered)
+        {
+            ClearLessonSelection();
+            LessonFeedback.Text = "Correct. The reply is on the board. Find your next move.";
+            PaintLessonBoard(session);
+            return;
+        }
+
         LessonFeedback.Text = correct ? $"Correct. {session.Exercise.Explanation}" : "Try again.";
         if (correct)
             FinishLessonExercise(session);
@@ -332,10 +345,19 @@ public sealed partial class PlayView
         ToggleLessonDiagram.Content = session.StudyingDiagram ? "Hide pieces" : "Study the starting board again";
         RevealLessonAnswer.IsVisible = !session.Answered && !session.StudyingDiagram;
         NextLessonExercise.IsVisible = session.Answered;
-        NextLessonExercise.Content = _repertoireSession is not null
-            ? (session.IsLastExercise ? "Finish practice" : "Next position")
-            : !session.IsLastExercise ? "Next question"
-            : LessonPicker.SelectedIndex + 1 < LessonPicker.ItemCount ? "Next lesson" : "Finish track";
+        bool hasNextLesson = LessonPicker.SelectedIndex + 1 < LessonPicker.ItemCount;
+        NextLessonExercise.Content = (_repertoireSession is not null, session.Exercise is LessonPuzzle,
+            session.IsLastExercise, hasNextLesson) switch
+        {
+            (true, _, false, _) => "Next position",
+            (true, _, true, _) => "Finish practice",
+            (_, true, false, _) => "Next puzzle",
+            (_, true, true, true) => "Next pack",
+            (_, true, true, false) => "Finish packs",
+            (_, _, false, _) => "Next question",
+            (_, _, true, true) => "Next lesson",
+            _ => "Finish track"
+        };
         LessonChoices.IsVisible = !session.StudyingDiagram;
         LessonChoices.IsEnabled = !session.Answered;
     }
