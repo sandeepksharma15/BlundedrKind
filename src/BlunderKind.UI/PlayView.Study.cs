@@ -178,6 +178,7 @@ public sealed partial class PlayView
 
         RefreshStudyAnnotation(!editing && !previewing && node.Move.HasValue ? node : null);
         RefreshStudyAnalysis(study);
+        RefreshOpeningExplorer(!editing && !previewing && !marking && _studyPromotions.Length == 0 ? node : null);
 
         StudyBranches.Children.Clear();
         if (previewing)

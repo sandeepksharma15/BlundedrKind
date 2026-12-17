@@ -597,6 +597,18 @@
                         </WrapPanel>
                     </StackPanel>
                     <StackPanel x:Name="StudyDetails" Spacing="10">
+                        <Expander x:Name="StudyOpeningExplorer" Header="Opening explorer"
+                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                  Expanded="StudyOpeningExplorer_Expanded"
+                                  AutomationProperties.AutomationId="study-opening-explorer">
+                            <StackPanel Spacing="6">
+                                <TextBlock x:Name="StudyOpeningName" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-opening-name" />
+                                <TextBlock x:Name="StudyOpeningHelp" Foreground="#BDCBBC" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite" />
+                                <StackPanel x:Name="StudyOpeningMoves" Spacing="5" />
+                            </StackPanel>
+                        </Expander>
                         <Border x:Name="StudySavePanel" Classes="panel">
                             <StackPanel Spacing="7">
                                 <TextBlock Text="Study name" />

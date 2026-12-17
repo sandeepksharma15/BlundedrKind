@@ -93,6 +93,8 @@ Windows and the Android 16 emulator verified marked and unmarked timeline moves,
 
 Open **Home → Analyze → Analysis board** to study a position independently of an active match. Select a piece and a legal destination to play a move. Use **Start**, **Previous**, and **Next** to step through the study. At any position, choose a continuation or play a different move to create a branch.
 
+The **Opening explorer** shows continuations from the offline catalog for the current position. Choose a move to add it to the study and see the next replies. The same position can match through different move orders.
+
 The **Stockfish analysis** panel evaluates the current study position automatically and shows up to three continuations. Select a line to play its first move in a preview, then use **Previous** and **Next** to step through it. The score stays anchored to the position where Stockfish calculated the line. **Return to position** closes the preview without adding moves. **Add line to study** keeps the full Stockfish continuation as a branch from the position where it was calculated. If the study already has a library entry, the app saves the branch immediately.
 
 Use **Edit position** to place or erase pieces and choose whose turn it is. Applying a valid edit starts a new study with fresh move counters and clears castling and en passant rights. Import a FEN to set those fields explicitly.
