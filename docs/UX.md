@@ -14,19 +14,21 @@ Settings sit outside the five core areas. Keep ordinary controls close to the bo
 
 ## Game shell and Home
 
-The loading screen leads to Home for both new and returning players. The dashboard places the chess-study illustration beside the play actions on Windows and above them on phone screens. **Continue previous game**, **Start a new game**, **Saved games**, **Choose a first game**, and **Skill assessment** are direct actions. The local profile switcher and Settings sit at the top. Learn opens the guided introduction and assessment. Analyze lists completed games for the active profile. Progress shows planned features. The Play screen has a Home button, and returning Home pauses the clock and the engine search and saves the game.
+Home opens with the chess-study illustration and **Continue previous game** as the primary action when a save is available. **Start a new game** takes prominence on a fresh profile. Below these actions, Play, Learn, Analyze, and Progress share one row on wide windows and form a two-column grid on phones. The local profile switcher and Settings sit at the top.
+
+Play opens New Game and the unfinished-game list. Learn groups the guided introduction, skill assessment, and first-game recommendation. Analyze opens completed games for review and mistake practice. Progress shows the number of completed games on the active profile. Returning Home from a match pauses the clock and engine search and saves the game.
 
 The Windows title bar draws the game’s name and knight mark with the same brass and forest-green colors as the rest of the shell. It retains window controls and uses Avalonia’s title-bar drag region. The shared styled controls and modal panels also cover New Game, saved games, profiles, promotion, and Settings.
 
 The built-in image generator created the Home artwork in src/BlunderKind.UI/Assets/Home/chess-study.jpg. The prompt called for a landscape, candlelit wizard’s study with a carved chess set on a walnut-and-maple board, a dark green tabletop, amber light and no text. The artwork was exported locally as a 1,200-pixel-wide JPEG.
 
-Windows x64 verified the restored Home, assessment, recommendation, saved games, planned destinations, window maximize/restore/close, and the paused clock while at Home. The Android phone emulator verified Home on startup, direct assessment access and continuation of the saved position after restart.
+Windows x64 and the Android 16 phone emulator verified the Home layout, all four destinations, saved games and resuming from Home after restart. Both opened a completed game in Analyze and showed the updated count in Progress. Windows also verified that a narrow window uses the two-column layout.
 
 ## First use and return
 
 A new local profile can follow a welcome, try a pawn move on a separate practice board, and choose a starting opponent based on self-reported experience. The recommendation opens the ordinary New Game dialog with the opponent preselected. If Stockfish is unavailable, the flow offers local two-player setup.
 
-**Skip introduction** returns to the screen where the introduction was opened. Completion and skipping are saved for the active profile. Players with game history can continue from Home. **Settings → Replay introduction** opens it again on demand. Home also links directly to the assessment and first-game recommendation. The **Try the skill assessment** action on the introduction’s first-game step offers three offline positions covering a capture, a knight fork, and mate in one. Players get feedback on the first legal move in each position. An illegal move consumes no attempt. **Skip assessment** returns to the experience-based recommendation. Completed assessments refine the suggested opponent for that setup. The score only guides the opponent recommendation for that introduction session.
+**Skip introduction** returns to the screen where the introduction was opened. Completion and skipping are saved for the active profile. Players with game history can continue from Home. **Settings → Replay introduction** opens it again on demand. Home links to the assessment and first-game recommendation through Learn. The **Try the skill assessment** action on the introduction’s first-game step offers three offline positions covering a capture, a knight fork, and mate in one. Players get feedback on the first legal move in each position. An illegal move consumes no attempt. **Skip assessment** returns to the experience-based recommendation. Completed assessments refine the suggested opponent for that setup. The score only guides the opponent recommendation for that introduction session.
 
 Windows x64 verified all three positions, an illegal attempt, skipping the assessment and resuming the recommended game. The Android API 36 emulator verified correct and incorrect answers, the two-out-of-three recommendation and resuming the recommended game in airplane mode.
 
@@ -61,21 +63,31 @@ The built-in image generator produced the bundled wizard portrait and maple and 
 
 </details>
 
-The last move is shown with a faded arrow. In Practice, the **Stockfish analysis** checkbox enables a position evaluation and up to three continuations in the sidebar. The two strongest moves also appear as arrows with different weights. The analysis runs separately from the opponent and the clock. The checkbox defaults to off and its state is saved with the Practice match.
+The last move is shown with a faded arrow. In Practice, the **Stockfish analysis** checkbox enables a position evaluation and up to three continuations in the sidebar. The two strongest moves also appear as arrows with different weights. The analysis runs separately from the opponent and the clock. The checkbox defaults to off and its state is saved with the Practice match. The top two lines also have miniature boards showing the current position and the evaluation for each line. Arrow **1** marks the candidate move and arrow **2** marks the reply from that same Stockfish continuation when available. Wide screens show both boards together. On a phone, use **Line 1** and **Line 2** to switch between the previews. The mini-boards follow the main board orientation and stay hidden in Unassisted.
+
+Windows and the Android 16 emulator verified distinct scored continuations, updates after a move, and hidden previews after resuming Unassisted. Windows also verified flipped previews and a checkmating candidate with no reply.
 
 The opponent previews include suggested Elo bands for players choosing a difficulty. The bands are guidance and have not been calibrated as opponent ratings.
 
 Windows and the Android 16 emulator verified the Practice checkboxes, scored continuations, move arrows, and the absence of live analysis in Unassisted. Windows verified that Stockfish declines an early draw offer and accepts one in an even position after the opening. Android verified local draw agreement.
 
+In Practice, select a piece and choose **Assess moves** below the board. Stockfish compares the piece's legal destinations with its preferred move. Green **★** marks stronger moves, gold **•** marks playable moves, and coral **!** marks riskier moves. The labels are included in the accessible square names. Choosing another piece or making a move clears the feedback. Windows and the Android 16 emulator marked the g4 move that allowed forced mate and verified that the assessment action stays hidden in Unassisted.
+
+In Settings, **Save appearance** becomes available when the board or piece set differs from the saved appearance. A successful save disables the button. The header includes a back arrow and a Home button, and Replay introduction describes what the tour includes.
+
 ## Post-game review
 
-Select **Review game** after a match or choose a completed game from **Home → Analyze**. Existing completed saves with moves are available to their original profile. The review runs locally with Stockfish and is available after both Practice and Unassisted games. Leaving the review cancels the search. Reopening a game runs a fresh analysis.
+Select **Review game** after a match or choose a completed game from **Home → Analyze**. Existing completed saves with moves are available to their original profile. The first review runs locally with Stockfish after either Practice or Unassisted games. Leaving during analysis cancels the search. A completed review is saved with the game and reopens from local storage, including when Stockfish is unavailable.
 
-Stockfish checks successive positions from the recorded moves. The review keeps up to eight key mistakes from either side, prioritizing newly allowed forced mates, missed forced mates and large evaluation losses. The results appear in move order. For each mistake, **Before** and **Played** show the original position and the recorded move. Select **Practice this mistake** to play one legal move from the original position, then choose **Try again** to reset or **Reveal Stockfish move** to see the recommendation. Feedback distinguishes a repeated mistake, an exact match and another legal attempt. The alternative board becomes available after revealing the move. The analysis uses a fixed search depth, so a review with no flagged mistakes reflects the positions Stockfish could evaluate at that depth.
+Stockfish checks successive positions from the recorded moves. The review keeps up to eight key mistakes from either side, prioritizing newly allowed forced mates, missed forced mates and large evaluation losses. The move timeline shows the entire game in order with an **!** beside each key mistake. Select an ordinary move to see the board after that move or a flagged move to open its review. For each mistake, **Before** and **Played** show the original position and the recorded move. Select **Practice this mistake** to play one legal move from the original position, then choose **Try again** to reset or **Reveal Stockfish move** to see the recommendation. Feedback distinguishes a repeated mistake, an exact match and another legal attempt. The alternative board becomes available after revealing the move. The analysis uses a fixed search depth, so a review with no flagged mistakes reflects the positions Stockfish could evaluate at that depth.
 
 Windows x64 and the Android 16 x86_64 emulator verified opening review after checkmate and again from Analyze after restarting. Both showed that the recorded g4 allowed forced mate and displayed the position after Stockfish's Nc3 alternative.
 
 Windows and the Android 16 emulator verified playing the mistake again, retrying with the recommended move, revealing the alternative, and returning to the finished game.
+
+Choose **Save for later** on a flagged move to add that position to **Home → Learn → Saved practice** for the active profile. Selecting a saved item starts a retry with the answer hidden. Removing a saved item clears it from the practice list.
+
+Windows and the Android 16 emulator verified marked and unmarked timeline moves, reopening the saved review after restarting, and retrying and removing a saved mistake. Windows also reopened the saved review and practice position in a build without Stockfish.
 
 ## Board and review
 

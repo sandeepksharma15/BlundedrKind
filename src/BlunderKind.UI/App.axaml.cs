@@ -13,8 +13,9 @@ public sealed partial class App : Avalonia.Application
 
     public void ConfigureGame(Func<IChessGame> createGame, Func<string, IChessGame> loadPosition,
         IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
-        Func<CancellationToken, Task<ComputerEngine>>? installStockfish = null)
-        => _play = new PlayBoardViewModel(createGame, loadPosition, store, engines, installStockfish);
+        Func<CancellationToken, Task<ComputerEngine>>? installStockfish = null,
+        Func<string, CancellationToken, Task<ComputerEngine>>? registerEngine = null)
+        => _play = new PlayBoardViewModel(createGame, loadPosition, store, engines, installStockfish, registerEngine);
 
     public void ActivateGame() => _play?.Activate();
 

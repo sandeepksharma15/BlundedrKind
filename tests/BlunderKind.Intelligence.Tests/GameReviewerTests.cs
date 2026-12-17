@@ -22,10 +22,10 @@ public sealed class GameReviewerTests
                 [new("f2f3", 10, null), new("e7e5", 30, null), new("e2e4", -40, null), new("d8h4", 0, 1)]);
         }
 
-        IReadOnlyList<ReviewMistake> result = await GameReviewer.ReviewAsync(game, () => new ChessGame(),
+        GameReview result = await GameReviewer.ReviewAsync(game, () => new ChessGame(),
             ChessGame.FromFen, Analyze, new Progress<(int Done, int Total)>(), TestContext.Current.CancellationToken);
 
-        ReviewMistake mistake = Assert.Single(result);
+        ReviewMistake mistake = Assert.Single(result.Mistakes);
         Assert.Equal(3, mistake.Ply);
         Assert.Equal("Allowed forced mate", mistake.Reason);
         Assert.Equal("g4", mistake.PlayedNotation);

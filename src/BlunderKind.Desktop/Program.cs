@@ -30,15 +30,17 @@ internal static class Program
         string stockfish = File.Exists(configuredStockfish) ? configuredStockfish
             : File.Exists(installer.ExecutablePath) ? installer.ExecutablePath
             : Path.Combine(AppContext.BaseDirectory, "stockfish.exe");
-        IReadOnlyList<ComputerEngine> engines = UciComputerEngines.Discover(stockfish,
-            Path.Combine(AppContext.BaseDirectory, "berserk.exe"));
+        LocalUciEngines localEngines = new(Path.Combine(root, "engines", "registered"));
+        IReadOnlyList<ComputerEngine> engines = localEngines.Read()
+            .Concat(UciComputerEngines.Discover(stockfish, Path.Combine(AppContext.BaseDirectory, "berserk.exe")))
+            .DistinctBy(engine => engine.Id).ToArray();
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
         Func<CancellationToken, Task<ComputerEngine>>? installStockfish =
             OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.X64 ? installer.InstallAsync : null;
 
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.FromFen, store, engines, installStockfish))
+            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.FromFen, store, engines, installStockfish, localEngines.RegisterAsync))
             .StartWithClassicDesktopLifetime(args);
     }
 

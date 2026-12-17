@@ -37,6 +37,22 @@
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
+        <Style Selector="Button.home-tile">
+            <Setter Property="MinHeight" Value="94" />
+            <Setter Property="Margin" Value="5" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="14,10" />
+        </Style>
+        <Style Selector="Button.home-tile TextBlock.hub-title">
+            <Setter Property="FontFamily" Value="Georgia, serif" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="Foreground" Value="#FFE3B8" />
+        </Style>
+        <Style Selector="Button.home-tile TextBlock.hub-detail">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="#C2D1C0" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
         <Style Selector="ComboBox, TextBox">
             <Setter Property="Background" Value="#101E19" />
             <Setter Property="BorderBrush" Value="#A98B60" />
@@ -82,6 +98,12 @@
             <Setter Property="Background" Value="#E1B87C" />
             <Setter Property="Foreground" Value="#211C14" />
             <Setter Property="BorderBrush" Value="#E1B87C" />
+        </Style>
+        <Style Selector="Button.review-mistake">
+            <Setter Property="Foreground" Value="#F2CA8F" />
+        </Style>
+        <Style Selector="Button.review-mistake.primary">
+            <Setter Property="Foreground" Value="#211C14" />
         </Style>
         <Style Selector="Border.panel">
             <Setter Property="Background" Value="#1B2B23" />
@@ -181,6 +203,8 @@
                             <TextBlock x:Name="BlunderAlertText" Foreground="#FFE0B8" TextWrapping="Wrap"
                                        AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="blunder-alert" />
                         </Border>
+                        <TextBlock x:Name="DestinationFeedbackText" IsVisible="False" Foreground="#F0DDB9" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="destination-feedback" />
                         <Border Classes="panel" Padding="8" Background="#21352B">
                             <WrapPanel x:Name="MatchCommands" ItemSpacing="6" LineSpacing="6">
                                 <Button x:Name="ReviewCompletedButton" Classes="tool primary" Content="Review game"
@@ -192,6 +216,9 @@
                                         AutomationProperties.AutomationId="take-back" />
                                 <Button x:Name="SwapSidesButton" Classes="tool" Content="Swap sides" Click="SwapSides_Click"
                                         AutomationProperties.AutomationId="swap-sides" />
+                                <Button x:Name="AssessDestinationsButton" Classes="tool" Content="Assess moves"
+                                        Click="AssessDestinations_Click" ToolTip.Tip="Compare the selected piece’s legal moves with Stockfish"
+                                        AutomationProperties.AutomationId="assess-destinations" />
                                 <Button x:Name="OfferDrawButton" Classes="tool" Content="Offer draw" Click="OfferDraw_Click"
                                         AutomationProperties.AutomationId="offer-draw" />
                                 <Button x:Name="ClaimDrawButton" Classes="tool" Content="Claim draw" Click="ClaimDraw_Click"
@@ -237,6 +264,13 @@
                             <TextBlock Text="Stockfish analysis" FontFamily="Georgia, serif" FontSize="18" Foreground="#E1B87C" />
                             <TextBlock x:Name="PracticeEvaluation" TextWrapping="Wrap" FontWeight="SemiBold"
                                        AutomationProperties.AutomationId="practice-evaluation" />
+                            <StackPanel x:Name="VariationPicker" IsVisible="False" Orientation="Horizontal" Spacing="6">
+                                <Button x:Name="FirstVariationButton" Classes="tool" Content="Line 1" Tag="0"
+                                        Click="Variation_Click" AutomationProperties.AutomationId="variation-select-1" />
+                                <Button x:Name="SecondVariationButton" Classes="tool" Content="Line 2" Tag="1"
+                                        Click="Variation_Click" AutomationProperties.AutomationId="variation-select-2" />
+                            </StackPanel>
+                            <Grid x:Name="VariationBoards" ColumnSpacing="10" IsVisible="False" />
                             <StackPanel x:Name="PracticeVariations" Spacing="6" />
                         </StackPanel>
                     </Border>
@@ -285,7 +319,7 @@
 
         <ScrollViewer x:Name="HomePage" Grid.RowSpan="2" IsVisible="False" HorizontalScrollBarVisibility="Disabled"
                       AutomationProperties.AutomationId="home-page">
-            <StackPanel MaxWidth="1070" Margin="22,18,22,25" Spacing="17">
+            <StackPanel MaxWidth="1120" Margin="16,14,16,22" Spacing="13">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                     <Button x:Name="HomeProfileButton" Classes="tool" HorizontalAlignment="Left"
                             Click="Profiles_Click" AutomationProperties.AutomationId="home-profile" />
@@ -293,7 +327,7 @@
                             Click="Settings_Click" AutomationProperties.AutomationId="home-settings" />
                 </Grid>
                 <Grid x:Name="HomeLayout" ColumnSpacing="18" RowSpacing="16">
-                    <Grid x:Name="HomeHero" MinHeight="310">
+                    <Grid x:Name="HomeHero" Height="224">
                         <Border CornerRadius="16" Background="#182C23" ClipToBounds="True" Margin="1">
                             <Grid>
                                 <Image x:Name="HomeArtworkImage" Stretch="UniformToFill" />
@@ -312,29 +346,51 @@
                         </Border>
                         <Border CornerRadius="16" BorderThickness="1.5" BorderBrush="#B48B5D" IsHitTestVisible="False" />
                     </Grid>
-                    <StackPanel x:Name="HomeActions" Spacing="9" VerticalAlignment="Center">
-                        <Button x:Name="HomeContinueButton" Classes="home-action primary" Click="HomeContinue_Click"
-                                AutomationProperties.AutomationId="home-continue">
-                            <StackPanel Spacing="3" IsHitTestVisible="False">
-                                <TextBlock Text="Continue previous game" FontWeight="SemiBold" />
-                                <TextBlock x:Name="HomeContinueDetail" FontSize="12" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="HomeNewGameButton" Classes="home-action" Content="Start a new game"
-                                Click="NewGame_Click" AutomationProperties.AutomationId="home-new-game" />
-                        <Button x:Name="HomeSavedButton" Classes="home-action" Content="Saved games"
-                                Click="SavedGames_Click" AutomationProperties.AutomationId="home-saved-games" />
-                        <Button Classes="home-action" Content="Choose a first game"
-                                Click="HomeFirstGame_Click" AutomationProperties.AutomationId="home-first-game" />
-                        <Button Classes="home-action" Content="Skill assessment"
-                                Click="HomeAssessment_Click" AutomationProperties.AutomationId="home-assessment" />
-                    </StackPanel>
+                    <Border x:Name="HomeResumePanel" Classes="panel" Background="#20362A" BorderBrush="#977549" Padding="11">
+                        <StackPanel x:Name="HomeActions" Spacing="8" VerticalAlignment="Center">
+                            <Button x:Name="HomeContinueButton" Classes="home-action primary" Click="HomeContinue_Click"
+                                    MinHeight="62" AutomationProperties.AutomationId="home-continue">
+                                <StackPanel Spacing="3" IsHitTestVisible="False">
+                                    <TextBlock Text="Continue previous game" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="HomeContinueDetail" FontSize="12" TextWrapping="Wrap"
+                                               AutomationProperties.AutomationId="home-continue-detail" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="HomeNewGameButton" Classes="home-action" Content="Start a new game"
+                                    Click="NewGame_Click" AutomationProperties.AutomationId="home-new-game" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
-                <WrapPanel ItemSpacing="9" LineSpacing="9">
-                    <Button Classes="tool" Content="Learn" Tag="Learn" Click="HomeDestination_Click" AutomationProperties.AutomationId="home-learn" />
-                    <Button Classes="tool" Content="Analyze" Tag="Analyze" Click="HomeDestination_Click" AutomationProperties.AutomationId="home-analyze" />
-                    <Button Classes="tool" Content="Progress" Tag="Progress" Click="HomeDestination_Click" AutomationProperties.AutomationId="home-progress" />
-                </WrapPanel>
+                <UniformGrid x:Name="HomeDestinations" Columns="4" Margin="-5,0">
+                    <Button Classes="home-action home-tile" Tag="Play" Click="HomeDestination_Click"
+                            AutomationProperties.Name="Play" AutomationProperties.AutomationId="home-play">
+                        <StackPanel Spacing="5">
+                            <TextBlock Classes="hub-title" Text="Play" />
+                            <TextBlock Classes="hub-detail" Text="New and saved games" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="home-action home-tile" Tag="Learn" Click="HomeDestination_Click"
+                            AutomationProperties.Name="Learn" AutomationProperties.AutomationId="home-learn">
+                        <StackPanel Spacing="5">
+                            <TextBlock Classes="hub-title" Text="Learn" />
+                            <TextBlock Classes="hub-detail" Text="Introduction and skill assessment" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="home-action home-tile" Tag="Analyze" Click="HomeDestination_Click"
+                            AutomationProperties.Name="Analyze" AutomationProperties.AutomationId="home-analyze">
+                        <StackPanel Spacing="5">
+                            <TextBlock Classes="hub-title" Text="Analyze" />
+                            <TextBlock Classes="hub-detail" Text="Game review and mistake practice" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="home-action home-tile" Tag="Progress" Click="HomeDestination_Click"
+                            AutomationProperties.Name="Progress" AutomationProperties.AutomationId="home-progress">
+                        <StackPanel Spacing="5">
+                            <TextBlock Classes="hub-title" Text="Progress" />
+                            <TextBlock Classes="hub-detail" Text="Games completed on this profile" />
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
                 <TextBlock x:Name="HomeNotice" Foreground="#F0BF9D" TextWrapping="Wrap"
                            IsVisible="False" AutomationProperties.LiveSetting="Polite" />
             </StackPanel>
@@ -347,11 +403,26 @@
                         Click="CloseHomeDestination_Click" AutomationProperties.AutomationId="destination-home" />
                 <TextBlock x:Name="HomeDestinationTitle" FontFamily="Georgia, serif" FontSize="32"
                            AutomationProperties.AutomationId="destination-title" />
-                <StackPanel x:Name="HomeLearnActions" Spacing="10">
+                <StackPanel x:Name="HomePlayActions" Spacing="10" IsVisible="False">
+                    <Button Classes="home-action primary" Content="Start a new game" Click="NewGame_Click"
+                            AutomationProperties.AutomationId="play-new-game" />
+                    <Button Classes="home-action" Content="Saved games" Click="SavedGames_Click"
+                            AutomationProperties.AutomationId="home-saved-games" />
+                </StackPanel>
+                <StackPanel x:Name="HomeLearnActions" Spacing="10" IsVisible="False">
                     <Button Classes="home-action" Content="Guided introduction" Click="HomeIntroduction_Click"
                             AutomationProperties.AutomationId="learn-introduction" />
                     <Button Classes="home-action" Content="Skill assessment" Click="HomeAssessment_Click"
                             AutomationProperties.AutomationId="learn-assessment" />
+                    <Button Classes="home-action" Content="Choose a first game" Click="HomeFirstGame_Click"
+                            AutomationProperties.AutomationId="home-first-game" />
+                    <Button x:Name="SavedPracticeButton" Classes="home-action" Content="Saved practice"
+                            Click="SavedPractice_Click" AutomationProperties.AutomationId="learn-saved-practice" />
+                </StackPanel>
+                <StackPanel x:Name="SavedPracticeLibrary" IsVisible="False" Spacing="8">
+                    <TextBlock x:Name="SavedPracticeStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
+                               AutomationProperties.AutomationId="saved-practice-status" />
+                    <StackPanel x:Name="SavedPracticeEntries" Spacing="8" />
                 </StackPanel>
                 <StackPanel x:Name="ReviewLibrary" IsVisible="False" Spacing="10">
                     <TextBlock Text="Completed games" FontFamily="Georgia, serif" FontSize="21" />
@@ -359,10 +430,13 @@
                                AutomationProperties.AutomationId="review-library-status" />
                     <StackPanel x:Name="ReviewLibraryGames" Spacing="8" />
                 </StackPanel>
-                <Border x:Name="DestinationPlaceholder" Classes="panel">
+                <Border x:Name="HomeProgressPanel" Classes="panel" IsVisible="False">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Coming later" Foreground="#E0B97F" FontWeight="SemiBold" />
-                        <TextBlock x:Name="HomeDestinationDescription" TextWrapping="Wrap" Foreground="#F0E7D8" />
+                        <TextBlock x:Name="HomeProgressProfile" Foreground="#E0B97F" FontWeight="SemiBold"
+                                   AutomationProperties.AutomationId="progress-profile" />
+                        <TextBlock x:Name="HomeProgressSummary" FontFamily="Georgia, serif" FontSize="23"
+                                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                                   AutomationProperties.AutomationId="progress-summary" />
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -373,7 +447,8 @@
             <StackPanel MaxWidth="1030" Margin="18" Spacing="12">
                 <Button x:Name="ReviewBackButton" Classes="tool" Content="Back" Click="CloseReview_Click"
                         AutomationProperties.AutomationId="review-back" />
-                <TextBlock Text="Game review" FontFamily="Georgia, serif" FontSize="30" />
+                <TextBlock x:Name="ReviewPageTitle" Text="Game review" FontFamily="Georgia, serif" FontSize="30"
+                           AutomationProperties.AutomationId="review-page-title" />
                 <TextBlock x:Name="ReviewGameDetail" TextWrapping="Wrap" Foreground="#D6C6A5" />
                 <TextBlock x:Name="ReviewStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                            AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-status" />
@@ -385,48 +460,62 @@
                             HorizontalAlignment="Center" VerticalAlignment="Top">
                         <UniformGrid x:Name="ReviewBoard" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
                     </Border>
-                    <Border x:Name="ReviewDetail" Classes="panel" VerticalAlignment="Top">
-                        <StackPanel Spacing="10">
-                            <TextBlock x:Name="ReviewCount" Foreground="#E1B87C" TextWrapping="Wrap"
-                                       AutomationProperties.AutomationId="review-count" />
-                            <TextBlock x:Name="ReviewReason" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
-                                       AutomationProperties.AutomationId="review-reason" />
-                            <TextBlock x:Name="ReviewPlayedMove" Foreground="#F2C4AB" TextWrapping="Wrap"
-                                       AutomationProperties.AutomationId="review-played-move" />
-                            <TextBlock x:Name="ReviewBetterMove" Foreground="#C9E4BC" TextWrapping="Wrap"
-                                       AutomationProperties.AutomationId="review-better-move" />
-                            <TextBlock x:Name="ReviewBoardCaption" Foreground="#BDCBBC" TextWrapping="Wrap"
-                                       AutomationProperties.AutomationId="review-board-caption" />
-                            <WrapPanel x:Name="ReviewCompareButtons" ItemSpacing="6" LineSpacing="6">
-                                <Button x:Name="ReviewBeforeButton" Classes="tool" Content="Before" Tag="Before"
-                                        Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-before" />
-                                <Button x:Name="ReviewPlayedButton" Classes="tool" Content="Played" Tag="Played"
-                                        Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-played" />
-                                <Button x:Name="ReviewBetterButton" Classes="tool" Content="Better" Tag="Better"
-                                        Click="ReviewPosition_Click" IsVisible="False" AutomationProperties.AutomationId="review-better" />
-                            </WrapPanel>
-                            <TextBlock x:Name="ReviewPracticeStatus" TextWrapping="Wrap" Foreground="#F0DDB9" IsVisible="False"
-                                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-practice-status" />
-                            <WrapPanel x:Name="ReviewPromotionChoices" ItemSpacing="6" LineSpacing="6" IsVisible="False">
-                                <Button Classes="tool" Content="Queen" Tag="q" Click="ReviewPromote_Click" />
-                                <Button Classes="tool" Content="Rook" Tag="r" Click="ReviewPromote_Click" />
-                                <Button Classes="tool" Content="Bishop" Tag="b" Click="ReviewPromote_Click" />
-                                <Button Classes="tool" Content="Knight" Tag="n" Click="ReviewPromote_Click" />
-                            </WrapPanel>
-                            <WrapPanel ItemSpacing="6" LineSpacing="6">
-                                <Button x:Name="ReviewPracticeButton" Classes="tool primary" Content="Practice this mistake"
-                                        Click="StartReviewPractice_Click" AutomationProperties.AutomationId="review-practice" />
-                                <Button x:Name="ReviewRevealButton" Classes="tool" Content="Reveal Stockfish move"
-                                        Click="RevealReviewMove_Click" AutomationProperties.AutomationId="review-reveal" />
-                            </WrapPanel>
-                            <WrapPanel x:Name="ReviewMistakeNavigation" ItemSpacing="6" LineSpacing="6">
-                                <Button x:Name="ReviewPreviousButton" Classes="tool" Content="Previous mistake"
-                                        Click="PreviousMistake_Click" AutomationProperties.AutomationId="review-previous" />
-                                <Button x:Name="ReviewNextButton" Classes="tool" Content="Next mistake"
-                                        Click="NextMistake_Click" AutomationProperties.AutomationId="review-next" />
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel x:Name="ReviewDetail" Spacing="10">
+                        <Border Classes="panel" VerticalAlignment="Top">
+                            <StackPanel Spacing="10">
+                                <TextBlock x:Name="ReviewCount" Foreground="#E1B87C" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="review-count" />
+                                <TextBlock x:Name="ReviewReason" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="review-reason" />
+                                <TextBlock x:Name="ReviewPlayedMove" Foreground="#F2C4AB" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="review-played-move" />
+                                <TextBlock x:Name="ReviewBetterMove" Foreground="#C9E4BC" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="review-better-move" />
+                                <TextBlock x:Name="ReviewBoardCaption" Foreground="#BDCBBC" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="review-board-caption" />
+                                <WrapPanel x:Name="ReviewCompareButtons" ItemSpacing="6" LineSpacing="6">
+                                    <Button x:Name="ReviewBeforeButton" Classes="tool" Content="Before" Tag="Before"
+                                            Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-before" />
+                                    <Button x:Name="ReviewPlayedButton" Classes="tool" Content="Played" Tag="Played"
+                                            Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-played" />
+                                    <Button x:Name="ReviewBetterButton" Classes="tool" Content="Better" Tag="Better"
+                                            Click="ReviewPosition_Click" IsVisible="False" AutomationProperties.AutomationId="review-better" />
+                                </WrapPanel>
+                                <TextBlock x:Name="ReviewPracticeStatus" TextWrapping="Wrap" Foreground="#F0DDB9" IsVisible="False"
+                                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-practice-status" />
+                                <WrapPanel x:Name="ReviewPromotionChoices" ItemSpacing="6" LineSpacing="6" IsVisible="False">
+                                    <Button Classes="tool" Content="Queen" Tag="q" Click="ReviewPromote_Click" />
+                                    <Button Classes="tool" Content="Rook" Tag="r" Click="ReviewPromote_Click" />
+                                    <Button Classes="tool" Content="Bishop" Tag="b" Click="ReviewPromote_Click" />
+                                    <Button Classes="tool" Content="Knight" Tag="n" Click="ReviewPromote_Click" />
+                                </WrapPanel>
+                                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                    <Button x:Name="ReviewPracticeButton" Classes="tool primary" Content="Practice this mistake"
+                                            Click="StartReviewPractice_Click" AutomationProperties.AutomationId="review-practice" />
+                                    <Button x:Name="ReviewRevealButton" Classes="tool" Content="Reveal Stockfish move"
+                                            Click="RevealReviewMove_Click" AutomationProperties.AutomationId="review-reveal" />
+                                </WrapPanel>
+                                <Button x:Name="SavePracticeButton" Classes="tool" Content="Save for later" Click="SavePractice_Click"
+                                        AutomationProperties.AutomationId="save-review-practice" />
+                                <TextBlock x:Name="SavePracticeStatus" IsVisible="False" Foreground="#F2C4AB"
+                                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                <WrapPanel x:Name="ReviewMistakeNavigation" ItemSpacing="6" LineSpacing="6">
+                                    <Button x:Name="ReviewPreviousButton" Classes="tool" Content="Previous mistake"
+                                            Click="PreviousMistake_Click" AutomationProperties.AutomationId="review-previous" />
+                                    <Button x:Name="ReviewNextButton" Classes="tool" Content="Next mistake"
+                                            Click="NextMistake_Click" AutomationProperties.AutomationId="review-next" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="ReviewTimelinePanel" Classes="panel" Padding="12" IsVisible="False">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Move timeline" FontFamily="Georgia, serif" FontSize="18" Foreground="#E1B87C" />
+                                <ScrollViewer x:Name="ReviewTimelineScroll" MaxHeight="172" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel x:Name="ReviewTimelineRows" Spacing="3" />
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </Grid>
             </StackPanel>
         </ScrollViewer>
@@ -611,10 +700,13 @@
         <ScrollViewer x:Name="SettingsPage" Grid.RowSpan="2" Background="#14221B" IsVisible="False"
                       KeyboardNavigation.TabNavigation="Cycle" HorizontalScrollBarVisibility="Disabled">
             <StackPanel MaxWidth="540" Margin="18,20,18,28" Spacing="16">
-                <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="Settings" FontFamily="Georgia, serif" FontSize="28" VerticalAlignment="Center" />
-                    <Button x:Name="CloseSettingsButton" Grid.Column="1" Classes="tool" Content="Back"
-                            Click="CloseSettings_Click" AutomationProperties.AutomationId="close-settings" />
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Button x:Name="CloseSettingsButton" Classes="tool" Content="‹" MinWidth="42" Padding="10,4" FontSize="24"
+                            Click="CloseSettings_Click" ToolTip.Tip="Back" AutomationProperties.Name="Back"
+                            AutomationProperties.AutomationId="close-settings" />
+                    <TextBlock Grid.Column="1" Text="Settings" FontFamily="Georgia, serif" FontSize="28" VerticalAlignment="Center" />
+                    <Button x:Name="SettingsHomeButton" Grid.Column="2" Classes="tool" Content="⌂  Home"
+                            Click="SettingsHome_Click" AutomationProperties.Name="Home" AutomationProperties.AutomationId="settings-home" />
                 </Grid>
                 <Border Classes="panel">
                     <StackPanel Spacing="12">
@@ -644,7 +736,7 @@
                                 </UniformGrid>
                             </Border>
                         </Grid>
-                        <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="Save appearance"
+                        <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="Save appearance" IsEnabled="False"
                                 Click="SaveAppearance_Click" AutomationProperties.AutomationId="save-appearance" />
                         <TextBlock x:Name="AppearanceMessage" TextWrapping="Wrap" IsVisible="False"
                                    AutomationProperties.AutomationId="appearance-status" AutomationProperties.LiveSetting="Polite" />
@@ -653,20 +745,31 @@
                 <Border Classes="panel">
                     <StackPanel Spacing="10">
                         <TextBlock Text="Chess engines" FontSize="19" FontWeight="SemiBold" />
-                        <TextBlock x:Name="EngineAvailability" TextWrapping="Wrap" />
+                        <TextBlock x:Name="EngineAvailability" TextWrapping="Wrap" AutomationProperties.AutomationId="engine-availability" />
                         <Button x:Name="DownloadStockfishButton" Classes="tool primary" Content="Download Stockfish"
                                 Click="DownloadStockfish_Click" IsVisible="False"
                                 AutomationProperties.AutomationId="download-stockfish" />
-                        <Button x:Name="CheckEnginesButton" Classes="tool" Content="Check for updates"
-                                Click="CheckEngines_Click" AutomationProperties.AutomationId="check-engine-updates" />
+                        <WrapPanel ItemSpacing="7" LineSpacing="7">
+                            <Button x:Name="CheckEnginesButton" Classes="tool" Content="Check for updates"
+                                    Click="CheckEngines_Click" AutomationProperties.AutomationId="check-engine-updates" />
+                            <Button x:Name="AddEngineButton" Classes="tool" Content="Add UCI engine…"
+                                    Click="AddEngine_Click" IsVisible="False" AutomationProperties.AutomationId="add-uci-engine" />
+                        </WrapPanel>
+                        <HyperlinkButton x:Name="GetBerserkLink" Content="Get Berserk for Windows" FontSize="13"
+                                         NavigateUri="https://github.com/jhonnold/berserk/releases/tag/14" IsVisible="False"
+                                         AutomationProperties.AutomationId="get-berserk" />
                         <TextBlock x:Name="EngineUpdateMessage" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="engine-update-status" AutomationProperties.LiveSetting="Polite" />
-                        <TextBlock x:Name="EngineUpdateHelp" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                        <TextBlock x:Name="EngineUpdateHelp" Foreground="#BDCBBC" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="engine-install-help" />
                     </StackPanel>
                 </Border>
                 <Border Classes="panel">
-                    <Button Classes="tool" Content="Replay introduction" Click="ReplayIntroduction_Click"
-                            AutomationProperties.AutomationId="replay-introduction" />
+                    <StackPanel Spacing="7">
+                        <Button Classes="tool" Content="Replay introduction" Click="ReplayIntroduction_Click"
+                                AutomationProperties.AutomationId="replay-introduction" />
+                        <TextBlock Text="Revisit the guided tour and try the first practice position again."
+                                   FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                    </StackPanel>
                 </Border>
             </StackPanel>
         </ScrollViewer>

@@ -3,7 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using BlunderKind.Domain;
-using BlunderKind.Intelligence;
+using BlunderKind.Application;
 using BlunderKind.Training;
 
 namespace BlunderKind.UI;
@@ -24,6 +24,11 @@ public sealed partial class PlayView
     }
 
     private void StartReviewPractice_Click(object? sender, RoutedEventArgs e)
+    {
+        StartReviewPractice();
+    }
+
+    private void StartReviewPractice()
     {
         ResetReviewPractice();
         _reviewPosition = ReviewPosition.Before;
@@ -112,7 +117,7 @@ public sealed partial class PlayView
         ReviewMistake mistake = _reviewMistakes[_reviewIndex];
         ReviewPracticeStatus.Text = practice.MatchesRecommendation
             ? $"You played {practice.AttemptNotation}. That matches Stockfish’s recommendation."
-            : move == mistake.Played ? $"You played {practice.AttemptNotation} again. Try a different move or reveal."
+            : move.Uci == mistake.Played ? $"You played {practice.AttemptNotation} again. Try a different move or reveal."
             : $"You played {practice.AttemptNotation}. Try again or reveal Stockfish’s recommendation.";
         RefreshReviewPractice();
         ReviewRevealButton.Focus();
@@ -121,8 +126,11 @@ public sealed partial class PlayView
     private void RefreshReviewPractice()
     {
         bool practicing = _mistakePractice is not null;
-        ReviewBackButton.Content = practicing ? "Back to review" : "Back";
+        ReviewBackButton.Content = _savedPracticeItem is not null ? "Back to saved practice" : practicing ? "Back to review" : "Back";
+        ReviewTimelinePanel.IsVisible = _finishedReview is not null && !practicing;
+        RefreshSavePracticeButton();
         ReviewReason.IsVisible = ReviewPlayedMove.IsVisible = ReviewCompareButtons.IsVisible = ReviewMistakeNavigation.IsVisible = !practicing;
+        ReviewMistakeNavigation.IsVisible = !practicing && _reviewMistakes.Count > 1;
         ReviewPracticeStatus.IsVisible = practicing;
         ReviewPromotionChoices.IsVisible = _practicePromotions.Length > 0;
         ReviewBetterButton.IsVisible = ReviewBetterMove.IsVisible = _reviewRevealed && !practicing;

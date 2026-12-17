@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 
 namespace BlunderKind.Persistence;
 
-public sealed class SqliteChessGameStore : IChessGameStore
+public sealed partial class SqliteChessGameStore : IChessGameStore
 {
     #region Fields
 
@@ -197,9 +197,9 @@ public sealed class SqliteChessGameStore : IChessGameStore
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "PRAGMA user_version";
             long version = (long)command.ExecuteScalar()!;
-            if (version == 4)
+            if (version == 5)
                 return connection;
-            if (version is not (0 or 1 or 2 or 3))
+            if (version is not (0 or 1 or 2 or 3 or 4))
                 throw new InvalidDataException($"Unsupported game database version {version}.");
 
             Migrate(connection);
@@ -246,11 +246,12 @@ public sealed class SqliteChessGameStore : IChessGameStore
                 PRAGMA user_version = 4;
                 """;
             command.ExecuteNonQuery();
+            version = 4;
         }
-        else if (version != 4)
-        {
+        if (version == 4)
+            MigrateReviews(command);
+        else if (version != 5)
             throw new InvalidDataException($"Unsupported game database version {version}.");
-        }
 
         transaction.Commit();
     }
@@ -291,6 +292,8 @@ public sealed class SqliteChessGameStore : IChessGameStore
 }
 
 [JsonSerializable(typeof(ChessGameSave))]
+[JsonSerializable(typeof(GameReview))]
+[JsonSerializable(typeof(SavedPractice))]
 internal sealed partial class GameSaveJsonContext : JsonSerializerContext
 {
 }

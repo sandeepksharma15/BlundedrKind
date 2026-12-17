@@ -9,6 +9,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using BlunderKind.Intelligence;
 
 namespace BlunderKind.UI;
 
@@ -84,6 +85,17 @@ public sealed partial class PlayView : UserControl
                 VerticalAlignment = VerticalAlignment.Center,
                 IsHitTestVisible = false
             };
+            TextBlock feedback = new() { FontSize = 12, FontWeight = FontWeight.Bold, Foreground = Ink };
+            Border feedbackBadge = new()
+            {
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top,
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(4, 0),
+                Margin = new Thickness(2),
+                Child = feedback,
+                IsVisible = false
+            };
             Border highlight = new();
             Grid contents = new() { IsHitTestVisible = false, ClipToBounds = true };
             contents.Children.Add(highlight);
@@ -91,6 +103,7 @@ public sealed partial class PlayView : UserControl
             contents.Children.Add(marker);
             contents.Children.Add(rank);
             contents.Children.Add(file);
+            contents.Children.Add(feedbackBadge);
 
             Button button = new()
             {
@@ -101,7 +114,7 @@ public sealed partial class PlayView : UserControl
             };
             button.Click += Square_Click;
             Squares.Children.Add(button);
-            _squares[index] = new(button, piece, rank, file, marker, highlight);
+            _squares[index] = new(button, piece, rank, file, marker, highlight, feedbackBadge, feedback);
         }
     }
 
@@ -160,6 +173,7 @@ public sealed partial class PlayView : UserControl
         BoardFrame.Width = boardSize;
         BoardFrame.Height = boardSize;
         WhiteClockPanel.Width = BlackClockPanel.Width = boardSize;
+        SizeVariationBoards(wide, wide ? rightWidth : boardSize);
         double pieceSize = Math.Max(0, Math.Floor((boardSize - 18) / 8.0 * 0.94));
         if (_pieceSize == pieceSize)
             return;
@@ -182,7 +196,7 @@ public sealed partial class PlayView : UserControl
     private void Refresh()
     {
         StartupOverlay.IsVisible = Model.IsStarting;
-        ReviewPage.IsVisible = _reviewGame is not null;
+        ReviewPage.IsVisible = IsReviewOpen;
         Header.IsVisible = PlayScroll.IsVisible = !Model.IsHome && !Model.IsSettingsOpen
             && !Model.IsIntroductionOpen && !ReviewPage.IsVisible;
         ReviewCompletedButton.IsVisible = Model.CanReviewCompletedGame;
@@ -249,13 +263,35 @@ public sealed partial class PlayView : UserControl
             visual.File.Foreground = coordinateColor;
             visual.File.Text = row == 7 ? square[..1] : null;
 
-            UpdateMarker(visual.Marker, destination, piece != '\0', light);
+            string advice = UpdateDestinationBadge(visual, Model.GetDestinationFeedback(square));
+            UpdateMarker(visual.Marker, destination && advice.Length == 0, piece != '\0', light);
             string suffix = selected ? ", selected" : destination ? ", legal destination" : string.Empty;
             string check = inCheck ? ", in check" : string.Empty;
             string suggestion = suggested ? ", coach suggestion" : string.Empty;
-            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}");
+            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}{advice}");
             AutomationProperties.SetAutomationId(visual.Button, $"square-{square}");
         }
+    }
+
+    private static readonly IBrush StrongerDestination = Brush.Parse("#9ADB9B");
+    private static readonly IBrush PlayableDestination = Brush.Parse("#EAD7AA");
+    private static readonly IBrush RiskierDestination = Brush.Parse("#FAA486");
+
+    private static string UpdateDestinationBadge(SquareVisual square, MoveFeedback? feedback)
+    {
+        square.FeedbackBadge.IsVisible = feedback.HasValue;
+        if (feedback is null)
+            return string.Empty;
+
+        (string symbol, IBrush brush, string label) = feedback switch
+        {
+            MoveFeedback.Stronger => ("★", StrongerDestination, "stronger destination"),
+            MoveFeedback.Riskier => ("!", RiskierDestination, "riskier destination"),
+            _ => ("•", PlayableDestination, "playable destination")
+        };
+        square.FeedbackBadge.Background = brush;
+        square.Feedback.Text = symbol;
+        return $", {label}";
     }
 
     private void UpdateMarker(Border marker, bool destination, bool occupied, bool light)
@@ -563,7 +599,8 @@ public sealed partial class PlayView : UserControl
 
     private void ClaimDraw_Click(object? sender, RoutedEventArgs e) => Model.ClaimDraw();
 
-    private sealed record SquareVisual(Button Button, Image Piece, TextBlock Rank, TextBlock File, Border Marker, Border Highlight);
+    private sealed record SquareVisual(Button Button, Image Piece, TextBlock Rank, TextBlock File, Border Marker,
+        Border Highlight, Border FeedbackBadge, TextBlock Feedback);
 
     #endregion
 }

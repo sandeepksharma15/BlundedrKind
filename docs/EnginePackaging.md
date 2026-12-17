@@ -1,6 +1,6 @@
 # Local engine packages
 
-The Windows x64 and Android engine packages can include Stockfish 19 and Berserk 14. Stockfish is the default when playing against the computer. In **New game → Computer vs computer**, either engine can play either color. **Settings → Check for updates** queries the official GitHub releases when requested and reports any newer stable release. An engine update comes with a new app package, or by replacing a separately configured Windows Stockfish executable.
+The Windows x64 and Android engine packages can include Stockfish 19 and Berserk 14. Stockfish is the default when playing against the computer. In **New game → Computer vs computer**, either engine can play either color. **Settings → Check for updates** queries the official GitHub releases when requested and reports any newer stable release. On Windows, use **Settings → Chess engines → Add UCI engine** to register a trusted local executable. **Get Berserk for Windows** opens the upstream release when Berserk is missing. Select the downloaded executable, keep it in its original folder, and choose the registered engine in **New game → Computer vs computer**. The app checks the UCI handshake and remembers the executable location across restarts. Android receives Stockfish and Berserk through the engine-enabled BlunderKind APK.
 
 ## Recover Stockfish on an existing installation
 
@@ -34,4 +34,4 @@ The Windows host also supports `--stockfish <path>` and `BLUNDERKIND_STOCKFISH` 
 
 ## Local verification
 
-Windows x64 and the Android API 36 x86_64 emulator both restored saved appearance choices after a full app restart. Both ran a Berserk versus Stockfish match and paused and resumed it. The update check reached the two official releases from each app and reported both installed versions as current. Both Android ABIs are packaged, and the ARM64 Berserk build passed the 16 KB segment-alignment check. A physical ARM64 Android device was unavailable for runtime verification.
+Windows x64 and the Android API 36 x86_64 emulator both restored saved appearance choices after a full app restart. Both ran a Berserk versus Stockfish match and paused and resumed it. The update check reached the two official releases from each app and reported both installed versions as current. Both Android ABIs are packaged, and the ARM64 Berserk build passed the 16 KB segment-alignment check. A physical ARM64 Android device was unavailable for runtime verification. A Windows build with Stockfish alone was also used to register Berserk from its executable, restart the app and play a Berserk versus Stockfish match.

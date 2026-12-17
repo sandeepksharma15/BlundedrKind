@@ -186,6 +186,7 @@ internal sealed partial class PlayBoardViewModel
 
     private void ClearCoach()
     {
+        ClearDestinationAnalysis();
         CancellationTokenSource? search = _coachSearch;
         _coachSearch = null;
         search?.Cancel();

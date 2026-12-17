@@ -51,7 +51,8 @@ public sealed class UciEngineProcess : IAsyncDisposable
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardInput = true,
-            RedirectStandardOutput = true
+            RedirectStandardOutput = true,
+            WorkingDirectory = OperatingSystem.IsWindows() ? Path.GetDirectoryName(executablePath)! : string.Empty
         };
         Process process = Process.Start(startInfo)
             ?? throw new InvalidOperationException("The UCI engine could not be started.");
@@ -74,10 +75,13 @@ public sealed class UciEngineProcess : IAsyncDisposable
         IReadOnlyList<string> moves,
         int? depth,
         CancellationToken cancellationToken = default,
-        Action<string>? onSearchInfo = null)
+        Action<string>? onSearchInfo = null, IReadOnlyList<string>? searchMoves = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depth ?? 1);
         string moveList = string.Join(' ', moves.Select(RequireUciMove));
+        string go = depth is int limit ? FormattableString.Invariant($"go depth {limit}") : "go infinite";
+        if (searchMoves is { Count: > 0 })
+            go += $" searchmoves {string.Join(' ', searchMoves.Select(RequireUciMove))}";
         string position = moveList.Length == 0 ? "position startpos" : $"position startpos moves {moveList}";
         await _operation.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -85,8 +89,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
             ObjectDisposedException.ThrowIf(_disposed, this);
             await SendAsync(position).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            await SendAsync(depth is int limit ? FormattableString.Invariant($"go depth {limit}") : "go infinite")
-                .ConfigureAwait(false);
+            await SendAsync(go).ConfigureAwait(false);
 
             Task<string> search = ReadBestMoveAsync(onSearchInfo);
             try

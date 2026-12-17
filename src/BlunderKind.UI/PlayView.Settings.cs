@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using BlunderKind.Application;
 
@@ -18,6 +19,7 @@ public sealed partial class PlayView
     private bool _savingAppearance;
     private CancellationTokenSource? _checkingEngines;
     private CancellationTokenSource? _downloadingStockfish;
+    private CancellationTokenSource? _addingEngine;
 
     private ThemeCatalog Themes => _themes ??= ThemeCatalog.Load();
 
@@ -35,14 +37,15 @@ public sealed partial class PlayView
             : $"Available: {string.Join(", ", Model.Engines.Select(engine => engine.Name))}";
         DownloadStockfishButton.IsVisible = Model.CanInstallStockfish || _downloadingStockfish is not null;
         DownloadStockfishButton.Content = _downloadingStockfish is null ? "Download Stockfish" : "Cancel download";
-        DownloadStockfishButton.IsEnabled = _checkingEngines is null;
-        CheckEnginesButton.IsEnabled = _checkingEngines is null && _downloadingStockfish is null;
-        EngineUpdateHelp.Text = Model.CanInstallStockfish
-            ? "Download Stockfish 19 from its official release (about 81 MB)."
-            : OperatingSystem.IsAndroid()
-                ? Model.CanPlayComputer ? "Engine updates come with the app."
-                    : "Install the BlunderKind APK with engines to play Stockfish on Android."
-                : "Bundled engines are updated with the app. If you configured your own Stockfish, update that executable separately.";
+        DownloadStockfishButton.IsEnabled = _checkingEngines is null && _addingEngine is null;
+        CheckEnginesButton.IsEnabled = _checkingEngines is null && _downloadingStockfish is null && _addingEngine is null;
+        AddEngineButton.IsVisible = Model.CanAddEngine;
+        AddEngineButton.IsEnabled = CheckEnginesButton.IsEnabled;
+        GetBerserkLink.IsVisible = Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
+        EngineUpdateHelp.Text = OperatingSystem.IsAndroid()
+            ? "Install or update the BlunderKind APK with engines to get Stockfish and Berserk."
+            : Model.CanInstallStockfish ? "Download Stockfish 19 (about 81 MB) or add a trusted UCI executable."
+                : "Bundled engines update with the app. To add Berserk or another UCI engine, select its executable and keep it in that folder.";
     }
 
     private void ApplyAppearance()
@@ -75,6 +78,14 @@ public sealed partial class PlayView
         PreviewBlack.Source = PieceImage(pieces, 'n');
         PreviewWhite.Source = PieceImage(pieces, 'N');
         AppearanceMessage.IsVisible = false;
+        UpdateAppearanceSave();
+    }
+
+    private void UpdateAppearanceSave()
+    {
+        SaveAppearanceButton.IsEnabled = Model.IsSettingsOpen && !_savingAppearance
+            && BoardThemeChoice.SelectedItem is BoardTheme board && PieceThemeChoice.SelectedItem is PieceTheme pieces
+            && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance));
     }
 
     private Bitmap? PieceImage(char piece) => _pieceTheme is { } theme && piece != '\0' ? PieceImage(theme, piece) : null;
@@ -134,11 +145,25 @@ public sealed partial class PlayView
             BoardThemeChoice.SelectedItem = Themes.Board(Model.Appearance);
             PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
             AppearanceMessage.IsVisible = false;
+            UpdateAppearanceSave();
             SettingsPage.Offset = default;
         }
     }
 
     private void CloseSettings_Click(object? sender, RoutedEventArgs e) => CloseSettings();
+
+    private async void SettingsHome_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_savingAppearance)
+            return;
+
+        _homeDestination = null;
+        _homeDestinationButton = null;
+        HomePage.Offset = default;
+        await Model.OpenHomeAsync();
+        CloseSettings();
+        FocusHomeAction();
+    }
 
     private void CloseSettings()
     {
@@ -147,35 +172,74 @@ public sealed partial class PlayView
 
         _checkingEngines?.Cancel();
         _downloadingStockfish?.Cancel();
+        _addingEngine?.Cancel();
         Model.SetSettingsOpen(false);
         (Model.IsHome ? HomeSettingsButton : SettingsButton).Focus();
     }
 
     private async void SaveAppearance_Click(object? sender, RoutedEventArgs e)
     {
-        if (_savingAppearance || BoardThemeChoice.SelectedItem is not BoardTheme board
+        if (!SaveAppearanceButton.IsEnabled || BoardThemeChoice.SelectedItem is not BoardTheme board
             || PieceThemeChoice.SelectedItem is not PieceTheme pieces)
             return;
 
         _savingAppearance = true;
-        CloseSettingsButton.IsEnabled = SaveAppearanceButton.IsEnabled = false;
+        CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = SaveAppearanceButton.IsEnabled = false;
+        AppearanceMessage.IsVisible = false;
         BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = false;
         try
         {
             await Model.SaveAppearanceAsync(new(board.Id, pieces.Id));
-            AppearanceMessage.Text = "Appearance saved.";
         }
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
             AppearanceMessage.Text = "Appearance could not be saved. Try again.";
+            AppearanceMessage.IsVisible = true;
         }
         finally
         {
             _savingAppearance = false;
-            CloseSettingsButton.IsEnabled = SaveAppearanceButton.IsEnabled = true;
+            CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = true;
             BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = true;
-            AppearanceMessage.IsVisible = true;
+            UpdateAppearanceSave();
+        }
+    }
+
+    private async void AddEngine_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!AddEngineButton.IsEnabled || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
+            return;
+
+        using CancellationTokenSource registration = new();
+        _addingEngine = registration;
+        RefreshEngineSettings();
+        try
+        {
+            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Choose a trusted UCI engine",
+                FileTypeFilter = [new FilePickerFileType("Windows engine") { Patterns = ["*.exe"] }]
+            });
+            if (files.FirstOrDefault()?.TryGetLocalPath() is not { } path || registration.IsCancellationRequested)
+                return;
+
+            EngineUpdateMessage.Text = "Checking the engine’s UCI support…";
+            ComputerEngine engine = await Model.AddEngineAsync(path, registration.Token);
+            EngineUpdateMessage.Text = $"{engine.Name} is ready in Computer vs computer.";
+        }
+        catch (OperationCanceledException) when (registration.IsCancellationRequested)
+        {
+        }
+        catch (Exception error)
+        {
+            System.Diagnostics.Trace.TraceError(error.ToString());
+            EngineUpdateMessage.Text = "This executable could not be started as a UCI engine.";
+        }
+        finally
+        {
+            _addingEngine = null;
+            RefreshEngineSettings();
         }
     }
 

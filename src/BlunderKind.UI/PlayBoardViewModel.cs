@@ -15,6 +15,7 @@ internal sealed partial class PlayBoardViewModel
     private readonly IChessGameStore _store;
     private readonly List<ComputerEngine> _engines;
     private readonly Func<CancellationToken, Task<ComputerEngine>>? _installStockfish;
+    private readonly Func<string, CancellationToken, Task<ComputerEngine>>? _registerEngine;
     private readonly List<string> _moves = [];
     private readonly List<string> _played = [];
     private LocalChessGame _game;
@@ -40,13 +41,15 @@ internal sealed partial class PlayBoardViewModel
 
     public PlayBoardViewModel(Func<IChessGame> createBoard, Func<string, IChessGame> loadPosition,
         IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
-        Func<CancellationToken, Task<ComputerEngine>>? installStockfish)
+        Func<CancellationToken, Task<ComputerEngine>>? installStockfish,
+        Func<string, CancellationToken, Task<ComputerEngine>>? registerEngine)
     {
         _createBoard = createBoard;
         _loadPosition = loadPosition;
         _store = store;
         _engines = [.. engines];
         _installStockfish = installStockfish;
+        _registerEngine = registerEngine;
         _game = new(_createBoard());
         ReadPosition();
     }
@@ -90,6 +93,8 @@ internal sealed partial class PlayBoardViewModel
     public bool IsFlipped { get; private set; }
 
     public IReadOnlyList<ComputerEngine> Engines => _engines;
+
+    public bool CanAddEngine => _registerEngine is not null;
 
     public bool CanInstallStockfish => _installStockfish is not null && !CanPlayComputer;
 
@@ -302,6 +307,22 @@ internal sealed partial class PlayBoardViewModel
         }
     }
 
+    public async Task<ComputerEngine> AddEngineAsync(string path, CancellationToken cancellationToken)
+    {
+        if (_registerEngine is null)
+            throw new InvalidOperationException("Local engine registration is unavailable.");
+
+        ComputerEngine engine = await _registerEngine(path, cancellationToken);
+        int index = _engines.FindIndex(item => item.Id == engine.Id);
+        if (index < 0)
+            _engines.Add(engine);
+        else
+            _engines[index] = engine;
+
+        Publish();
+        return engine;
+    }
+
     public async Task SaveAppearanceAsync(AppearanceSettings appearance)
     {
         await _store.SaveAppearanceAsync(appearance);
@@ -320,7 +341,7 @@ internal sealed partial class PlayBoardViewModel
         _active = false;
         PauseTurn();
         CancelGameReview();
-        return Task.WhenAll(PersistAsync(), _engineJob, _blunderAlertJob, _reviewFinished, _practiceJob, _drawOfferJob);
+        return Task.WhenAll(PersistAsync(), _engineJob, _blunderAlertJob, _reviewFinished, _practiceJob, _drawOfferJob, _destinationJob);
     }
 
     public void Tick()
@@ -344,6 +365,9 @@ internal sealed partial class PlayBoardViewModel
     {
         if (!CanStartDrag(square))
             return;
+
+        if (SelectedSquare != square)
+            ClearDestinationAnalysis();
 
         SelectedSquare = square;
         Publish();
@@ -380,6 +404,7 @@ internal sealed partial class PlayBoardViewModel
             }
         }
 
+        ClearDestinationAnalysis();
         SelectedSquare = SelectedSquare != square
             && _legalMoves.Any(move => move.Uci.StartsWith(square, StringComparison.Ordinal))
             ? square : null;
@@ -414,7 +439,10 @@ internal sealed partial class PlayBoardViewModel
         else if (IsPromotionPending)
             _promotionMoves = [];
         else
+        {
+            ClearDestinationAnalysis();
             SelectedSquare = null;
+        }
 
         RefreshPracticeAnalysis();
         Publish();

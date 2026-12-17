@@ -38,6 +38,10 @@ public sealed partial class PlayView
         OfferDrawButton.IsVisible = Model.CanResign;
         OfferDrawButton.IsEnabled = Model.CanOfferDraw;
         ClaimDrawButton.IsVisible = Model.CanClaimDraw;
+        AssessDestinationsButton.IsVisible = Model.HasAssistedAnalysis && !Model.IsFinished;
+        AssessDestinationsButton.IsEnabled = Model.CanAssessDestinations;
+        DestinationFeedbackText.Text = Model.DestinationStatus;
+        DestinationFeedbackText.IsVisible = Model.DestinationStatus is not null;
     }
 
     private async void QuickHint_Click(object? sender, RoutedEventArgs e) => await Model.AskCoachAsync(showMove: false);
@@ -57,24 +61,38 @@ public sealed partial class PlayView
         IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
         PracticeEvaluation.Text = lines.Count > 0 ? FormatEvaluation(lines[0])
             : Model.IsAnalyzingPractice ? "Evaluating the position…" : "Evaluation unavailable";
+        if (!PracticeAnalysisPanel.IsVisible)
+            _selectedVariation = 0;
+
         if (ReferenceEquals(_shownPracticeLines, lines))
+        {
+            PaintVariationBoards();
             return;
+        }
 
         _shownPracticeLines = lines;
         PracticeVariations.Children.Clear();
+        ClearVariationBoards();
         for (int index = 0; index < lines.Count; index++)
         {
             ComputerMoveCandidate candidate = lines[index];
-            string continuation = Model.DescribePracticeLine(candidate);
+            IReadOnlyList<(ChessMove Move, string Notation)> moves = Model.ReadPracticeLine(candidate);
+            string evaluation = FormatEvaluation(candidate);
+            string continuation = string.Join(' ', moves.Select(move => move.Notation));
+            if (index < 2 && moves.Count > 0)
+                AddVariationBoard(index, evaluation, moves);
             TextBlock line = new()
             {
-                Text = $"{index + 1}. {FormatEvaluation(candidate)}  ·  {continuation}",
+                Text = $"{index + 1}. {evaluation}  ·  {continuation}",
                 TextWrapping = TextWrapping.Wrap,
                 FontSize = 13
             };
             AutomationProperties.SetAutomationId(line, $"practice-line-{index + 1}");
             PracticeVariations.Children.Add(line);
         }
+
+        LayoutVariationBoards();
+        PaintVariationBoards();
     }
 
     private string FormatEvaluation(ComputerMoveCandidate candidate)
@@ -85,6 +103,8 @@ public sealed partial class PlayView
             : candidate.Centipawns == 0 ? "Even · 0.00"
             : $"{favored} +{Math.Abs(candidate.Centipawns) / 100.0:0.00}";
     }
+
+    private async void AssessDestinations_Click(object? sender, RoutedEventArgs e) => await Model.AssessDestinationsAsync();
 
     private void TakeBack_Click(object? sender, RoutedEventArgs e) => Model.TakeBack();
 

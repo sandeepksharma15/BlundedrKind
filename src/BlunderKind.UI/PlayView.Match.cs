@@ -58,9 +58,12 @@ public sealed partial class PlayView
             _clockTimer.Stop();
             Model.CancelGameReview();
             _loadingReviewLibrary?.Cancel();
+            _loadingSavedPractice?.Cancel();
+            _loadingHomeProgress?.Cancel();
             _checkingEngines?.Cancel();
             _eloProbe?.Cancel();
             _downloadingStockfish?.Cancel();
+            _addingEngine?.Cancel();
         }
 
         base.OnDetachedFromVisualTree(e);

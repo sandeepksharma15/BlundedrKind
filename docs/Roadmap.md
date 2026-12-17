@@ -44,3 +44,7 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 - The match screen groups Chess Coach and match actions around the board. Practice enables coaching. Unassisted saves the match rules with the game and keeps coaching and takebacks off. In Practice, optional Stockfish blunder alerts flag significant evaluation drops and newly allowed forced mates. The switch is saved per match. Ranked results remain future work.
 - Completed games can be reviewed with Stockfish directly after a match or from the Analyze library for the active profile. The review identifies key mistakes and compares the played move with a better move on the board.
 - Practice from Mistakes lets players retry a flagged position in Game Review before revealing the Stockfish recommendation.
+- Practice analysis previews the top two Stockfish continuations on miniature boards with their own evaluations and numbered arrows for the move and expected reply.
+- Home highlights the previous game and groups navigation under Play, Learn, Analyze, and Progress. Progress shows the completed-game count for the active local profile.
+- Practice includes on-demand assessment of legal destinations for the selected piece. Windows Settings can register local UCI engines.
+- Game Review now saves completed analyses locally, marks key moments in a move timeline, and lets each local profile save mistakes for later retries under Learn.

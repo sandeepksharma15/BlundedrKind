@@ -3,12 +3,10 @@ using BlunderKind.Domain;
 
 namespace BlunderKind.Intelligence;
 
-public sealed record ReviewMistake(int Ply, ChessPosition Before, ChessPosition PlayedPosition, ChessPosition BetterPosition,
-    ChessMove Played, ChessMove Better, string PlayedNotation, string BetterNotation, string Reason);
 
 public static class GameReviewer
 {
-    public static async Task<IReadOnlyList<ReviewMistake>> ReviewAsync(ChessGameSave game, Func<IChessGame> createGame,
+    public static async Task<GameReview> ReviewAsync(ChessGameSave game, Func<IChessGame> createGame,
         Func<string, IChessGame> loadPosition, AnalyzeGamePositions analyze,
         IProgress<(int Done, int Total)> progress, CancellationToken cancellationToken)
     {
@@ -29,6 +27,9 @@ public static class GameReviewer
         int count = board.GetLegalMoves().Count == 0 ? game.Moves.Length : positions.Length;
         IReadOnlyList<ComputerMoveCandidate?> scores = await analyze(game.Moves, count, progress, cancellationToken)
             .ConfigureAwait(false);
+
+        if (scores.Count != count || scores.All(score => score is null))
+            throw new InvalidDataException("Stockfish did not return a usable review.");
 
         List<(ReviewMistake Mistake, int Priority, long Loss)> mistakes = [];
         for (int index = 0; index + 1 < scores.Count; index++)
@@ -57,12 +58,13 @@ public static class GameReviewer
                 continue;
 
             ReviewMistake mistake = new(index + 1, positions[index], positions[index + 1], alternate.Position,
-                new ChessMove(game.Moves[index]), better, notation[index], alternate.LastMoveNotation ?? best.Move, reason);
+                game.Moves[index], better.Uci, notation[index], alternate.LastMoveNotation ?? best.Move, reason);
             mistakes.Add((mistake, priority, loss));
         }
 
         const int maximumMistakes = 8;
-        return mistakes.OrderByDescending(item => item.Priority).ThenByDescending(item => item.Loss)
+        ReviewMistake[] highlights = mistakes.OrderByDescending(item => item.Priority).ThenByDescending(item => item.Loss)
             .Take(maximumMistakes).Select(item => item.Mistake).OrderBy(mistake => mistake.Ply).ToArray();
+        return new GameReview(GameReview.CurrentVersion, game.Moves, notation, positions, highlights);
     }
 }

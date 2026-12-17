@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -10,17 +11,34 @@ public sealed class BoardArrows : Control
     private static readonly IBrush BestMoveBrush = Brush.Parse("#E51B765B");
     private static readonly IBrush AlternateMoveBrush = Brush.Parse("#A8499C8B");
 
+    private static readonly IBrush CandidateBrush = Brush.Parse("#E7B85E");
+    private static readonly IBrush ReplyBrush = Brush.Parse("#78D4BE");
+    private static readonly IBrush LabelInk = Brush.Parse("#14241C");
+    private static readonly Pen LabelOutline = new(LabelInk, 1.25);
+
     private bool _flipped;
+    private bool _numbered;
     private string? _last;
     private string? _best;
     private string? _alternate;
 
     public void SetMoves(bool flipped, string? last, string? best, string? alternate)
     {
-        if (_flipped == flipped && _last == last && _best == best && _alternate == alternate)
+        if (!_numbered && _flipped == flipped && _last == last && _best == best && _alternate == alternate)
             return;
 
         (_flipped, _last, _best, _alternate) = (flipped, last, best, alternate);
+        _numbered = false;
+        InvalidateVisual();
+    }
+
+    public void SetVariation(bool flipped, string? candidate, string? reply)
+    {
+        if (_numbered && _flipped == flipped && _best == candidate && _alternate == reply)
+            return;
+
+        (_flipped, _best, _alternate) = (flipped, candidate, reply);
+        _numbered = true;
         InvalidateVisual();
     }
 
@@ -29,6 +47,15 @@ public sealed class BoardArrows : Control
         double cell = Bounds.Width / 8;
         if (cell <= 0)
             return;
+
+        if (_numbered)
+        {
+            DrawArrow(context, _best, cell, 0.22, CandidateBrush);
+            DrawArrow(context, _alternate, cell, 0.18, ReplyBrush);
+            DrawNumber(context, _best, cell, "1", CandidateBrush);
+            DrawNumber(context, _alternate, cell, "2", ReplyBrush);
+            return;
+        }
 
         DrawArrow(context, _last, cell, 0.11, LastMoveBrush);
         DrawArrow(context, _alternate, cell, 0.09, AlternateMoveBrush);
@@ -69,6 +96,26 @@ public sealed class BoardArrows : Control
         }
 
         context.DrawGeometry(brush, null, arrow);
+    }
+
+    private void DrawNumber(DrawingContext context, string? move, double cell, string number, IBrush brush)
+    {
+        if (move is null)
+            return;
+
+        Point start = SquareCenter(move[0], move[1], cell);
+        Point end = SquareCenter(move[2], move[3], cell);
+        Vector delta = end - start;
+        double length = Math.Sqrt((delta.X * delta.X) + (delta.Y * delta.Y));
+        if (length < cell / 2)
+            return;
+
+        Point center = start + ((delta / length) * (cell * 0.36));
+        double radius = Math.Clamp(cell * 0.28, 4, 8);
+        FormattedText text = new(number, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            new Typeface(FontFamily.Default, weight: FontWeight.Bold), radius * 1.48, LabelInk);
+        context.DrawEllipse(brush, LabelOutline, center, radius, radius);
+        context.DrawText(text, new Point(center.X - (text.Width / 2), center.Y - (text.Height / 2)));
     }
 
     private Point SquareCenter(char file, char rank, double cell)

@@ -83,19 +83,22 @@ internal sealed partial class PlayBoardViewModel
         }
     }
 
-    public string DescribePracticeLine(ComputerMoveCandidate candidate)
+    public IReadOnlyList<(ChessMove Move, string Notation)> ReadPracticeLine(ComputerMoveCandidate candidate)
     {
         IChessGame preview = _loadPosition(_game.Position.Fen);
-        List<string> notation = [];
-        foreach (string move in (candidate.Continuation ?? [candidate.Move]).Take(5))
+        IReadOnlyList<string> continuation = candidate.Continuation is { Count: > 0 } line && line[0] == candidate.Move
+            ? line : [candidate.Move];
+        List<(ChessMove Move, string Notation)> moves = [];
+        foreach (string uci in continuation.Take(5))
         {
-            if (!preview.TryPlay(new ChessMove(move)))
+            ChessMove move = new(uci);
+            if (!preview.TryPlay(move))
                 break;
 
-            notation.Add(preview.LastMoveNotation ?? move);
+            moves.Add((move, preview.LastMoveNotation ?? uci));
         }
 
-        return string.Join(' ', notation);
+        return moves;
     }
 
     private void ClearPracticeAnalysis()

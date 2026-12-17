@@ -14,7 +14,7 @@ public sealed record EngineMatchSettings(string WhiteEngineId, string BlackEngin
 public sealed record ComputerEngine(string Id, string Name, FindComputerMove FindMove,
     Func<CancellationToken, Task<string>>? ReadName = null, FindComputerMoveAtSkill? FindMoveAtSkill = null,
     StockfishEloControl? EloControl = null, FindComputerCandidates? FindCandidates = null,
-    AnalyzeGamePositions? AnalyzePositions = null)
+    AnalyzeGamePositions? AnalyzePositions = null, AnalyzeLegalDestinations? AnalyzeDestinations = null)
 {
     public const string StockfishId = "stockfish";
     public const string BerserkId = "berserk";
@@ -91,6 +91,15 @@ public interface IChessGameStore
     Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ChessGameSave>> ReadCompletedAsync(Guid profileId, CancellationToken cancellationToken = default);
+
+    Task<GameReview?> ReadReviewAsync(Guid profileId, Guid gameId, CancellationToken cancellationToken = default);
+
+    Task SaveReviewAsync(Guid profileId, Guid gameId, GameReview review, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<SavedPractice>> ReadSavedPracticeAsync(Guid profileId, Guid? gameId = null,
+        CancellationToken cancellationToken = default);
+
+    Task SetSavedPracticeAsync(Guid profileId, SavedPractice practice, bool saved, CancellationToken cancellationToken = default);
 
     Task SaveAsync(Guid profileId, ChessGameSave game, CancellationToken cancellationToken = default);
 }
