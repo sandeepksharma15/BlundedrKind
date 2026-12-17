@@ -15,6 +15,8 @@ internal static class LessonText
 
     public static string Prompt(LessonExercise exercise) => exercise switch
     {
+        RepertoireExercise repertoire => UiText.Translate("PuzzleSideAndGoal", UiText.SideName(repertoire.SideToMove),
+            UiText.Translate("PlayRepertoireMove")),
         ImportedMateExercise imported => UiText.Translate("PuzzleSideAndGoal", UiText.SideName(imported.SideToMove),
             UiText.Translate("FindMateInOne")),
         LessonPuzzle { Source: { } source } puzzle => UiText.Translate("PuzzleSideAndGoal", UiText.SideName(source.SideToMove),
@@ -25,6 +27,8 @@ internal static class LessonText
 
     public static string Explanation(LessonExercise exercise) => exercise switch
     {
+        RepertoireExercise repertoire => UiText.Translate(
+            repertoire.Alternatives.Count > 0 ? "RepertoireSavedMoves" : "RepertoireSavedMove", repertoire.SavedNotation),
         ImportedMateExercise imported => UiText.Translate("OneMateSolution", imported.Notation),
         LessonPuzzle { Source: { } source } => UiText.Translate("RecordedPuzzleLine", source.Notation, source.Id, source.Rating),
         _ => Translate(exercise.Explanation)

@@ -7,6 +7,23 @@ namespace BlunderKind.Training;
 
 public sealed record RepertoireCard(string Key, LessonMove Exercise);
 
+public sealed record RepertoireExercise : LessonMove
+{
+    internal RepertoireExercise(ChessPosition position, string[] moves, string savedNotation)
+        : base($"{position.SideToMove} to move. Play a move from your repertoire.",
+            moves.Length == 1 ? $"Your saved move is {savedNotation}." : $"Your saved moves are {savedNotation}.",
+            position.Fen, moves[0])
+    {
+        SideToMove = position.SideToMove;
+        SavedNotation = savedNotation;
+        Alternatives = moves[1..];
+    }
+
+    public ChessColor SideToMove { get; }
+
+    public string SavedNotation { get; }
+}
+
 public static class RepertoireTraining
 {
     private static readonly int[] _days = [1, 3, 7, 14, 30, 60, 120];
@@ -59,12 +76,7 @@ public static class RepertoireTraining
         string identity = card.Position.RepetitionKey + "|" + string.Join(' ', moves);
         string key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
         string notation = string.Join(", ", card.Moves.Values);
-        LessonMove exercise = new($"{card.Position.SideToMove} to move. Play a move from your repertoire.",
-            moves.Length == 1 ? $"Your saved move is {notation}." : $"Your saved moves are {notation}.",
-            card.Position.Fen, moves[0])
-        {
-            Alternatives = moves[1..]
-        };
+        RepertoireExercise exercise = new(card.Position, moves, notation);
         return new(key, exercise);
     }
 

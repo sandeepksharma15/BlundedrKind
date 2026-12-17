@@ -463,29 +463,29 @@
                     <StackPanel x:Name="SavedPracticeEntries" Spacing="8" />
                 </StackPanel>
                 <StackPanel x:Name="ReviewLibrary" IsVisible="False" Spacing="10">
-                    <TextBlock Text="Analysis library" FontFamily="Georgia, serif" FontSize="21" />
+                    <TextBlock Text="{local:Localized AnalysisLibrary}" FontFamily="Georgia, serif" FontSize="21" />
                     <WrapPanel ItemSpacing="6" LineSpacing="6">
                         <Button x:Name="OpenStudyButton" Classes="primary" Content="{local:Localized AnalysisBoard}" Click="OpenStudy_Click"
                                 AutomationProperties.AutomationId="analysis-board" />
-                        <Button Classes="tool" Content="New study" Click="NewStudy_Click"
+                        <Button Classes="tool" Content="{local:Localized NewStudy}" Click="NewStudy_Click"
                                 AutomationProperties.AutomationId="study-new" />
                     </WrapPanel>
                     <TextBlock x:Name="StudyLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                                AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-library-status" />
                     <StackPanel x:Name="StudyLibraryEntries" Spacing="6" />
-                    <TextBlock Text="Opening repertoire" FontFamily="Georgia, serif" FontSize="21" />
+                    <TextBlock Text="{local:Localized OpeningRepertoire}" FontFamily="Georgia, serif" FontSize="21" />
                     <Border Classes="panel">
                         <StackPanel Spacing="6">
-                            <TextBlock Text="White repertoire" FontWeight="SemiBold" />
-                            <Button Classes="tool" Content="New White line" Tag="White" Click="NewRepertoireStudy_Click"
+                            <TextBlock Text="{local:Localized WhiteRepertoire}" FontWeight="SemiBold" />
+                            <Button Classes="tool" Content="{local:Localized NewWhiteLine}" Tag="White" Click="NewRepertoireStudy_Click"
                                     AutomationProperties.AutomationId="repertoire-new-white" />
                             <StackPanel x:Name="WhiteRepertoireEntries" Spacing="6" />
                         </StackPanel>
                     </Border>
                     <Border Classes="panel">
                         <StackPanel Spacing="6">
-                            <TextBlock Text="Black repertoire" FontWeight="SemiBold" />
-                            <Button Classes="tool" Content="New Black line" Tag="Black" Click="NewRepertoireStudy_Click"
+                            <TextBlock Text="{local:Localized BlackRepertoire}" FontWeight="SemiBold" />
+                            <Button Classes="tool" Content="{local:Localized NewBlackLine}" Tag="Black" Click="NewRepertoireStudy_Click"
                                     AutomationProperties.AutomationId="repertoire-new-black" />
                             <StackPanel x:Name="BlackRepertoireEntries" Spacing="6" />
                         </StackPanel>
@@ -609,11 +609,11 @@
                         <TextBlock x:Name="StudyPosition" TextWrapping="Wrap" HorizontalAlignment="Center"
                                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-position" />
                         <WrapPanel x:Name="StudyNavigation" ItemSpacing="6" LineSpacing="6" HorizontalAlignment="Center">
-                            <Button x:Name="StudyStart" Classes="tool" Content="Start" Click="StudyStep_Click" Tag="start"
+                            <Button x:Name="StudyStart" Classes="tool" Content="{local:Localized StudyStart}" Click="StudyStep_Click" Tag="start"
                                 AutomationProperties.AutomationId="study-start" />
-                            <Button x:Name="StudyPrevious" Classes="tool" Content="Previous" Click="StudyStep_Click" Tag="previous"
+                            <Button x:Name="StudyPrevious" Classes="tool" Content="{local:Localized Previous}" Click="StudyStep_Click" Tag="previous"
                                 AutomationProperties.AutomationId="study-previous" />
-                            <Button x:Name="StudyNext" Classes="tool" Content="Next" Click="StudyStep_Click" Tag="next"
+                            <Button x:Name="StudyNext" Classes="tool" Content="{local:Localized Next}" Click="StudyStep_Click" Tag="next"
                                 AutomationProperties.AutomationId="study-next" />
                             <Button x:Name="StudyReturnFromLine" Classes="tool" Content="Return to position" IsVisible="False"
                                     Click="StudyReturnFromLine_Click" AutomationProperties.AutomationId="study-return-from-line" />
@@ -631,7 +631,7 @@
                         </WrapPanel>
                     </StackPanel>
                     <StackPanel x:Name="StudyDetails" Spacing="10">
-                        <Expander x:Name="StudyOpeningExplorer" Header="Opening explorer"
+                        <Expander x:Name="StudyOpeningExplorer" Header="{local:Localized OpeningExplorer}"
                                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                   Expanded="StudyOpeningExplorer_Expanded"
                                   AutomationProperties.AutomationId="study-opening-explorer">
@@ -645,17 +645,17 @@
                         </Expander>
                         <Border x:Name="StudySavePanel" Classes="panel">
                             <StackPanel Spacing="7">
-                                <TextBlock Text="Study name" />
-                                <TextBox x:Name="StudyName" MaxLength="80" PlaceholderText="Name this study"
+                                <TextBlock Text="{local:Localized StudyName}" />
+                                <TextBox x:Name="StudyName" MaxLength="80" PlaceholderText="{local:Localized NameThisStudy}"
                                          AutomationProperties.AutomationId="study-name" />
-                                <TextBlock Text="Collection" />
+                                <TextBlock Text="{local:Localized Collection}" />
                                 <ComboBox x:Name="StudyCollection" SelectedIndex="0" HorizontalAlignment="Stretch"
-                                          AutomationProperties.Name="Study collection" AutomationProperties.AutomationId="study-collection">
-                                    <ComboBoxItem Content="Analysis library" />
-                                    <ComboBoxItem Content="White repertoire" />
-                                    <ComboBoxItem Content="Black repertoire" />
+                                          AutomationProperties.Name="{local:Localized StudyCollection}" AutomationProperties.AutomationId="study-collection">
+                                    <ComboBoxItem Content="{local:Localized AnalysisLibrary}" />
+                                    <ComboBoxItem Content="{local:Localized WhiteRepertoire}" />
+                                    <ComboBoxItem Content="{local:Localized BlackRepertoire}" />
                                 </ComboBox>
-                                <Button x:Name="SaveStudyButton" Classes="tool" Content="Save study" Click="SaveStudy_Click"
+                                <Button x:Name="SaveStudyButton" Classes="tool" Content="{local:Localized SaveStudy}" Click="SaveStudy_Click"
                                         AutomationProperties.AutomationId="study-save" />
                                 <TextBlock x:Name="StudySaveStatus" TextWrapping="Wrap" Foreground="#E0B97F"
                                            AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-save-status" />
@@ -685,7 +685,7 @@
                                            AutomationProperties.LiveSetting="Polite" />
                             </StackPanel>
                         </Border>
-                        <Button x:Name="PlayStudyPositionButton" Classes="tool" Content="Play this position"
+                        <Button x:Name="PlayStudyPositionButton" Classes="tool" Content="{local:Localized PlayStudyPosition}"
                                 Click="PlayStudyPosition_Click" AutomationProperties.AutomationId="play-study-position" />
                         <TextBlock x:Name="StudyPlayError" TextWrapping="Wrap" Foreground="#F2C4AB"
                                    IsVisible="False" AutomationProperties.LiveSetting="Polite" />

@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -30,13 +31,13 @@ public sealed partial class PlayView
         StudyOpeningMoves.Children.Clear();
         OpeningExplorerPosition? position = Model.FindOpeningContinuations(node.Position);
         StudyOpeningName.Text = position is { Openings.Count: > 0 }
-            ? string.Join(" · ", position.Openings.Select(opening => opening.Name)) : null;
+            ? string.Join(" · ", position.Openings.Select(opening => LessonText.Translate(opening.Name))) : null;
         StudyOpeningName.IsVisible = StudyOpeningName.Text is not null;
         StudyOpeningHelp.Text = position switch
         {
-            null => "No catalog lines reach this position.",
-            { Continuations.Count: 0 } => "End of the catalog line.",
-            _ => "Choose a move to add it to the study."
+            null => Translate("OpeningNoLines"),
+            { Continuations.Count: 0 } => Translate("OpeningEndOfLine"),
+            _ => Translate("OpeningChooseMove")
         };
 
         if (position is null)
@@ -44,7 +45,7 @@ public sealed partial class PlayView
 
         foreach (OpeningContinuation continuation in position.Continuations)
         {
-            string names = string.Join(" · ", continuation.Openings.Select(opening => opening.Name));
+            string names = string.Join(" · ", continuation.Openings.Select(opening => LessonText.Translate(opening.Name)));
             StackPanel label = new()
             {
                 Spacing = 2,

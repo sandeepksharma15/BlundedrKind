@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using BlunderKind.Application;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -24,7 +25,7 @@ public sealed partial class PlayView
         using CancellationTokenSource loading = new();
         _loadingRepertoireTraining = loading;
         RepertoireTrainingButton.IsEnabled = false;
-        ShowRepertoireTrainingStatus("Loading repertoire…");
+        ShowRepertoireTrainingStatus(Translate("LoadingRepertoire"));
         try
         {
             (IReadOnlyList<RepertoireCard> cards, IReadOnlyList<RepertoireReview> reviews) =
@@ -43,8 +44,8 @@ public sealed partial class PlayView
             if (due.Length == 0)
             {
                 ShowRepertoireTrainingStatus(queued.Length == 0
-                    ? "Save White or Black opening lines in Analyze to start practicing."
-                    : $"Next review {queued[0].Previous!.DueAt.ToLocalTime():g}.");
+                    ? Translate("RepertoirePracticeEmpty")
+                    : Translate("NextRepertoireReview", queued[0].Previous!.DueAt.ToLocalTime()));
                 return;
             }
 
@@ -52,9 +53,9 @@ public sealed partial class PlayView
             _repertoireSession = due;
             _lastReviewedCard = -1;
             ShowRepertoireTrainingStatus(null);
-            ChessLesson lesson = new("Repertoire practice", "Recall the moves you saved.",
+            ChessLesson lesson = new(Translate("RepertoirePractice"), Translate("RecallSavedMoves"),
                 [.. due.Select(item => item.Card.Exercise)]);
-            OpenLessonTrack("Repertoire practice", [lesson], RepertoireTrainingButton);
+            OpenLessonTrack(Translate("RepertoirePractice"), [lesson], RepertoireTrainingButton);
         }
         catch (OperationCanceledException) when (loading.IsCancellationRequested)
         {
@@ -63,7 +64,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (!loading.IsCancellationRequested && Model.Profile?.Id == profile.Id)
-                ShowRepertoireTrainingStatus("Repertoire practice could not be loaded.");
+                ShowRepertoireTrainingStatus(Translate("RepertoirePracticeLoadFailed"));
         }
         finally
         {
@@ -104,12 +105,12 @@ public sealed partial class PlayView
         try
         {
             bool saved = await Model.SaveRepertoireReviewAsync(_repertoireProfile, review, item.Previous);
-            status = saved ? $"Next review {review.DueAt.ToLocalTime():g}." : "Review already scheduled.";
+            status = saved ? Translate("NextRepertoireReview", review.DueAt.ToLocalTime()) : Translate("RepertoireReviewAlreadyScheduled");
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
-            status = "The review could not be saved. This position will stay due.";
+            status = Translate("RepertoireReviewSaveFailed");
         }
 
         if (_lessonSession == session && session.Index == index)

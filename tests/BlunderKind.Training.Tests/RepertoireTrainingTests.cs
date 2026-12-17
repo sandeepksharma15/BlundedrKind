@@ -18,7 +18,13 @@ public sealed class RepertoireTrainingTests
 
         RepertoireCard transposition = Assert.Single(cards, card => card.Exercise.Alternatives.Count == 1 && card.Exercise.Solution == "c1f4");
         Assert.Equal(["c2c4"], transposition.Exercise.Alternatives);
-        Assert.Contains(cards, card => card.Exercise.Solution == "e7e6");
+        RepertoireExercise whiteExercise = Assert.IsType<RepertoireExercise>(transposition.Exercise);
+        Assert.Equal(ChessColor.White, whiteExercise.SideToMove);
+        Assert.Equal("Bf4, c4", whiteExercise.SavedNotation);
+        RepertoireCard blackCard = Assert.Single(cards, card => card.Exercise.Solution == "e7e6");
+        RepertoireExercise blackExercise = Assert.IsType<RepertoireExercise>(blackCard.Exercise);
+        Assert.Equal(ChessColor.Black, blackExercise.SideToMove);
+        Assert.Equal("e6", blackExercise.SavedNotation);
         Assert.DoesNotContain(cards, card => card.Exercise.Solution == "g8f6");
         Assert.Contains(RepertoireTraining.Build([(other, ChessColor.White), (london, ChessColor.White)]),
             card => card.Key == transposition.Key);

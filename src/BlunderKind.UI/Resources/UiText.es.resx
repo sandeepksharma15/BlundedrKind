@@ -24,6 +24,9 @@
   <data xml:space="preserve" name="AnalysisBoard">
     <value>Tablero de análisis</value>
   </data>
+  <data xml:space="preserve" name="AnalysisLibrary">
+    <value>Biblioteca de análisis</value>
+  </data>
   <data xml:space="preserve" name="Analyze">
     <value>Analizar</value>
   </data>
@@ -107,6 +110,9 @@
   </data>
   <data xml:space="preserve" name="BlackPiece">
     <value>{0} de las negras</value>
+  </data>
+  <data xml:space="preserve" name="BlackRepertoire">
+    <value>Repertorio de negras</value>
   </data>
   <data xml:space="preserve" name="BlackSide">
     <value>negras</value>
@@ -245,6 +251,9 @@
   </data>
   <data xml:space="preserve" name="CoachingDisabled">
     <value>El entrenador está desactivado en esta partida.</value>
+  </data>
+  <data xml:space="preserve" name="Collection">
+    <value>Colección</value>
   </data>
   <data xml:space="preserve" name="ColoredSquares">
     <value>Casillas coloreadas</value>
@@ -555,6 +564,12 @@
   <data xml:space="preserve" name="LoadingCompletedGames">
     <value>Cargando partidas terminadas…</value>
   </data>
+  <data xml:space="preserve" name="LoadingRepertoire">
+    <value>Cargando repertorio…</value>
+  </data>
+  <data xml:space="preserve" name="LoadingStudies">
+    <value>Cargando estudios…</value>
+  </data>
   <data xml:space="preserve" name="LocalEngineMissing">
     <value>Elige un motor disponible u otro modo de juego.</value>
   </data>
@@ -609,8 +624,14 @@
   <data xml:space="preserve" name="MuteGameplaySounds">
     <value>Silenciar sonidos de la partida</value>
   </data>
+  <data xml:space="preserve" name="NameThisStudy">
+    <value>Pon nombre al estudio</value>
+  </data>
   <data xml:space="preserve" name="NewAndSavedGames">
     <value>Partidas nuevas y guardadas</value>
+  </data>
+  <data xml:space="preserve" name="NewBlackLine">
+    <value>Nueva línea de negras</value>
   </data>
   <data xml:space="preserve" name="NewGame">
     <value>Nueva partida</value>
@@ -618,8 +639,14 @@
   <data xml:space="preserve" name="NewProfileName">
     <value>Nombre del nuevo perfil</value>
   </data>
+  <data xml:space="preserve" name="NewStudy">
+    <value>Nuevo estudio</value>
+  </data>
   <data xml:space="preserve" name="NewToChess">
     <value>Estoy empezando a jugar</value>
+  </data>
+  <data xml:space="preserve" name="NewWhiteLine">
+    <value>Nueva línea de blancas</value>
   </data>
   <data xml:space="preserve" name="Next">
     <value>Siguiente</value>
@@ -641,6 +668,9 @@
   </data>
   <data xml:space="preserve" name="NextQuestion">
     <value>Siguiente pregunta</value>
+  </data>
+  <data xml:space="preserve" name="NextRepertoireReview">
+    <value>Próximo repaso el {0:g}.</value>
   </data>
   <data xml:space="preserve" name="NextWithArrow">
     <value>Siguiente ›</value>
@@ -723,8 +753,23 @@
   <data name="OpeningChessboard" xml:space="preserve">
     <value>Abriendo el tablero…</value>
   </data>
+  <data xml:space="preserve" name="OpeningChooseMove">
+    <value>Elige una jugada para añadirla al estudio.</value>
+  </data>
+  <data xml:space="preserve" name="OpeningEndOfLine">
+    <value>Fin de la línea del catálogo.</value>
+  </data>
+  <data xml:space="preserve" name="OpeningExplorer">
+    <value>Explorador de aperturas</value>
+  </data>
+  <data xml:space="preserve" name="OpeningNoLines">
+    <value>Ninguna línea del catálogo llega a esta posición.</value>
+  </data>
   <data xml:space="preserve" name="OpeningPosition">
     <value>Posición de apertura</value>
+  </data>
+  <data xml:space="preserve" name="OpeningRepertoire">
+    <value>Repertorio de aperturas</value>
   </data>
   <data xml:space="preserve" name="OpeningStartHint">
     <value>{0} · Turno de las {1}. Partida sin puntuación.</value>
@@ -789,6 +834,12 @@
   <data xml:space="preserve" name="PlayMode">
     <value>Modo de juego</value>
   </data>
+  <data xml:space="preserve" name="PlayRepertoireMove">
+    <value>Haz una jugada de tu repertorio.</value>
+  </data>
+  <data xml:space="preserve" name="PlayStudyPosition">
+    <value>Jugar esta posición</value>
+  </data>
   <data xml:space="preserve" name="PositionAfterMove">
     <value>Tras {0} · {1}</value>
   </data>
@@ -806,6 +857,9 @@
   </data>
   <data xml:space="preserve" name="PracticePositionCounter">
     <value>Posición {0} de {1}</value>
+  </data>
+  <data xml:space="preserve" name="Previous">
+    <value>Anterior</value>
   </data>
   <data xml:space="preserve" name="PreviousOpponent">
     <value>Rival anterior</value>
@@ -873,11 +927,38 @@
   <data xml:space="preserve" name="Rapid15Min5SecDelay">
     <value>Rápida · 15 min + 5 s de demora</value>
   </data>
+  <data xml:space="preserve" name="RecallSavedMoves">
+    <value>Recuerda las jugadas que guardaste.</value>
+  </data>
   <data xml:space="preserve" name="RecordedPuzzleLine">
     <value>Línea registrada {0}. Problema de Lichess {1} · Puntuación {2}.</value>
   </data>
+  <data xml:space="preserve" name="RepertoireMoveRequired">
+    <value>Añade al menos una jugada de las {0} antes de guardar en ese repertorio.</value>
+  </data>
   <data xml:space="preserve" name="RepertoirePractice">
     <value>Practicar repertorio</value>
+  </data>
+  <data xml:space="preserve" name="RepertoirePracticeEmpty">
+    <value>Guarda líneas de apertura de blancas o negras en Analizar para empezar a practicar.</value>
+  </data>
+  <data xml:space="preserve" name="RepertoirePracticeLoadFailed">
+    <value>No se pudo cargar la práctica de repertorio.</value>
+  </data>
+  <data xml:space="preserve" name="RepertoireReviewAlreadyScheduled">
+    <value>El repaso ya está programado.</value>
+  </data>
+  <data xml:space="preserve" name="RepertoireReviewSaveFailed">
+    <value>No se pudo guardar el repaso. Esta posición seguirá pendiente.</value>
+  </data>
+  <data xml:space="preserve" name="RepertoireSavedMove">
+    <value>Tu jugada guardada es {0}.</value>
+  </data>
+  <data xml:space="preserve" name="RepertoireSavedMoves">
+    <value>Tus jugadas guardadas son {0}.</value>
+  </data>
+  <data xml:space="preserve" name="RepertoireStandardStartRequired">
+    <value>Parte de la posición inicial estándar para guardar una línea de repertorio.</value>
   </data>
   <data xml:space="preserve" name="ReplaceDeviceData">
     <value>Reemplazar datos del dispositivo</value>
@@ -924,11 +1005,23 @@
   <data xml:space="preserve" name="SaveFile">
     <value>Guardar archivo</value>
   </data>
+  <data xml:space="preserve" name="SaveStudy">
+    <value>Guardar estudio</value>
+  </data>
   <data xml:space="preserve" name="SavedGames">
     <value>Partidas guardadas</value>
   </data>
   <data xml:space="preserve" name="SavedPractice">
     <value>Práctica guardada</value>
+  </data>
+  <data xml:space="preserve" name="SavedStudiesHere">
+    <value>Aquí se muestran los estudios guardados.</value>
+  </data>
+  <data xml:space="preserve" name="SavedToRepertoire">
+    <value>Se guardó en tu repertorio de {0}.</value>
+  </data>
+  <data xml:space="preserve" name="SavingStudyLine">
+    <value>Guardando línea…</value>
   </data>
   <data xml:space="preserve" name="SearchCancelled">
     <value>Búsqueda cancelada.</value>
@@ -1029,11 +1122,47 @@
   <data xml:space="preserve" name="StockfishStrengthTargetUnratedGame">
     <value>Nivel objetivo de Stockfish · Partida sin puntuación</value>
   </data>
+  <data xml:space="preserve" name="StudyCollection">
+    <value>Colección del estudio</value>
+  </data>
+  <data xml:space="preserve" name="StudyLibraryLoadFailed">
+    <value>No se pudo cargar la biblioteca de análisis.</value>
+  </data>
+  <data xml:space="preserve" name="StudyLineAdded">
+    <value>Línea añadida. Guarda el estudio para conservarla.</value>
+  </data>
+  <data xml:space="preserve" name="StudyLineAddedAndSaved">
+    <value>Línea añadida y guardada.</value>
+  </data>
+  <data xml:space="preserve" name="StudyLineSaveRetry">
+    <value>Línea añadida. Usa Guardar estudio para volver a intentar guardarla.</value>
+  </data>
+  <data xml:space="preserve" name="StudyName">
+    <value>Nombre del estudio</value>
+  </data>
+  <data xml:space="preserve" name="StudyNameRequired">
+    <value>Introduce un nombre de estudio de entre 1 y 80 caracteres.</value>
+  </data>
+  <data xml:space="preserve" name="StudyOpenFailed">
+    <value>No se pudo abrir este estudio.</value>
+  </data>
+  <data xml:space="preserve" name="StudySaveFailed">
+    <value>No se pudo guardar el estudio.</value>
+  </data>
+  <data xml:space="preserve" name="StudySaved">
+    <value>Estudio guardado.</value>
+  </data>
+  <data xml:space="preserve" name="StudyStart">
+    <value>Inicio</value>
+  </data>
   <data xml:space="preserve" name="StudyStartingBoard">
     <value>Estudia el tablero inicial.</value>
   </data>
   <data xml:space="preserve" name="StudyStartingBoardAgain">
     <value>Volver a estudiar el tablero inicial</value>
+  </data>
+  <data xml:space="preserve" name="StudyUnavailable">
+    <value>Este estudio no está disponible.</value>
   </data>
   <data xml:space="preserve" name="SuggestedPlayerElo">
     <value>Elo orientativo del jugador {0}</value>
@@ -1121,6 +1250,9 @@
   </data>
   <data xml:space="preserve" name="WhitePiece">
     <value>{0} de las blancas</value>
+  </data>
+  <data xml:space="preserve" name="WhiteRepertoire">
+    <value>Repertorio de blancas</value>
   </data>
   <data xml:space="preserve" name="WhiteSide">
     <value>blancas</value>

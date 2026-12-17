@@ -1011,4 +1011,28 @@
   <data xml:space="preserve" name="Favors central activity and rooks on open files among close alternatives.">
     <value>Cuando varias jugadas son parecidas, prefiere la actividad en el centro y las torres en columnas abiertas.</value>
   </data>
+  <data xml:space="preserve" name="Italian Game">
+    <value>Apertura italiana</value>
+  </data>
+  <data xml:space="preserve" name="Ruy Lopez">
+    <value>Apertura española</value>
+  </data>
+  <data xml:space="preserve" name="Scotch Game">
+    <value>Apertura escocesa</value>
+  </data>
+  <data xml:space="preserve" name="Queen’s Gambit">
+    <value>Gambito de dama</value>
+  </data>
+  <data xml:space="preserve" name="London System">
+    <value>Sistema Londres</value>
+  </data>
+  <data xml:space="preserve" name="Open Sicilian">
+    <value>Siciliana abierta</value>
+  </data>
+  <data xml:space="preserve" name="French Defense, Advance">
+    <value>Defensa francesa, variante del avance</value>
+  </data>
+  <data xml:space="preserve" name="Caro-Kann Defense, Advance">
+    <value>Defensa Caro-Kann, variante del avance</value>
+  </data>
 </root>
