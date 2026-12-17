@@ -85,6 +85,8 @@ public enum LastMoveIndicator
 public sealed record AppearanceSettings(string BoardId, string PieceSetId)
 {
     public LastMoveIndicator LastMoveIndicator { get; init; }
+
+    public bool GameplaySoundsMuted { get; init; }
 }
 
 public sealed record AnalysisStudyEntry(Guid Id, string Name);

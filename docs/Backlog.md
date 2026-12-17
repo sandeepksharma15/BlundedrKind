@@ -6,7 +6,6 @@
 | --- | --- |
 | Profile avatars | Let each local profile choose a built-in illustrated avatar or import its own image. Preview both choices and crop imported images. Persist the selection locally and show it in player information and beside the player's name and clock on the match board. |
 | Piece movement settings | Build on the existing input controls. Let players configure drag-and-drop and click or tap selection, with a piece-slide animation toggle. Review how the reference's Quick Entry option fits the current input behavior. |
-| Gameplay sounds | Use the WAV files in [`sounds/`](../sounds/) for live play on Windows and Android. Play `wmove.wav` or `bmove.wav` for an ordinary move and the matching `capture.wav`, `castle.wav`, `promo.wav`, `check.wav`, `mate.wav`, or `draw.wav` for special moves, check, and game outcomes. Play one cue when events coincide, with mate and draw taking precedence. Verify playback for player and engine moves, and let players mute gameplay sounds in Settings. |
 
 ## Learn
 
@@ -28,6 +27,7 @@ Add these tracks alongside the guided introduction, assessment, and practice fro
 | Next | Chess960, material odds games, opening-position games and FEN challenges |
 | Next | Custom-position games. Use the same board editor to set up a legal starting position and choose ranked or practice play. Practice games are unrated. Define eligible starting positions and rating rules for ranked custom games before enabling them. |
 | Next | Additional compatible UCI engines and an iOS host |
+| Release verification | Verify gameplay sound playback and mute on a Windows installation and an Android APK. Record the provenance and redistribution terms for the WAV clips before distributing them. |
 | Later | Opening explorer, repertoire building and spaced-repetition training |
 | Later | Larger licensed puzzle packs, expanded endgame content and additional visual themes and piece sets |
 | Later | Optional backup and cross-device sync, advanced accessibility and further localization |
@@ -42,3 +42,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Last-move indicator. Settings offers colored origin and destination squares, a directional arrow, faded circles, or the original squares-and-arrow display.
 - Board coordinates and turn cue. The live board uses high-contrast rank and file labels and a light or dark corner marker for the side to move. Both follow the board orientation.
 - Choose a computer move in Practice. The player can choose one legal reply on the board or release control to the engine. The engine takes subsequent turns as usual.
+- Gameplay sounds. Windows and Android use the eight supplied WAV clips and share a saved mute setting. Each move selects one cue, prioritizing mate or draw, then promotion, castling, capture, check, and the side's ordinary move.

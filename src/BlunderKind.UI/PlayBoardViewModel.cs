@@ -16,6 +16,7 @@ internal sealed partial class PlayBoardViewModel
     private readonly List<ComputerEngine> _engines;
     private readonly Func<CancellationToken, Task<ComputerEngine>>? _installStockfish;
     private readonly Func<string, CancellationToken, Task<ComputerEngine>>? _registerEngine;
+    private readonly Action<string>? _playSound;
     private readonly List<string> _moves = [];
     private readonly List<string> _played = [];
     private LocalChessGame _game;
@@ -42,7 +43,8 @@ internal sealed partial class PlayBoardViewModel
     public PlayBoardViewModel(Func<IChessGame> createBoard, Func<string, IChessGame> loadPosition,
         IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
         Func<CancellationToken, Task<ComputerEngine>>? installStockfish,
-        Func<string, CancellationToken, Task<ComputerEngine>>? registerEngine)
+        Func<string, CancellationToken, Task<ComputerEngine>>? registerEngine,
+        Action<string>? playSound = null)
     {
         _createBoard = createBoard;
         _loadPosition = loadPosition;
@@ -50,6 +52,7 @@ internal sealed partial class PlayBoardViewModel
         _engines = [.. engines];
         _installStockfish = installStockfish;
         _registerEngine = registerEngine;
+        _playSound = playSound;
         _game = new(_createBoard());
         ReadPosition();
     }
@@ -682,6 +685,7 @@ internal sealed partial class PlayBoardViewModel
         SelectedSquare = null;
         _legalMoves = [];
         PauseTurn();
+        PlayOutcomeSound();
         _ = PersistAsync();
         Publish();
     }
@@ -715,7 +719,9 @@ internal sealed partial class PlayBoardViewModel
 
         _clock?.CompleteTurn();
         _played.Add(move.Uci);
-        _moves.Add(_game.LastMoveNotation ?? move.Uci);
+        string notation = _game.LastMoveNotation ?? move.Uci;
+        _moves.Add(notation);
+        PlayMoveSound(move, notation);
         LastMove = move;
         SelectedSquare = null;
         _promotionMoves = [];
@@ -745,6 +751,7 @@ internal sealed partial class PlayBoardViewModel
         _legalMoves = [];
         PendingMatchDecision = null;
         PauseTurn();
+        PlayOutcomeSound();
         _ = PersistAsync();
         Publish();
         return true;

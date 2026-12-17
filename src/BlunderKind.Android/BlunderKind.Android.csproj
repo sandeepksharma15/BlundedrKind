@@ -27,6 +27,7 @@
     <PackageReference Include="Xamarin.AndroidX.AppCompat" />
     <AndroidAsset Include="../BlunderKind.UI/Assets/Themes/PieceSets/classic-2d/LICENSE.txt" Link="Classic2D-LICENSE.txt" />
     <AndroidAsset Include="../BlunderKind.UI/Assets/Pieces/LICENSE.txt" Link="ChessPieces-LICENSE.txt" />
+    <AndroidAsset Include="../../sounds/*.wav" Link="sounds/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

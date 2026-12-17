@@ -36,6 +36,12 @@ public sealed partial class PlayView
         BoardThemeChoice.ItemsSource = Themes.Boards;
         PieceThemeChoice.ItemsSource = Themes.PieceSets;
         LastMoveIndicatorChoice.ItemsSource = _lastMoveIndicatorOptions;
+        MuteGameplaySounds.IsVisible = Model.SupportsGameplaySounds;
+        MuteGameplaySounds.IsCheckedChanged += (_, _) =>
+        {
+            AppearanceMessage.IsVisible = false;
+            UpdateAppearanceSave();
+        };
         LastMoveIndicatorChoice.SelectionChanged += (_, _) =>
         {
             AppearanceMessage.IsVisible = false;
@@ -101,7 +107,8 @@ public sealed partial class PlayView
             && BoardThemeChoice.SelectedItem is BoardTheme board && PieceThemeChoice.SelectedItem is PieceTheme pieces
             && LastMoveIndicatorChoice.SelectedItem is LastMoveIndicatorOption indicator
             && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance)
-                || indicator.Value != CurrentLastMoveIndicator);
+                || indicator.Value != CurrentLastMoveIndicator
+                || (MuteGameplaySounds.IsChecked == true) != Model.GameplaySoundsMuted);
     }
 
     private LastMoveIndicator CurrentLastMoveIndicator
@@ -164,6 +171,7 @@ public sealed partial class PlayView
             BoardThemeChoice.SelectedItem = Themes.Board(Model.Appearance);
             PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
             LastMoveIndicatorChoice.SelectedItem = _lastMoveIndicatorOptions.First(option => option.Value == CurrentLastMoveIndicator);
+            MuteGameplaySounds.IsChecked = Model.GameplaySoundsMuted;
             AppearanceMessage.IsVisible = false;
             UpdateAppearanceSave();
             SettingsPage.Offset = default;
@@ -207,10 +215,14 @@ public sealed partial class PlayView
         _savingAppearance = true;
         CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = SaveAppearanceButton.IsEnabled = false;
         AppearanceMessage.IsVisible = false;
-        BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = false;
+        BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = MuteGameplaySounds.IsEnabled = false;
         try
         {
-            await Model.SaveAppearanceAsync(new(board.Id, pieces.Id) { LastMoveIndicator = indicator.Value });
+            await Model.SaveAppearanceAsync(new(board.Id, pieces.Id)
+            {
+                LastMoveIndicator = indicator.Value,
+                GameplaySoundsMuted = MuteGameplaySounds.IsChecked == true
+            });
         }
         catch (Exception error)
         {
@@ -222,7 +234,7 @@ public sealed partial class PlayView
         {
             _savingAppearance = false;
             CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = true;
-            BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = true;
+            BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = MuteGameplaySounds.IsEnabled = true;
             UpdateAppearanceSave();
         }
     }

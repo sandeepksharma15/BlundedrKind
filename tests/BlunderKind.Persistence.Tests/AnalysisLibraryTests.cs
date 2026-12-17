@@ -22,7 +22,12 @@ public sealed class AnalysisLibraryTests
             await connection.OpenAsync(cancellation);
             using (SqliteCommand command = connection.CreateCommand())
             {
-                command.CommandText = "DROP TABLE analysis_studies; ALTER TABLE appearance_settings DROP COLUMN last_move_indicator; PRAGMA user_version = 5;";
+                command.CommandText = """
+                    DROP TABLE analysis_studies;
+                    ALTER TABLE appearance_settings DROP COLUMN last_move_indicator;
+                    ALTER TABLE appearance_settings DROP COLUMN gameplay_sounds_muted;
+                    PRAGMA user_version = 5;
+                    """;
                 await command.ExecuteNonQueryAsync(cancellation);
             }
 

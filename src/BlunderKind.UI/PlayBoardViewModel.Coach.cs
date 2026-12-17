@@ -186,6 +186,7 @@ internal sealed partial class PlayBoardViewModel
     private void CompleteMatchDecision()
     {
         PauseTurn();
+        PlayOutcomeSound();
         SelectedSquare = null;
         _promotionMoves = [];
         _legalMoves = [];

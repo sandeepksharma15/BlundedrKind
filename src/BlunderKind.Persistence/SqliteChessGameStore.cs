@@ -22,12 +22,13 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
         {
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT board_id, piece_set_id, last_move_indicator FROM appearance_settings WHERE id = 1";
+            command.CommandText = "SELECT board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted FROM appearance_settings WHERE id = 1";
             using SqliteDataReader reader = command.ExecuteReader();
             return reader.Read()
                 ? new AppearanceSettings(reader.GetString(0), reader.GetString(1))
                 {
-                    LastMoveIndicator = (LastMoveIndicator)reader.GetInt32(2)
+                    LastMoveIndicator = (LastMoveIndicator)reader.GetInt32(2),
+                    GameplaySoundsMuted = reader.GetBoolean(3)
                 }
                 : null;
         }, cancellationToken);
@@ -38,14 +39,15 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
-                INSERT INTO appearance_settings (id, board_id, piece_set_id, last_move_indicator)
-                VALUES (1, $board, $pieces, $lastMove)
+                INSERT INTO appearance_settings (id, board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted)
+                VALUES (1, $board, $pieces, $lastMove, $muted)
                 ON CONFLICT(id) DO UPDATE SET board_id = excluded.board_id, piece_set_id = excluded.piece_set_id,
-                    last_move_indicator = excluded.last_move_indicator
+                    last_move_indicator = excluded.last_move_indicator, gameplay_sounds_muted = excluded.gameplay_sounds_muted
                 """;
             command.Parameters.AddWithValue("$board", appearance.BoardId);
             command.Parameters.AddWithValue("$pieces", appearance.PieceSetId);
             command.Parameters.AddWithValue("$lastMove", (int)appearance.LastMoveIndicator);
+            command.Parameters.AddWithValue("$muted", appearance.GameplaySoundsMuted);
             return command.ExecuteNonQuery();
         }, cancellationToken);
 
@@ -196,9 +198,9 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "PRAGMA user_version";
             long version = (long)command.ExecuteScalar()!;
-            if (version == 7)
+            if (version == 8)
                 return connection;
-            if (version is < 0 or > 7)
+            if (version is < 0 or > 8)
                 throw new InvalidDataException($"Unsupported game database version {version}.");
 
             Migrate(connection);
@@ -266,8 +268,19 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
                 PRAGMA user_version = 7;
                 """;
             command.ExecuteNonQuery();
+            version = 7;
         }
-        else if (version != 7)
+
+        if (version == 7)
+        {
+            command.CommandText = """
+                ALTER TABLE appearance_settings ADD COLUMN gameplay_sounds_muted INTEGER NOT NULL DEFAULT 0
+                    CHECK (gameplay_sounds_muted IN (0, 1));
+                PRAGMA user_version = 8;
+                """;
+            command.ExecuteNonQuery();
+        }
+        else if (version != 8)
             throw new InvalidDataException($"Unsupported game database version {version}.");
 
         transaction.Commit();

@@ -153,7 +153,7 @@ public sealed class LocalProfileTests : IDisposable
         }
 
         Assert.Equal(original, await store.ReadAppearanceAsync(cancellation));
-        AppearanceSettings updated = original with { LastMoveIndicator = LastMoveIndicator.Circles };
+        AppearanceSettings updated = original with { LastMoveIndicator = LastMoveIndicator.Circles, GameplaySoundsMuted = true };
         await store.SaveAppearanceAsync(updated, cancellation);
 
         Assert.Equal(updated, await new SqliteChessGameStore(_path).ReadAppearanceAsync(cancellation));
