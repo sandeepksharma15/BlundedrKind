@@ -111,7 +111,7 @@ internal sealed partial class PlayBoardViewModel
         Publish();
         try
         {
-            ComputerEngine? engine = FindEngine(ComputerEngine.StockfishId);
+            ComputerEngine? engine = FindMatchEngine(ComputerEngine.StockfishId);
             ChessMove move = engine is null ? _legalMoves[0] : new(await engine.FindMove([.. _played], search.Token));
             if (_coachSearch != search)
                 return;

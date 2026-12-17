@@ -8,6 +8,8 @@ public enum ChessColor
 
 public sealed record ChessPosition(string Fen, ChessColor SideToMove, int HalfmoveClock, string RepetitionKey)
 {
+    public int FullmoveNumber => int.TryParse(Fen.AsSpan(Fen.LastIndexOf(' ') + 1), out int number) ? number : 1;
+
     /// <summary>Reads the pieces from a8 through h1, using an empty character for an empty square.</summary>
     public char[] ReadPieces()
     {

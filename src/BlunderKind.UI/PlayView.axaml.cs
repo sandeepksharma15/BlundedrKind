@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using BlunderKind.Application;
+using BlunderKind.Domain;
 using BlunderKind.Intelligence;
 
 namespace BlunderKind.UI;
@@ -352,16 +353,19 @@ public sealed partial class PlayView : UserControl
             _latestMoveCell = null;
         }
 
+        ChessPosition start = Model.StartingPosition;
+        int startOffset = start.SideToMove == ChessColor.Black ? 1 : 0;
         while (_shownMoves < moves.Count)
         {
-            if (_shownMoves % 2 == 0)
+            int offset = _shownMoves + startOffset;
+            if (_shownMoves == 0 || offset % 2 == 0)
             {
                 Grid row = new()
                 {
                     ColumnDefinitions = [with("34,*,*")],
                     Background = Brush.Parse(MoveRows.Children.Count % 2 == 0 ? "#26352C" : "#1C2923")
                 };
-                AddHistoryCell(row, 0, $"{_shownMoves / 2 + 1}.", _parchment, null);
+                AddHistoryCell(row, 0, $"{start.FullmoveNumber + (long)offset / 2}.", _parchment, null);
                 MoveRows.Children.Add(row);
             }
 
@@ -372,7 +376,7 @@ public sealed partial class PlayView : UserControl
                 previous.FontWeight = FontWeight.Normal;
             }
 
-            _latestMoveCell = AddHistoryCell(current, _shownMoves % 2 + 1, moves[_shownMoves], _accent, $"move-{_shownMoves + 1}");
+            _latestMoveCell = AddHistoryCell(current, offset % 2 + 1, moves[_shownMoves], _accent, $"move-{_shownMoves + 1}");
             _latestMoveCell.FontWeight = FontWeight.SemiBold;
             _shownMoves++;
         }
@@ -426,6 +430,7 @@ public sealed partial class PlayView : UserControl
         {
             _focusBeforeDecision?.Focus();
             _focusBeforeDecision = null;
+            _pendingStartingFen = null;
             return;
         }
 
@@ -435,14 +440,16 @@ public sealed partial class PlayView : UserControl
         {
             MatchDecision.Draw => "Offer draw",
             MatchDecision.Resign => "Resign",
-            _ => promotion ? "Promote pawn" : savedGames ? "Saved games" : profiles ? "Local profiles" : "New game"
+            _ => promotion ? "Promote pawn" : savedGames ? "Saved games" : profiles ? "Local profiles"
+                : _pendingStartingFen is null ? "New game" : "Play custom position"
         };
         DecisionMessage.Text = decision == MatchDecision.Draw
             ? (Model.Settings.ComputerOpponent ? "Ask your opponent to end the game as a draw." : "Both players must agree to end the game as a draw.")
             : decision == MatchDecision.Resign ? "Resigning ends this match. Are you sure?"
             : promotion ? "Choose the piece your pawn becomes."
             : savedGames ? "Select a game to resume." : profiles ? "Each profile has its own saved games."
-            : "Unfinished games can be resumed later.";
+            : _pendingStartingFen is null ? "Unfinished games can be resumed later."
+            : "The game starts from the board position you selected. Custom games are unrated.";
         PromotionChoices.IsVisible = promotion;
         ProfileOptions.IsVisible = profiles;
         CancelDecisionButton.IsEnabled = !profiles || !Model.IsLoading;

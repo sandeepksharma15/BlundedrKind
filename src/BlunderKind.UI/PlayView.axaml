@@ -414,6 +414,8 @@
                             AutomationProperties.AutomationId="play-new-game" />
                     <Button Classes="home-action" Content="Saved games" Click="SavedGames_Click"
                             AutomationProperties.AutomationId="home-saved-games" />
+                    <Button x:Name="CustomPositionGameButton" Classes="home-action" Content="Custom position"
+                            Click="OpenStudy_Click" AutomationProperties.AutomationId="play-custom-position" />
                 </StackPanel>
                 <StackPanel x:Name="HomeLearnActions" Spacing="10" IsVisible="False">
                     <Button Classes="home-action" Content="Guided introduction" Click="HomeIntroduction_Click"
@@ -562,6 +564,10 @@
                                            AutomationProperties.LiveSetting="Polite" />
                             </StackPanel>
                         </Border>
+                        <Button x:Name="PlayStudyPositionButton" Classes="tool" Content="Play this position"
+                                Click="PlayStudyPosition_Click" AutomationProperties.AutomationId="play-study-position" />
+                        <TextBlock x:Name="StudyPlayError" TextWrapping="Wrap" Foreground="#F2C4AB"
+                                   IsVisible="False" AutomationProperties.LiveSetting="Polite" />
                         <Border x:Name="StudyMatePanel" Classes="panel" IsVisible="False">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Find a forced mate" FontSize="19" FontWeight="SemiBold" />

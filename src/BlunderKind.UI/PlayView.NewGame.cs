@@ -13,6 +13,7 @@ public sealed partial class PlayView
     private const string _customStrength = "Custom strength";
     private CancellationTokenSource? _eloProbe;
     private int _preferredElo = StockfishEloSettings.DefaultTarget;
+    private string? _pendingStartingFen;
 
     private static readonly string[] _gameModes = ["Local two-player", "Play against Stockfish", "Computer vs computer"];
 
@@ -41,6 +42,24 @@ public sealed partial class PlayView
         };
 
         ModePicker.SelectionChanged += (_, _) => RefreshGameOptions();
+    }
+
+    private void PlayStudyPosition_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_study is not { } study)
+            return;
+
+        try
+        {
+            _pendingStartingFen = Model.ValidateCustomStart(study.Current.Position.Fen);
+            CloseStudy();
+            Model.RequestNewGame();
+        }
+        catch (FormatException error)
+        {
+            StudyPlayError.Text = error.Message;
+            StudyPlayError.IsVisible = true;
+        }
     }
 
     private void SetGameOptions()
@@ -136,6 +155,13 @@ public sealed partial class PlayView
         }
 
         GameModeChoice mode = (GameModeChoice)ModePicker.SelectedIndex;
+        if (_pendingStartingFen is not null && mode == GameModeChoice.Stockfish
+            && Model.FindEngine(ComputerEngine.StockfishId) is { FromPosition: null })
+        {
+            ShowNewGameError("This Stockfish build cannot play from a custom position.");
+            return false;
+        }
+
         if (mode == GameModeChoice.EngineMatch)
         {
             if (WhiteEnginePicker.SelectedItem is not ComputerEngine white || BlackEnginePicker.SelectedItem is not ComputerEngine black)
@@ -145,7 +171,16 @@ public sealed partial class PlayView
                 return false;
             }
 
-            settings = new(option.Control, false, CustomClock: clock, EngineMatch: new(white.Id, black.Id), Rules: PlayRules.Unassisted);
+            if (_pendingStartingFen is not null && (white.FromPosition is null || black.FromPosition is null))
+            {
+                ShowNewGameError("Both engines must support custom starting positions.");
+                return false;
+            }
+
+            settings = new(option.Control, false, CustomClock: clock, EngineMatch: new(white.Id, black.Id), Rules: PlayRules.Unassisted)
+            {
+                StartingFen = _pendingStartingFen
+            };
             return true;
         }
 
@@ -178,6 +213,7 @@ public sealed partial class PlayView
         string? opponentId = computer && OpponentPicker.SelectedItem is StockfishOpponent opponent ? opponent.Id : null;
         settings = GameSettings.ForNewGame(option.Control, computer, color, clock) with
         {
+            StartingFen = _pendingStartingFen,
             OpponentId = opponentId,
             StockfishElo = elo,
             OpponentVersion = opponentId is null ? 0 : StockfishOpponent.CurrentVersion,

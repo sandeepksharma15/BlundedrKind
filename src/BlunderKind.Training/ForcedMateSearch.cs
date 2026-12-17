@@ -26,12 +26,7 @@ public sealed class ForcedMateSearch(Func<string, IChessGame> loadPosition)
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumMoves, MaximumMoves);
         cancellationToken.ThrowIfCancellationRequested();
 
-        ChessPosition start = new AnalysisStudy(loadPosition, fen).Root.Position;
-        string[] fields = start.Fen.Split(' ');
-        fields[1] = start.SideToMove == ChessColor.White ? "b" : "w";
-        fields[3] = "-";
-        if (loadPosition(string.Join(' ', fields)).IsInCheck)
-            throw new FormatException("The side waiting to move cannot already be in check.");
+        ChessPosition start = new AnalysisStudy(loadPosition, fen).ReadSetup();
 
         long started = Stopwatch.GetTimestamp();
         int visited = 0;

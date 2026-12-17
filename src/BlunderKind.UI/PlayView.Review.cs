@@ -233,7 +233,7 @@ public sealed partial class PlayView
         _reviewIndex = index;
         _reviewPosition = ReviewPosition.Before;
         ReviewMistake mistake = _reviewMistakes[index];
-        ReviewCount.Text = $"Mistake {index + 1} of {_reviewMistakes.Length} · Move {(mistake.Ply + 1) / 2} · {mistake.Before.SideToMove}";
+        ReviewCount.Text = $"Mistake {index + 1} of {_reviewMistakes.Length} · Move {mistake.Before.FullmoveNumber} · {mistake.Before.SideToMove}";
         ReviewReason.Text = mistake.Reason;
         ReviewPlayedMove.Text = $"Played {mistake.PlayedNotation}";
         ReviewBetterMove.Text = null;

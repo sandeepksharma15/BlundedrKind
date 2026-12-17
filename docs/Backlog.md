@@ -24,7 +24,7 @@ Add these tracks alongside the guided introduction, assessment, and practice fro
 | Status | Work |
 | --- | --- |
 | Next | Chess960, material odds games, opening-position games and FEN challenges |
-| Next | Custom-position games. Use the same board editor to set up a legal starting position and choose ranked or practice play. Practice games are unrated. Define eligible starting positions and rating rules for ranked custom games before enabling them. |
+| Research | Ranked custom-position games. Define eligible starting positions and how to calibrate the effect of the starting position and side before allowing these games to count toward a rating. |
 | Next | Additional compatible UCI engines and an iOS host |
 | Release verification | Verify gameplay sound playback and mute on a Windows installation and an Android APK. Record the provenance and redistribution terms for the WAV clips before distributing them. |
 | Later | Opening explorer, repertoire building and spaced-repetition training |
@@ -43,3 +43,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Choose a computer move in Practice. The player can choose one legal reply on the board or release control to the engine. The engine takes subsequent turns as usual.
 - Gameplay sounds. Windows and Android use the eight supplied WAV clips and share a saved mute setting. Each move selects one cue, prioritizing mate or draw, then promotion, castling, capture, check, and the side's ordinary move.
 - Custom mate puzzles. Learn opens the shared board editor and can prove the shortest forced mate within six moves or a smaller selected limit. It shows a legal mating line and reports when the search budget expires before proof.
+- Unrated custom-position games. Set up a board or import FEN in the analysis board, then choose **Play this position** to start a Practice or Unassisted game. Saves, engine play, and review use the selected position.

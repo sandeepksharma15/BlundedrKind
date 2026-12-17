@@ -20,6 +20,8 @@ public sealed record ComputerEngine(string Id, string Name, FindComputerMove Fin
     public const string StockfishId = "stockfish";
     public const string BerserkId = "berserk";
 
+    public Func<string, ComputerEngine>? FromPosition { get; init; }
+
     public override string ToString() => Name;
 }
 
@@ -43,6 +45,8 @@ public sealed record GameSettings(
     bool PracticeAnalysisEnabled = false,
     bool LegalMarkersEnabled = true)
 {
+    public string? StartingFen { get; init; }
+
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
     {

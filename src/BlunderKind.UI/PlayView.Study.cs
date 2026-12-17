@@ -34,11 +34,8 @@ public sealed partial class PlayView
             SetStudy(Model.OpenAnalysisFen());
 
         OpenStudy();
-        if (sender == CustomMateButton)
-        {
-            if (_studyDraft is null)
-                EditStudy_Click(sender, e);
-        }
+        if ((sender == CustomMateButton || sender == CustomPositionGameButton) && _studyDraft is null)
+            EditStudy_Click(sender, e);
     }
 
     private void OpenStudy()
@@ -47,7 +44,12 @@ public sealed partial class PlayView
             CreateStudySquares();
 
         _studyOpen = true;
-        CloseStudyButton.Content = _homeDestination == "Learn" ? "Back to Learn" : "Back to Analyze";
+        CloseStudyButton.Content = _homeDestination switch
+        {
+            "Learn" => "Back to Learn",
+            "Play" => "Back to Play",
+            _ => "Back to Analyze"
+        };
         InitializeMateSearch();
         AnalysisPage.Offset = default;
         Refresh();
@@ -68,6 +70,8 @@ public sealed partial class PlayView
         Refresh();
         if (_homeDestination == "Learn")
             CustomMateButton.Focus();
+        else if (_homeDestination == "Play")
+            CustomPositionGameButton.Focus();
         else
         {
             OpenStudyButton.Focus();
@@ -155,6 +159,8 @@ public sealed partial class PlayView
         StudyPromotions.IsVisible = _studyPromotions.Length > 0;
         StudyReturnFromLine.IsVisible = KeepStudyLineButton.IsVisible = previewing;
         StudySavePanel.IsVisible = !editing && !previewing;
+        PlayStudyPositionButton.IsVisible = !editing && !previewing && !marking;
+        StudyPlayError.IsVisible = false;
         RefreshMateSearch(!editing && !previewing && !marking ? node : null);
         if (_studyLine is { } selectedLine)
         {
@@ -374,6 +380,8 @@ public sealed partial class PlayView
             CloseStudyEditor();
             if (_homeDestination == "Learn")
                 StudyMatePanel.BringIntoView();
+            else if (_homeDestination == "Play")
+                PlayStudyPositionButton.BringIntoView();
         }
         catch (FormatException error)
         {

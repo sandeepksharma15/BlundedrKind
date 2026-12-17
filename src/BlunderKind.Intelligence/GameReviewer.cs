@@ -10,7 +10,7 @@ public static class GameReviewer
         Func<string, IChessGame> loadPosition, AnalyzeGamePositions analyze,
         IProgress<(int Done, int Total)> progress, CancellationToken cancellationToken)
     {
-        IChessGame board = createGame();
+        IChessGame board = game.Settings.StartingFen is { } fen ? loadPosition(fen) : createGame();
         ChessPosition[] positions = new ChessPosition[game.Moves.Length + 1];
         string[] notation = new string[game.Moves.Length];
         positions[0] = board.Position;

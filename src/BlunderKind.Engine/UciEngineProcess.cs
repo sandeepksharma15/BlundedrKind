@@ -89,26 +89,30 @@ public sealed class UciEngineProcess : IAsyncDisposable
         IReadOnlyList<string>? searchMoves = null)
         => FindMoveAsync(moves, depth, onSearchInfo, searchMoves, cancellationToken);
 
-    public async Task<string> FindMoveAsync(
+    public Task<string> FindMoveAsync(
         IReadOnlyList<string> moves,
         int? depth,
         Action<string>? onSearchInfo,
         IReadOnlyList<string>? searchMoves,
         CancellationToken cancellationToken)
+        => FindMoveAsync(null, moves, depth, onSearchInfo, searchMoves, cancellationToken);
+
+    internal Task<string> FindMoveAsync(string? fen, IReadOnlyList<string> moves, int? depth,
+        Action<string>? onSearchInfo, IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken)
     {
-        string moveList = string.Join(' ', moves.Select(RequireUciMove));
-        string position = moveList.Length == 0 ? "position startpos" : $"position startpos moves {moveList}";
-        return await SearchAsync(position, depth, onSearchInfo, searchMoves, cancellationToken).ConfigureAwait(false);
+        if (fen is not null && (string.IsNullOrWhiteSpace(fen) || fen.IndexOfAny(['\r', '\n']) >= 0))
+            throw new ArgumentException("Expected a single FEN position.", nameof(fen));
+
+        string position = fen is null ? "position startpos" : $"position fen {fen}";
+        if (moves.Count != 0)
+            position += $" moves {string.Join(' ', moves.Select(RequireUciMove))}";
+
+        return SearchAsync(position, depth, onSearchInfo, searchMoves, cancellationToken);
     }
 
     internal Task<string> FindPositionMoveAsync(string fen, int depth, Action<string> onSearchInfo,
         CancellationToken cancellationToken)
-    {
-        if (string.IsNullOrWhiteSpace(fen) || fen.IndexOfAny(['\r', '\n']) >= 0)
-            throw new ArgumentException("Expected a single FEN position.", nameof(fen));
-
-        return SearchAsync($"position fen {fen}", depth, onSearchInfo, null, cancellationToken);
-    }
+        => FindMoveAsync(fen, [], depth, onSearchInfo, null, cancellationToken);
 
     private async Task<string> SearchAsync(string position, int? depth, Action<string>? onSearchInfo,
         IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken)

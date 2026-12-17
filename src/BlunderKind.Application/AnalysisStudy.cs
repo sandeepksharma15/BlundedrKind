@@ -97,6 +97,19 @@ public sealed partial class AnalysisStudy
     public IReadOnlyList<ChessMove> LegalMoves => _board.GetLegalMoves();
     public bool IsInCheck => _board.IsInCheck;
 
+    /// <summary>Validates the current position as a standalone setup.</summary>
+    public ChessPosition ReadSetup()
+    {
+        ChessPosition position = Current.Position;
+        string[] fields = position.Fen.Split(' ');
+        fields[1] = position.SideToMove == ChessColor.White ? "b" : "w";
+        fields[3] = "-";
+        if (_load(string.Join(' ', fields)).IsInCheck)
+            throw new FormatException("The side waiting to move cannot already be in check.");
+
+        return position;
+    }
+
     public void SetCurrentMoveBoardMarks(IReadOnlyList<AnalysisBoardMark> marks)
     {
         if (Current.Move is null)

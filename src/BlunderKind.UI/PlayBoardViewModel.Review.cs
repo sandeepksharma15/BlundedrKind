@@ -43,7 +43,7 @@ internal sealed partial class PlayBoardViewModel
             if (cached?.Matches(game) == true)
                 return (cached, true);
 
-            if (FindEngine(ComputerEngine.StockfishId)?.AnalyzePositions is not { } analyze)
+            if (FindEngineForPosition(ComputerEngine.StockfishId, game.Settings.StartingFen)?.AnalyzePositions is not { } analyze)
                 throw new InvalidOperationException("Stockfish is required to create a review.");
 
             progress.Report((0, game.Moves.Length));

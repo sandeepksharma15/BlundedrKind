@@ -54,6 +54,7 @@ internal sealed partial class PlayBoardViewModel
         _registerEngine = registerEngine;
         _playSound = playSound;
         _game = new(_createBoard());
+        StartingPosition = _game.Position;
         ReadPosition();
     }
 
@@ -121,6 +122,8 @@ internal sealed partial class PlayBoardViewModel
 
     public bool IsWhiteTurn => _turn == ChessColor.White;
 
+    public ChessPosition StartingPosition { get; private set; }
+
     public GameSettings Settings => _settings;
 
     public StockfishOpponent? Opponent => StockfishOpponent.Find(_settings.OpponentId);
@@ -176,7 +179,7 @@ internal sealed partial class PlayBoardViewModel
 
     public AppearanceSettings? Appearance { get; private set; }
 
-    private ComputerEngine? TurnEngine => FindEngine(_settings.EngineMatch is { } match
+    private ComputerEngine? TurnEngine => FindMatchEngine(_settings.EngineMatch is { } match
         ? (IsWhiteTurn ? match.WhiteEngineId : match.BlackEngineId)
         : ComputerEngine.StockfishId);
 
@@ -478,6 +481,7 @@ internal sealed partial class PlayBoardViewModel
 
     public void StartNewGame(GameSettings settings)
     {
+        LocalChessGame game = OpenGame(settings.StartingFen);
         PauseTurn();
         _ = PersistAsync();
         _id = Guid.NewGuid();
@@ -490,8 +494,9 @@ internal sealed partial class PlayBoardViewModel
         else if (settings.ComputerOpponent)
             IsFlipped = settings.PlayerColor == ChessColor.Black;
 
-        _game = new(_createBoard());
-        _clock = CreateClock(settings, _game.Position.SideToMove);
+        _game = game;
+        StartingPosition = game.Position;
+        _clock = CreateClock(settings, StartingPosition.SideToMove);
         _played.Clear();
         ResetBoardUi();
         Notice = null;
@@ -669,6 +674,12 @@ internal sealed partial class PlayBoardViewModel
 
     public string DescribeGameMode(GameSettings settings)
     {
+        string description = DescribeOpponent(settings);
+        return settings.StartingFen is null ? description : $"Custom position · {description}";
+    }
+
+    private string DescribeOpponent(GameSettings settings)
+    {
         if (settings.EngineMatch is { } match)
             return $"{EngineName(match.WhiteEngineId)} vs {EngineName(match.BlackEngineId)}";
 
@@ -676,6 +687,29 @@ internal sealed partial class PlayBoardViewModel
             ? $"Stockfish · {elo.TargetElo} Elo"
             : StockfishOpponent.Find(settings.OpponentId)?.Name ?? "Stockfish";
         return settings.ComputerOpponent ? $"{name} · You play {settings.PlayerColor}" : "Local two-player";
+    }
+
+    private ComputerEngine? FindMatchEngine(string id) => FindEngineForPosition(id, _settings.StartingFen);
+
+    private ComputerEngine? FindEngineForPosition(string id, string? fen)
+    {
+        ComputerEngine? engine = FindEngine(id);
+        return fen is null ? engine : engine?.FromPosition?.Invoke(fen);
+    }
+
+    public string ValidateCustomStart(string fen) => OpenGame(fen).Position.Fen;
+
+    private LocalChessGame OpenGame(string? fen)
+    {
+        if (fen is null)
+            return new(_createBoard());
+
+        ChessPosition position = OpenAnalysisFen(fen).ReadSetup();
+        LocalChessGame game = new(_loadPosition(position.Fen));
+        if (game.Outcome is not null)
+            throw new FormatException("Choose a position in which the game is still in play.");
+
+        return game;
     }
 
     private string EngineName(string id) => FindEngine(id)?.Name ?? (id == ComputerEngine.StockfishId ? "Stockfish" : id);
@@ -874,7 +908,8 @@ internal sealed partial class PlayBoardViewModel
 
     private void Restore(ChessGameSave saved)
     {
-        LocalChessGame restored = new(_createBoard());
+        LocalChessGame restored = OpenGame(saved.Settings.StartingFen);
+        ChessPosition startingPosition = restored.Position;
         List<string> notation = [];
         foreach (string uci in saved.Moves)
         {
@@ -886,6 +921,7 @@ internal sealed partial class PlayBoardViewModel
 
         ChessClock? restoredClock = CreateClock(saved.Settings, restored.Position.SideToMove, saved.Clock);
         _game = restored;
+        StartingPosition = startingPosition;
         _id = saved.Id;
         _hasStartedGame = true;
         _settings = saved.Settings;
@@ -918,6 +954,7 @@ internal sealed partial class PlayBoardViewModel
     private void ResetSessionForProfile()
     {
         _game = new(_createBoard());
+        StartingPosition = _game.Position;
         _id = Guid.NewGuid();
         _settings = new(ChessTimeControl.Untimed, false);
         _hasStartedGame = false;
