@@ -36,11 +36,20 @@ public sealed class UciEngineProcess : IAsyncDisposable
         int candidateCount = 1)
         => StartAsync(executablePath, skillLevel, targetElo, candidateCount, cancellationToken);
 
-    public static async Task<UciEngineProcess> StartAsync(
+    public static Task<UciEngineProcess> StartAsync(
         string executablePath,
         int? skillLevel,
         int? targetElo,
         int candidateCount,
+        CancellationToken cancellationToken)
+        => StartAsync(executablePath, skillLevel, targetElo, candidateCount, chess960: false, cancellationToken);
+
+    internal static async Task<UciEngineProcess> StartAsync(
+        string executablePath,
+        int? skillLevel,
+        int? targetElo,
+        int candidateCount,
+        bool chess960,
         CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(candidateCount, 1);
@@ -69,7 +78,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
 
         try
         {
-            await engine.InitializeAsync(skillLevel, targetElo, candidateCount, cancellationToken).ConfigureAwait(false);
+            await engine.InitializeAsync(skillLevel, targetElo, candidateCount, chess960, cancellationToken).ConfigureAwait(false);
             return engine;
         }
         catch
@@ -152,11 +161,12 @@ public sealed class UciEngineProcess : IAsyncDisposable
         }
     }
 
-    private async Task InitializeAsync(int? skillLevel, int? targetElo, int candidateCount, CancellationToken cancellationToken)
+    private async Task InitializeAsync(int? skillLevel, int? targetElo, int candidateCount, bool chess960, CancellationToken cancellationToken)
     {
         bool supportsSkillLevel = false;
         bool supportsMultiPv = false;
         bool supportsLimitStrength = false;
+        bool supportsChess960 = false;
         StockfishEloRange? advertisedElo = null;
         await SendAsync("uci").ConfigureAwait(false);
         await ReadUntilAsync("uciok", line =>
@@ -169,12 +179,23 @@ public sealed class UciEngineProcess : IAsyncDisposable
                 supportsMultiPv = true;
             else if (line.StartsWith("option name UCI_LimitStrength type check ", StringComparison.Ordinal))
                 supportsLimitStrength = true;
+            else if (line.Equals("option name UCI_Chess960 type check", StringComparison.OrdinalIgnoreCase)
+                || line.StartsWith("option name UCI_Chess960 type check ", StringComparison.OrdinalIgnoreCase))
+                supportsChess960 = true;
             else if (line.StartsWith("option name UCI_Elo type spin ", StringComparison.Ordinal))
                 advertisedElo = ReadEloRange(line);
         }).WaitAsync(_startupTimeout, cancellationToken).ConfigureAwait(false);
 
         if (Name.Length == 0)
             throw new InvalidDataException("The UCI engine did not report its name.");
+
+        if (chess960)
+        {
+            if (!supportsChess960)
+                throw new NotSupportedException($"{Name} does not advertise Chess960 support.");
+
+            await SendAsync("setoption name UCI_Chess960 value true").ConfigureAwait(false);
+        }
 
         await SendAsync("setoption name Threads value 1").ConfigureAwait(false);
         await SendAsync("setoption name Hash value 16").ConfigureAwait(false);

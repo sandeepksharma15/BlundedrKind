@@ -42,6 +42,9 @@ public sealed partial class ChessGame : IChessGame
 
     #region Methods
 
+    public static IChessGame LoadPosition(string fen)
+        => ChessPosition.HasChess960CastlingRights(fen) ? new Chess960Game(fen) : FromFen(fen);
+
     public static ChessGame FromFen(string fen)
     {
         ArgumentNullException.ThrowIfNull(fen);

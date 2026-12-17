@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Styling;
+using BlunderKind.Domain;
 
 namespace BlunderKind.UI;
 
@@ -27,6 +28,8 @@ public sealed partial class PlayView
             StopPieceSlide();
 
         if (!advanced || !PieceSlidesEnabled || !PlayScroll.IsVisible || move is null || move[..4] == _droppedPiece
+            || (ChessPosition.HasChess960CastlingRights(Model.Settings.StartingFen)
+                && Model.Moves.LastOrDefault()?.StartsWith("O-O", StringComparison.Ordinal) == true)
             || Squares.Bounds.Width <= 0 || Squares.Bounds.Height <= 0)
         {
             return;

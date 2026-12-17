@@ -690,7 +690,9 @@ internal sealed partial class PlayBoardViewModel
     public string DescribeGameMode(GameSettings settings)
     {
         string description = DescribeOpponent(settings);
-        string? startName = settings.Odds?.Label ?? OpeningPosition.Find(settings.OpeningId)?.Name;
+        string? startName = settings.Chess960Index is int index ? $"Chess960 #{index}"
+            : ChessPosition.HasChess960CastlingRights(settings.StartingFen) ? "Chess960"
+            : settings.Odds?.Label ?? OpeningPosition.Find(settings.OpeningId)?.Name;
         return settings.StartingFen is null ? description : $"{startName ?? "Custom position"} · {description}";
     }
 
@@ -857,7 +859,7 @@ internal sealed partial class PlayBoardViewModel
             if (_search == search && !search.IsCancellationRequested)
             {
                 Debug.WriteLine(error);
-                FailComputer(engine);
+                FailComputer(engine, error is NotSupportedException ? error.Message : null);
             }
         }
         finally
@@ -894,12 +896,12 @@ internal sealed partial class PlayBoardViewModel
         return PersonalityMoveSelector.Choose(opponent, search, pieces, legalMoves, Random.Shared);
     }
 
-    private void FailComputer(ComputerEngine? engine)
+    private void FailComputer(ComputerEngine? engine, string? message = null)
     {
         _engineFailed = true;
         _clock?.Pause();
-        Notice = engine is null ? $"The engine for {TurnName} is unavailable on this device."
-            : $"{Opponent?.Name ?? engine.Name} could not move. Select Retry engine to try again.";
+        Notice = message ?? (engine is null ? $"The engine for {TurnName} is unavailable on this device."
+            : $"{Opponent?.Name ?? engine.Name} could not move. Select Retry engine to try again.");
         _ = PersistAsync();
         Publish();
     }

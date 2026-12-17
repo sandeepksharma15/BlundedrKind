@@ -222,12 +222,21 @@ public sealed partial class AnalysisStudy
 
         if (tags.TryGetValue("Variant", out string? variant)
             && !variant.Equals("Standard", StringComparison.OrdinalIgnoreCase)
-            && !variant.Equals("Chess", StringComparison.OrdinalIgnoreCase))
+            && !variant.Equals("Chess", StringComparison.OrdinalIgnoreCase)
+            && !variant.Equals("Chess960", StringComparison.OrdinalIgnoreCase))
         {
-            throw new FormatException("Choose a standard chess PGN.");
+            throw new FormatException("Choose a standard chess or Chess960 PGN.");
         }
 
-        AnalysisStudy study = new(load, tags.GetValueOrDefault("FEN") ?? InitialFen);
+        string? fen = tags.GetValueOrDefault("FEN");
+        if (string.Equals(variant, "Chess960", StringComparison.OrdinalIgnoreCase)
+            && (fen is null || fen.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [_, _, var rights, ..]
+                && rights.IndexOfAny(['K', 'Q', 'k', 'q']) >= 0))
+        {
+            throw new FormatException("Chess960 PGN requires a FEN with rook-file castling rights, or a dash if castling is unavailable.");
+        }
+
+        AnalysisStudy study = new(load, fen ?? InitialFen);
         foreach ((string name, string value) in tags)
             study._tags[name] = value;
 
@@ -329,6 +338,9 @@ public sealed partial class AnalysisStudy
             if (name is not ("FEN" or "SetUp") && !_standardTags.Contains(name))
                 text.Append('[').Append(name).Append(" \"").Append(value).AppendLine("\"]");
         }
+
+        if (ChessPosition.HasChess960CastlingRights(Root.Position.Fen) && !_tags.ContainsKey("Variant"))
+            text.AppendLine("[Variant \"Chess960\"]");
 
         if (Root.Position.Fen != InitialFen)
         {
@@ -499,7 +511,7 @@ public sealed partial class AnalysisStudy
     [GeneratedRegex("""\G(?:[()*]|1/2-1/2|1-0|0-1|(?<comment>\{[^}]*\}|;[^\r\n]*)|(?<number>\d+\.+|\.+)|(?<annotation>\$\d+|[!?]+)|[^\s()[\]{};$%*!?]+)""")]
     private static partial Regex PgnToken();
 
-    [GeneratedRegex(@"^(?:-|K?Q?k?q?)$")]
+    [GeneratedRegex(@"^(?:-|K?Q?k?q?|[A-H]{0,2}[a-h]{0,2})$")]
     private static partial Regex CastlingRights();
 
     [GeneratedRegex(@"^(?:-|[a-h][36])$")]

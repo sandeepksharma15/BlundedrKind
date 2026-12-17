@@ -21,7 +21,8 @@ public sealed partial class PlayView
     {
         Standard,
         MaterialOdds,
-        Opening
+        Opening,
+        Chess960
     }
 
     private enum GameModeChoice
@@ -35,7 +36,7 @@ public sealed partial class PlayView
 
     private void ConfigureNewGameControls()
     {
-        StartingPositionPicker.ItemsSource = new[] { "Standard", "Material odds", "Opening position" };
+        StartingPositionPicker.ItemsSource = new[] { "Standard", "Material odds", "Opening position", "Chess960" };
         OpeningPositionPicker.ItemsSource = OpeningPosition.All;
         OpeningPositionPicker.SelectionChanged += (_, _) => RefreshStartingPosition();
         OddsPiecePicker.ItemsSource = Enum.GetValues<OddsPiece>();
@@ -79,6 +80,7 @@ public sealed partial class PlayView
 
     private void SetGameOptions()
     {
+        Chess960Index.Value = Random.Shared.Next(Chess960Start.PositionCount);
         OddsPiecePicker.SelectedItem = OddsPiece.Knight;
         OddsSidePicker.SelectedItem = ChessColor.Black;
         StartingPositionPicker.SelectedIndex = (int)StartingPositionChoice.Standard;
@@ -127,6 +129,11 @@ public sealed partial class PlayView
 
     private bool WantsOpeningPosition => SelectedStart == StartingPositionChoice.Opening;
 
+    private bool WantsChess960 => SelectedStart == StartingPositionChoice.Chess960;
+
+    private void RandomizeChess960_Click(object? sender, RoutedEventArgs e)
+        => Chess960Index.Value = Random.Shared.Next(Chess960Start.PositionCount);
+
     private MaterialOdds? ReadMaterialOdds() => WantsMaterialOdds && OddsPiecePicker.SelectedItem is OddsPiece piece
         && OddsSidePicker.SelectedItem is ChessColor side ? new(piece, side) : null;
 
@@ -135,6 +142,7 @@ public sealed partial class PlayView
         StartingPositionOptions.IsVisible = _pendingStartingFen is null;
         MaterialOddsOptions.IsVisible = WantsMaterialOdds;
         OpeningPositionOptions.IsVisible = WantsOpeningPosition;
+        Chess960Options.IsVisible = WantsChess960;
         OpeningStart? opening = WantsOpeningPosition && OpeningPositionPicker.SelectedItem is OpeningPosition selected
             ? Model.ReadOpeningStart(selected) : null;
         OpeningPositionHelp.Text = opening is null ? null
@@ -188,7 +196,21 @@ public sealed partial class PlayView
             return false;
         }
 
-        string? startingFen = opening is not null ? Model.ReadOpeningStart(opening).Position.Fen
+        int? chess960Index = null;
+        if (WantsChess960)
+        {
+            if (Chess960Index.Value is not decimal value || value < 0 || value >= Chess960Start.PositionCount
+                || value != decimal.Truncate(value))
+            {
+                ShowNewGameError("Enter a Chess960 position number from 0 to 959.");
+                return false;
+            }
+
+            chess960Index = (int)value;
+        }
+
+        string? startingFen = chess960Index is int index ? Chess960Start.CreateFen(index)
+            : opening is not null ? Model.ReadOpeningStart(opening).Position.Fen
             : odds?.CreateStartingFen() ?? _pendingStartingFen;
         CustomClockSettings? clock = null;
         if (option.Control == ChessTimeControl.Custom)
@@ -240,6 +262,7 @@ public sealed partial class PlayView
             settings = new(option.Control, false, CustomClock: clock, EngineMatch: new(white.Id, black.Id), Rules: PlayRules.Unassisted)
             {
                 StartingFen = startingFen,
+                Chess960Index = chess960Index,
                 Odds = odds,
                 OpeningId = opening?.Id
             };
@@ -276,6 +299,7 @@ public sealed partial class PlayView
         settings = GameSettings.ForNewGame(option.Control, computer, color, clock) with
         {
             StartingFen = startingFen,
+            Chess960Index = chess960Index,
             Odds = odds,
             OpeningId = opening?.Id,
             OpponentId = opponentId,

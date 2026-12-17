@@ -830,6 +830,16 @@
                                     <TextBlock x:Name="OpeningPositionHelp" Foreground="#BDCBBC" TextWrapping="Wrap"
                                                AutomationProperties.LiveSetting="Polite" />
                                 </StackPanel>
+                                <StackPanel x:Name="Chess960Options" IsVisible="False" Spacing="5">
+                                    <TextBlock Text="Chess960 position number" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <NumericUpDown x:Name="Chess960Index" Minimum="0" Maximum="959" Increment="1"
+                                                       FormatString="0" AutomationProperties.Name="Chess960 position number" />
+                                        <Button Grid.Column="1" Content="Randomize" Click="RandomizeChess960_Click" />
+                                    </Grid>
+                                    <TextBlock Text="To castle, move the king onto its rook. Chess960 games are unrated."
+                                               Foreground="#BDCBBC" TextWrapping="Wrap" />
+                                </StackPanel>
                             </StackPanel>
                             <TextBlock Text="Play mode" />
                             <ComboBox x:Name="ModePicker" HorizontalAlignment="Stretch"

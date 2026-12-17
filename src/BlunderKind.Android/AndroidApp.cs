@@ -24,7 +24,7 @@ public sealed class AndroidApp(nint handle, JniHandleOwnership transfer) : Avalo
         SqliteChessGameStore store = new(Path.Combine(root, "chess-games.db"));
         AndroidGameplayAudio audio = new(this);
         return base.CustomizeAppBuilder(builder)
-            .AfterSetup(configured => ((App)configured.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.FromFen,
+            .AfterSetup(configured => ((App)configured.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.LoadPosition,
                 store, engines, playSound: audio.Play));
     }
 }

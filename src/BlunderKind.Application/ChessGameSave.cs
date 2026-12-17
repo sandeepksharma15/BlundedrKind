@@ -51,6 +51,8 @@ public sealed record GameSettings(
 
     public string? OpeningId { get; init; }
 
+    public int? Chess960Index { get; init; }
+
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
     {
