@@ -9,7 +9,6 @@
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Verify audible gameplay cues and persistent mute on installed Windows and Android builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
 | Later | On-device iOS chess engine and gameplay audio |
-| Later | Additional visual themes and piece sets |
 | Later | Optional backup and cross-device sync, advanced accessibility and further localization |
 | Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
 | Under consideration | More variants and a 3D board |
@@ -43,3 +42,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Spaced-repetition repertoire practice. Learn quizzes due positions from the active profile’s White and Black collections. It accepts saved alternatives and schedules each position locally.
 - Licensed puzzle packs. Learn includes 120 offline CC0 puzzles from Lichess in mate-in-one, mate-in-two, and tactical combination packs. The board plays the recorded replies and accepts any mating move at the final step. [Puzzle sources and selection](PuzzlePacks.md)
 - Pawn endgames. Learn includes 14 interactive exercises on opposition, key squares, the rule of the square, rook-pawn defense, promotion choices, and pawn races.
+- Additional appearance options. Settings offers Parchment and Slate, Ivory and Plum, and the Workshop piece set. Boards and pieces can be previewed and saved independently. [Artwork sources](ThemeAssets.md)
