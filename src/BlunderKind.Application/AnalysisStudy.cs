@@ -22,12 +22,15 @@ public sealed class AnalysisNode
     internal int MoveNumber => int.Parse(Position.Fen[(Position.Fen.LastIndexOf(' ') + 1)..], CultureInfo.InvariantCulture);
 
     internal AnalysisNode Add(ChessMove move, IChessGame board)
+        => Add(move, board.Position, board.LastMoveNotation ?? move.Uci);
+
+    internal AnalysisNode Add(ChessMove move, ChessPosition position, string notation)
     {
         AnalysisNode? existing = _variations.FirstOrDefault(node => node.Move == move);
         if (existing is not null)
             return existing;
 
-        AnalysisNode variation = new(board.Position, this, move, board.LastMoveNotation ?? move.Uci);
+        AnalysisNode variation = new(position, this, move, notation);
         _variations.Add(variation);
         return variation;
     }
@@ -35,8 +38,8 @@ public sealed class AnalysisNode
 
 public sealed partial class AnalysisStudy
 {
+    public const int MaximumPgnLength = 512_000;
     public const string InitialFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-    private const int _maximumPgnLength = 512_000;
     private const int _maximumVariationDepth = 64;
     private static readonly string[] _standardTags = ["Event", "Site", "Date", "Round", "White", "Black", "Result"];
     private readonly Dictionary<string, string> _tags = [with(StringComparer.Ordinal)];
@@ -73,6 +76,29 @@ public sealed partial class AnalysisStudy
         return positions;
     }
 
+    public bool AddPreviewLine(IReadOnlyList<AnalysisNode> preview)
+    {
+        AnalysisNode source = Current;
+        foreach (AnalysisNode position in preview)
+        {
+            if (position.Parent != source || position.Move is null)
+                return false;
+
+            source = position;
+        }
+
+        AnalysisNode parent = Current;
+        foreach (AnalysisNode position in preview)
+        {
+            ChessMove move = position.Move!.Value;
+            AnalysisNode child = parent.Add(move, position.Position, position.Notation ?? move.Uci);
+            parent.Preferred = child;
+            parent = child;
+        }
+
+        return preview.Count > 0;
+    }
+
     public bool TryPlay(ChessMove move)
     {
         if (!_board.TryPlay(move))
@@ -98,7 +124,7 @@ public sealed partial class AnalysisStudy
 
     public static AnalysisStudy FromPgn(Func<string, IChessGame> load, string pgn)
     {
-        if (string.IsNullOrWhiteSpace(pgn) || pgn.Length > _maximumPgnLength)
+        if (string.IsNullOrWhiteSpace(pgn) || pgn.Length > MaximumPgnLength)
             throw new FormatException("Choose one PGN game up to 512,000 characters.");
 
         Dictionary<string, string> tags = [with(StringComparer.Ordinal)];

@@ -16,7 +16,7 @@ public sealed partial class PlayView
     {
         try
         {
-            _study = fen ? Model.OpenAnalysisFen(text) : Model.OpenAnalysisPgn(text);
+            SetStudy(fen ? Model.OpenAnalysisFen(text) : Model.OpenAnalysisPgn(text));
             ClearStudySelection();
             StudyFormat.SelectedIndex = fen ? 1 : 0;
             StudyText.Text = text;
@@ -62,7 +62,7 @@ public sealed partial class PlayView
 
             await using Stream stream = await file.OpenReadAsync();
             using StreamReader reader = new(stream);
-            char[] buffer = new char[512_001];
+            char[] buffer = new char[BlunderKind.Application.AnalysisStudy.MaximumPgnLength + 1];
             int length = await reader.ReadBlockAsync(buffer.AsMemory());
             if (length == buffer.Length)
             {

@@ -425,8 +425,16 @@
                     <StackPanel x:Name="SavedPracticeEntries" Spacing="8" />
                 </StackPanel>
                 <StackPanel x:Name="ReviewLibrary" IsVisible="False" Spacing="10">
-                    <Button x:Name="OpenStudyButton" Classes="primary" Content="Analysis board" Click="OpenStudy_Click"
-                        AutomationProperties.AutomationId="analysis-board" />
+                    <TextBlock Text="Analysis library" FontFamily="Georgia, serif" FontSize="21" />
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                        <Button x:Name="OpenStudyButton" Classes="primary" Content="Analysis board" Click="OpenStudy_Click"
+                                AutomationProperties.AutomationId="analysis-board" />
+                        <Button Classes="tool" Content="New study" Click="NewStudy_Click"
+                                AutomationProperties.AutomationId="study-new" />
+                    </WrapPanel>
+                    <TextBlock x:Name="StudyLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
+                               AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-library-status" />
+                    <StackPanel x:Name="StudyLibraryEntries" Spacing="6" />
                     <TextBlock Text="Completed games" FontFamily="Georgia, serif" FontSize="21" />
                     <TextBlock x:Name="ReviewLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                                AutomationProperties.AutomationId="review-library-status" />
@@ -467,7 +475,12 @@
                                 AutomationProperties.AutomationId="study-next" />
                             <Button x:Name="StudyReturnFromLine" Classes="tool" Content="Return to position" IsVisible="False"
                                     Click="StudyReturnFromLine_Click" AutomationProperties.AutomationId="study-return-from-line" />
+                            <Button x:Name="KeepStudyLineButton" Classes="primary" Content="Add line to study" IsVisible="False"
+                                    Click="KeepStudyLine_Click" AutomationProperties.AutomationId="study-keep-line" />
                         </WrapPanel>
+                        <TextBlock x:Name="StudyKeepStatus" HorizontalAlignment="Center" TextWrapping="Wrap" Foreground="#E0B97F"
+                                   IsVisible="False" AutomationProperties.LiveSetting="Polite"
+                                   AutomationProperties.AutomationId="study-keep-status" />
                         <WrapPanel x:Name="StudyPromotions" ItemSpacing="6" LineSpacing="6" IsVisible="False">
                             <Button Classes="tool" Content="Queen" Tag="q" Click="StudyPromote_Click" />
                             <Button Classes="tool" Content="Rook" Tag="r" Click="StudyPromote_Click" />
@@ -476,6 +489,17 @@
                         </WrapPanel>
                     </StackPanel>
                     <StackPanel x:Name="StudyDetails" Spacing="10">
+                        <Border x:Name="StudySavePanel" Classes="panel">
+                            <StackPanel Spacing="7">
+                                <TextBlock Text="Study name" />
+                                <TextBox x:Name="StudyName" MaxLength="80" PlaceholderText="Name this study"
+                                         AutomationProperties.AutomationId="study-name" />
+                                <Button x:Name="SaveStudyButton" Classes="tool" Content="Save study" Click="SaveStudy_Click"
+                                        AutomationProperties.AutomationId="study-save" />
+                                <TextBlock x:Name="StudySaveStatus" TextWrapping="Wrap" Foreground="#E0B97F"
+                                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-save-status" />
+                            </StackPanel>
+                        </Border>
                         <Border Classes="panel">
                             <StackPanel Spacing="8">
                                 <Button x:Name="EditStudyButton" Classes="tool" Content="Edit position" Click="EditStudy_Click"

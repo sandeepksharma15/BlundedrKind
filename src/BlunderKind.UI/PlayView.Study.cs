@@ -31,13 +31,13 @@ public sealed partial class PlayView
     private void OpenStudy_Click(object? sender, RoutedEventArgs e)
     {
         if (_study is null || _studyProfile != Model.Profile?.Id)
-        {
-            _study = Model.OpenAnalysisFen();
-            _studyProfile = Model.Profile?.Id;
-            StudyText.Text = null;
-            StudyTransferStatus.Text = null;
-        }
+            SetStudy(Model.OpenAnalysisFen());
 
+        OpenStudy();
+    }
+
+    private void OpenStudy()
+    {
         if (_studySquares.Count == 0)
             CreateStudySquares();
 
@@ -58,6 +58,7 @@ public sealed partial class PlayView
         ClearStudySelection();
         Refresh();
         OpenStudyButton.Focus();
+        _ = LoadStudyLibraryAsync();
     }
 
     private void SizeStudy(double width)
@@ -133,7 +134,8 @@ public sealed partial class PlayView
         StudyEditor.IsVisible = editing;
         EditStudyButton.IsVisible = !editing && !previewing;
         StudyPromotions.IsVisible = _studyPromotions.Length > 0;
-        StudyReturnFromLine.IsVisible = previewing;
+        StudyReturnFromLine.IsVisible = KeepStudyLineButton.IsVisible = previewing;
+        StudySavePanel.IsVisible = !editing && !previewing;
         if (_studyLine is { } selectedLine)
         {
             int move = _studyLinePly + 1;
@@ -343,7 +345,7 @@ public sealed partial class PlayView
         fen.Append(StudyBlackToMove.IsChecked == true ? " b - - 0 1" : " w - - 0 1");
         try
         {
-            _study = Model.OpenAnalysisFen(fen.ToString());
+            SetStudy(Model.OpenAnalysisFen(fen.ToString()));
             CloseStudyEditor();
         }
         catch (FormatException error)

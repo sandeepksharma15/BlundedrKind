@@ -102,7 +102,7 @@ public sealed partial class PlayView
         CloseHomeDestinationButton.Content = "Back to Home";
         CloseHomeDestinationButton.Focus();
         if (ReviewLibrary.IsVisible)
-            await LoadReviewLibraryAsync();
+            await Task.WhenAll(LoadReviewLibraryAsync(), LoadStudyLibraryAsync());
         else if (HomeProgressPanel.IsVisible)
             await LoadHomeProgressAsync();
     }
@@ -125,6 +125,7 @@ public sealed partial class PlayView
         }
 
         _loadingReviewLibrary?.Cancel();
+        _loadingStudyLibrary?.Cancel();
         _loadingHomeProgress?.Cancel();
         _homeDestination = null;
         RefreshHome();

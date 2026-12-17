@@ -76,6 +76,8 @@ public sealed record ChessGameSave(
 
 public sealed record AppearanceSettings(string BoardId, string PieceSetId);
 
+public sealed record AnalysisStudyEntry(Guid Id, string Name);
+
 public interface IChessGameStore
 {
     Task<AppearanceSettings?> ReadAppearanceAsync(CancellationToken cancellationToken = default);
@@ -103,6 +105,9 @@ public interface IChessGameStore
     Task SetSavedPracticeAsync(Guid profileId, SavedPractice practice, bool saved, CancellationToken cancellationToken = default);
 
     Task SaveAsync(Guid profileId, ChessGameSave game, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<AnalysisStudyEntry>> ReadAnalysisLibraryAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<string?> ReadAnalysisStudyAsync(Guid profileId, Guid studyId, CancellationToken cancellationToken = default);
+    Task SaveAnalysisStudyAsync(Guid profileId, AnalysisStudyEntry entry, string pgn, CancellationToken cancellationToken = default);
 }
 
 public delegate Task<string> FindComputerMove(IReadOnlyList<string> moves, CancellationToken cancellationToken);

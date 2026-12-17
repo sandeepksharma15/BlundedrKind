@@ -36,6 +36,15 @@ internal sealed partial class PlayBoardViewModel
 
     public AnalysisStudy OpenAnalysisPgn(string pgn) => AnalysisStudy.FromPgn(_loadPosition, pgn);
 
+    public Task<IReadOnlyList<AnalysisStudyEntry>> ReadAnalysisLibraryAsync(Guid profile, CancellationToken cancellationToken)
+        => _store.ReadAnalysisLibraryAsync(profile, cancellationToken);
+
+    public Task<string?> ReadAnalysisStudyAsync(Guid profile, Guid studyId)
+        => _store.ReadAnalysisStudyAsync(profile, studyId);
+
+    public Task SaveAnalysisStudyAsync(Guid profile, AnalysisStudyEntry entry, string pgn)
+        => _store.SaveAnalysisStudyAsync(profile, entry, pgn);
+
     public void SetPracticeAnalysis(bool enabled)
     {
         if (!CanAnalyzePractice || _settings.PracticeAnalysisEnabled == enabled)

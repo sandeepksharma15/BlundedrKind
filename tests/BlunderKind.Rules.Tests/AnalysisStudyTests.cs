@@ -56,6 +56,24 @@ public sealed class AnalysisStudyTests
         Assert.DoesNotContain("h6", study.ToPgn());
     }
 
+    [Fact]
+    public void AddPreviewLine_ExistingBranch_KeepsAlternativesAndDoesNotDuplicateMoves()
+    {
+        AnalysisStudy study = AnalysisStudy.FromPgn(ChessGame.FromFen, "1. e4 (1. d4 d5) e5 *");
+        IReadOnlyList<AnalysisNode> preview = study.PreviewLine(["d2d4", "g8f6", "c2c4"]);
+
+        Assert.True(study.AddPreviewLine(preview));
+        Assert.True(study.AddPreviewLine(preview));
+        Assert.Same(study.Root, study.Current);
+        Assert.Equal("d4", study.Current.Next!.Notation);
+
+        AnalysisStudy restored = AnalysisStudy.FromPgn(ChessGame.FromFen, study.ToPgn());
+        Assert.Equal(new[] { "e4", "d4" }, restored.Root.Variations.Select(branch => branch.Notation));
+        AnalysisNode d4 = restored.Root.Variations[1];
+        Assert.Equal(new[] { "d5", "Nf6" }, d4.Variations.Select(branch => branch.Notation));
+        Assert.Equal("c4", d4.Variations[1].Next!.Notation);
+    }
+
     [Theory]
     [InlineData("1. e5 *")]
     [InlineData("1. e4 (1. d4 *")]

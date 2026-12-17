@@ -197,9 +197,9 @@ public sealed partial class SqliteChessGameStore : IChessGameStore
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "PRAGMA user_version";
             long version = (long)command.ExecuteScalar()!;
-            if (version == 5)
+            if (version == 6)
                 return connection;
-            if (version is not (0 or 1 or 2 or 3 or 4))
+            if (version is < 0 or > 6)
                 throw new InvalidDataException($"Unsupported game database version {version}.");
 
             Migrate(connection);
@@ -249,8 +249,13 @@ public sealed partial class SqliteChessGameStore : IChessGameStore
             version = 4;
         }
         if (version == 4)
+        {
             MigrateReviews(command);
-        else if (version != 5)
+            version = 5;
+        }
+        if (version == 5)
+            MigrateAnalysisLibrary(command);
+        else if (version != 6)
             throw new InvalidDataException($"Unsupported game database version {version}.");
 
         transaction.Commit();
