@@ -7,7 +7,7 @@
 | Research | Ranked custom-position games. Define eligible starting positions and how to calibrate the effect of the starting position and side before allowing these games to count toward a rating. |
 | Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
-| Release verification | Verify gameplay sound playback and mute on a Windows installation and an Android APK. Record the provenance and redistribution terms for the WAV clips before distributing them. |
+| Release verification | Verify audible gameplay cues and persistent mute on installed Windows and Android builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
 | Later | On-device iOS chess engine and gameplay audio |
 | Later | Opening explorer, repertoire building and spaced-repetition training |
 | Later | Larger licensed puzzle packs, expanded endgame content and additional visual themes and piece sets |
