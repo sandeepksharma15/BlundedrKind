@@ -1,5 +1,6 @@
 using BlunderKind.Application;
 using BlunderKind.Intelligence;
+using BlunderKind.Training;
 
 namespace BlunderKind.UI;
 
@@ -49,6 +50,9 @@ internal sealed partial class PlayBoardViewModel
             finished.SetResult();
         }
     }
+
+    public MistakePractice CreateMistakePractice(ReviewMistake mistake)
+        => new(_loadPosition(mistake.Before.Fen), mistake.Better);
 
     public void CancelGameReview() => _reviewSearch?.Cancel();
 }

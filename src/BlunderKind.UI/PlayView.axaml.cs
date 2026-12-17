@@ -494,8 +494,12 @@ public sealed partial class PlayView : UserControl
         {
             if (e.Key == Key.Escape)
             {
-                CloseReview();
+                BackFromReview();
                 e.Handled = true;
+            }
+            else
+            {
+                NavigateReviewBoard(e);
             }
 
             return;

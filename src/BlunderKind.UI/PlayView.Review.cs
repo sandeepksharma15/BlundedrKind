@@ -2,12 +2,15 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using BlunderKind.Application;
 using BlunderKind.Domain;
 using BlunderKind.Intelligence;
+using BlunderKind.Training;
 
 namespace BlunderKind.UI;
 
@@ -22,7 +25,7 @@ public sealed partial class PlayView
         Better
     }
 
-    private sealed record ReviewSquare(string Name, bool Light, Grid Cell, Border Highlight, Image Piece);
+    private sealed record ReviewSquare(string Name, bool Light, Button Button, Border Highlight, Image Piece);
 
     private readonly List<ReviewSquare> _reviewSquares = [];
     private CancellationTokenSource? _loadingReviewLibrary;
@@ -122,6 +125,7 @@ public sealed partial class PlayView
     {
         int run = ++_reviewRun;
         _reviewMistakes = [];
+        ResetReviewPractice();
         ReviewLayout.IsVisible = ReviewRetryButton.IsVisible = false;
         if (!Model.HasReviewEngine)
         {
@@ -177,13 +181,22 @@ public sealed partial class PlayView
         }
     }
 
-    private void CloseReview_Click(object? sender, RoutedEventArgs e) => CloseReview();
+    private void CloseReview_Click(object? sender, RoutedEventArgs e) => BackFromReview();
+
+    private void BackFromReview()
+    {
+        if (_mistakePractice is not null)
+            ShowMistake(_reviewIndex);
+        else
+            CloseReview();
+    }
 
     private void CloseReview()
     {
         _reviewRun++;
         Model.CancelGameReview();
         _reviewGame = null;
+        ResetReviewPractice();
         Refresh();
         if (Model.IsHome)
             CloseHomeDestinationButton.Focus();
@@ -200,21 +213,22 @@ public sealed partial class PlayView
         if (index < 0 || index >= _reviewMistakes.Count)
             return;
 
+        ResetReviewPractice();
         _reviewIndex = index;
         _reviewPosition = ReviewPosition.Before;
         ReviewMistake mistake = _reviewMistakes[index];
         ReviewCount.Text = $"Mistake {index + 1} of {_reviewMistakes.Count} · Move {(mistake.Ply + 1) / 2} · {mistake.Before.SideToMove}";
         ReviewReason.Text = mistake.Reason;
         ReviewPlayedMove.Text = $"Played {mistake.PlayedNotation}";
-        ReviewBetterMove.Text = $"Better {mistake.BetterNotation}";
+        ReviewBetterMove.Text = null;
         ReviewPreviousButton.IsEnabled = index > 0;
         ReviewNextButton.IsEnabled = index < _reviewMistakes.Count - 1;
-        PaintReviewBoard(mistake);
+        RefreshReviewPractice();
     }
 
     private void ReviewPosition_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: string tag } && Enum.TryParse(tag, out ReviewPosition position))
+        if (_mistakePractice is null && sender is Button { Tag: string tag } && Enum.TryParse(tag, out ReviewPosition position))
         {
             _reviewPosition = position;
             PaintReviewBoard(_reviewMistakes[_reviewIndex]);
@@ -231,7 +245,7 @@ public sealed partial class PlayView
             bool light = (row + column) % 2 == 0;
             Image piece = new() { Stretch = Stretch.Uniform, Margin = new Thickness(2) };
             Border highlight = new();
-            Grid cell = new();
+            Grid cell = new() { IsHitTestVisible = false };
             cell.Children.Add(highlight);
             cell.Children.Add(piece);
             if (column == 0)
@@ -239,9 +253,11 @@ public sealed partial class PlayView
             if (row == 7)
                 AddAssessmentCoordinate(cell, name[..1], HorizontalAlignment.Right, VerticalAlignment.Bottom, light);
 
-            AutomationProperties.SetAutomationId(cell, $"review-square-{name}");
-            ReviewBoard.Children.Add(cell);
-            _reviewSquares.Add(new(name, light, cell, highlight, piece));
+            Button button = new() { Theme = (ControlTheme)Resources["ChessSquare"]!, Content = cell, Tag = index };
+            button.Click += ReviewSquare_Click;
+            AutomationProperties.SetAutomationId(button, $"review-square-{name}");
+            ReviewBoard.Children.Add(button);
+            _reviewSquares.Add(new(name, light, button, highlight, piece));
         }
     }
 
@@ -252,7 +268,10 @@ public sealed partial class PlayView
         if (_boardTheme is not { } theme)
             return;
 
-        (ChessPosition position, string? move, string caption) = _reviewPosition switch
+        (ChessPosition position, string? move, string caption) = _mistakePractice is { } practice
+            ? (practice.Position, practice.Attempt?.Uci, practice.AttemptNotation is { } attempt
+                ? $"After your {attempt}" : $"{practice.Position.SideToMove} to move")
+            : _reviewPosition switch
         {
             ReviewPosition.Played => (mistake.PlayedPosition, mistake.Played.Uci, $"After {mistake.PlayedNotation} in the game"),
             ReviewPosition.Better => (mistake.BetterPosition, mistake.Better.Uci, $"After Stockfish’s {mistake.BetterNotation}"),
@@ -266,12 +285,16 @@ public sealed partial class PlayView
         for (int index = 0; index < _reviewSquares.Count; index++)
         {
             ReviewSquare square = _reviewSquares[index];
-            square.Cell.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
+            bool interactive = _mistakePractice is { Attempt: null } && _practicePromotions.Length == 0;
+            square.Button.IsHitTestVisible = square.Button.Focusable = square.Button.IsTabStop = interactive;
+            square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
             square.Piece.Source = PieceImage(pieces[index]);
-            square.Highlight.Background = move is not null && (square.Name == move[..2] || square.Name == move[2..4])
-                ? _reviewPosition == ReviewPosition.Better ? CoachTint : PreviousMoveTint
-                : null;
-            AutomationProperties.SetName(square.Cell, $"{square.Name}, {PieceName(pieces[index])}");
+            bool selected = square.Name == _practiceSource;
+            square.Highlight.Background = selected ? SelectedTint
+                : move is not null && (square.Name == move[..2] || square.Name == move[2..4])
+                    ? _reviewPosition == ReviewPosition.Better ? CoachTint : PreviousMoveTint
+                    : null;
+            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(pieces[index])}{(selected ? ", selected" : "")}");
         }
     }
 

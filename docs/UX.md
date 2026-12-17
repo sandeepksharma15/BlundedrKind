@@ -71,9 +71,11 @@ Windows and the Android 16 emulator verified the Practice checkboxes, scored con
 
 Select **Review game** after a match or choose a completed game from **Home → Analyze**. Existing completed saves with moves are available to their original profile. The review runs locally with Stockfish and is available after both Practice and Unassisted games. Leaving the review cancels the search. Reopening a game runs a fresh analysis.
 
-Stockfish checks successive positions from the recorded moves. The review keeps up to eight key mistakes from either side, prioritizing newly allowed forced mates, missed forced mates and large evaluation losses. The results appear in move order. For each mistake, **Before**, **Played** and **Better** show the original position, the recorded move and the Stockfish alternative on a read-only board. The analysis uses a fixed search depth, so a review with no flagged mistakes reflects the positions Stockfish could evaluate at that depth.
+Stockfish checks successive positions from the recorded moves. The review keeps up to eight key mistakes from either side, prioritizing newly allowed forced mates, missed forced mates and large evaluation losses. The results appear in move order. For each mistake, **Before** and **Played** show the original position and the recorded move. Select **Practice this mistake** to play one legal move from the original position, then choose **Try again** to reset or **Reveal Stockfish move** to see the recommendation. Feedback distinguishes a repeated mistake, an exact match and another legal attempt. The alternative board becomes available after revealing the move. The analysis uses a fixed search depth, so a review with no flagged mistakes reflects the positions Stockfish could evaluate at that depth.
 
 Windows x64 and the Android 16 x86_64 emulator verified opening review after checkmate and again from Analyze after restarting. Both showed that the recorded g4 allowed forced mate and displayed the position after Stockfish's Nc3 alternative.
+
+Windows and the Android 16 emulator verified playing the mistake again, retrying with the recommended move, revealing the alternative, and returning to the finished game.
 
 ## Board and review
 

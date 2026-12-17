@@ -383,7 +383,7 @@
                 <Grid x:Name="ReviewLayout" IsVisible="False" ColumnSpacing="14" RowSpacing="12">
                     <Border x:Name="ReviewBoardFrame" Classes="panel" Padding="7" Background="#35251A"
                             HorizontalAlignment="Center" VerticalAlignment="Top">
-                        <UniformGrid x:Name="ReviewBoard" Rows="8" Columns="8" />
+                        <UniformGrid x:Name="ReviewBoard" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
                     </Border>
                     <Border x:Name="ReviewDetail" Classes="panel" VerticalAlignment="Top">
                         <StackPanel Spacing="10">
@@ -397,15 +397,29 @@
                                        AutomationProperties.AutomationId="review-better-move" />
                             <TextBlock x:Name="ReviewBoardCaption" Foreground="#BDCBBC" TextWrapping="Wrap"
                                        AutomationProperties.AutomationId="review-board-caption" />
-                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                            <WrapPanel x:Name="ReviewCompareButtons" ItemSpacing="6" LineSpacing="6">
                                 <Button x:Name="ReviewBeforeButton" Classes="tool" Content="Before" Tag="Before"
                                         Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-before" />
                                 <Button x:Name="ReviewPlayedButton" Classes="tool" Content="Played" Tag="Played"
                                         Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-played" />
                                 <Button x:Name="ReviewBetterButton" Classes="tool" Content="Better" Tag="Better"
-                                        Click="ReviewPosition_Click" AutomationProperties.AutomationId="review-better" />
+                                        Click="ReviewPosition_Click" IsVisible="False" AutomationProperties.AutomationId="review-better" />
+                            </WrapPanel>
+                            <TextBlock x:Name="ReviewPracticeStatus" TextWrapping="Wrap" Foreground="#F0DDB9" IsVisible="False"
+                                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-practice-status" />
+                            <WrapPanel x:Name="ReviewPromotionChoices" ItemSpacing="6" LineSpacing="6" IsVisible="False">
+                                <Button Classes="tool" Content="Queen" Tag="q" Click="ReviewPromote_Click" />
+                                <Button Classes="tool" Content="Rook" Tag="r" Click="ReviewPromote_Click" />
+                                <Button Classes="tool" Content="Bishop" Tag="b" Click="ReviewPromote_Click" />
+                                <Button Classes="tool" Content="Knight" Tag="n" Click="ReviewPromote_Click" />
                             </WrapPanel>
                             <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="ReviewPracticeButton" Classes="tool primary" Content="Practice this mistake"
+                                        Click="StartReviewPractice_Click" AutomationProperties.AutomationId="review-practice" />
+                                <Button x:Name="ReviewRevealButton" Classes="tool" Content="Reveal Stockfish move"
+                                        Click="RevealReviewMove_Click" AutomationProperties.AutomationId="review-reveal" />
+                            </WrapPanel>
+                            <WrapPanel x:Name="ReviewMistakeNavigation" ItemSpacing="6" LineSpacing="6">
                                 <Button x:Name="ReviewPreviousButton" Classes="tool" Content="Previous mistake"
                                         Click="PreviousMistake_Click" AutomationProperties.AutomationId="review-previous" />
                                 <Button x:Name="ReviewNextButton" Classes="tool" Content="Next mistake"
