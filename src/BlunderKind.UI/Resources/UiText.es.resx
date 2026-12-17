@@ -123,6 +123,12 @@
   <data xml:space="preserve" name="BackToPlay">
     <value>Volver a Jugar</value>
   </data>
+  <data xml:space="preserve" name="BackToReview">
+    <value>Volver a la revisión</value>
+  </data>
+  <data xml:space="preserve" name="BackToSavedPractice">
+    <value>Volver a Práctica guardada</value>
+  </data>
   <data xml:space="preserve" name="BackupAndRestore">
     <value>Copias de seguridad</value>
   </data>
@@ -312,8 +318,17 @@
   <data xml:space="preserve" name="CompletedGameCount">
     <value>{0} partidas terminadas</value>
   </data>
+  <data xml:space="preserve" name="CompletedGames">
+    <value>Partidas terminadas</value>
+  </data>
   <data xml:space="preserve" name="CompletedGamesCouldNotBeCounted">
     <value>No se pudieron contar las partidas terminadas.</value>
+  </data>
+  <data xml:space="preserve" name="CompletedGamesHere">
+    <value>Aquí aparecerán las partidas terminadas.</value>
+  </data>
+  <data xml:space="preserve" name="CompletedGamesLoadFailed">
+    <value>No se pudieron cargar las partidas terminadas.</value>
   </data>
   <data xml:space="preserve" name="ComputerMoveHelp">
     <value>Elige una pieza y una casilla legal para la máquina.</value>
@@ -522,6 +537,9 @@
   <data xml:space="preserve" name="GameOver">
     <value>Fin de la partida</value>
   </data>
+  <data xml:space="preserve" name="GameReview">
+    <value>Revisión de la partida</value>
+  </data>
   <data xml:space="preserve" name="GameReviewAndMistakePractice">
     <value>Revisión de partidas y práctica de errores</value>
   </data>
@@ -581,6 +599,9 @@
   </data>
   <data xml:space="preserve" name="InCheck">
     <value>, en jaque</value>
+  </data>
+  <data xml:space="preserve" name="InstallStockfishForReview">
+    <value>Instala Stockfish desde Ajustes para revisar esta partida.</value>
   </data>
   <data xml:space="preserve" name="InterestingMoveSymbol">
     <value>!? Jugada interesante</value>
@@ -666,6 +687,9 @@
   <data xml:space="preserve" name="LoadingRepertoire">
     <value>Cargando repertorio…</value>
   </data>
+  <data xml:space="preserve" name="LoadingSavedPositions">
+    <value>Cargando posiciones guardadas…</value>
+  </data>
   <data xml:space="preserve" name="LoadingStudies">
     <value>Cargando estudios…</value>
   </data>
@@ -735,6 +759,9 @@
   <data xml:space="preserve" name="MoveSymbol">
     <value>Símbolo de jugada</value>
   </data>
+  <data xml:space="preserve" name="MoveTimeline">
+    <value>Secuencia de jugadas</value>
+  </data>
   <data xml:space="preserve" name="MovesWillAppearHere">
     <value>Las jugadas aparecerán aquí.</value>
   </data>
@@ -774,6 +801,9 @@
   <data xml:space="preserve" name="NextLesson">
     <value>Siguiente lección</value>
   </data>
+  <data xml:space="preserve" name="NextMistake">
+    <value>Siguiente error</value>
+  </data>
   <data xml:space="preserve" name="NextOpponent">
     <value>Rival siguiente</value>
   </data>
@@ -797,6 +827,12 @@
   </data>
   <data xml:space="preserve" name="NoChessEnginesAreAvailableInThisInstallation">
     <value>No hay motores de ajedrez disponibles en esta instalación.</value>
+  </data>
+  <data xml:space="preserve" name="NoClearMistakes">
+    <value>Stockfish no encontró errores claros a esta profundidad de búsqueda.</value>
+  </data>
+  <data xml:space="preserve" name="NoCompletedGamesWithMoves">
+    <value>No hay partidas terminadas con jugadas que revisar.</value>
   </data>
   <data xml:space="preserve" name="NoCompletedGamesYet">
     <value>Todavía no hay partidas terminadas.</value>
@@ -894,6 +930,9 @@
   <data xml:space="preserve" name="OpeningRepertoire">
     <value>Repertorio de aperturas</value>
   </data>
+  <data xml:space="preserve" name="OpeningReview">
+    <value>Abriendo la revisión…</value>
+  </data>
   <data xml:space="preserve" name="OpeningStartHint">
     <value>{0} · Turno de las {1}. Partida sin puntuación.</value>
   </data>
@@ -978,14 +1017,29 @@
   <data xml:space="preserve" name="Practice">
     <value>Práctica</value>
   </data>
+  <data xml:space="preserve" name="PracticeAnotherMove">
+    <value>Jugaste {0}. Inténtalo de nuevo o muestra la recomendación de Stockfish.</value>
+  </data>
   <data xml:space="preserve" name="PracticeHelp">
     <value>Usa el entrenador mientras juegas. En partidas sin reloj puedes deshacer jugadas.</value>
+  </data>
+  <data xml:space="preserve" name="PracticeMatchedStockfish">
+    <value>Jugaste {0}. Coincide con la recomendación de Stockfish.</value>
+  </data>
+  <data xml:space="preserve" name="PracticeMistake">
+    <value>Practicar este error</value>
   </data>
   <data xml:space="preserve" name="PracticePositionCounter">
     <value>Posición {0} de {1}</value>
   </data>
+  <data xml:space="preserve" name="PracticeRepeatedMistake">
+    <value>Jugaste {0} otra vez. Prueba otra jugada o muestra la recomendación.</value>
+  </data>
   <data xml:space="preserve" name="Previous">
     <value>Anterior</value>
+  </data>
+  <data xml:space="preserve" name="PreviousMistake">
+    <value>Error anterior</value>
   </data>
   <data xml:space="preserve" name="PreviousOpponent">
     <value>Rival anterior</value>
@@ -1074,6 +1128,9 @@
   <data xml:space="preserve" name="Red">
     <value>Rojo</value>
   </data>
+  <data xml:space="preserve" name="RemoveFromSavedPractice">
+    <value>Quitar de Práctica guardada</value>
+  </data>
   <data xml:space="preserve" name="RepertoireMoveRequired">
     <value>Añade al menos una jugada de las {0} antes de guardar en ese repertorio.</value>
   </data>
@@ -1122,17 +1179,62 @@
   <data xml:space="preserve" name="RetryEngine">
     <value>Volver a intentar</value>
   </data>
+  <data xml:space="preserve" name="RetryMistake">
+    <value>Volver a intentar</value>
+  </data>
   <data xml:space="preserve" name="ReturnToPosition">
     <value>Volver a la posición</value>
   </data>
+  <data xml:space="preserve" name="RevealStockfishMove">
+    <value>Mostrar la jugada de Stockfish</value>
+  </data>
+  <data xml:space="preserve" name="ReviewAfterPlayedMove">
+    <value>Tras {0} en la partida</value>
+  </data>
+  <data xml:space="preserve" name="ReviewAfterStockfishMove">
+    <value>Tras {0} de Stockfish</value>
+  </data>
+  <data xml:space="preserve" name="ReviewAfterYourMove">
+    <value>Tras tu jugada {0}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewBefore">
+    <value>Antes</value>
+  </data>
+  <data xml:space="preserve" name="ReviewBetter">
+    <value>Mejor jugada</value>
+  </data>
+  <data xml:space="preserve" name="ReviewBetterMove">
+    <value>Mejor jugada {0}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewCouldNotFinish">
+    <value>Stockfish no pudo completar la revisión.</value>
+  </data>
   <data xml:space="preserve" name="ReviewGame">
     <value>Revisar partida</value>
+  </data>
+  <data xml:space="preserve" name="ReviewMistakeCounter">
+    <value>Error {0} de {1} · Jugada {2} · {3}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewMoveAndSide">
+    <value>Jugada {0} · {1}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewPlayed">
+    <value>Jugada en la partida</value>
+  </data>
+  <data xml:space="preserve" name="ReviewPlayedMove">
+    <value>Se jugó {0}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewStopped">
+    <value>Revisión detenida.</value>
   </data>
   <data xml:space="preserve" name="Rook">
     <value>torre</value>
   </data>
   <data xml:space="preserve" name="RulesChessLessons">
     <value>Reglas y fundamentos</value>
+  </data>
+  <data xml:space="preserve" name="RunReview">
+    <value>Iniciar revisión</value>
   </data>
   <data xml:space="preserve" name="SaveAppearance">
     <value>Guardar apariencia</value>
@@ -1149,6 +1251,9 @@
   <data xml:space="preserve" name="SaveFile">
     <value>Guardar archivo</value>
   </data>
+  <data xml:space="preserve" name="SaveForLater">
+    <value>Guardar para más tarde</value>
+  </data>
   <data xml:space="preserve" name="SaveStudy">
     <value>Guardar estudio</value>
   </data>
@@ -1157,6 +1262,18 @@
   </data>
   <data xml:space="preserve" name="SavedPractice">
     <value>Práctica guardada</value>
+  </data>
+  <data xml:space="preserve" name="SavedPracticeEmpty">
+    <value>Guarda un error desde la revisión de la partida para volver a intentarlo aquí.</value>
+  </data>
+  <data xml:space="preserve" name="SavedPracticeLoadFailed">
+    <value>No se pudo cargar la práctica guardada.</value>
+  </data>
+  <data xml:space="preserve" name="SavedPracticeUpdateFailed">
+    <value>No se pudo actualizar la práctica guardada.</value>
+  </data>
+  <data xml:space="preserve" name="SavedStockfishReview">
+    <value>Revisión guardada de Stockfish</value>
   </data>
   <data xml:space="preserve" name="SavedStudiesHere">
     <value>Aquí se muestran los estudios guardados.</value>
@@ -1196,6 +1313,9 @@
   </data>
   <data xml:space="preserve" name="SelectItsDestination">
     <value>Selecciona su casilla de destino.</value>
+  </data>
+  <data xml:space="preserve" name="SelectPieceAndDestination">
+    <value>Elige una pieza y su casilla de destino.</value>
   </data>
   <data xml:space="preserve" name="SelectPieceThenDestination">
     <value>Selecciona una pieza y luego su casilla de destino.</value>
@@ -1260,6 +1380,12 @@
   <data xml:space="preserve" name="StockfishAnalysis">
     <value>Análisis de Stockfish</value>
   </data>
+  <data xml:space="preserve" name="StockfishCheckedPositions">
+    <value>Stockfish revisó {0} de {1} posiciones.</value>
+  </data>
+  <data xml:space="preserve" name="StockfishCheckingGame">
+    <value>Stockfish está revisando la partida…</value>
+  </data>
   <data xml:space="preserve" name="StockfishIsUnavailableInThisInstallation">
     <value>Stockfish no está disponible en esta instalación.</value>
   </data>
@@ -1268,6 +1394,9 @@
   </data>
   <data xml:space="preserve" name="StockfishPreviewPosition">
     <value>Línea {0} de Stockfish · {1} · {2}</value>
+  </data>
+  <data xml:space="preserve" name="StockfishReviewSaved">
+    <value>Se guardó la revisión de Stockfish</value>
   </data>
   <data xml:space="preserve" name="StockfishStandard">
     <value>Stockfish (estándar)</value>

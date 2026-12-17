@@ -8,7 +8,7 @@
 | Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local and computer gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Verify audible gameplay cues and persistent mute on installed Windows, Android, and iOS builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
-| Later | Extend Spanish translation to game review, saved mistake practice, and remaining settings messages. Add more locales as translations become available. |
+| Later | Translate the remaining settings messages into Spanish. Add more locales as translations become available. |
 | Platform verification | Verify spoken square names, turn changes, and last-move announcements with Orca, NVDA, TalkBack, and VoiceOver on installed builds. Linux AT-SPI exposes the labels and change events. |
 | Research | Optional automatic cross-device sync. Choose a storage provider and define conflict handling for progress and studies edited independently on multiple devices. File-based transfer is available under Settings. |
 | Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
@@ -54,3 +54,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Spanish guided introduction. The welcome screen, pawn practice, three-position skill assessment, and opponent recommendation are available in Spanish through first game setup.
 - Spanish opening repertoire. The library, opening explorer, and White and Black practice prompts use Spanish. Saved study names, PGN, and review schedule data are preserved.
 - Spanish analysis board. Annotations, Stockfish evaluations, variations, and PGN validation messages appear in Spanish. PGN exports preserve the note text, marks, and move notation.
+- Spanish game review and saved mistake practice. Review results, explanations for flagged moves, and feedback when retrying a move appear in Spanish. Mistakes from custom starting positions show the original move number.

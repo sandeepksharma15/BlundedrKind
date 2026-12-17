@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -48,13 +49,13 @@ public sealed partial class PlayView
                     Tag = ply
                 };
                 move.Classes.Add("tool");
-                string side = offset == 0 ? "White" : "Black";
-                AutomationProperties.SetName(move, mistake is null ? $"{side} {notation}" : $"{side} {notation}, {mistake.Reason}");
+                string side = ColorName(offset == 0 ? ChessColor.White : ChessColor.Black);
+                AutomationProperties.SetName(move, mistake is null ? $"{side} {notation}" : $"{side} {notation}, {LessonText.Translate(mistake.Reason)}");
                 AutomationProperties.SetAutomationId(move, $"review-ply-{ply}");
                 if (mistake is not null)
                 {
                     move.Classes.Add("review-mistake");
-                    ToolTip.SetTip(move, mistake.Reason);
+                    ToolTip.SetTip(move, LessonText.Translate(mistake.Reason));
                 }
 
                 move.Click += TimelineMove_Click;
@@ -90,15 +91,15 @@ public sealed partial class PlayView
         ResetReviewPractice();
         _reviewIndex = -1;
         SelectTimelinePly(ply);
-        ReviewBackButton.Content = "Back";
+        ReviewBackButton.Content = Translate("Back");
         ChessPosition before = review.Positions[ply - 1];
-        ReviewCount.Text = $"Move {before.FullmoveNumber} · {before.SideToMove}";
+        ReviewCount.Text = Translate("ReviewMoveAndSide", before.FullmoveNumber, ColorName(before.SideToMove));
         ReviewReason.IsVisible = ReviewPlayedMove.IsVisible = ReviewBetterMove.IsVisible = false;
         ReviewCompareButtons.IsVisible = ReviewMistakeNavigation.IsVisible = ReviewPracticeStatus.IsVisible = false;
         ReviewPromotionChoices.IsVisible = ReviewPracticeButton.IsVisible = ReviewRevealButton.IsVisible = false;
         ReviewTimelinePanel.IsVisible = true;
         RefreshSavePracticeButton();
-        PaintReviewPosition(review.Positions[ply], review.Moves[ply - 1], $"After {review.Notation[ply - 1]} in the game");
+        PaintReviewPosition(review.Positions[ply], review.Moves[ply - 1], Translate("ReviewAfterPlayedMove", review.Notation[ply - 1]));
     }
 
     private void SelectTimelinePly(int ply)

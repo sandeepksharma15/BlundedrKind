@@ -123,6 +123,12 @@
   <data xml:space="preserve" name="BackToPlay">
     <value>Back to Play</value>
   </data>
+  <data xml:space="preserve" name="BackToReview">
+    <value>Back to review</value>
+  </data>
+  <data xml:space="preserve" name="BackToSavedPractice">
+    <value>Back to saved practice</value>
+  </data>
   <data xml:space="preserve" name="BackupAndRestore">
     <value>Backup and restore</value>
   </data>
@@ -312,8 +318,17 @@
   <data xml:space="preserve" name="CompletedGameCount">
     <value>{0} completed games</value>
   </data>
+  <data xml:space="preserve" name="CompletedGames">
+    <value>Completed games</value>
+  </data>
   <data xml:space="preserve" name="CompletedGamesCouldNotBeCounted">
     <value>Completed games could not be counted.</value>
+  </data>
+  <data xml:space="preserve" name="CompletedGamesHere">
+    <value>Completed games will appear here.</value>
+  </data>
+  <data xml:space="preserve" name="CompletedGamesLoadFailed">
+    <value>Completed games could not be loaded.</value>
   </data>
   <data xml:space="preserve" name="ComputerMoveHelp">
     <value>Select a piece and a legal destination for the computer.</value>
@@ -522,6 +537,9 @@
   <data xml:space="preserve" name="GameOver">
     <value>Game over</value>
   </data>
+  <data xml:space="preserve" name="GameReview">
+    <value>Game review</value>
+  </data>
   <data xml:space="preserve" name="GameReviewAndMistakePractice">
     <value>Game review and mistake practice</value>
   </data>
@@ -581,6 +599,9 @@
   </data>
   <data xml:space="preserve" name="InCheck">
     <value>, in check</value>
+  </data>
+  <data xml:space="preserve" name="InstallStockfishForReview">
+    <value>Install Stockfish from Settings to create a review for this game.</value>
   </data>
   <data xml:space="preserve" name="InterestingMoveSymbol">
     <value>!? Interesting move</value>
@@ -666,6 +687,9 @@
   <data xml:space="preserve" name="LoadingRepertoire">
     <value>Loading repertoire…</value>
   </data>
+  <data xml:space="preserve" name="LoadingSavedPositions">
+    <value>Loading saved positions…</value>
+  </data>
   <data xml:space="preserve" name="LoadingStudies">
     <value>Loading studies…</value>
   </data>
@@ -735,6 +759,9 @@
   <data xml:space="preserve" name="MoveSymbol">
     <value>Move symbol</value>
   </data>
+  <data xml:space="preserve" name="MoveTimeline">
+    <value>Move timeline</value>
+  </data>
   <data xml:space="preserve" name="MovesWillAppearHere">
     <value>Moves will appear here.</value>
   </data>
@@ -774,6 +801,9 @@
   <data xml:space="preserve" name="NextLesson">
     <value>Next lesson</value>
   </data>
+  <data xml:space="preserve" name="NextMistake">
+    <value>Next mistake</value>
+  </data>
   <data xml:space="preserve" name="NextOpponent">
     <value>Next opponent</value>
   </data>
@@ -797,6 +827,12 @@
   </data>
   <data xml:space="preserve" name="NoChessEnginesAreAvailableInThisInstallation">
     <value>No chess engines are available in this installation.</value>
+  </data>
+  <data xml:space="preserve" name="NoClearMistakes">
+    <value>Stockfish found no clear mistakes at this search depth.</value>
+  </data>
+  <data xml:space="preserve" name="NoCompletedGamesWithMoves">
+    <value>There are no completed games with moves to review.</value>
   </data>
   <data xml:space="preserve" name="NoCompletedGamesYet">
     <value>No completed games yet.</value>
@@ -894,6 +930,9 @@
   <data xml:space="preserve" name="OpeningRepertoire">
     <value>Opening repertoire</value>
   </data>
+  <data xml:space="preserve" name="OpeningReview">
+    <value>Opening review…</value>
+  </data>
   <data xml:space="preserve" name="OpeningStartHint">
     <value>{0} · {1} to move. Unrated.</value>
   </data>
@@ -978,14 +1017,29 @@
   <data xml:space="preserve" name="Practice">
     <value>Practice</value>
   </data>
+  <data xml:space="preserve" name="PracticeAnotherMove">
+    <value>You played {0}. Try again or reveal Stockfish’s recommendation.</value>
+  </data>
   <data xml:space="preserve" name="PracticeHelp">
     <value>Use Chess Coach while playing. Takebacks are available in untimed games.</value>
+  </data>
+  <data xml:space="preserve" name="PracticeMatchedStockfish">
+    <value>You played {0}. That matches Stockfish’s recommendation.</value>
+  </data>
+  <data xml:space="preserve" name="PracticeMistake">
+    <value>Practice this mistake</value>
   </data>
   <data xml:space="preserve" name="PracticePositionCounter">
     <value>Position {0} of {1}</value>
   </data>
+  <data xml:space="preserve" name="PracticeRepeatedMistake">
+    <value>You played {0} again. Try a different move or reveal.</value>
+  </data>
   <data xml:space="preserve" name="Previous">
     <value>Previous</value>
+  </data>
+  <data xml:space="preserve" name="PreviousMistake">
+    <value>Previous mistake</value>
   </data>
   <data xml:space="preserve" name="PreviousOpponent">
     <value>Previous opponent</value>
@@ -1074,6 +1128,9 @@
   <data xml:space="preserve" name="Red">
     <value>Red</value>
   </data>
+  <data xml:space="preserve" name="RemoveFromSavedPractice">
+    <value>Remove from saved practice</value>
+  </data>
   <data xml:space="preserve" name="RepertoireMoveRequired">
     <value>Add at least one move for {0} before saving to that repertoire.</value>
   </data>
@@ -1122,17 +1179,62 @@
   <data xml:space="preserve" name="RetryEngine">
     <value>Retry engine</value>
   </data>
+  <data xml:space="preserve" name="RetryMistake">
+    <value>Try again</value>
+  </data>
   <data xml:space="preserve" name="ReturnToPosition">
     <value>Return to position</value>
   </data>
+  <data xml:space="preserve" name="RevealStockfishMove">
+    <value>Reveal Stockfish move</value>
+  </data>
+  <data xml:space="preserve" name="ReviewAfterPlayedMove">
+    <value>After {0} in the game</value>
+  </data>
+  <data xml:space="preserve" name="ReviewAfterStockfishMove">
+    <value>After Stockfish’s {0}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewAfterYourMove">
+    <value>After your {0}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewBefore">
+    <value>Before</value>
+  </data>
+  <data xml:space="preserve" name="ReviewBetter">
+    <value>Better</value>
+  </data>
+  <data xml:space="preserve" name="ReviewBetterMove">
+    <value>Better {0}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewCouldNotFinish">
+    <value>Stockfish could not complete the review.</value>
+  </data>
   <data xml:space="preserve" name="ReviewGame">
     <value>Review game</value>
+  </data>
+  <data xml:space="preserve" name="ReviewMistakeCounter">
+    <value>Mistake {0} of {1} · Move {2} · {3}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewMoveAndSide">
+    <value>Move {0} · {1}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewPlayed">
+    <value>Played</value>
+  </data>
+  <data xml:space="preserve" name="ReviewPlayedMove">
+    <value>Played {0}</value>
+  </data>
+  <data xml:space="preserve" name="ReviewStopped">
+    <value>Review stopped.</value>
   </data>
   <data xml:space="preserve" name="Rook">
     <value>rook</value>
   </data>
   <data xml:space="preserve" name="RulesChessLessons">
     <value>Rules and fundamentals</value>
+  </data>
+  <data xml:space="preserve" name="RunReview">
+    <value>Run review</value>
   </data>
   <data xml:space="preserve" name="SaveAppearance">
     <value>Save appearance</value>
@@ -1149,6 +1251,9 @@
   <data xml:space="preserve" name="SaveFile">
     <value>Save file</value>
   </data>
+  <data xml:space="preserve" name="SaveForLater">
+    <value>Save for later</value>
+  </data>
   <data xml:space="preserve" name="SaveStudy">
     <value>Save study</value>
   </data>
@@ -1157,6 +1262,18 @@
   </data>
   <data xml:space="preserve" name="SavedPractice">
     <value>Saved practice</value>
+  </data>
+  <data xml:space="preserve" name="SavedPracticeEmpty">
+    <value>Save a mistake from Game Review to retry it here.</value>
+  </data>
+  <data xml:space="preserve" name="SavedPracticeLoadFailed">
+    <value>Saved practice could not be loaded.</value>
+  </data>
+  <data xml:space="preserve" name="SavedPracticeUpdateFailed">
+    <value>Saved practice could not be updated.</value>
+  </data>
+  <data xml:space="preserve" name="SavedStockfishReview">
+    <value>Saved Stockfish review</value>
   </data>
   <data xml:space="preserve" name="SavedStudiesHere">
     <value>Saved studies appear here.</value>
@@ -1196,6 +1313,9 @@
   </data>
   <data xml:space="preserve" name="SelectItsDestination">
     <value>Select its destination.</value>
+  </data>
+  <data xml:space="preserve" name="SelectPieceAndDestination">
+    <value>Choose a piece and its destination.</value>
   </data>
   <data xml:space="preserve" name="SelectPieceThenDestination">
     <value>Select a piece, then its destination.</value>
@@ -1260,6 +1380,12 @@
   <data xml:space="preserve" name="StockfishAnalysis">
     <value>Stockfish analysis</value>
   </data>
+  <data xml:space="preserve" name="StockfishCheckedPositions">
+    <value>Stockfish checked {0} of {1} positions.</value>
+  </data>
+  <data xml:space="preserve" name="StockfishCheckingGame">
+    <value>Stockfish is checking the game…</value>
+  </data>
   <data xml:space="preserve" name="StockfishIsUnavailableInThisInstallation">
     <value>Stockfish is unavailable in this installation.</value>
   </data>
@@ -1268,6 +1394,9 @@
   </data>
   <data xml:space="preserve" name="StockfishPreviewPosition">
     <value>Stockfish line {0} · {1} · {2}</value>
+  </data>
+  <data xml:space="preserve" name="StockfishReviewSaved">
+    <value>Stockfish review saved</value>
   </data>
   <data xml:space="preserve" name="StockfishStandard">
     <value>Stockfish (standard)</value>

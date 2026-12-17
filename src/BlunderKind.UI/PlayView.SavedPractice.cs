@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -19,10 +20,10 @@ public sealed partial class PlayView
     {
         CancelRepertoireTrainingLoad();
         _homeDestination = "Saved practice";
-        HomeDestinationTitle.Text = "Saved practice";
+        HomeDestinationTitle.Text = Translate("SavedPractice");
         HomeLearnActions.IsVisible = false;
         SavedPracticeLibrary.IsVisible = true;
-        CloseHomeDestinationButton.Content = "Back to Learn";
+        CloseHomeDestinationButton.Content = Translate("BackToLearn");
         HomeDestinationPage.Offset = default;
         CloseHomeDestinationButton.Focus();
         await LoadSavedPracticeAsync();
@@ -34,22 +35,24 @@ public sealed partial class PlayView
         using CancellationTokenSource loading = new();
         _loadingSavedPractice = loading;
         SavedPracticeEntries.Children.Clear();
-        SavedPracticeStatus.Text = "Loading saved positions…";
+        SavedPracticeStatus.Text = Translate("LoadingSavedPositions");
         try
         {
             IReadOnlyList<SavedPractice> entries = await Model.ReadSavedPracticeAsync(cancellationToken: loading.Token);
             if (loading.IsCancellationRequested)
                 return;
 
-            SavedPracticeStatus.Text = entries.Count == 0 ? "Save a mistake from Game Review to retry it here." : null;
+            SavedPracticeStatus.Text = entries.Count == 0 ? Translate("SavedPracticeEmpty") : null;
             foreach (SavedPractice item in entries)
             {
                 ReviewMistake mistake = item.Mistake;
+                string turn = Translate("ToMove", SideName(mistake.Before.SideToMove));
+                string heading = Translate("ReviewMoveAndSide", mistake.Before.FullmoveNumber, turn);
                 Button practice = new()
                 {
                     Content = new TextBlock
                     {
-                        Text = $"Move {(mistake.Ply + 1) / 2} · {mistake.Before.SideToMove} to move\n{mistake.Reason} · {item.SavedAt.LocalDateTime:g}",
+                        Text = $"{heading}\n{LessonText.Translate(mistake.Reason)} · {item.SavedAt.LocalDateTime:g}",
                         TextWrapping = TextWrapping.Wrap
                     }
                 };
@@ -66,7 +69,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (!loading.IsCancellationRequested)
-                SavedPracticeStatus.Text = "Saved practice could not be loaded.";
+                SavedPracticeStatus.Text = Translate("SavedPracticeLoadFailed");
         }
         finally
         {
@@ -84,8 +87,8 @@ public sealed partial class PlayView
         _reviewMistakes = [item.Mistake];
         _savedPracticePlies.Clear();
         _savedPracticePlies.Add(item.Mistake.Ply);
-        ReviewPageTitle.Text = "Saved practice";
-        ReviewGameDetail.Text = item.Mistake.Reason;
+        ReviewPageTitle.Text = Translate("SavedPractice");
+        ReviewGameDetail.Text = LessonText.Translate(item.Mistake.Reason);
         ReviewStatus.Text = null;
         ReviewProgress.IsVisible = ReviewRetryButton.IsVisible = false;
         ReviewLayout.IsVisible = true;
@@ -128,7 +131,7 @@ public sealed partial class PlayView
             return;
 
         bool saved = _savedPracticePlies.Contains(_reviewMistakes[_reviewIndex].Ply);
-        SavePracticeButton.Content = saved ? "Remove from saved practice" : "Save for later";
+        SavePracticeButton.Content = saved ? Translate("RemoveFromSavedPractice") : Translate("SaveForLater");
         SavePracticeButton.IsEnabled = !_changingSavedPractice && _readingSavedPracticeRun != _reviewRun;
     }
 
@@ -160,7 +163,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (_reviewRun == run)
-                SavePracticeStatus.Text = "Saved practice could not be updated.";
+                SavePracticeStatus.Text = Translate("SavedPracticeUpdateFailed");
         }
         finally
         {

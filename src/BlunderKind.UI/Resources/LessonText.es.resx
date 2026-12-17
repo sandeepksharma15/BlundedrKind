@@ -1071,4 +1071,13 @@
   <data xml:space="preserve" name="Choose a position in which the game is still in play.">
     <value>Elige una posición en la que la partida siga en juego.</value>
   </data>
+  <data xml:space="preserve" name="Allowed forced mate">
+    <value>Permitió un mate forzado</value>
+  </data>
+  <data xml:space="preserve" name="Missed a forced mate">
+    <value>Dejó escapar un mate forzado</value>
+  </data>
+  <data xml:space="preserve" name="Significantly worsened the position">
+    <value>Empeoró considerablemente la posición</value>
+  </data>
 </root>

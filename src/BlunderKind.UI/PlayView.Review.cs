@@ -10,6 +10,7 @@ using Avalonia.Styling;
 using BlunderKind.Application;
 using BlunderKind.Domain;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -56,7 +57,7 @@ public sealed partial class PlayView
         _loadingReviewLibrary?.Cancel();
         using CancellationTokenSource loading = new();
         _loadingReviewLibrary = loading;
-        ReviewLibraryStatus.Text = "Loading completed games…";
+        ReviewLibraryStatus.Text = Translate("LoadingCompletedGames");
         ReviewLibraryGames.Children.Clear();
         try
         {
@@ -64,7 +65,7 @@ public sealed partial class PlayView
             if (loading.IsCancellationRequested)
                 return;
 
-            ReviewLibraryStatus.Text = games.Count == 0 ? "Completed games will appear here." : null;
+            ReviewLibraryStatus.Text = games.Count == 0 ? Translate("CompletedGamesHere") : null;
             foreach (ChessGameSave game in games.Where(game => game.Moves.Length > 0))
             {
                 Button review = new()
@@ -78,7 +79,7 @@ public sealed partial class PlayView
             }
 
             if (games.Count > 0 && ReviewLibraryGames.Children.Count == 0)
-                ReviewLibraryStatus.Text = "There are no completed games with moves to review.";
+                ReviewLibraryStatus.Text = Translate("NoCompletedGamesWithMoves");
         }
         catch (OperationCanceledException) when (loading.IsCancellationRequested)
         {
@@ -87,7 +88,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (!loading.IsCancellationRequested)
-                ReviewLibraryStatus.Text = "Completed games could not be loaded.";
+                ReviewLibraryStatus.Text = Translate("CompletedGamesLoadFailed");
         }
         finally
         {
@@ -109,7 +110,7 @@ public sealed partial class PlayView
     {
         _reviewGame = game;
         _savedPracticeItem = null;
-        ReviewPageTitle.Text = "Game review";
+        ReviewPageTitle.Text = Translate("GameReview");
         ReviewGameDetail.Text = DescribeReviewGame(game);
         ReviewPage.Offset = default;
         Refresh();
@@ -132,7 +133,7 @@ public sealed partial class PlayView
         _savedPracticePlies.Clear();
         ResetReviewPractice();
         ReviewLayout.IsVisible = ReviewRetryButton.IsVisible = ReviewProgress.IsVisible = false;
-        ReviewStatus.Text = "Opening review…";
+        ReviewStatus.Text = Translate("OpeningReview");
         ReviewProgress.Value = 0;
         Progress<(int Done, int Total)> progress = new(value =>
         {
@@ -140,8 +141,8 @@ public sealed partial class PlayView
             {
                 ReviewProgress.IsVisible = true;
                 ReviewProgress.Value = 100.0 * value.Done / value.Total;
-                ReviewStatus.Text = value.Done == 0 ? "Stockfish is checking the game…"
-                    : $"Stockfish checked {value.Done} of {value.Total} positions.";
+                ReviewStatus.Text = value.Done == 0 ? Translate("StockfishCheckingGame")
+                    : Translate("StockfishCheckedPositions", value.Done, value.Total);
             }
         });
 
@@ -153,8 +154,8 @@ public sealed partial class PlayView
 
             _finishedReview = review;
             _reviewMistakes = review.Mistakes;
-            ReviewStatus.Text = review.Mistakes.Length == 0 ? "Stockfish found no clear mistakes at this search depth."
-                : fromCache ? "Saved Stockfish review" : "Stockfish review saved";
+            ReviewStatus.Text = review.Mistakes.Length == 0 ? Translate("NoClearMistakes")
+                : fromCache ? Translate("SavedStockfishReview") : Translate("StockfishReviewSaved");
             BuildReviewTimeline(review);
             ReviewLayout.IsVisible = true;
             if (review.Mistakes.Length > 0)
@@ -171,7 +172,7 @@ public sealed partial class PlayView
         {
             if (_reviewRun == run)
             {
-                ReviewStatus.Text = "Review stopped.";
+                ReviewStatus.Text = Translate("ReviewStopped");
                 ReviewRetryButton.IsVisible = true;
             }
         }
@@ -180,8 +181,8 @@ public sealed partial class PlayView
             Debug.WriteLine(error);
             if (_reviewRun == run)
             {
-                ReviewStatus.Text = Model.HasReviewEngine ? "Stockfish could not complete the review."
-                    : "Install Stockfish from Settings to create a review for this game.";
+                ReviewStatus.Text = Model.HasReviewEngine ? Translate("ReviewCouldNotFinish")
+                    : Translate("InstallStockfishForReview");
                 ReviewRetryButton.IsVisible = Model.HasReviewEngine;
             }
         }
@@ -233,9 +234,10 @@ public sealed partial class PlayView
         _reviewIndex = index;
         _reviewPosition = ReviewPosition.Before;
         ReviewMistake mistake = _reviewMistakes[index];
-        ReviewCount.Text = $"Mistake {index + 1} of {_reviewMistakes.Length} · Move {mistake.Before.FullmoveNumber} · {mistake.Before.SideToMove}";
-        ReviewReason.Text = mistake.Reason;
-        ReviewPlayedMove.Text = $"Played {mistake.PlayedNotation}";
+        ReviewCount.Text = Translate("ReviewMistakeCounter", index + 1, _reviewMistakes.Length,
+            mistake.Before.FullmoveNumber, ColorName(mistake.Before.SideToMove));
+        ReviewReason.Text = LessonText.Translate(mistake.Reason);
+        ReviewPlayedMove.Text = Translate("ReviewPlayedMove", mistake.PlayedNotation);
         ReviewBetterMove.Text = null;
         SelectTimelinePly(mistake.Ply);
         ReviewPreviousButton.IsEnabled = index > 0;
@@ -282,12 +284,12 @@ public sealed partial class PlayView
     {
         (ChessPosition position, string? move, string caption) = _mistakePractice is { } practice
             ? (practice.Position, practice.Attempt?.Uci, practice.AttemptNotation is { } attempt
-                ? $"After your {attempt}" : $"{practice.Position.SideToMove} to move")
+                ? Translate("ReviewAfterYourMove", attempt) : Translate("ToMove", SideName(practice.Position.SideToMove)))
             : _reviewPosition switch
             {
-                ReviewPosition.Played => (mistake.PlayedPosition, mistake.Played, $"After {mistake.PlayedNotation} in the game"),
-                ReviewPosition.Better => (mistake.BetterPosition, mistake.Better, $"After Stockfish’s {mistake.BetterNotation}"),
-                _ => (mistake.Before, null, $"{mistake.Before.SideToMove} to move")
+                ReviewPosition.Played => (mistake.PlayedPosition, mistake.Played, Translate("ReviewAfterPlayedMove", mistake.PlayedNotation)),
+                ReviewPosition.Better => (mistake.BetterPosition, mistake.Better, Translate("ReviewAfterStockfishMove", mistake.BetterNotation)),
+                _ => (mistake.Before, null, Translate("ToMove", SideName(mistake.Before.SideToMove)))
             };
         PaintReviewPosition(position, move, caption, _reviewPosition == ReviewPosition.Better);
         ReviewBeforeButton.Classes.Set("primary", _reviewPosition == ReviewPosition.Before);
@@ -316,7 +318,7 @@ public sealed partial class PlayView
                 : move is not null && (square.Name == move[..2] || square.Name == move[2..4])
                     ? better ? _coachTint : _previousMoveTint
                     : null;
-            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(pieces[index])}{(selected ? ", selected" : "")}");
+            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(pieces[index])}{(selected ? Translate("SelectedSquare") : "")}");
         }
     }
 
