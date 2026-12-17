@@ -1,4 +1,5 @@
 using System.Resources;
+using BlunderKind.Application;
 using BlunderKind.Training;
 
 namespace BlunderKind.UI;
@@ -8,6 +9,9 @@ internal static class LessonText
     private static readonly ResourceManager _resources = new("BlunderKind.UI.Resources.LessonText", typeof(LessonText).Assembly);
 
     public static string Translate(string english) => _resources.GetString(english) ?? english;
+
+    public static string DescribeOpponent(StockfishOpponent opponent)
+        => $"{Translate(opponent.Difficulty)} · {Translate(opponent.Style.ToString())}";
 
     public static string Prompt(LessonExercise exercise) => exercise switch
     {

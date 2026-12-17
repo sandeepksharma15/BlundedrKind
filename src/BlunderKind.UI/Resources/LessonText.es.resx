@@ -936,4 +936,79 @@
   <data xml:space="preserve" name="Chess960 castling rights require a king and one rook per side of it on their back rank.">
     <value>Para indicar derechos de enroque en Chess960, el rey y una torre a cada lado deben estar en su fila inicial.</value>
   </data>
+  <data xml:space="preserve" name="Capture the undefended queen.">
+    <value>Captura la dama indefensa.</value>
+  </data>
+  <data xml:space="preserve" name="The knight on c3 can capture the queen on d5.">
+    <value>El caballo de c3 puede capturar la dama de d5.</value>
+  </data>
+  <data xml:space="preserve" name="Use the knight to check the king and threaten the queen.">
+    <value>Da jaque con el caballo y amenaza la dama al mismo tiempo.</value>
+  </data>
+  <data xml:space="preserve" name="Nf7+ attacks the king on h8 and the queen on d6.">
+    <value>Nf7+ ataca al rey de h8 y a la dama de d6.</value>
+  </data>
+  <data xml:space="preserve" name="Find checkmate in one move.">
+    <value>Encuentra mate en una jugada.</value>
+  </data>
+  <data xml:space="preserve" name="Qg7# mates. The white king protects the queen on g7.">
+    <value>Qg7# da mate. El rey blanco protege la dama de g7.</value>
+  </data>
+  <data xml:space="preserve" name="Gentle">
+    <value>Muy fácil</value>
+  </data>
+  <data xml:space="preserve" name="Easy">
+    <value>Fácil</value>
+  </data>
+  <data xml:space="preserve" name="Club">
+    <value>De club</value>
+  </data>
+  <data xml:space="preserve" name="Challenging">
+    <value>Exigente</value>
+  </data>
+  <data xml:space="preserve" name="Advanced">
+    <value>Avanzado</value>
+  </data>
+  <data xml:space="preserve" name="Expert">
+    <value>Experto</value>
+  </data>
+  <data xml:space="preserve" name="Blunderer">
+    <value>Comete errores graves</value>
+  </data>
+  <data xml:space="preserve" name="Opportunist">
+    <value>Oportunista</value>
+  </data>
+  <data xml:space="preserve" name="Gambler">
+    <value>Arriesgado</value>
+  </data>
+  <data xml:space="preserve" name="Solid">
+    <value>Sólido</value>
+  </data>
+  <data xml:space="preserve" name="Tactician">
+    <value>Táctico</value>
+  </data>
+  <data xml:space="preserve" name="Strategist">
+    <value>Estratega</value>
+  </data>
+  <data xml:space="preserve" name="Under 800">
+    <value>Menos de 800</value>
+  </data>
+  <data xml:space="preserve" name="Considers many moves with a shallow search, leaving room for mistakes.">
+    <value>Examina muchas jugadas con poca profundidad, lo que da lugar a errores.</value>
+  </data>
+  <data xml:space="preserve" name="Looks for chances to capture valuable pieces, even when quieter moves are available.">
+    <value>Busca ocasiones de capturar piezas valiosas, incluso cuando puede hacer jugadas más tranquilas.</value>
+  </data>
+  <data xml:space="preserve" name="Pushes forward and heads for the center, accepting more risk.">
+    <value>Avanza y busca ocupar el centro, asumiendo más riesgos.</value>
+  </data>
+  <data xml:space="preserve" name="Brings out knights and bishops and looks for chances to castle.">
+    <value>Desarrolla caballos y alfiles y busca ocasiones para enrocar.</value>
+  </data>
+  <data xml:space="preserve" name="Favors promising captures with smaller pieces and looks for promotions.">
+    <value>Prefiere capturas prometedoras con piezas de menor valor y busca coronar peones.</value>
+  </data>
+  <data xml:space="preserve" name="Favors central activity and rooks on open files among close alternatives.">
+    <value>Cuando varias jugadas son parecidas, prefiere la actividad en el centro y las torres en columnas abiertas.</value>
+  </data>
 </root>

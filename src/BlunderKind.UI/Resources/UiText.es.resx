@@ -54,6 +54,18 @@
   <data xml:space="preserve" name="AssessMovesHelp">
     <value>Comparar con Stockfish las jugadas legales de la pieza seleccionada</value>
   </data>
+  <data xml:space="preserve" name="AssessmentIncorrect">
+    <value>Esa jugada no cumple el objetivo. {0}</value>
+  </data>
+  <data xml:space="preserve" name="AssessmentResult">
+    <value>Resultado de tu evaluación</value>
+  </data>
+  <data xml:space="preserve" name="AssessmentResultHelp">
+    <value>Usa este resultado como punto de partida para tu primera partida.</value>
+  </data>
+  <data xml:space="preserve" name="AssessmentScore">
+    <value>Resolviste {0} de {1} posiciones.</value>
+  </data>
   <data xml:space="preserve" name="Back">
     <value>Volver</value>
   </data>
@@ -174,6 +186,9 @@
   <data xml:space="preserve" name="ChessEngines">
     <value>Motores de ajedrez</value>
   </data>
+  <data xml:space="preserve" name="ChessExperience">
+    <value>Tu experiencia en ajedrez</value>
+  </data>
   <data xml:space="preserve" name="ChooseAPieceAndTheSideGivingOdds">
     <value>Elige una pieza y el bando que concede la ventaja.</value>
   </data>
@@ -203,6 +218,9 @@
   </data>
   <data xml:space="preserve" name="ChooseThePieceYourPawnBecomes">
     <value>Elige la pieza en la que se convertirá el peón.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseWhitePieceThatCanMove">
+    <value>Elige una pieza blanca que pueda mover.</value>
   </data>
   <data xml:space="preserve" name="ClaimDraw">
     <value>Reclamar tablas</value>
@@ -462,11 +480,41 @@
   <data xml:space="preserve" name="IntroductionAndSkillAssessment">
     <value>Introducción y evaluación de nivel</value>
   </data>
+  <data xml:space="preserve" name="IntroductionEngineSettingsHelp">
+    <value>Puedes jugar con alguien en este dispositivo. Si prefieres jugar contra la máquina, abre Ajustes para ver los motores disponibles.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionLocalEngineHelp">
+    <value>Juega con alguien en este dispositivo o elige un rival controlado por la máquina.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionPawnLesson">
+    <value>En su primera jugada, un peón puede avanzar dos casillas si ambas están libres. Pruébalo en este tablero de práctica.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionPawnMoved">
+    <value>El peón avanzó a e4. Ya puedes pasar al siguiente paso.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionPawnSquare">
+    <value>e2, peón blanco</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionSelectE2">
+    <value>Selecciona el peón blanco de e2, la casilla de abajo.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionSelectE4">
+    <value>Ahora selecciona e4, la casilla de arriba.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionStockfishHelp">
+    <value>Indica con qué frecuencia juegas para recibir una recomendación inicial. Puedes cambiar de rival al iniciar una partida.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionWelcome">
+    <value>Juega con alguien en este dispositivo o elige un rival ilustrado controlado por la máquina. Tu perfil local guarda las partidas sin terminar para que puedas reanudarlas.</value>
+  </data>
   <data xml:space="preserve" name="King">
     <value>rey</value>
   </data>
   <data xml:space="preserve" name="Knight">
     <value>caballo</value>
+  </data>
+  <data xml:space="preserve" name="KnowChessRules">
+    <value>Conozco las reglas</value>
   </data>
   <data xml:space="preserve" name="LastMoveDescription">
     <value>Última jugada. {0}.</value>
@@ -569,6 +617,12 @@
   </data>
   <data xml:space="preserve" name="NewProfileName">
     <value>Nombre del nuevo perfil</value>
+  </data>
+  <data xml:space="preserve" name="NewToChess">
+    <value>Estoy empezando a jugar</value>
+  </data>
+  <data xml:space="preserve" name="Next">
+    <value>Siguiente</value>
   </data>
   <data xml:space="preserve" name="NextLesson">
     <value>Siguiente lección</value>
@@ -726,6 +780,9 @@
   <data xml:space="preserve" name="PlayAgainstStockfish">
     <value>Jugar contra Stockfish</value>
   </data>
+  <data xml:space="preserve" name="PlayChessRegularly">
+    <value>Juego con frecuencia</value>
+  </data>
   <data xml:space="preserve" name="PlayCustomPosition">
     <value>Jugar posición personalizada</value>
   </data>
@@ -879,6 +936,9 @@
   <data xml:space="preserve" name="SecondsPerMove">
     <value>Segundos por jugada</value>
   </data>
+  <data xml:space="preserve" name="SeeRecommendation">
+    <value>Ver recomendación</value>
+  </data>
   <data xml:space="preserve" name="SelectAGameToResume">
     <value>Elige la partida que quieres reanudar.</value>
   </data>
@@ -906,6 +966,9 @@
   <data xml:space="preserve" name="SetABaseTimeBetween1SecondAnd180Minutes">
     <value>Fija un tiempo inicial entre 1 segundo y 180 minutos.</value>
   </data>
+  <data xml:space="preserve" name="SetUpGame">
+    <value>Configurar partida</value>
+  </data>
   <data xml:space="preserve" name="Settings">
     <value>Ajustes</value>
   </data>
@@ -926,6 +989,12 @@
   </data>
   <data xml:space="preserve" name="SkillAssessment">
     <value>Evaluación de nivel</value>
+  </data>
+  <data xml:space="preserve" name="SkipAssessment">
+    <value>Omitir evaluación</value>
+  </data>
+  <data xml:space="preserve" name="SkipIntroduction">
+    <value>Omitir introducción</value>
   </data>
   <data xml:space="preserve" name="SquaresAndArrow">
     <value>Casillas y flecha</value>
@@ -965,6 +1034,9 @@
   </data>
   <data xml:space="preserve" name="StudyStartingBoardAgain">
     <value>Volver a estudiar el tablero inicial</value>
+  </data>
+  <data xml:space="preserve" name="SuggestedPlayerElo">
+    <value>Elo orientativo del jugador {0}</value>
   </data>
   <data xml:space="preserve" name="SwapSides">
     <value>Cambiar de bando</value>
@@ -1008,6 +1080,12 @@
   <data xml:space="preserve" name="TryAgain">
     <value>Inténtalo de nuevo.</value>
   </data>
+  <data xml:space="preserve" name="TrySkillAssessment">
+    <value>Hacer la evaluación de nivel</value>
+  </data>
+  <data xml:space="preserve" name="TryYourFirstMove">
+    <value>Prueba tu primera jugada</value>
+  </data>
   <data xml:space="preserve" name="UCIExecutablePath">
     <value>Ruta del ejecutable UCI</value>
   </data>
@@ -1031,6 +1109,9 @@
   </data>
   <data xml:space="preserve" name="VisualizationMove">
     <value>{0} · {1}</value>
+  </data>
+  <data xml:space="preserve" name="WelcomeToBlunderKind">
+    <value>Te damos la bienvenida a BlunderKind</value>
   </data>
   <data xml:space="preserve" name="White">
     <value>Blancas</value>

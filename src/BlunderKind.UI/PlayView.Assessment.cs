@@ -8,6 +8,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using BlunderKind.Domain;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -74,7 +75,7 @@ public sealed partial class PlayView
     {
         _introductionStep = IntroductionStep.Assessment;
         _selectedAssessmentSquare = null;
-        AssessmentFeedback.Text = "Select a piece, then its destination.";
+        AssessmentFeedback.Text = Translate("SelectPieceThenDestination");
         RefreshIntroduction();
         PaintAssessmentBoard();
         IntroductionPage.Offset = default;
@@ -100,7 +101,8 @@ public sealed partial class PlayView
             square.Piece.Source = PieceImage(piece);
             bool selected = square.Name == _selectedAssessmentSquare;
             square.Highlight.Background = selected ? _selectedTint : null;
-            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(piece)}{(selected ? ", selected" : "")}");
+            string state = selected ? Translate("SelectedSquare") : "";
+            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(piece)}{state}");
         }
     }
 
@@ -116,7 +118,8 @@ public sealed partial class PlayView
             if (answer != AssessmentAttempt.Invalid)
             {
                 _selectedAssessmentSquare = null;
-                AssessmentFeedback.Text = $"{(answer == AssessmentAttempt.Correct ? "Correct." : "That move misses the goal.")} {assessment.Explanation}";
+                AssessmentFeedback.Text = Translate(answer == AssessmentAttempt.Correct ? "CorrectWithExplanation" : "AssessmentIncorrect",
+                    LessonText.Translate(assessment.Explanation));
                 PaintAssessmentBoard();
                 RefreshIntroduction();
                 IntroductionNext.Focus();
@@ -127,7 +130,7 @@ public sealed partial class PlayView
         _selectedAssessmentSquare = assessment.LegalMoves.Any(move => move.Uci.StartsWith(target, StringComparison.Ordinal))
             ? target : null;
         AssessmentFeedback.Text = _selectedAssessmentSquare is null
-            ? "Choose a white piece that can move." : "Select its destination.";
+            ? Translate("ChooseWhitePieceThatCanMove") : Translate("SelectItsDestination");
         PaintAssessmentBoard();
     }
 

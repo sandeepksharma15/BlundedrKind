@@ -1239,7 +1239,7 @@
                                     <TextBlock Text="e3" FontSize="10" Foreground="#FBF0D4" Margin="4,2" />
                                 </Border>
                                 <Button x:Name="PracticeE2" Width="58" Height="58" Theme="{StaticResource ChessSquare}"
-                                        Click="PracticeE2_Click" AutomationProperties.Name="e2, white pawn"
+                                        Click="PracticeE2_Click" AutomationProperties.Name="{local:Localized IntroductionPawnSquare}"
                                         AutomationProperties.AutomationId="intro-e2">
                                     <Grid IsHitTestVisible="False">
                                         <Image x:Name="PracticeStartPiece" Width="39" Height="39" />
@@ -1261,10 +1261,10 @@
                     <TextBlock x:Name="AssessmentSummary" IsVisible="False" TextWrapping="Wrap"
                                AutomationProperties.AutomationId="assessment-summary" AutomationProperties.LiveSetting="Polite" />
                     <StackPanel x:Name="IntroductionRecommendation" Spacing="8" IsVisible="False">
-                        <TextBlock x:Name="IntroductionExperienceLabel" Text="Your chess experience" />
+                        <TextBlock x:Name="IntroductionExperienceLabel" Text="{local:Localized ChessExperience}" />
                         <ComboBox x:Name="IntroductionExperience" HorizontalAlignment="Stretch" MinHeight="44"
                                   SelectionChanged="IntroductionExperience_Changed"
-                                  AutomationProperties.Name="Your chess experience" AutomationProperties.AutomationId="intro-experience" />
+                                  AutomationProperties.Name="{local:Localized ChessExperience}" AutomationProperties.AutomationId="intro-experience" />
                         <Border Classes="panel" Background="#26352C" Padding="10">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                 <Image x:Name="RecommendedPortrait" Width="60" Height="60" Stretch="UniformToFill" />
@@ -1276,15 +1276,15 @@
                             </Grid>
                         </Border>
                     </StackPanel>
-                    <Button x:Name="StartAssessment" Classes="tool" Content="Try the skill assessment"
+                    <Button x:Name="StartAssessment" Classes="tool" Content="{local:Localized TrySkillAssessment}"
                             Click="StartAssessment_Click" IsVisible="False"
                             AutomationProperties.AutomationId="start-assessment" />
                     <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
-                        <Button x:Name="IntroductionSkip" Classes="tool" Content="Skip introduction"
+                        <Button x:Name="IntroductionSkip" Classes="tool" Content="{local:Localized SkipIntroduction}"
                                 Click="IntroductionSkip_Click" AutomationProperties.AutomationId="intro-skip" />
                         <Button x:Name="IntroductionBack" Classes="tool" Content="{local:Localized Back}"
                                 Click="IntroductionBack_Click" AutomationProperties.AutomationId="intro-back" />
-                        <Button x:Name="IntroductionNext" Classes="tool primary" Content="Next"
+                        <Button x:Name="IntroductionNext" Classes="tool primary" Content="{local:Localized Next}"
                                 Click="IntroductionNext_Click" AutomationProperties.AutomationId="intro-next" />
                     </WrapPanel>
                 </StackPanel>

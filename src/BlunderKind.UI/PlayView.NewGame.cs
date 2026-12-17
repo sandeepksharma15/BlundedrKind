@@ -413,7 +413,7 @@ public sealed partial class PlayView
         OpponentPreviewPortrait.Source = opponent is null ? null : Artwork($"Opponents/{opponent.Id}.jpg");
         OpponentPreviewName.Text = opponent?.Name;
         OpponentPreviewDifficulty.Text = opponent is null ? null
-            : $"{opponent.Description} · Suggested player Elo {opponent.SuggestedElo}";
+            : $"{LessonText.DescribeOpponent(opponent)} · {Translate("SuggestedPlayerElo", LessonText.Translate(opponent.SuggestedElo))}";
         OpponentPreviewStyle.Text = opponent is null ? null : DescribeOpponentStyle(opponent.Style);
     }
 
@@ -443,7 +443,7 @@ public sealed partial class PlayView
         OpponentPicker.SelectedItem = opponents[(index + offset + opponents.Count) % opponents.Count];
     }
 
-    private static string DescribeOpponentStyle(OpponentStyle style) => style switch
+    private static string DescribeOpponentStyle(OpponentStyle style) => LessonText.Translate(style switch
     {
         OpponentStyle.Blunderer => "Considers many moves with a shallow search, leaving room for mistakes.",
         OpponentStyle.Opportunist => "Looks for chances to capture valuable pieces, even when quieter moves are available.",
@@ -452,7 +452,7 @@ public sealed partial class PlayView
         OpponentStyle.Tactician => "Favors promising captures with smaller pieces and looks for promotions.",
         OpponentStyle.Strategist => "Favors central activity and rooks on open files among close alternatives.",
         _ => string.Empty
-    };
+    });
 
     private void ShowNewGameError(string message)
     {

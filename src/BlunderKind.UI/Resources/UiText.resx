@@ -54,6 +54,18 @@
   <data xml:space="preserve" name="AssessMovesHelp">
     <value>Compare the selected piece’s legal moves with Stockfish</value>
   </data>
+  <data xml:space="preserve" name="AssessmentIncorrect">
+    <value>That move misses the goal. {0}</value>
+  </data>
+  <data xml:space="preserve" name="AssessmentResult">
+    <value>Your assessment result</value>
+  </data>
+  <data xml:space="preserve" name="AssessmentResultHelp">
+    <value>Use this result as a starting point for your first game.</value>
+  </data>
+  <data xml:space="preserve" name="AssessmentScore">
+    <value>You solved {0} of {1} positions.</value>
+  </data>
   <data xml:space="preserve" name="Back">
     <value>Back</value>
   </data>
@@ -174,6 +186,9 @@
   <data xml:space="preserve" name="ChessEngines">
     <value>Chess engines</value>
   </data>
+  <data xml:space="preserve" name="ChessExperience">
+    <value>Your chess experience</value>
+  </data>
   <data xml:space="preserve" name="ChooseAPieceAndTheSideGivingOdds">
     <value>Choose a piece and the side giving odds.</value>
   </data>
@@ -203,6 +218,9 @@
   </data>
   <data xml:space="preserve" name="ChooseThePieceYourPawnBecomes">
     <value>Choose the piece your pawn becomes.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseWhitePieceThatCanMove">
+    <value>Choose a white piece that can move.</value>
   </data>
   <data xml:space="preserve" name="ClaimDraw">
     <value>Claim draw</value>
@@ -462,11 +480,41 @@
   <data xml:space="preserve" name="IntroductionAndSkillAssessment">
     <value>Introduction and skill assessment</value>
   </data>
+  <data xml:space="preserve" name="IntroductionEngineSettingsHelp">
+    <value>You can play someone on this device. For computer opponents, open Settings to see your engine options.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionLocalEngineHelp">
+    <value>Play someone on this device or choose a local computer opponent.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionPawnLesson">
+    <value>A pawn can advance two squares on its first move if both are clear. Try it on this practice board.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionPawnMoved">
+    <value>The pawn moved to e4. You’re ready for the next step.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionPawnSquare">
+    <value>e2, white pawn</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionSelectE2">
+    <value>Select the white pawn on e2, the bottom square.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionSelectE4">
+    <value>Now select e4, the top square.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionStockfishHelp">
+    <value>Tell us how often you play to get a starting recommendation. You can change the opponent in New game.</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionWelcome">
+    <value>Play a friend on this device or choose an illustrated computer opponent. Your local profile keeps your unfinished games ready to resume.</value>
+  </data>
   <data xml:space="preserve" name="King">
     <value>king</value>
   </data>
   <data xml:space="preserve" name="Knight">
     <value>knight</value>
+  </data>
+  <data xml:space="preserve" name="KnowChessRules">
+    <value>I know the rules</value>
   </data>
   <data xml:space="preserve" name="LastMoveDescription">
     <value>Last move. {0}.</value>
@@ -569,6 +617,12 @@
   </data>
   <data xml:space="preserve" name="NewProfileName">
     <value>New profile name</value>
+  </data>
+  <data xml:space="preserve" name="NewToChess">
+    <value>New to chess</value>
+  </data>
+  <data xml:space="preserve" name="Next">
+    <value>Next</value>
   </data>
   <data xml:space="preserve" name="NextLesson">
     <value>Next lesson</value>
@@ -726,6 +780,9 @@
   <data xml:space="preserve" name="PlayAgainstStockfish">
     <value>Play against Stockfish</value>
   </data>
+  <data xml:space="preserve" name="PlayChessRegularly">
+    <value>I play regularly</value>
+  </data>
   <data xml:space="preserve" name="PlayCustomPosition">
     <value>Play custom position</value>
   </data>
@@ -879,6 +936,9 @@
   <data xml:space="preserve" name="SecondsPerMove">
     <value>Seconds per move</value>
   </data>
+  <data xml:space="preserve" name="SeeRecommendation">
+    <value>See recommendation</value>
+  </data>
   <data xml:space="preserve" name="SelectAGameToResume">
     <value>Select a game to resume.</value>
   </data>
@@ -906,6 +966,9 @@
   <data xml:space="preserve" name="SetABaseTimeBetween1SecondAnd180Minutes">
     <value>Set a base time between 1 second and 180 minutes.</value>
   </data>
+  <data xml:space="preserve" name="SetUpGame">
+    <value>Set up a game</value>
+  </data>
   <data xml:space="preserve" name="Settings">
     <value>Settings</value>
   </data>
@@ -926,6 +989,12 @@
   </data>
   <data xml:space="preserve" name="SkillAssessment">
     <value>Skill assessment</value>
+  </data>
+  <data xml:space="preserve" name="SkipAssessment">
+    <value>Skip assessment</value>
+  </data>
+  <data xml:space="preserve" name="SkipIntroduction">
+    <value>Skip introduction</value>
   </data>
   <data xml:space="preserve" name="SquaresAndArrow">
     <value>Squares and arrow</value>
@@ -965,6 +1034,9 @@
   </data>
   <data xml:space="preserve" name="StudyStartingBoardAgain">
     <value>Study the starting board again</value>
+  </data>
+  <data xml:space="preserve" name="SuggestedPlayerElo">
+    <value>Suggested player Elo {0}</value>
   </data>
   <data xml:space="preserve" name="SwapSides">
     <value>Swap sides</value>
@@ -1008,6 +1080,12 @@
   <data xml:space="preserve" name="TryAgain">
     <value>Try again.</value>
   </data>
+  <data xml:space="preserve" name="TrySkillAssessment">
+    <value>Try the skill assessment</value>
+  </data>
+  <data xml:space="preserve" name="TryYourFirstMove">
+    <value>Try your first move</value>
+  </data>
   <data xml:space="preserve" name="UCIExecutablePath">
     <value>UCI executable path</value>
   </data>
@@ -1031,6 +1109,9 @@
   </data>
   <data xml:space="preserve" name="VisualizationMove">
     <value>{0}: {1}</value>
+  </data>
+  <data xml:space="preserve" name="WelcomeToBlunderKind">
+    <value>Welcome to BlunderKind</value>
   </data>
   <data xml:space="preserve" name="White">
     <value>White</value>

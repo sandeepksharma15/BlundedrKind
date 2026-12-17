@@ -8,7 +8,7 @@
 | Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local and computer gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Verify audible gameplay cues and persistent mute on installed Windows, Android, and iOS builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
-| Later | Extend Spanish translation to guided introduction, repertoire practice, remaining analysis and review details, and remaining settings messages. Add more locales as translations become available. |
+| Later | Extend Spanish translation to repertoire practice, remaining analysis and review details, and remaining settings messages. Add more locales as translations become available. |
 | Platform verification | Verify spoken square names, turn changes, and last-move announcements with Orca, NVDA, TalkBack, and VoiceOver on installed builds. Linux AT-SPI exposes the labels and change events. |
 | Research | Optional automatic cross-device sync. Choose a storage provider and define conflict handling for progress and studies edited independently on multiple devices. File-based transfer is available under Settings. |
 | Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
@@ -51,3 +51,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - On-device iOS computer opponent. New Game offers the built-in BlunderKind opponent for standard games, Chess960, and custom positions. It searches locally with a short time and depth budget and resumes from saved move history. Native verification is tracked above.
 - Spanish lessons. The six authored tracks in Learn include Spanish instructions, exercises, answer explanations, and navigation. Chess notation and the underlying exercises use the same data in both languages.
 - Spanish puzzle packs and mate challenges. Learn presents all 120 licensed puzzles and imported FEN challenges in Spanish. The custom mate solver and its position editor, FEN interchange controls, and validation messages are also translated.
+- Spanish guided introduction. The welcome screen, pawn practice, three-position skill assessment, and opponent recommendation are available in Spanish through first game setup.
