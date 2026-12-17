@@ -808,6 +808,13 @@
                                     <TextBlock x:Name="MaterialOddsHelp" Foreground="#BDCBBC" TextWrapping="Wrap"
                                                AutomationProperties.LiveSetting="Polite" />
                                 </StackPanel>
+                                <StackPanel x:Name="OpeningPositionOptions" IsVisible="False" Spacing="5">
+                                    <TextBlock Text="Opening" />
+                                    <ComboBox x:Name="OpeningPositionPicker" HorizontalAlignment="Stretch"
+                                              AutomationProperties.Name="Opening" AutomationProperties.AutomationId="opening-position" />
+                                    <TextBlock x:Name="OpeningPositionHelp" Foreground="#BDCBBC" TextWrapping="Wrap"
+                                               AutomationProperties.LiveSetting="Polite" />
+                                </StackPanel>
                             </StackPanel>
                             <TextBlock Text="Play mode" />
                             <ComboBox x:Name="ModePicker" HorizontalAlignment="Stretch"

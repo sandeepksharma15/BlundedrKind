@@ -17,6 +17,13 @@ public sealed partial class PlayView
 
     private static readonly string[] _gameModes = ["Local two-player", "Play against Stockfish", "Computer vs computer"];
 
+    private enum StartingPositionChoice
+    {
+        Standard,
+        MaterialOdds,
+        Opening
+    }
+
     private enum GameModeChoice
     {
         Local,
@@ -28,12 +35,14 @@ public sealed partial class PlayView
 
     private void ConfigureNewGameControls()
     {
-        StartingPositionPicker.ItemsSource = new[] { "Standard", "Material odds" };
+        StartingPositionPicker.ItemsSource = new[] { "Standard", "Material odds", "Opening position" };
+        OpeningPositionPicker.ItemsSource = OpeningPosition.All;
+        OpeningPositionPicker.SelectionChanged += (_, _) => RefreshStartingPosition();
         OddsPiecePicker.ItemsSource = Enum.GetValues<OddsPiece>();
         OddsSidePicker.ItemsSource = Enum.GetValues<ChessColor>();
-        StartingPositionPicker.SelectionChanged += (_, _) => RefreshMaterialOdds();
-        OddsPiecePicker.SelectionChanged += (_, _) => RefreshMaterialOdds();
-        OddsSidePicker.SelectionChanged += (_, _) => RefreshMaterialOdds();
+        StartingPositionPicker.SelectionChanged += (_, _) => RefreshStartingPosition();
+        OddsPiecePicker.SelectionChanged += (_, _) => RefreshStartingPosition();
+        OddsSidePicker.SelectionChanged += (_, _) => RefreshStartingPosition();
         PlayRulesPicker.ItemsSource = new[] { "Practice", "Unassisted" };
         PlayRulesPicker.SelectionChanged += (_, _) => RefreshPlayRulesHelp();
         BonusPicker.ItemsSource = _bonusTypes;
@@ -72,8 +81,9 @@ public sealed partial class PlayView
     {
         OddsPiecePicker.SelectedItem = OddsPiece.Knight;
         OddsSidePicker.SelectedItem = ChessColor.Black;
-        StartingPositionPicker.SelectedIndex = 0;
-        RefreshMaterialOdds();
+        StartingPositionPicker.SelectedIndex = (int)StartingPositionChoice.Standard;
+        OpeningPositionPicker.SelectedItem = OpeningPosition.All[0];
+        RefreshStartingPosition();
         ComputerEngine[] engines = [.. Model.Engines];
         WhiteEnginePicker.ItemsSource = engines;
         BlackEnginePicker.ItemsSource = engines;
@@ -110,15 +120,25 @@ public sealed partial class PlayView
         RefreshGameOptions();
     }
 
-    private bool WantsMaterialOdds => _pendingStartingFen is null && StartingPositionPicker.SelectedIndex == 1;
+    private StartingPositionChoice SelectedStart => _pendingStartingFen is null
+        ? (StartingPositionChoice)StartingPositionPicker.SelectedIndex : StartingPositionChoice.Standard;
+
+    private bool WantsMaterialOdds => SelectedStart == StartingPositionChoice.MaterialOdds;
+
+    private bool WantsOpeningPosition => SelectedStart == StartingPositionChoice.Opening;
 
     private MaterialOdds? ReadMaterialOdds() => WantsMaterialOdds && OddsPiecePicker.SelectedItem is OddsPiece piece
         && OddsSidePicker.SelectedItem is ChessColor side ? new(piece, side) : null;
 
-    private void RefreshMaterialOdds()
+    private void RefreshStartingPosition()
     {
         StartingPositionOptions.IsVisible = _pendingStartingFen is null;
         MaterialOddsOptions.IsVisible = WantsMaterialOdds;
+        OpeningPositionOptions.IsVisible = WantsOpeningPosition;
+        OpeningStart? opening = WantsOpeningPosition && OpeningPositionPicker.SelectedItem is OpeningPosition selected
+            ? Model.ReadOpeningStart(selected) : null;
+        OpeningPositionHelp.Text = opening is null ? null
+            : $"{opening.Notation} · {opening.Position.SideToMove} to move. Unrated.";
         MaterialOddsHelp.Text = ReadMaterialOdds() is { } odds
             ? $"{odds.Label}. The piece on {odds.MissingSquare} is removed. White moves first. Unrated."
             : null;
@@ -161,7 +181,15 @@ public sealed partial class PlayView
             return false;
         }
 
-        string? startingFen = odds?.CreateStartingFen() ?? _pendingStartingFen;
+        OpeningPosition? opening = WantsOpeningPosition ? OpeningPositionPicker.SelectedItem as OpeningPosition : null;
+        if (WantsOpeningPosition && opening is null)
+        {
+            ShowNewGameError("Choose an opening position.");
+            return false;
+        }
+
+        string? startingFen = opening is not null ? Model.ReadOpeningStart(opening).Position.Fen
+            : odds?.CreateStartingFen() ?? _pendingStartingFen;
         CustomClockSettings? clock = null;
         if (option.Control == ChessTimeControl.Custom)
         {
@@ -212,7 +240,8 @@ public sealed partial class PlayView
             settings = new(option.Control, false, CustomClock: clock, EngineMatch: new(white.Id, black.Id), Rules: PlayRules.Unassisted)
             {
                 StartingFen = startingFen,
-                Odds = odds
+                Odds = odds,
+                OpeningId = opening?.Id
             };
             return true;
         }
@@ -248,6 +277,7 @@ public sealed partial class PlayView
         {
             StartingFen = startingFen,
             Odds = odds,
+            OpeningId = opening?.Id,
             OpponentId = opponentId,
             StockfishElo = elo,
             OpponentVersion = opponentId is null ? 0 : StockfishOpponent.CurrentVersion,

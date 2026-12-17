@@ -615,7 +615,7 @@ public sealed partial class PlayView : UserControl
         if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null || Model.IsComputerMoveRequested))
         {
             if (Model.IsNewGamePending && (StartingPositionPicker.IsDropDownOpen || OddsPiecePicker.IsDropDownOpen
-                || OddsSidePicker.IsDropDownOpen))
+                || OddsSidePicker.IsDropDownOpen || OpeningPositionPicker.IsDropDownOpen))
             {
                 return;
             }

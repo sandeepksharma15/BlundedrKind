@@ -49,6 +49,8 @@ public sealed record GameSettings(
 
     public MaterialOdds? Odds { get; init; }
 
+    public string? OpeningId { get; init; }
+
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
     {

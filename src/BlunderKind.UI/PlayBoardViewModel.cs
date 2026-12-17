@@ -687,7 +687,8 @@ internal sealed partial class PlayBoardViewModel
     public string DescribeGameMode(GameSettings settings)
     {
         string description = DescribeOpponent(settings);
-        return settings.StartingFen is null ? description : $"{settings.Odds?.Label ?? "Custom position"} · {description}";
+        string? startName = settings.Odds?.Label ?? OpeningPosition.Find(settings.OpeningId)?.Name;
+        return settings.StartingFen is null ? description : $"{startName ?? "Custom position"} · {description}";
     }
 
     private string DescribeOpponent(GameSettings settings)
@@ -708,6 +709,8 @@ internal sealed partial class PlayBoardViewModel
         ComputerEngine? engine = FindEngine(id);
         return fen is null ? engine : engine?.FromPosition?.Invoke(fen);
     }
+
+    public OpeningStart ReadOpeningStart(OpeningPosition opening) => opening.CreateStart(_createBoard);
 
     public string ValidateCustomStart(string fen) => OpenGame(fen).Position.Fen;
 
