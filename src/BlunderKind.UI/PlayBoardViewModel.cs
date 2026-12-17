@@ -687,7 +687,7 @@ internal sealed partial class PlayBoardViewModel
     public string DescribeGameMode(GameSettings settings)
     {
         string description = DescribeOpponent(settings);
-        return settings.StartingFen is null ? description : $"Custom position · {description}";
+        return settings.StartingFen is null ? description : $"{settings.Odds?.Label ?? "Custom position"} · {description}";
     }
 
     private string DescribeOpponent(GameSettings settings)

@@ -793,6 +793,22 @@
                         <TextBlock x:Name="DecisionTitle" FontFamily="Georgia, serif" FontSize="26" />
                         <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
                         <StackPanel x:Name="GameOptions" Spacing="7" IsVisible="False">
+                            <StackPanel x:Name="StartingPositionOptions" Spacing="5">
+                                <TextBlock Text="Starting position" />
+                                <ComboBox x:Name="StartingPositionPicker" HorizontalAlignment="Stretch"
+                                          AutomationProperties.Name="Starting position"
+                                          AutomationProperties.AutomationId="starting-position" />
+                                <StackPanel x:Name="MaterialOddsOptions" IsVisible="False" Spacing="5">
+                                    <TextBlock Text="Piece to remove" />
+                                    <ComboBox x:Name="OddsPiecePicker" HorizontalAlignment="Stretch"
+                                              AutomationProperties.Name="Piece to remove" AutomationProperties.AutomationId="odds-piece" />
+                                    <TextBlock Text="Side giving odds" />
+                                    <ComboBox x:Name="OddsSidePicker" HorizontalAlignment="Stretch"
+                                              AutomationProperties.Name="Side giving odds" AutomationProperties.AutomationId="odds-side" />
+                                    <TextBlock x:Name="MaterialOddsHelp" Foreground="#BDCBBC" TextWrapping="Wrap"
+                                               AutomationProperties.LiveSetting="Polite" />
+                                </StackPanel>
+                            </StackPanel>
                             <TextBlock Text="Play mode" />
                             <ComboBox x:Name="ModePicker" HorizontalAlignment="Stretch"
                                       AutomationProperties.Name="Play mode" AutomationProperties.AutomationId="play-mode" />
