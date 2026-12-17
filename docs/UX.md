@@ -89,6 +89,10 @@ Choose **Save for later** on a flagged move to add that position to **Home → L
 
 Windows and the Android 16 emulator verified marked and unmarked timeline moves, reopening the saved review after restarting, and retrying and removing a saved mistake. Windows also reopened the saved review and practice position in a build without Stockfish.
 
+## Pawn endgames
+
+Open **Learn → Pawn endgames** for board exercises on opposition, key squares, passed-pawn races, and rook-pawn defense. The lessons cover both sides of the board and show why a pawn push, king move, or underpromotion changes the result. All 18 accepted moves were checked for their game-theoretic outcome with Syzygy tablebases. [Verification tables](https://github.com/niklasf/python-chess/tree/0ae24c0791c05276a67fa1f54b8170f051168ce3/data/syzygy/regular)
+
 ## Puzzle packs
 
 Open **Learn → Puzzle packs** and choose a pack from the list. Play a move on the board. In a multi-move puzzle, the recorded reply appears automatically so you can find the next move. **Show answer** plays out the remaining line. [Puzzle sources and selection](PuzzlePacks.md)

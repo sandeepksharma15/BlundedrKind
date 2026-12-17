@@ -13,6 +13,7 @@ public sealed class ChessLessonTests
     [InlineData("Beginning strategy")]
     [InlineData("Tactical drills")]
     [InlineData("Mating and visualization")]
+    [InlineData("Pawn endgames")]
     [InlineData("FEN challenges")]
     public void Lessons_EveryAuthoredAnswer_AdvancesThroughTheTrack(string title)
     {
@@ -23,6 +24,7 @@ public sealed class ChessLessonTests
             "Beginning strategy" => BeginningStrategyLessons.All,
             "Tactical drills" => TacticalChessDrills.ForPiece(),
             "Mating and visualization" => MatingVisualizationLessons.All,
+            "Pawn endgames" => PawnEndgameLessons.All,
             "FEN challenges" => FenMateChallenge.Examples,
             _ => throw new ArgumentOutOfRangeException(nameof(title))
         };
@@ -98,5 +100,19 @@ public sealed class ChessLessonTests
         Assert.Equal(start, session.Position);
         Assert.True(session.TryMove(new ChessMove("a7a8n")));
         Assert.Equal('N', session.Position!.ReadPieces()[0]);
+    }
+
+    [Fact]
+    public void PawnEndgames_QueenPromotionStalematesButRookPromotionIsAccepted()
+    {
+        ChessLesson promotion = PawnEndgameLessons.All[^1];
+        ChessLessonSession session = new(promotion, ChessGame.FromFen);
+        ChessGame queen = ChessGame.FromFen(session.Position!.Fen);
+
+        Assert.True(queen.TryPlay(new ChessMove("c7c8q")));
+        Assert.Equal(ChessEndReason.Stalemate, queen.BoardOutcome?.Reason);
+        Assert.False(session.TryMove(new ChessMove("c7c8q")));
+        Assert.True(session.TryMove(new ChessMove("c7c8r")));
+        Assert.Null(ChessGame.FromFen(session.Position!.Fen).BoardOutcome);
     }
 }

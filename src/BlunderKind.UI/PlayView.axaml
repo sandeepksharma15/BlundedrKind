@@ -435,6 +435,8 @@
                             AutomationProperties.AutomationId="learn-puzzle-packs" />
                     <Button x:Name="TacticalDrillsButton" Classes="home-action" Content="Tactical drills"
                             Click="TacticalDrills_Click" AutomationProperties.AutomationId="learn-tactical-drills" />
+                    <Button x:Name="PawnEndgamesButton" Classes="home-action" Content="Pawn endgames" Click="PawnEndgames_Click"
+                            AutomationProperties.AutomationId="learn-pawn-endgames" />
                     <Button x:Name="MatingVisualizationButton" Classes="home-action" Content="Mating and visualization"
                             Click="MatingVisualization_Click" AutomationProperties.AutomationId="learn-mating-and-visualization" />
                     <Button x:Name="FenChallengesButton" Classes="home-action" Content="FEN challenges"

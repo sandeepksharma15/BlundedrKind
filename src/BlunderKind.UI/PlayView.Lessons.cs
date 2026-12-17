@@ -42,6 +42,9 @@ public sealed partial class PlayView
     private void MatingVisualization_Click(object? sender, RoutedEventArgs e)
         => OpenLessonTrack("Mating and visualization", MatingVisualizationLessons.All, MatingVisualizationButton);
 
+    private void PawnEndgames_Click(object? sender, RoutedEventArgs e)
+        => OpenLessonTrack("Pawn endgames", PawnEndgameLessons.All, PawnEndgamesButton);
+
     private void PuzzlePacks_Click(object? sender, RoutedEventArgs e)
         => OpenLessonTrack("Puzzle packs", LicensedPuzzlePacks.All, PuzzlePacksButton);
 
