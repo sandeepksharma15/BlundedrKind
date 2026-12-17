@@ -8,6 +8,7 @@ namespace BlunderKind.Application;
 public sealed class AnalysisNode
 {
     private readonly List<AnalysisNode> _variations = [];
+    private readonly List<byte> _glyphs = [];
 
     internal AnalysisNode(ChessPosition position, AnalysisNode? parent = null, ChessMove? move = null, string? notation = null)
         => (Position, Parent, Move, Notation) = (position, parent, move, notation);
@@ -16,10 +17,33 @@ public sealed class AnalysisNode
     public AnalysisNode? Parent { get; }
     public ChessMove? Move { get; }
     public string? Notation { get; }
+    public string? Note { get; private set; }
+    public IReadOnlyList<byte> AnnotationGlyphs => _glyphs;
+    public byte MoveMark => _glyphs.Find(glyph => glyph is >= 1 and <= 6);
     public IReadOnlyList<AnalysisNode> Variations => _variations;
     public AnalysisNode? Next => Preferred ?? (_variations.Count > 0 ? _variations[0] : null);
     internal AnalysisNode? Preferred { get; set; }
     internal int MoveNumber => int.Parse(Position.Fen[(Position.Fen.LastIndexOf(' ') + 1)..], CultureInfo.InvariantCulture);
+
+    internal void SetAnnotation(string? note, byte mark)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(mark, (byte)6);
+        Note = string.IsNullOrWhiteSpace(note) ? null : note.ReplaceLineEndings("\n").Trim();
+        if (mark == MoveMark)
+            return;
+
+        _glyphs.RemoveAll(glyph => glyph is >= 1 and <= 6);
+        if (mark != 0)
+            _glyphs.Insert(0, mark);
+    }
+
+    internal void AddComment(string note) => Note = Note is null ? note : $"{Note}\n{note}";
+
+    internal void AddGlyph(byte glyph)
+    {
+        if (!_glyphs.Contains(glyph))
+            _glyphs.Add(glyph);
+    }
 
     internal AnalysisNode Add(ChessMove move, IChessGame board)
         => Add(move, board.Position, board.LastMoveNotation ?? move.Uci);
@@ -57,6 +81,14 @@ public sealed partial class AnalysisStudy
     public AnalysisNode Current { get; private set; }
     public IReadOnlyList<ChessMove> LegalMoves => _board.GetLegalMoves();
     public bool IsInCheck => _board.IsInCheck;
+
+    public void AnnotateCurrentMove(string? note, byte mark)
+    {
+        if (Current.Move is null)
+            throw new InvalidOperationException("Choose a move to annotate.");
+
+        Current.SetAnnotation(note, mark);
+    }
 
     public IReadOnlyList<AnalysisNode> PreviewLine(IReadOnlyList<string> moves)
     {
@@ -128,16 +160,25 @@ public sealed partial class AnalysisStudy
             throw new FormatException("Choose one PGN game up to 512,000 characters.");
 
         Dictionary<string, string> tags = [with(StringComparer.Ordinal)];
+        List<string> openingComments = [];
         int offset = pgn.Length > 0 && pgn[0] == '\uFEFF' ? 1 : 0;
         while (true)
         {
             offset = SkipTrivia(pgn, offset);
             Match header = PgnTag().Match(pgn, offset);
-            if (!header.Success)
+            if (header.Success)
+            {
+                tags[header.Groups["name"].Value] = header.Groups["value"].Value;
+                offset += header.Length;
+                continue;
+            }
+
+            Match comment = PgnToken().Match(pgn, offset);
+            if (!comment.Groups["comment"].Success)
                 break;
 
-            tags[header.Groups["name"].Value] = header.Groups["value"].Value;
-            offset += header.Length;
+            openingComments.Add(ReadComment(comment.Value));
+            offset += comment.Length;
         }
 
         if (tags.GetValueOrDefault("SetUp") == "1" && !tags.ContainsKey("FEN"))
@@ -155,8 +196,13 @@ public sealed partial class AnalysisStudy
             study._tags[name] = value;
 
         AnalysisNode current = study.Root;
+        foreach (string comment in openingComments)
+            current.AddComment(comment);
+
         IChessGame board = study._board;
         Stack<AnalysisNode> resume = new();
+        List<string> leadingComments = [];
+        bool startingVariation = false;
         while ((offset = SkipTrivia(pgn, offset)) < pgn.Length)
         {
             Match token = PgnToken().Match(pgn, offset);
@@ -165,19 +211,33 @@ public sealed partial class AnalysisStudy
 
             offset += token.Length;
             string value = token.Value;
-            if (value == "(")
+            if (token.Groups["comment"].Success)
             {
-                if (current.Parent is null || resume.Count >= _maximumVariationDepth)
+                string comment = ReadComment(value);
+                if (startingVariation)
+                    leadingComments.Add(comment);
+                else
+                    current.AddComment(comment);
+            }
+            else if (token.Groups["annotation"].Success)
+            {
+                if (!startingVariation && current.Move.HasValue && ReadGlyph(value) is { } glyph)
+                    current.AddGlyph(glyph);
+            }
+            else if (value == "(")
+            {
+                if (startingVariation || current.Parent is null || resume.Count >= _maximumVariationDepth)
                     throw new FormatException("The PGN contains an invalid variation.");
 
                 resume.Push(current);
+                startingVariation = true;
                 current = current.Parent;
                 board = load(current.Position.Fen);
             }
             else if (value == ")")
             {
-                if (!resume.TryPop(out AnalysisNode? previous))
-                    throw new FormatException("The PGN contains an unmatched closing parenthesis.");
+                if (!resume.TryPop(out AnalysisNode? previous) || startingVariation)
+                    throw new FormatException("The PGN contains an invalid closing parenthesis.");
 
                 current = previous;
                 board = load(current.Position.Fen);
@@ -187,19 +247,26 @@ public sealed partial class AnalysisStudy
                 if (resume.Count == 0)
                 {
                     study._tags["Result"] = value;
-                    if (SkipTrivia(pgn, offset) != pgn.Length)
-                        throw new FormatException("Import one PGN game at a time.");
+                    ReadTrailingComments(pgn, offset, current);
 
                     break;
                 }
             }
-            else if (!token.Groups["number"].Success && !token.Groups["annotation"].Success)
+            else if (!token.Groups["number"].Success)
             {
-                string notation = value.TrimEnd('!', '?').Replace('0', 'O');
+                string notation = value.Replace('0', 'O');
                 if (board.TryPlaySan(notation) is not { } move)
                     throw new FormatException($"Illegal PGN move {value} at move {current.MoveNumber}.");
 
                 current = current.Add(move, board);
+                if (startingVariation)
+                {
+                    foreach (string comment in leadingComments)
+                        current.AddComment(comment);
+
+                    leadingComments.Clear();
+                    startingVariation = false;
+                }
             }
         }
 
@@ -234,6 +301,12 @@ public sealed partial class AnalysisStudy
         }
 
         text.AppendLine();
+        if (Root.Note is { } openingNote)
+        {
+            WriteComment(text, openingNote);
+            text.Append(' ');
+        }
+
         if ((Root.Variations.Count > 0 ? Root.Variations[0] : null) is { } first)
         {
             WritePgnLine(text, first, includeSiblings: true, depth: 0);
@@ -284,6 +357,48 @@ public sealed partial class AnalysisStudy
         return match.Success ? offset + match.Length : offset;
     }
 
+    private static void ReadTrailingComments(string pgn, int offset, AnalysisNode current)
+    {
+        while ((offset = SkipTrivia(pgn, offset)) < pgn.Length)
+        {
+            Match token = PgnToken().Match(pgn, offset);
+            if (!token.Groups["comment"].Success)
+                throw new FormatException("Import one PGN game at a time.");
+
+            current.AddComment(ReadComment(token.Value));
+            offset += token.Length;
+        }
+    }
+
+    private static string ReadComment(string token) => token[0] == '{'
+        ? token[1..^1].ReplaceLineEndings("\n").Trim()
+        : token[1..];
+
+    private static byte? ReadGlyph(string token) => token switch
+    {
+        "!" => 1,
+        "?" => 2,
+        "!!" => 3,
+        "??" => 4,
+        "!?" => 5,
+        "?!" => 6,
+        _ => token[0] == '$' && byte.TryParse(token.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out byte glyph)
+            ? glyph : null
+    };
+
+    private static void WriteComment(StringBuilder text, string note)
+    {
+        if (!note.Contains('}'))
+        {
+            text.Append('{').Append(note).Append('}');
+            return;
+        }
+
+        // Brace comments end at the first closing brace. Line comments can carry it verbatim.
+        foreach (string line in note.Split('\n'))
+            text.Append(';').AppendLine(line);
+    }
+
     private static void WritePgnLine(StringBuilder text, AnalysisNode first, bool includeSiblings, int depth)
     {
         if (depth > _maximumVariationDepth)
@@ -300,7 +415,16 @@ public sealed partial class AnalysisStudy
                 text.Append(parent.MoveNumber).Append("... ");
 
             text.Append(node.Notation);
-            showBlackNumber = false;
+            foreach (byte glyph in node.AnnotationGlyphs)
+                text.Append(" $").Append(glyph.ToString(CultureInfo.InvariantCulture));
+
+            if (node.Note is { } note)
+            {
+                text.Append(' ');
+                WriteComment(text, note);
+            }
+
+            showBlackNumber = node.Note is not null || node.AnnotationGlyphs.Count > 0;
             if (includeSiblings)
             {
                 foreach (AnalysisNode sibling in parent.Variations.Where(variation => variation != node))
@@ -322,10 +446,10 @@ public sealed partial class AnalysisStudy
     [GeneratedRegex("""\G\[\s*(?<name>[A-Za-z0-9_]+)\s+"(?<value>[^"\\\r\n]*(?:\\["\\][^"\\\r\n]*)*)"\s*\]""")]
     private static partial Regex PgnTag();
 
-    [GeneratedRegex("""\G(?:\s+|\{[^}]*\}|[;%][^\r\n]*)+""")]
+    [GeneratedRegex("""\G(?:\s+|(?:\A|(?<=[\r\n]))%[^\r\n]*)+""")]
     private static partial Regex PgnTrivia();
 
-    [GeneratedRegex("""\G(?:[()*]|1/2-1/2|1-0|0-1|(?<number>\d+\.+|\.+)|(?<annotation>\$\d+|[!?]+)|[^\s()[\]{};$%*]+)""")]
+    [GeneratedRegex("""\G(?:[()*]|1/2-1/2|1-0|0-1|(?<comment>\{[^}]*\}|;[^\r\n]*)|(?<number>\d+\.+|\.+)|(?<annotation>\$\d+|[!?]+)|[^\s()[\]{};$%*!?]+)""")]
     private static partial Regex PgnToken();
 
     [GeneratedRegex(@"^(?:-|K?Q?k?q?)$")]

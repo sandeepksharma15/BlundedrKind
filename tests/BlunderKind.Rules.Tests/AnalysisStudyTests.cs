@@ -74,6 +74,49 @@ public sealed class AnalysisStudyTests
         Assert.Equal("c4", d4.Variations[1].Next!.Notation);
     }
 
+    [Fact]
+    public void FromPgn_AnnotationsInNestedBranches_RoundTripOnTheirOwnMoves()
+    {
+        const string pgn = "{Opening notes} 1.e4! {Main line} ( {Try d4} 1.d4?! d5 (1... Nf6 $2 {A risky reply})) 1... e5 $14 ;Center"
+            + "\n2.Nf3 !! *";
+        AnalysisStudy imported = AnalysisStudy.FromPgn(ChessGame.FromFen, pgn);
+        AnalysisStudy study = AnalysisStudy.FromPgn(ChessGame.FromFen, imported.ToPgn());
+
+        Assert.Equal("Opening notes", study.Root.Note);
+        AnalysisNode e4 = study.Root.Variations[0];
+        Assert.Equal("Main line", e4.Note);
+        Assert.Equal((byte)1, e4.MoveMark);
+        Assert.Equal("Center", e4.Next!.Note);
+        Assert.Equal((byte)14, Assert.Single(e4.Next.AnnotationGlyphs));
+        Assert.Equal((byte)3, e4.Next.Next!.MoveMark);
+
+        AnalysisNode d4 = study.Root.Variations[1];
+        Assert.Equal("Try d4", d4.Note);
+        Assert.Equal((byte)6, d4.MoveMark);
+        Assert.Equal("A risky reply", d4.Variations[1].Note);
+        Assert.Equal((byte)2, d4.Variations[1].MoveMark);
+        Assert.Null(d4.Variations[0].Note);
+    }
+
+    [Fact]
+    public void AnnotateCurrentMove_MultilineNoteWithBrace_RoundTripsAndClearsOnlyTheMoveMark()
+    {
+        AnalysisStudy study = AnalysisStudy.FromPgn(ChessGame.FromFen, "1.e4 $1 $14 *");
+        study.GoTo(study.Root.Variations[0]);
+        const string note = "Center {e4}\n\nSecond idea: attack.";
+        study.AnnotateCurrentMove(note, 2);
+        string pgn = study.ToPgn();
+        AnalysisStudy restored = AnalysisStudy.FromPgn(ChessGame.FromFen, pgn);
+        restored.GoTo(restored.Root.Variations[0]);
+
+        Assert.Contains("e4 $2 $14", pgn);
+        Assert.Equal(note, restored.Current.Note);
+        Assert.Equal((byte)2, restored.Current.MoveMark);
+        restored.AnnotateCurrentMove("", 0);
+        Assert.Null(restored.Current.Note);
+        Assert.Equal((byte)14, Assert.Single(restored.Current.AnnotationGlyphs));
+    }
+
     [Theory]
     [InlineData("1. e5 *")]
     [InlineData("1. e4 (1. d4 *")]

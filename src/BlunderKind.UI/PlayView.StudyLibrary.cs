@@ -147,7 +147,7 @@ public sealed partial class PlayView
             return false;
 
         _savingStudy = true;
-        SaveStudyButton.IsEnabled = KeepStudyLineButton.IsEnabled = false;
+        SaveStudyButton.IsEnabled = KeepStudyLineButton.IsEnabled = ApplyStudyAnnotationButton.IsEnabled = false;
         StudySaveStatus.Text = null;
         try
         {
@@ -168,7 +168,7 @@ public sealed partial class PlayView
         finally
         {
             _savingStudy = false;
-            SaveStudyButton.IsEnabled = KeepStudyLineButton.IsEnabled = true;
+            SaveStudyButton.IsEnabled = KeepStudyLineButton.IsEnabled = ApplyStudyAnnotationButton.IsEnabled = true;
         }
     }
 

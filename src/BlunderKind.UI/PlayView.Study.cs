@@ -128,7 +128,7 @@ public sealed partial class PlayView
         }
 
         string turn = $"{node.Position.SideToMove} to move";
-        StudyPosition.Text = editing ? "Editing position" : node.Notation is { } notation ? $"After {notation} · {turn}" : turn;
+        StudyPosition.Text = editing ? "Editing position" : node.Move.HasValue ? $"After {AnnotatedMove(node)} · {turn}" : turn;
         StudyNavigation.IsVisible = !editing;
         StudyVariationPanel.IsVisible = StudyTransferPanel.IsVisible = !editing && !previewing;
         StudyEditor.IsVisible = editing;
@@ -150,6 +150,7 @@ public sealed partial class PlayView
             StudyNext.IsEnabled = node.Next is not null;
         }
 
+        RefreshStudyAnnotation(!editing && !previewing && node.Move.HasValue ? node : null);
         RefreshStudyAnalysis(study);
 
         StudyBranches.Children.Clear();
@@ -159,7 +160,7 @@ public sealed partial class PlayView
         StudyVariationHelp.IsVisible = node.Variations.Count == 0;
         foreach (AnalysisNode branch in node.Variations)
         {
-            Button button = new() { Content = branch.Notation, Tag = branch, Classes = { "tool" } };
+            Button button = new() { Content = AnnotatedMove(branch), Tag = branch, Classes = { "tool" } };
             AutomationProperties.SetAutomationId(button, $"study-branch-{StudyBranches.Children.Count + 1}");
             button.Click += StudyBranch_Click;
             StudyBranches.Children.Add(button);

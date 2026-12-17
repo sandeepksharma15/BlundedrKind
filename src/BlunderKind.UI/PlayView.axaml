@@ -524,6 +524,29 @@
                                            AutomationProperties.LiveSetting="Polite" />
                             </StackPanel>
                         </Border>
+                        <Border x:Name="StudyAnnotationPanel" Classes="panel" IsVisible="False">
+                            <StackPanel Spacing="7">
+                                <TextBlock x:Name="StudyAnnotationTitle" FontFamily="Georgia, serif" FontSize="21" />
+                                <TextBlock Text="Move symbol" />
+                                <ComboBox x:Name="StudyMoveMark" HorizontalAlignment="Stretch"
+                                          AutomationProperties.AutomationId="study-move-mark">
+                                    <ComboBoxItem Content="None" />
+                                    <ComboBoxItem Content="! Good move" />
+                                    <ComboBoxItem Content="? Mistake" />
+                                    <ComboBoxItem Content="!! Brilliant move" />
+                                    <ComboBoxItem Content="?? Blunder" />
+                                    <ComboBoxItem Content="!? Interesting move" />
+                                    <ComboBoxItem Content="?! Dubious move" />
+                                </ComboBox>
+                                <TextBox x:Name="StudyMoveNote" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxHeight="180"
+                                         PlaceholderText="Add a note about this move" AutomationProperties.Name="Move note"
+                                         AutomationProperties.AutomationId="study-move-note" />
+                                <Button x:Name="ApplyStudyAnnotationButton" Classes="tool" Content="Apply annotation"
+                                        Click="ApplyStudyAnnotation_Click" AutomationProperties.AutomationId="study-apply-annotation" />
+                                <TextBlock x:Name="StudyAnnotationStatus" TextWrapping="Wrap" Foreground="#E0B97F"
+                                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-annotation-status" />
+                            </StackPanel>
+                        </Border>
                         <Border x:Name="StudyEnginePanel" Classes="panel">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Stockfish analysis" FontFamily="Georgia, serif" FontSize="21" />
