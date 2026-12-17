@@ -63,6 +63,7 @@ public sealed partial class PlayView
         _lessonReturnButton = returnButton;
         LessonTrackTitle.Text = title;
         TacticalPiecePicker.IsVisible = returnButton == TacticalDrillsButton;
+        FenChallengeSetup.IsVisible = returnButton == FenChallengesButton;
         SelectLessonList(lessons);
 
         LessonPage.Offset = default;
@@ -80,6 +81,7 @@ public sealed partial class PlayView
 
     private void CloseLesson()
     {
+        CancelFenChallengeImport();
         _lessonSession = null;
         ClearLessonSelection();
         LessonPicker.ItemsSource = null;

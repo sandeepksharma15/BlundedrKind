@@ -18,7 +18,8 @@ public enum LessonMoveGoal
     Exact,
     Check,
     Mate,
-    SafeDestination
+    SafeDestination,
+    MateWithAnyPiece
 }
 
 public sealed record LessonMove(string Prompt, string Explanation, string Fen, string Solution, LessonMoveGoal Goal = LessonMoveGoal.Exact)
@@ -87,6 +88,7 @@ public sealed class ChessLessonSession
         {
             LessonMoveGoal.Check => samePiece && trial.IsInCheck,
             LessonMoveGoal.Mate => samePiece && trial.BoardOutcome?.Reason == ChessEndReason.Checkmate,
+            LessonMoveGoal.MateWithAnyPiece => trial.BoardOutcome?.Reason == ChessEndReason.Checkmate,
             LessonMoveGoal.SafeDestination => samePiece && !trial.GetLegalMoves().Any(
                 reply => reply.Uci.AsSpan(2, 2).SequenceEqual(move.Uci.AsSpan(2, 2))),
             _ => move.Uci == question.Solution || question.Alternatives.Contains(move.Uci)

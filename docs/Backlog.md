@@ -4,7 +4,7 @@
 
 | Status | Work |
 | --- | --- |
-| Next | Chess960 and FEN challenges |
+| Next | Chess960 |
 | Research | Ranked custom-position games. Define eligible starting positions and how to calibrate the effect of the starting position and side before allowing these games to count toward a rating. |
 | Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
 | Next | Additional compatible UCI engines and an iOS host |
@@ -16,7 +16,7 @@
 | Under consideration | More variants and a 3D board |
 | Outside current plan | Online multiplayer, remote AI coaching, mandatory accounts and subscriptions |
 
-PGN/FEN interchange and an editable analysis board are part of the main product plan. FEN challenges are still planned.
+PGN/FEN interchange and an editable analysis board are part of the main product plan.
 
 ## Completed
 
@@ -35,3 +35,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Mating and visualization. Practice king and queen, king and rook, and king with two pawns. Three visualization exercises hide the pieces while the player follows sequences of three to five moves, then reveal the final board.
 - Material odds games. New game offers pawn, knight, bishop, rook, or queen odds for either side. It previews the missing square and uses the chosen setup for unrated play, engine turns, and saved games.
 - Opening-position games. New game offers eight named opening positions with a move preview and the side to move. Play continues from the chosen position as an unrated game, with the opening name preserved in saves.
+- FEN challenges. Learn accepts a pasted FEN for an interactive mate-in-one challenge. It checks that the position has a solution, accepts every legal mating move, and can reveal one answer. Two examples cover White and Black to move.

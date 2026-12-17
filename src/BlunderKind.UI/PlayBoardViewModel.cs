@@ -254,6 +254,9 @@ internal sealed partial class PlayBoardViewModel
 
     public ChessLessonSession OpenLesson(ChessLesson lesson) => new(lesson, _loadPosition);
 
+    public Task<ChessLesson> ImportFenChallengeAsync(string fen, CancellationToken cancellationToken)
+        => Task.Run(() => FenMateChallenge.Create(fen, _loadPosition, cancellationToken), cancellationToken);
+
     public Task<MateSearchResult> FindForcedMateAsync(string fen, int maximumMoves, CancellationToken cancellationToken)
         => Task.Run(() => new ForcedMateSearch(_loadPosition).Solve(fen, maximumMoves, cancellationToken), cancellationToken);
 

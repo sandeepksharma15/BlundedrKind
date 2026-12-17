@@ -435,6 +435,8 @@
                             Click="TacticalDrills_Click" AutomationProperties.AutomationId="learn-tactical-drills" />
                     <Button x:Name="MatingVisualizationButton" Classes="home-action" Content="Mating and visualization"
                             Click="MatingVisualization_Click" AutomationProperties.AutomationId="learn-mating-and-visualization" />
+                    <Button x:Name="FenChallengesButton" Classes="home-action" Content="FEN challenges"
+                            Click="FenChallenges_Click" AutomationProperties.AutomationId="learn-fen-challenges" />
                     <Button x:Name="CustomMateButton" Classes="home-action" Content="Custom mate puzzle" Click="OpenStudy_Click"
                             AutomationProperties.AutomationId="learn-custom-mate" />
                     <Button x:Name="SavedPracticeButton" Classes="home-action" Content="Saved practice"
@@ -486,6 +488,19 @@
                               SelectionChanged="TacticalPiecePicker_Changed" AutomationProperties.Name="Moving piece"
                               AutomationProperties.AutomationId="tactical-moving-piece" />
                 </WrapPanel>
+                <StackPanel x:Name="FenChallengeSetup" IsVisible="False" Spacing="6">
+                    <TextBlock Text="Paste a FEN with mate in one, or try an example." TextWrapping="Wrap" />
+                    <TextBox x:Name="FenChallengeInput" PlaceholderText="Paste FEN" MaxLength="128" MinHeight="40"
+                             AutomationProperties.Name="FEN position" AutomationProperties.AutomationId="fen-challenge-input" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="6">
+                        <Button x:Name="LoadFenChallengeButton" Classes="tool" Content="Load challenge"
+                                Click="LoadFenChallenge_Click" AutomationProperties.AutomationId="load-fen-challenge" />
+                        <Button x:Name="ShowFenExamplesButton" Classes="tool" Content="Show examples"
+                                Click="ShowFenExamples_Click" AutomationProperties.AutomationId="show-fen-examples" />
+                    </WrapPanel>
+                    <TextBlock x:Name="FenChallengeStatus" TextWrapping="Wrap" Foreground="#D6C6A5"
+                               AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="fen-challenge-status" />
+                </StackPanel>
                 <TextBlock x:Name="LessonInstruction" Foreground="#D6C6A5" TextWrapping="Wrap" />
                 <TextBlock x:Name="LessonPrompt" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"
                            AutomationProperties.AutomationId="lesson-prompt" AutomationProperties.LiveSetting="Polite" />

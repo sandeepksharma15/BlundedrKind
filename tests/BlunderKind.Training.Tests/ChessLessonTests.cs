@@ -13,6 +13,7 @@ public sealed class ChessLessonTests
     [InlineData("Beginning strategy")]
     [InlineData("Tactical drills")]
     [InlineData("Mating and visualization")]
+    [InlineData("FEN challenges")]
     public void Lessons_EveryAuthoredAnswer_AdvancesThroughTheTrack(string title)
     {
         IReadOnlyList<ChessLesson> track = title switch
@@ -22,6 +23,7 @@ public sealed class ChessLessonTests
             "Beginning strategy" => BeginningStrategyLessons.All,
             "Tactical drills" => TacticalChessDrills.ForPiece(),
             "Mating and visualization" => MatingVisualizationLessons.All,
+            "FEN challenges" => FenMateChallenge.Examples,
             _ => throw new ArgumentOutOfRangeException(nameof(title))
         };
         foreach (ChessLesson lesson in track)
