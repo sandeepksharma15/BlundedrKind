@@ -20,7 +20,7 @@ public sealed partial class PlayView
     private static readonly string[] _gameModes =
     [
         Translate("LocalTwoPlayer"), Translate("PlayAgainstStockfish"),
-        Translate("ComputerVsComputer"), Translate("PlayAgainstAUCIEngine")
+        Translate("ComputerVsComputer"), Translate("PlayAgainstALocalEngine")
     ];
 
     private enum StartingPositionChoice
@@ -294,7 +294,7 @@ public sealed partial class PlayView
             localEngine = LocalEnginePicker.SelectedItem as ComputerEngine;
             if (localEngine is null)
             {
-                ShowNewGameError(Translate("AddACompatibleUCIEngineOrSelectAnotherPlayMode"));
+                ShowNewGameError(Translate("LocalEngineMissing"));
                 return false;
             }
 

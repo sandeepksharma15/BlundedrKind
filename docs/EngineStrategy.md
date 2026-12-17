@@ -1,6 +1,8 @@
 # Engine strategy
 
-Stockfish is the default computer opponent and the first engine for analysis. Berserk is available alongside Stockfish for computer-vs-computer matches in engine-enabled packages. Use a UCI boundary so the game session understands chess positions and engine results while the host owns platform packaging and execution.
+Stockfish is the default computer opponent on Windows and Android and the first engine for analysis. Berserk is available alongside Stockfish for computer-vs-computer matches in engine-enabled packages. Use a UCI boundary so the game session understands chess positions and engine results while the host owns platform packaging and execution.
+
+On iOS, the built-in BlunderKind opponent runs in the app process. It replays move history through the shared chess rules and searches up to three plies using material and central activity. A cancellation token and a short search budget limit each turn. The game session adjudicates the actual match and persists the engine ID.
 
 ## Integration and validation
 

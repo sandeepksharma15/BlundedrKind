@@ -12,8 +12,8 @@
   <data xml:space="preserve" name="Add">
     <value>Add</value>
   </data>
-  <data xml:space="preserve" name="AddACompatibleUCIEngineOrSelectAnotherPlayMode">
-    <value>Add a compatible UCI engine or select another play mode.</value>
+  <data xml:space="preserve" name="LocalEngineMissing">
+    <value>Choose an available engine or select another play mode.</value>
   </data>
   <data xml:space="preserve" name="AddUCIEngine">
     <value>Add UCI engine</value>
@@ -492,8 +492,8 @@
   <data xml:space="preserve" name="Play">
     <value>Play</value>
   </data>
-  <data xml:space="preserve" name="PlayAgainstAUCIEngine">
-    <value>Play against a UCI engine</value>
+  <data xml:space="preserve" name="PlayAgainstALocalEngine">
+    <value>Play against a local engine</value>
   </data>
   <data xml:space="preserve" name="PlayAgainstStockfish">
     <value>Play against Stockfish</value>

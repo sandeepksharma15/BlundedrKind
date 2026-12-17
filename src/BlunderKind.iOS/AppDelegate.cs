@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.iOS;
+using BlunderKind.Intelligence;
 using BlunderKind.Persistence;
 using BlunderKind.Rules;
 using BlunderKind.UI;
@@ -21,7 +22,8 @@ public sealed partial class AppDelegate : AvaloniaAppDelegate<App>
         {
             App app = (App)configured.Instance!;
             IosGameplayAudio audio = new();
-            app.ConfigureGame(() => new ChessGame(), ChessGame.LoadPosition, store, [], playSound: audio.Play);
+            app.ConfigureGame(() => new ChessGame(), ChessGame.LoadPosition, store,
+                [LocalComputerOpponent.Create(() => new ChessGame(), ChessGame.LoadPosition)], playSound: audio.Play);
             NSNotificationCenter.DefaultCenter.AddObserver(UIApplication.DidBecomeActiveNotification, _ => app.ActivateGame());
             NSNotificationCenter.DefaultCenter.AddObserver(UIApplication.WillResignActiveNotification, _ =>
             {

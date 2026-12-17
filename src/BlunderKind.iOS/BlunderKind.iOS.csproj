@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.iOS" />
     <ProjectReference Include="../BlunderKind.UI/BlunderKind.UI.csproj" />
+    <ProjectReference Include="../BlunderKind.Intelligence/BlunderKind.Intelligence.csproj" />
     <ProjectReference Include="../BlunderKind.Rules/BlunderKind.Rules.csproj" />
     <ProjectReference Include="../BlunderKind.Persistence/BlunderKind.Persistence.csproj" />
     <BundleResource Include="../BlunderKind.UI/Assets/Themes/PieceSets/classic-2d/LICENSE.txt" Link="Classic2D-LICENSE.txt" />

@@ -80,6 +80,7 @@ public sealed partial class PlayView
             _ when hasResult => ("Your assessment result", "Use this result as a starting point for your first game."),
             _ => ("Choose a first game", Model.CanPlayComputer
                 ? "Tell us how often you play to get a starting recommendation. You can change the opponent in New game."
+                : Model.Engines.Count > 0 ? "Play someone on this device or choose a local computer opponent."
                 : "You can play someone on this device. For computer opponents, open Settings to see your engine options.")
         };
 
@@ -208,7 +209,8 @@ public sealed partial class PlayView
             return;
 
         Model.RequestNewGame();
-        ModePicker.SelectedIndex = (int)(Model.CanPlayComputer ? GameModeChoice.Stockfish : GameModeChoice.Local);
+        ModePicker.SelectedIndex = (int)(Model.CanPlayComputer ? GameModeChoice.Stockfish
+            : Model.Engines.Count > 0 ? GameModeChoice.LocalEngine : GameModeChoice.Local);
         if (Model.CanPlayComputer)
             OpponentPicker.SelectedItem = RecommendedOpponent;
     }
