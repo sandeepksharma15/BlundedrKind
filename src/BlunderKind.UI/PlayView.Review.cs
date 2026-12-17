@@ -307,8 +307,8 @@ public sealed partial class PlayView
         for (int index = 0; index < _reviewSquares.Count; index++)
         {
             ReviewSquare square = _reviewSquares[index];
-            bool interactive = _mistakePractice is { Attempt: null } && _practicePromotions.Length == 0;
-            square.Button.IsHitTestVisible = square.Button.Focusable = square.Button.IsTabStop = interactive;
+            square.Button.IsHitTestVisible = _mistakePractice is { Attempt: null } && _practicePromotions.Length == 0;
+            square.Button.IsEnabled = _practicePromotions.Length == 0;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
             square.Piece.Source = PieceImage(pieces[index]);
             bool selected = square.Name == _practiceSource;

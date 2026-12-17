@@ -2,6 +2,7 @@ using System.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -137,7 +138,7 @@ public sealed partial class PlayView
         {
             ReviewSquare square = _studySquares[index];
             square.Button.IsEnabled = _studyPromotions.Length == 0;
-            square.Button.IsHitTestVisible = square.Button.Focusable = square.Button.IsTabStop = !previewing;
+            square.Button.IsHitTestVisible = !previewing;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
             square.Piece.Source = PieceImage(pieces[index]);
             bool selected = square.Name == _studySource || square.Name == _studyMarkStart;
@@ -196,7 +197,7 @@ public sealed partial class PlayView
 
     private void StudySquare_Click(object? sender, RoutedEventArgs e)
     {
-        if (_study is not { } study || sender is not Button { Tag: int index })
+        if (_study is not { } study || _studyLine is not null || sender is not Button { Tag: int index })
             return;
 
         if (_studyMarkDraft is not null)
@@ -222,6 +223,9 @@ public sealed partial class PlayView
             {
                 _studyPromotions = candidates;
                 _studySource = null;
+                PaintStudy();
+                StudyPromotions.Children[0].Focus(NavigationMethod.Tab);
+                return;
             }
             else
             {
@@ -234,11 +238,15 @@ public sealed partial class PlayView
 
     private void StudyPromote_Click(object? sender, RoutedEventArgs e)
     {
-        if (_study is { } study && sender is Button { Tag: string promotion })
-            study.TryPlay(_studyPromotions.Single(move => move.Uci.EndsWith(promotion, StringComparison.Ordinal)));
+        if (_study is not { } study || sender is not Button { Tag: string promotion })
+            return;
 
+        ChessMove move = _studyPromotions.Single(move => move.Uci.EndsWith(promotion, StringComparison.Ordinal));
+        study.TryPlay(move);
         ClearStudySelection();
         PaintStudy();
+        int index = ('8' - move.Uci[3]) * 8 + move.Uci[2] - 'a';
+        _studySquares[index].Button.Focus(NavigationMethod.Tab);
     }
 
     private void StudyStep_Click(object? sender, RoutedEventArgs e)

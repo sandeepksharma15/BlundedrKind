@@ -146,3 +146,7 @@ Choose **Play against Stockfish** in **New game** to preview six illustrated opp
 ## Backup and restore
 
 In **Settings → Backup and restore**, choose **Save backup…** to export your profiles, games, studies, progress, and game settings to a `.bkbackup` file. Move that file to the other device using your usual file-sharing method. On the receiving device, choose **Open backup…**, select the file, and confirm **Replace device data**. Restore uses the snapshot in the file, so save a separate backup of the receiving device first if you want to keep its current data.
+
+## Keyboard board controls
+
+Use **Tab** to enter or leave a board and the arrow keys to move one square in the direction shown on screen. **Space** or **Enter** selects a square when the current board accepts moves. The same keys let you inspect read-only boards in review, lessons, and analysis previews. Square accessibility labels include coordinates and piece names. During a match, the status panel also exposes turn changes and the last move as live text.

@@ -12,6 +12,8 @@
                             <ContentPresenter Content="{TemplateBinding Content}" />
                             <Border x:Name="FocusRing" BorderBrush="#FFF0B1" BorderThickness="0"
                                     IsHitTestVisible="False" />
+                            <Border x:Name="FocusOuterRing" BorderBrush="#15100B" BorderThickness="2"
+                                    IsHitTestVisible="False" IsVisible="False" />
                         </Grid>
                     </Border>
                 </ControlTemplate>
@@ -20,7 +22,10 @@
                 <Setter Property="BorderThickness" Value="2" />
             </Style>
             <Style Selector="^:focus-visible /template/ Border#FocusRing">
-                <Setter Property="BorderThickness" Value="3" />
+                <Setter Property="BorderThickness" Value="5" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#FocusOuterRing">
+                <Setter Property="IsVisible" Value="True" />
             </Style>
         </ControlTheme>
     </UserControl.Resources>
@@ -287,6 +292,8 @@
                                 <TextBlock x:Name="GameStatus" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
                                            AutomationProperties.AutomationId="game-status" AutomationProperties.LiveSetting="Polite" />
                                 <TextBlock x:Name="GameHint" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                                <TextBlock x:Name="LastMoveStatus" FontSize="12" Foreground="#D6C6A5" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="last-move-status" AutomationProperties.LiveSetting="Polite" />
                             </StackPanel>
                             <TextBlock Text="Move record" FontFamily="Georgia, serif" FontSize="17" Foreground="#E1B87C" />
                             <Grid x:Name="HistoryHeading" ColumnDefinitions="34,*,*">
@@ -595,7 +602,7 @@
                         <Border x:Name="StudyBoardFrame" Classes="panel" Background="#35251A" Padding="5"
                                 HorizontalAlignment="Center">
                             <Grid>
-                                <UniformGrid x:Name="StudySquares" Rows="8" Columns="8" />
+                                <UniformGrid x:Name="StudySquares" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
                                 <local:BoardArrows x:Name="StudyMarksOverlay" IsHitTestVisible="False" ClipToBounds="True" />
                             </Grid>
                         </Border>

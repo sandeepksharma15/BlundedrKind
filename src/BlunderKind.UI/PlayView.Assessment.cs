@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -97,7 +96,7 @@ public sealed partial class PlayView
             TrainingSquare square = _assessmentSquares[index];
             char piece = pieces[index];
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
-            square.Button.IsEnabled = !assessment.Answer.HasValue;
+            square.Button.IsHitTestVisible = !assessment.Answer.HasValue;
             square.Piece.Source = PieceImage(piece);
             bool selected = square.Name == _selectedAssessmentSquare;
             square.Highlight.Background = selected ? _selectedTint : null;
@@ -159,30 +158,6 @@ public sealed partial class PlayView
         RefreshIntroduction();
         IntroductionPage.Offset = default;
         IntroductionNext.Focus();
-    }
-
-    private void NavigateAssessmentBoard(KeyEventArgs e) => NavigateTrainingBoard(_assessmentSquares, e);
-
-    private void NavigateTrainingBoard(List<TrainingSquare> squares, KeyEventArgs e)
-    {
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Button { Tag: int index } focused
-            || index < 0 || index >= squares.Count || squares[index].Button != focused)
-            return;
-
-        int destination = e.Key switch
-        {
-            Key.Up when index >= 8 => index - 8,
-            Key.Down when index < 56 => index + 8,
-            Key.Left when index % 8 != 0 => index - 1,
-            Key.Right when index % 8 != 7 => index + 1,
-            _ => index
-        };
-
-        if (destination != index)
-        {
-            squares[destination].Button.Focus();
-            e.Handled = true;
-        }
     }
 
     private sealed record TrainingSquare(string Name, bool Light, Button Button, Image Piece, Border Highlight);

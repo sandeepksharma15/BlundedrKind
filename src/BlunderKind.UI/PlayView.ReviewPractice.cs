@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using BlunderKind.Application;
@@ -138,28 +137,5 @@ public sealed partial class PlayView
         ReviewPracticeButton.IsVisible = !practicing || _mistakePractice?.Attempt is not null;
         ReviewPracticeButton.Content = practicing ? "Try again" : "Practice this mistake";
         PaintReviewBoard(_reviewMistakes[_reviewIndex]);
-    }
-
-    private void NavigateReviewBoard(KeyEventArgs e)
-    {
-        if (_mistakePractice is not { Attempt: null } || _practicePromotions.Length > 0
-            || TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Button { Tag: int index })
-        {
-            return;
-        }
-
-        int next = e.Key switch
-        {
-            Key.Left when index % 8 > 0 => index - 1,
-            Key.Right when index % 8 < 7 => index + 1,
-            Key.Up when index >= 8 => index - 8,
-            Key.Down when index < 56 => index + 8,
-            _ => index
-        };
-        if (next != index)
-        {
-            _reviewSquares[next].Button.Focus();
-            e.Handled = true;
-        }
     }
 }

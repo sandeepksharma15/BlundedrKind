@@ -240,6 +240,7 @@ public sealed partial class PlayView : UserControl
         RetryEngineButton.IsVisible = Model.CanRetryComputer;
         RefreshClocks();
         RefreshSquares();
+        RefreshLastMoveStatus();
         RefreshHistory();
         RefreshDecision();
         SettingsButton.IsEnabled = !Model.IsLoading && !DecisionOverlay.IsVisible;
@@ -434,8 +435,16 @@ public sealed partial class PlayView : UserControl
         if (!visible)
         {
             CloseAvatarEditor();
-            _focusBeforeDecision?.Focus();
+            IInputElement? focus = _focusBeforeDecision;
             _focusBeforeDecision = null;
+            if (focus is not null)
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!DecisionOverlay.IsVisible)
+                        focus.Focus(NavigationMethod.Tab);
+                });
+            }
             _pendingStartingFen = null;
             return;
         }
@@ -538,7 +547,7 @@ public sealed partial class PlayView : UserControl
                 e.Handled = true;
             }
             else
-                NavigateTrainingBoard(_lessonSquares, e);
+                NavigateBoard(LessonSquares, e);
 
             return;
         }
@@ -553,7 +562,7 @@ public sealed partial class PlayView : UserControl
                     e.Handled = true;
                 }
                 else
-                    NavigateAssessmentBoard(e);
+                    NavigateBoard(AssessmentSquares, e);
             }
             else if (e.Key == Key.Escape && !IntroductionExperience.IsDropDownOpen)
             {
@@ -586,6 +595,10 @@ public sealed partial class PlayView : UserControl
                     CloseStudy();
                 e.Handled = true;
             }
+            else
+            {
+                NavigateBoard(StudySquares, e);
+            }
 
             return;
         }
@@ -599,7 +612,7 @@ public sealed partial class PlayView : UserControl
             }
             else
             {
-                NavigateReviewBoard(e);
+                NavigateBoard(ReviewBoard, e);
             }
 
             return;
@@ -628,22 +641,7 @@ public sealed partial class PlayView : UserControl
             return;
         }
 
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Button { Tag: int index })
-            return;
-
-        int next = e.Key switch
-        {
-            Key.Left when index % 8 > 0 => index - 1,
-            Key.Right when index % 8 < 7 => index + 1,
-            Key.Up when index >= 8 => index - 8,
-            Key.Down when index < 56 => index + 8,
-            _ => index
-        };
-        if (next != index)
-        {
-            _squares[next].Button.Focus();
-            e.Handled = true;
-        }
+        NavigateBoard(Squares, e);
     }
 
     private void Square_Click(object? sender, RoutedEventArgs e)

@@ -176,7 +176,7 @@ public sealed partial class PlayView
             bool selected = square.Name == _lessonSource;
             bool answer = session.Answered && session.Exercise is LessonSquare question && square.Name == question.Square;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
-            square.Button.IsEnabled = !session.Answered && session.Exercise is not LessonChoice;
+            square.Button.IsHitTestVisible = !session.Answered && session.Exercise is not LessonChoice;
             square.Piece.Source = PieceImage(piece);
             square.Highlight.Background = selected ? _selectedTint : answer ? _coachTint : null;
             AutomationProperties.SetName(square.Button,
