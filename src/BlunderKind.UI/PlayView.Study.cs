@@ -34,6 +34,11 @@ public sealed partial class PlayView
             SetStudy(Model.OpenAnalysisFen());
 
         OpenStudy();
+        if (sender == CustomMateButton)
+        {
+            if (_studyDraft is null)
+                EditStudy_Click(sender, e);
+        }
     }
 
     private void OpenStudy()
@@ -42,6 +47,8 @@ public sealed partial class PlayView
             CreateStudySquares();
 
         _studyOpen = true;
+        CloseStudyButton.Content = _homeDestination == "Learn" ? "Back to Learn" : "Back to Analyze";
+        InitializeMateSearch();
         AnalysisPage.Offset = default;
         Refresh();
         PaintStudy();
@@ -53,13 +60,19 @@ public sealed partial class PlayView
     {
         _studyOpen = false;
         CancelStudyAnalysis();
+        ClearMateSearch();
         _studyLine = null;
         _studyDraft = null;
         ResetStudyMarks();
         ClearStudySelection();
         Refresh();
-        OpenStudyButton.Focus();
-        _ = LoadStudyLibraryAsync();
+        if (_homeDestination == "Learn")
+            CustomMateButton.Focus();
+        else
+        {
+            OpenStudyButton.Focus();
+            _ = LoadStudyLibraryAsync();
+        }
     }
 
     private void SizeStudy(double width)
@@ -142,6 +155,7 @@ public sealed partial class PlayView
         StudyPromotions.IsVisible = _studyPromotions.Length > 0;
         StudyReturnFromLine.IsVisible = KeepStudyLineButton.IsVisible = previewing;
         StudySavePanel.IsVisible = !editing && !previewing;
+        RefreshMateSearch(!editing && !previewing && !marking ? node : null);
         if (_studyLine is { } selectedLine)
         {
             int move = _studyLinePly + 1;
@@ -358,6 +372,8 @@ public sealed partial class PlayView
         {
             SetStudy(Model.OpenAnalysisFen(fen.ToString()));
             CloseStudyEditor();
+            if (_homeDestination == "Learn")
+                StudyMatePanel.BringIntoView();
         }
         catch (FormatException error)
         {

@@ -58,6 +58,7 @@ public sealed partial class PlayView
             _clockTimer.Stop();
             Model.CancelGameReview();
             CancelStudyAnalysis();
+            ClearMateSearch();
             _loadingStudyLibrary?.Cancel();
             _loadingReviewLibrary?.Cancel();
             _loadingSavedPractice?.Cancel();

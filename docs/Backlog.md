@@ -18,7 +18,6 @@ Add these tracks alongside the guided introduction, assessment, and practice fro
 | Beginning strategy | Making a plan, opening principles, pawn structure, developing rooks, bishops, knights, and the queen, and choosing plans based on the pawn structure. Pair lessons with short quizzes. |
 | Tactical drills | Capture an undefended piece, find a fork, give check, pin a piece, move to safety, and find mate in one. Offer drills by moving piece where applicable, including queen, rook, bishop, and knight. |
 | Mating and visualization drills | Practice king-and-queen mate, king-and-rook mate, and mating positions with a king and two pawns. Add exercises to memorize a position with 4–6 pieces and follow a sequence of 3–5 moves. |
-| Custom mate puzzles | Use the board editor to set up a legal position and choose the side to move. Ask for a forced mate within a specified number of moves or the shortest forced mate against best defense. Show the solution line and distinguish a completed search with no mate in the requested range from an incomplete search. |
 
 ## Other planned and deferred work
 
@@ -43,3 +42,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Board coordinates and turn cue. The live board uses high-contrast rank and file labels and a light or dark corner marker for the side to move. Both follow the board orientation.
 - Choose a computer move in Practice. The player can choose one legal reply on the board or release control to the engine. The engine takes subsequent turns as usual.
 - Gameplay sounds. Windows and Android use the eight supplied WAV clips and share a saved mute setting. Each move selects one cue, prioritizing mate or draw, then promotion, castling, capture, check, and the side's ordinary move.
+- Custom mate puzzles. Learn opens the shared board editor and can prove the shortest forced mate within six moves or a smaller selected limit. It shows a legal mating line and reports when the search budget expires before proof.

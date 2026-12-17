@@ -422,6 +422,8 @@
                             AutomationProperties.AutomationId="learn-assessment" />
                     <Button Classes="home-action" Content="Choose a first game" Click="HomeFirstGame_Click"
                             AutomationProperties.AutomationId="home-first-game" />
+                    <Button x:Name="CustomMateButton" Classes="home-action" Content="Custom mate puzzle" Click="OpenStudy_Click"
+                            AutomationProperties.AutomationId="learn-custom-mate" />
                     <Button x:Name="SavedPracticeButton" Classes="home-action" Content="Saved practice"
                             Click="SavedPractice_Click" AutomationProperties.AutomationId="learn-saved-practice" />
                 </StackPanel>
@@ -461,7 +463,7 @@
         <ScrollViewer x:Name="AnalysisPage" Grid.RowSpan="2" IsVisible="False" Background="#14241C"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel MaxWidth="1100" Margin="16" Spacing="12">
-                <Button Classes="tool" Content="Back to Analyze" Click="CloseStudy_Click"
+                <Button x:Name="CloseStudyButton" Classes="tool" Content="Back to Analyze" Click="CloseStudy_Click"
                         AutomationProperties.AutomationId="study-back" />
                 <TextBlock Text="Analysis board" FontFamily="Georgia, serif" FontSize="30" />
                 <Grid x:Name="StudyLayout" ColumnSpacing="14" RowSpacing="12">
@@ -558,6 +560,21 @@
                                 </StackPanel>
                                 <TextBlock x:Name="StudyEditError" Foreground="#F2C4AB" TextWrapping="Wrap"
                                            AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="StudyMatePanel" Classes="panel" IsVisible="False">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Find a forced mate" FontSize="19" FontWeight="SemiBold" />
+                                <TextBlock Text="Set up a position above. The side to move is the attacker."
+                                           TextWrapping="Wrap" />
+                                <ComboBox x:Name="StudyMateLimit" SelectionChanged="StudyMateLimit_Changed"
+                                          AutomationProperties.Name="Mate search limit"
+                                          AutomationProperties.AutomationId="study-mate-limit" />
+                                <Button x:Name="StudyMateSearchButton" Classes="tool" Content="Find mate" Click="StudyMateSearch_Click"
+                                        AutomationProperties.AutomationId="study-find-mate" />
+                                <TextBlock x:Name="StudyMateStatus" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite"
+                                           AutomationProperties.AutomationId="study-mate-status" />
                             </StackPanel>
                         </Border>
                         <Border x:Name="StudyAnnotationPanel" Classes="panel" IsVisible="False">
