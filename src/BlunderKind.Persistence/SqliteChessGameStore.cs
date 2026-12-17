@@ -9,6 +9,7 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
 {
     #region Fields
 
+    private const int _databaseVersion = 11;
     private const string _defaultProfileId = "00000000-0000-0000-0000-000000000001";
     private readonly string _path = Path.GetFullPath(path);
     private readonly SemaphoreSlim _operations = new(1);
@@ -239,9 +240,9 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "PRAGMA user_version";
             long version = (long)command.ExecuteScalar()!;
-            if (version == 10)
+            if (version == _databaseVersion)
                 return connection;
-            if (version is < 0 or > 10)
+            if (version is < 0 or > _databaseVersion)
                 throw new InvalidDataException($"Unsupported game database version {version}.");
 
             Migrate(connection);
@@ -349,8 +350,16 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
                 PRAGMA user_version = 10;
                 """;
             command.ExecuteNonQuery();
+            version = 10;
         }
-        else if (version != 10)
+
+        if (version == 10)
+        {
+            MigrateRepertoire(command);
+            version = 11;
+        }
+
+        if (version != _databaseVersion)
             throw new InvalidDataException($"Unsupported game database version {version}.");
 
         transaction.Commit();

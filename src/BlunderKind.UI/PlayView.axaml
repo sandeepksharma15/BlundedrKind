@@ -458,6 +458,23 @@
                     <TextBlock x:Name="StudyLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                                AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-library-status" />
                     <StackPanel x:Name="StudyLibraryEntries" Spacing="6" />
+                    <TextBlock Text="Opening repertoire" FontFamily="Georgia, serif" FontSize="21" />
+                    <Border Classes="panel">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="White repertoire" FontWeight="SemiBold" />
+                            <Button Classes="tool" Content="New White line" Tag="White" Click="NewRepertoireStudy_Click"
+                                    AutomationProperties.AutomationId="repertoire-new-white" />
+                            <StackPanel x:Name="WhiteRepertoireEntries" Spacing="6" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="panel">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Black repertoire" FontWeight="SemiBold" />
+                            <Button Classes="tool" Content="New Black line" Tag="Black" Click="NewRepertoireStudy_Click"
+                                    AutomationProperties.AutomationId="repertoire-new-black" />
+                            <StackPanel x:Name="BlackRepertoireEntries" Spacing="6" />
+                        </StackPanel>
+                    </Border>
                     <TextBlock Text="Completed games" FontFamily="Georgia, serif" FontSize="21" />
                     <TextBlock x:Name="ReviewLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                                AutomationProperties.AutomationId="review-library-status" />
@@ -614,6 +631,13 @@
                                 <TextBlock Text="Study name" />
                                 <TextBox x:Name="StudyName" MaxLength="80" PlaceholderText="Name this study"
                                          AutomationProperties.AutomationId="study-name" />
+                                <TextBlock Text="Collection" />
+                                <ComboBox x:Name="StudyCollection" SelectedIndex="0" HorizontalAlignment="Stretch"
+                                          AutomationProperties.Name="Study collection" AutomationProperties.AutomationId="study-collection">
+                                    <ComboBoxItem Content="Analysis library" />
+                                    <ComboBoxItem Content="White repertoire" />
+                                    <ComboBoxItem Content="Black repertoire" />
+                                </ComboBox>
                                 <Button x:Name="SaveStudyButton" Classes="tool" Content="Save study" Click="SaveStudy_Click"
                                         AutomationProperties.AutomationId="study-save" />
                                 <TextBlock x:Name="StudySaveStatus" TextWrapping="Wrap" Foreground="#E0B97F"

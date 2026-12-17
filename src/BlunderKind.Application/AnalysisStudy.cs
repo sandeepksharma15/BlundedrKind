@@ -97,6 +97,13 @@ public sealed partial class AnalysisStudy
     public IReadOnlyList<ChessMove> LegalMoves => _board.GetLegalMoves();
     public bool IsInCheck => _board.IsInCheck;
 
+    public bool HasOpeningLineFor(ChessColor side) => Root.Position.Fen == InitialFen && side switch
+    {
+        ChessColor.White => Root.Variations.Count > 0,
+        ChessColor.Black => Root.Variations.Any(first => first.Variations.Count > 0),
+        _ => false
+    };
+
     /// <summary>Validates the current position as a standalone setup.</summary>
     public ChessPosition ReadSetup()
     {

@@ -9,7 +9,7 @@
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Verify audible gameplay cues and persistent mute on installed Windows and Android builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
 | Later | On-device iOS chess engine and gameplay audio |
-| Later | Repertoire building and spaced-repetition training |
+| Later | Spaced-repetition training |
 | Later | Larger licensed puzzle packs, expanded endgame content and additional visual themes and piece sets |
 | Later | Optional backup and cross-device sync, advanced accessibility and further localization |
 | Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
@@ -40,3 +40,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Additional compatible UCI engines. Desktop Settings registers local UCI executables. Choose an engine as your opponent or assign it either color in Computer vs computer. Saved games retain the engine selection.
 - iOS host implementation. The separate iPhone and iPad startup project opens the shared Avalonia board for local play and training. It stores profiles and games in Application Support and checkpoints the game when the app becomes inactive. Native platform verification is tracked above.
 - Opening explorer. The Analysis board shows catalog continuations offline from the current position, including transpositions. Selecting a move adds it to the study as a variation. The explorer uses the eight named opening lines.
+- Opening repertoire. Create White and Black lines from the Analysis library or move a study into either collection. The collections are profile-specific and preserve all variations and annotations.

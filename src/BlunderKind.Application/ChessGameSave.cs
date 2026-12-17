@@ -129,7 +129,10 @@ public sealed record AppearanceSettings(string BoardId, string PieceSetId)
     public bool AnimatePieceMoves { get; init; }
 }
 
-public sealed record AnalysisStudyEntry(Guid Id, string Name);
+public sealed record AnalysisStudyEntry(Guid Id, string Name)
+{
+    public ChessColor? RepertoireSide { get; init; }
+}
 
 public interface IChessGameStore
 {

@@ -95,6 +95,8 @@ Open **Home → Analyze → Analysis board** to study a position independently o
 
 The **Opening explorer** shows continuations from the offline catalog for the current position. Choose a move to add it to the study and see the next replies. The same position can match through different move orders.
 
+Under **Analyze → Opening repertoire**, start a White or Black line. Play your choices and the replies on the board, or select moves in the explorer. A repertoire study starts from the standard position and includes at least one move for your chosen color. Use **Collection** and **Save study** to move an existing entry between the Analysis library and either repertoire. Your profile retains its own studies and branches.
+
 The **Stockfish analysis** panel evaluates the current study position automatically and shows up to three continuations. Select a line to play its first move in a preview, then use **Previous** and **Next** to step through it. The score stays anchored to the position where Stockfish calculated the line. **Return to position** closes the preview without adding moves. **Add line to study** keeps the full Stockfish continuation as a branch from the position where it was calculated. If the study already has a library entry, the app saves the branch immediately.
 
 Use **Edit position** to place or erase pieces and choose whose turn it is. Applying a valid edit starts a new study with fresh move counters and clears castling and en passant rights. Import a FEN to set those fields explicitly.

@@ -147,6 +147,14 @@ public sealed class LocalProfileTests : IDisposable
                     id INTEGER PRIMARY KEY CHECK (id = 1), board_id TEXT NOT NULL, piece_set_id TEXT NOT NULL
                 );
                 INSERT INTO appearance_settings VALUES (1, $board, $pieces);
+                CREATE TABLE local_profiles (
+                    id TEXT PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,
+                    introduction_seen INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE analysis_studies (
+                    id TEXT PRIMARY KEY, profile_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE CASCADE,
+                    name TEXT NOT NULL, pgn TEXT NOT NULL, updated INTEGER NOT NULL
+                );
                 PRAGMA user_version = 6;
                 """;
             command.Parameters.AddWithValue("$board", original.BoardId);

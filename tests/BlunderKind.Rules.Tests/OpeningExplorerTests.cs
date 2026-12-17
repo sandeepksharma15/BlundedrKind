@@ -54,4 +54,21 @@ public sealed class OpeningExplorerTests
         Assert.Null(explorer.Find(chess960.Position));
         Assert.Null(explorer.Find(outsideCatalog.Position));
     }
+
+    [Fact]
+    public void HasOpeningLineFor_RequiresStandardStartAndMoveForThatColor()
+    {
+        AnalysisStudy study = new(ChessGame.LoadPosition);
+        Assert.False(study.HasOpeningLineFor(ChessColor.White));
+        Assert.True(study.TryPlay(new ChessMove("e2e4")));
+        Assert.True(study.HasOpeningLineFor(ChessColor.White));
+        Assert.False(study.HasOpeningLineFor(ChessColor.Black));
+        Assert.True(study.TryPlay(new ChessMove("e7e6")));
+        study.GoTo(study.Root);
+        Assert.True(study.HasOpeningLineFor(ChessColor.Black));
+
+        AnalysisStudy custom = new(ChessGame.LoadPosition, "4k3/8/8/8/8/8/8/R3K3 w - - 0 1");
+        Assert.True(custom.TryPlay(new ChessMove("a1a2")));
+        Assert.False(custom.HasOpeningLineFor(ChessColor.White));
+    }
 }
