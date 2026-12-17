@@ -18,6 +18,8 @@ internal sealed partial class PlayBoardViewModel
 
     #region Properties
 
+    public AnalyzeChessPosition? StudyAnalysis => FindEngine(ComputerEngine.StockfishId)?.AnalyzePosition;
+
     public bool CanAnalyzePractice => IsPractice && BlunderAnalysis is not null;
 
     public bool PracticeAnalysisEnabled => CanAnalyzePractice && _settings.PracticeAnalysisEnabled;

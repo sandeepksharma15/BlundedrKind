@@ -93,6 +93,8 @@ Windows and the Android 16 emulator verified marked and unmarked timeline moves,
 
 Open **Home → Analyze → Analysis board** to study a position independently of an active match. Select a piece and a legal destination to play a move. Use **Start**, **Previous**, and **Next** to step through the study. At any position, choose a continuation or play a different move to create a branch.
 
+The **Stockfish analysis** panel evaluates the current study position automatically and shows up to three continuations. Select a line to play its first move in a preview, then use **Previous** and **Next** to step through it. The score stays anchored to the position where Stockfish calculated the line. **Return to position** closes the preview without adding moves to the study or its PGN.
+
 Use **Edit position** to place or erase pieces and choose whose turn it is. Applying a valid edit starts a new study with fresh move counters and clears castling and en passant rights. Import a FEN to set those fields explicitly.
 
 Under **Import and export**, paste notation or open a local file. Export to the text box to copy notation or save it as a file. PGN handles one standard chess game and its nested move variations. It preserves header tags and moves and skips comments and annotation glyphs. FEN captures the selected position. Export a study to keep it across app restarts.

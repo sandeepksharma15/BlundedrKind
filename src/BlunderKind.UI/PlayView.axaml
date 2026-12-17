@@ -465,6 +465,8 @@
                                 AutomationProperties.AutomationId="study-previous" />
                             <Button x:Name="StudyNext" Classes="tool" Content="Next" Click="StudyStep_Click" Tag="next"
                                 AutomationProperties.AutomationId="study-next" />
+                            <Button x:Name="StudyReturnFromLine" Classes="tool" Content="Return to position" IsVisible="False"
+                                    Click="StudyReturnFromLine_Click" AutomationProperties.AutomationId="study-return-from-line" />
                         </WrapPanel>
                         <WrapPanel x:Name="StudyPromotions" ItemSpacing="6" LineSpacing="6" IsVisible="False">
                             <Button Classes="tool" Content="Queen" Tag="q" Click="StudyPromote_Click" />
@@ -496,6 +498,14 @@
                                 </StackPanel>
                                 <TextBlock x:Name="StudyEditError" Foreground="#F2C4AB" TextWrapping="Wrap"
                                            AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="StudyEnginePanel" Classes="panel">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Stockfish analysis" FontFamily="Georgia, serif" FontSize="21" />
+                                <TextBlock x:Name="StudyEvaluation" Foreground="#E0B97F" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-evaluation" />
+                                <StackPanel x:Name="StudyEngineLines" Spacing="6" />
                             </StackPanel>
                         </Border>
                         <Border x:Name="StudyVariationPanel" Classes="panel">

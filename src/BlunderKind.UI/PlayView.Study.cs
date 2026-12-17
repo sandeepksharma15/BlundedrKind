@@ -52,6 +52,8 @@ public sealed partial class PlayView
     private void CloseStudy()
     {
         _studyOpen = false;
+        CancelStudyAnalysis();
+        _studyLine = null;
         _studyDraft = null;
         ClearStudySelection();
         Refresh();
@@ -99,6 +101,10 @@ public sealed partial class PlayView
             return;
 
         AnalysisNode node = study.Current;
+        bool previewing = _studyLine is not null;
+        if (_studyLine is { } line && _studyLinePly >= 0)
+            node = line.Positions[_studyLinePly];
+
         bool editing = _studyDraft is not null;
         char[] pieces = _studyDraft ?? node.Position.ReadPieces();
         string? lastMove = editing ? null : node.Move?.Uci;
@@ -109,6 +115,7 @@ public sealed partial class PlayView
         {
             ReviewSquare square = _studySquares[index];
             square.Button.IsEnabled = _studyPromotions.Length == 0;
+            square.Button.IsHitTestVisible = square.Button.Focusable = square.Button.IsTabStop = !previewing;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
             square.Piece.Source = PieceImage(pieces[index]);
             bool selected = square.Name == _studySource;
@@ -121,14 +128,32 @@ public sealed partial class PlayView
 
         string turn = $"{node.Position.SideToMove} to move";
         StudyPosition.Text = editing ? "Editing position" : node.Notation is { } notation ? $"After {notation} · {turn}" : turn;
-        StudyNavigation.IsVisible = StudyVariationPanel.IsVisible = StudyTransferPanel.IsVisible = !editing;
+        StudyNavigation.IsVisible = !editing;
+        StudyVariationPanel.IsVisible = StudyTransferPanel.IsVisible = !editing && !previewing;
         StudyEditor.IsVisible = editing;
-        EditStudyButton.IsVisible = !editing;
+        EditStudyButton.IsVisible = !editing && !previewing;
         StudyPromotions.IsVisible = _studyPromotions.Length > 0;
-        StudyStart.IsEnabled = StudyPrevious.IsEnabled = node.Parent is not null;
-        StudyNext.IsEnabled = node.Next is not null;
+        StudyReturnFromLine.IsVisible = previewing;
+        if (_studyLine is { } selectedLine)
+        {
+            int move = _studyLinePly + 1;
+            string step = move == 0 ? "Starting position" : $"Move {move} of {selectedLine.Positions.Count}";
+            StudyPosition.Text = $"Stockfish line {selectedLine.Rank} · {step} · {StudyPosition.Text}";
+            StudyStart.IsEnabled = StudyPrevious.IsEnabled = move > 0;
+            StudyNext.IsEnabled = move < selectedLine.Positions.Count;
+        }
+        else
+        {
+            StudyStart.IsEnabled = StudyPrevious.IsEnabled = node.Parent is not null;
+            StudyNext.IsEnabled = node.Next is not null;
+        }
+
+        RefreshStudyAnalysis(study);
 
         StudyBranches.Children.Clear();
+        if (previewing)
+            return;
+
         StudyVariationHelp.IsVisible = node.Variations.Count == 0;
         foreach (AnalysisNode branch in node.Variations)
         {
@@ -186,6 +211,18 @@ public sealed partial class PlayView
     {
         if (_study is not { } study || sender is not Button { Tag: string step })
             return;
+
+        if (_studyLine is { } line)
+        {
+            _studyLinePly = step switch
+            {
+                "start" => -1,
+                "previous" => Math.Max(-1, _studyLinePly - 1),
+                _ => Math.Min(line.Positions.Count - 1, _studyLinePly + 1)
+            };
+            PaintStudy();
+            return;
+        }
 
         AnalysisNode? position = step switch
         {

@@ -41,6 +41,21 @@ public sealed class AnalysisStudyTests
         Assert.Equal(study.Current.Position.Fen, imported.Root.Next!.Position.Fen);
     }
 
+    [Fact]
+    public void PreviewLine_FromCustomPosition_DoesNotChangeTheStudy()
+    {
+        const string fen = "4k3/7p/8/8/8/8/P7/4K3 b - - 0 23";
+        AnalysisStudy study = new(ChessGame.FromFen, fen);
+
+        IReadOnlyList<AnalysisNode> preview = study.PreviewLine(["h7h6", "a2a4"]);
+
+        Assert.Equal(new[] { "h6", "a4" }, preview.Select(node => node.Notation));
+        Assert.Equal(ChessColor.White, preview[0].Position.SideToMove);
+        Assert.Same(study.Root, study.Current);
+        Assert.Empty(study.Root.Variations);
+        Assert.DoesNotContain("h6", study.ToPgn());
+    }
+
     [Theory]
     [InlineData("1. e5 *")]
     [InlineData("1. e4 (1. d4 *")]

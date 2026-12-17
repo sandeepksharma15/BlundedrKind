@@ -14,7 +14,8 @@ public sealed record EngineMatchSettings(string WhiteEngineId, string BlackEngin
 public sealed record ComputerEngine(string Id, string Name, FindComputerMove FindMove,
     Func<CancellationToken, Task<string>>? ReadName = null, FindComputerMoveAtSkill? FindMoveAtSkill = null,
     StockfishEloControl? EloControl = null, FindComputerCandidates? FindCandidates = null,
-    AnalyzeGamePositions? AnalyzePositions = null, AnalyzeLegalDestinations? AnalyzeDestinations = null)
+    AnalyzeGamePositions? AnalyzePositions = null, AnalyzeLegalDestinations? AnalyzeDestinations = null,
+    AnalyzeChessPosition? AnalyzePosition = null)
 {
     public const string StockfishId = "stockfish";
     public const string BerserkId = "berserk";

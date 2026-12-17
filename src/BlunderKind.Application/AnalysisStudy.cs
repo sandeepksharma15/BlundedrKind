@@ -53,6 +53,25 @@ public sealed partial class AnalysisStudy
     public AnalysisNode Root { get; }
     public AnalysisNode Current { get; private set; }
     public IReadOnlyList<ChessMove> LegalMoves => _board.GetLegalMoves();
+    public bool IsInCheck => _board.IsInCheck;
+
+    public IReadOnlyList<AnalysisNode> PreviewLine(IReadOnlyList<string> moves)
+    {
+        IChessGame preview = _load(Current.Position.Fen);
+        AnalysisNode node = Current;
+        List<AnalysisNode> positions = [];
+        foreach (string uci in moves)
+        {
+            ChessMove move = new(uci);
+            if (!preview.TryPlay(move))
+                break;
+
+            node = new(preview.Position, node, move, preview.LastMoveNotation ?? move.Uci);
+            positions.Add(node);
+        }
+
+        return positions;
+    }
 
     public bool TryPlay(ChessMove move)
     {
