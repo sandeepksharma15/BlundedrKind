@@ -426,35 +426,35 @@
                             Click="OpenStudy_Click" AutomationProperties.AutomationId="play-custom-position" />
                 </StackPanel>
                 <StackPanel x:Name="HomeLearnActions" Spacing="10" IsVisible="False">
-                    <Button Classes="home-action" Content="Guided introduction" Click="HomeIntroduction_Click"
+                    <Button Classes="home-action" Content="{local:Localized GuidedIntroduction}" Click="HomeIntroduction_Click"
                             AutomationProperties.AutomationId="learn-introduction" />
-                    <Button Classes="home-action" Content="Skill assessment" Click="HomeAssessment_Click"
+                    <Button Classes="home-action" Content="{local:Localized SkillAssessment}" Click="HomeAssessment_Click"
                             AutomationProperties.AutomationId="learn-assessment" />
-                    <Button Classes="home-action" Content="Choose a first game" Click="HomeFirstGame_Click"
+                    <Button Classes="home-action" Content="{local:Localized ChooseFirstGame}" Click="HomeFirstGame_Click"
                             AutomationProperties.AutomationId="home-first-game" />
-                    <Button x:Name="FirstChessLessonsButton" Classes="home-action" Content="First chess lessons"
+                    <Button x:Name="FirstChessLessonsButton" Classes="home-action" Content="{local:Localized FirstChessLessons}"
                             Click="FirstChessLessons_Click" AutomationProperties.AutomationId="learn-first-chess-lessons" />
-                    <Button x:Name="RulesChessLessonsButton" Classes="home-action" Content="Rules and fundamentals"
+                    <Button x:Name="RulesChessLessonsButton" Classes="home-action" Content="{local:Localized RulesChessLessons}"
                             Click="RulesChessLessons_Click" AutomationProperties.AutomationId="learn-rules-chess-lessons" />
-                    <Button x:Name="BeginningStrategyButton" Classes="home-action" Content="Beginning strategy"
+                    <Button x:Name="BeginningStrategyButton" Classes="home-action" Content="{local:Localized BeginningStrategy}"
                             Click="BeginningStrategy_Click" AutomationProperties.AutomationId="learn-beginning-strategy" />
-                    <Button x:Name="PuzzlePacksButton" Classes="home-action" Content="Puzzle packs" Click="PuzzlePacks_Click"
+                    <Button x:Name="PuzzlePacksButton" Classes="home-action" Content="{local:Localized PuzzlePacks}" Click="PuzzlePacks_Click"
                             AutomationProperties.AutomationId="learn-puzzle-packs" />
-                    <Button x:Name="TacticalDrillsButton" Classes="home-action" Content="Tactical drills"
+                    <Button x:Name="TacticalDrillsButton" Classes="home-action" Content="{local:Localized TacticalDrills}"
                             Click="TacticalDrills_Click" AutomationProperties.AutomationId="learn-tactical-drills" />
-                    <Button x:Name="PawnEndgamesButton" Classes="home-action" Content="Pawn endgames" Click="PawnEndgames_Click"
+                    <Button x:Name="PawnEndgamesButton" Classes="home-action" Content="{local:Localized PawnEndgames}" Click="PawnEndgames_Click"
                             AutomationProperties.AutomationId="learn-pawn-endgames" />
-                    <Button x:Name="MatingVisualizationButton" Classes="home-action" Content="Mating and visualization"
+                    <Button x:Name="MatingVisualizationButton" Classes="home-action" Content="{local:Localized MatingVisualization}"
                             Click="MatingVisualization_Click" AutomationProperties.AutomationId="learn-mating-and-visualization" />
-                    <Button x:Name="FenChallengesButton" Classes="home-action" Content="FEN challenges"
+                    <Button x:Name="FenChallengesButton" Classes="home-action" Content="{local:Localized FenChallenges}"
                             Click="FenChallenges_Click" AutomationProperties.AutomationId="learn-fen-challenges" />
-                    <Button x:Name="CustomMateButton" Classes="home-action" Content="Custom mate puzzle" Click="OpenStudy_Click"
+                    <Button x:Name="CustomMateButton" Classes="home-action" Content="{local:Localized CustomMatePuzzle}" Click="OpenStudy_Click"
                             AutomationProperties.AutomationId="learn-custom-mate" />
-                    <Button x:Name="RepertoireTrainingButton" Classes="home-action" Content="Repertoire practice"
+                    <Button x:Name="RepertoireTrainingButton" Classes="home-action" Content="{local:Localized RepertoirePractice}"
                             Click="RepertoireTraining_Click" AutomationProperties.AutomationId="learn-repertoire-practice" />
                     <TextBlock x:Name="RepertoireTrainingStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#BDCBBC"
                                AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="repertoire-training-status" />
-                    <Button x:Name="SavedPracticeButton" Classes="home-action" Content="Saved practice"
+                    <Button x:Name="SavedPracticeButton" Classes="home-action" Content="{local:Localized SavedPractice}"
                             Click="SavedPractice_Click" AutomationProperties.AutomationId="learn-saved-practice" />
                 </StackPanel>
                 <StackPanel x:Name="SavedPracticeLibrary" IsVisible="False" Spacing="8">
@@ -510,14 +510,14 @@
         <ScrollViewer x:Name="LessonPage" Grid.RowSpan="2" Background="#14241C" IsVisible="False"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel MaxWidth="860" Margin="16" Spacing="12">
-                <Button x:Name="CloseLessonButton" Classes="tool" Content="Back to Learn" Click="CloseLesson_Click"
+                <Button x:Name="CloseLessonButton" Classes="tool" Content="{local:Localized BackToLearn}" Click="CloseLesson_Click"
                         AutomationProperties.AutomationId="lesson-back" />
                 <TextBlock x:Name="LessonTrackTitle" FontFamily="Georgia, serif" FontSize="30" TextWrapping="Wrap" />
                 <WrapPanel ItemSpacing="8" LineSpacing="6">
                     <ComboBox x:Name="LessonPicker" MinHeight="42" SelectionChanged="LessonPicker_Changed"
-                              AutomationProperties.Name="Lesson" AutomationProperties.AutomationId="lesson-picker" />
+                              AutomationProperties.Name="{local:Localized Lesson}" AutomationProperties.AutomationId="lesson-picker" />
                     <ComboBox x:Name="TacticalPiecePicker" MinHeight="42" IsVisible="False"
-                              SelectionChanged="TacticalPiecePicker_Changed" AutomationProperties.Name="Moving piece"
+                              SelectionChanged="TacticalPiecePicker_Changed" AutomationProperties.Name="{local:Localized MovingPiece}"
                               AutomationProperties.AutomationId="tactical-moving-piece" />
                 </WrapPanel>
                 <StackPanel x:Name="FenChallengeSetup" IsVisible="False" Spacing="6">
@@ -554,9 +554,9 @@
                         <TextBlock x:Name="RepertoireReviewStatus" TextWrapping="Wrap" IsVisible="False" Foreground="#BDCBBC"
                                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="repertoire-review-status" />
                         <WrapPanel ItemSpacing="8" LineSpacing="6">
-                            <Button x:Name="RevealLessonAnswer" Classes="tool" Content="Show answer" Click="RevealLessonAnswer_Click"
+                            <Button x:Name="RevealLessonAnswer" Classes="tool" Content="{local:Localized ShowAnswer}" Click="RevealLessonAnswer_Click"
                                     AutomationProperties.AutomationId="lesson-reveal" />
-                            <Button x:Name="NextLessonExercise" Classes="tool primary" Content="Next question" Click="NextLessonExercise_Click"
+                            <Button x:Name="NextLessonExercise" Classes="tool primary" Content="{local:Localized NextQuestion}" Click="NextLessonExercise_Click"
                                     AutomationProperties.AutomationId="lesson-next" />
                         </WrapPanel>
                     </StackPanel>

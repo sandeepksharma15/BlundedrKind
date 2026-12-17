@@ -13,3 +13,5 @@ Chess960 wraps the standard board for ordinary moves and applies its own castlin
 ## UI localization
 
 The shared UI reads the device’s UI culture through .NET resources. Add display strings to the neutral `UiText.resx` catalog and use their keys from `{local:Localized Key}` in XAML or `UiText.Translate` in code. Regional Spanish locales inherit `UiText.es.resx`. Use complete resource formats for sentences with data, and keep routes, automation IDs, artwork keys, chess notation and saved values invariant.
+
+The authored lesson catalog keeps its English text in the training project. Update the corresponding entry in `LessonText.es.resx` whenever you change a lesson title, instruction, question, answer option, or explanation. The presentation layer falls back to the English source when a translation is missing.

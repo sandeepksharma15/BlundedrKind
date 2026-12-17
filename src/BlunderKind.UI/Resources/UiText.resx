@@ -12,20 +12,23 @@
   <data xml:space="preserve" name="Add">
     <value>Add</value>
   </data>
-  <data xml:space="preserve" name="LocalEngineMissing">
-    <value>Choose an available engine or select another play mode.</value>
-  </data>
   <data xml:space="preserve" name="AddUCIEngine">
     <value>Add UCI engine</value>
   </data>
   <data xml:space="preserve" name="Advice">
     <value>Advice</value>
   </data>
+  <data xml:space="preserve" name="AllPieces">
+    <value>All pieces</value>
+  </data>
   <data xml:space="preserve" name="Analyze">
     <value>Analyze</value>
   </data>
   <data xml:space="preserve" name="AnimatePieceSlides">
     <value>Animate piece slides</value>
+  </data>
+  <data xml:space="preserve" name="AnswerSquare">
+    <value>, answer</value>
   </data>
   <data xml:space="preserve" name="Appearance">
     <value>Appearance</value>
@@ -51,6 +54,9 @@
   <data xml:space="preserve" name="BackToHome">
     <value>Back to Home</value>
   </data>
+  <data xml:space="preserve" name="BackToLearn">
+    <value>Back to Learn</value>
+  </data>
   <data xml:space="preserve" name="BackupAndRestore">
     <value>Backup and restore</value>
   </data>
@@ -62,6 +68,9 @@
   </data>
   <data xml:space="preserve" name="BaseSeconds">
     <value>Base seconds</value>
+  </data>
+  <data xml:space="preserve" name="BeginningStrategy">
+    <value>Beginning strategy</value>
   </data>
   <data xml:space="preserve" name="Bishop">
     <value>bishop</value>
@@ -153,8 +162,17 @@
   <data xml:space="preserve" name="ChooseDestination">
     <value>Choose a destination for {0}.</value>
   </data>
+  <data xml:space="preserve" name="ChooseFirstGame">
+    <value>Choose a first game</value>
+  </data>
   <data xml:space="preserve" name="ChooseMoveFor">
     <value>Choose a move for {0}</value>
+  </data>
+  <data xml:space="preserve" name="ChoosePieceThatCanMove">
+    <value>Choose a piece that can move.</value>
+  </data>
+  <data xml:space="preserve" name="ChoosePromotionPiece">
+    <value>Choose a piece for promotion.</value>
   </data>
   <data xml:space="preserve" name="ChooseThePieceYourPawnBecomes">
     <value>Choose the piece your pawn becomes.</value>
@@ -204,6 +222,12 @@
   <data xml:space="preserve" name="ContinuePreviousGame">
     <value>Continue previous game</value>
   </data>
+  <data xml:space="preserve" name="CorrectFindNextMove">
+    <value>Correct. The reply is on the board. Find your next move.</value>
+  </data>
+  <data xml:space="preserve" name="CorrectWithExplanation">
+    <value>Correct. {0}</value>
+  </data>
   <data xml:space="preserve" name="CropZoom">
     <value>Crop zoom</value>
   </data>
@@ -212,6 +236,9 @@
   </data>
   <data xml:space="preserve" name="CustomGameHelp">
     <value>The game starts from the board position you selected. Custom games are unrated.</value>
+  </data>
+  <data xml:space="preserve" name="CustomMatePuzzle">
+    <value>Custom mate puzzle</value>
   </data>
   <data xml:space="preserve" name="CustomPosition">
     <value>Custom position</value>
@@ -288,6 +315,21 @@
   <data xml:space="preserve" name="FadedCircles">
     <value>Faded circles</value>
   </data>
+  <data xml:space="preserve" name="FenChallenges">
+    <value>FEN challenges</value>
+  </data>
+  <data xml:space="preserve" name="FinishPacks">
+    <value>Finish packs</value>
+  </data>
+  <data xml:space="preserve" name="FinishPractice">
+    <value>Finish practice</value>
+  </data>
+  <data xml:space="preserve" name="FinishTrack">
+    <value>Finish track</value>
+  </data>
+  <data xml:space="preserve" name="FirstChessLessons">
+    <value>First chess lessons</value>
+  </data>
   <data xml:space="preserve" name="FischerIncrement">
     <value>Fischer increment</value>
   </data>
@@ -309,8 +351,14 @@
   <data xml:space="preserve" name="GetBerserkForWindows">
     <value>Get Berserk for Windows</value>
   </data>
+  <data xml:space="preserve" name="GuidedIntroduction">
+    <value>Guided introduction</value>
+  </data>
   <data xml:space="preserve" name="HalfMoveCount">
     <value>{0} plies</value>
+  </data>
+  <data xml:space="preserve" name="HidePieces">
+    <value>Hide pieces</value>
   </data>
   <data xml:space="preserve" name="Home">
     <value>Home</value>
@@ -360,6 +408,9 @@
   <data xml:space="preserve" name="LegalMoves">
     <value>Legal moves</value>
   </data>
+  <data xml:space="preserve" name="Lesson">
+    <value>Lesson</value>
+  </data>
   <data xml:space="preserve" name="LetComputerChoose">
     <value>Let computer choose</value>
   </data>
@@ -371,6 +422,9 @@
   </data>
   <data xml:space="preserve" name="LoadingCompletedGames">
     <value>Loading completed games…</value>
+  </data>
+  <data xml:space="preserve" name="LocalEngineMissing">
+    <value>Choose an available engine or select another play mode.</value>
   </data>
   <data xml:space="preserve" name="LocalProfiles">
     <value>Local profiles</value>
@@ -387,6 +441,9 @@
   <data xml:space="preserve" name="MaterialOdds">
     <value>Material odds</value>
   </data>
+  <data xml:space="preserve" name="MatingVisualization">
+    <value>Mating and visualization</value>
+  </data>
   <data xml:space="preserve" name="MoveBetweenSquares">
     <value>{0} to {1}</value>
   </data>
@@ -398,6 +455,9 @@
   </data>
   <data xml:space="preserve" name="MovesWillAppearHere">
     <value>Moves will appear here.</value>
+  </data>
+  <data xml:space="preserve" name="MovingPiece">
+    <value>Moving piece</value>
   </data>
   <data xml:space="preserve" name="MuteGameplaySounds">
     <value>Mute gameplay sounds</value>
@@ -411,8 +471,23 @@
   <data xml:space="preserve" name="NewProfileName">
     <value>New profile name</value>
   </data>
+  <data xml:space="preserve" name="NextLesson">
+    <value>Next lesson</value>
+  </data>
   <data xml:space="preserve" name="NextOpponent">
     <value>Next opponent</value>
+  </data>
+  <data xml:space="preserve" name="NextPack">
+    <value>Next pack</value>
+  </data>
+  <data xml:space="preserve" name="NextPosition">
+    <value>Next position</value>
+  </data>
+  <data xml:space="preserve" name="NextPuzzle">
+    <value>Next puzzle</value>
+  </data>
+  <data xml:space="preserve" name="NextQuestion">
+    <value>Next question</value>
   </data>
   <data xml:space="preserve" name="NextWithArrow">
     <value>Next ›</value>
@@ -480,6 +555,9 @@
   <data xml:space="preserve" name="Pawn">
     <value>pawn</value>
   </data>
+  <data xml:space="preserve" name="PawnEndgames">
+    <value>Pawn endgames</value>
+  </data>
   <data xml:space="preserve" name="PieceMovement">
     <value>Piece movement</value>
   </data>
@@ -509,6 +587,9 @@
   </data>
   <data xml:space="preserve" name="PracticeHelp">
     <value>Use Chess Coach while playing. Takebacks are available in untimed games.</value>
+  </data>
+  <data xml:space="preserve" name="PracticePositionCounter">
+    <value>Position {0} of {1}</value>
   </data>
   <data xml:space="preserve" name="PreviousOpponent">
     <value>Previous opponent</value>
@@ -546,6 +627,12 @@
   <data xml:space="preserve" name="PromotionBetweenSquares">
     <value>{0} to {1}, promoted to {2}</value>
   </data>
+  <data xml:space="preserve" name="PuzzleCounterWithInstruction">
+    <value>Puzzle {0} of {1}. {2}</value>
+  </data>
+  <data xml:space="preserve" name="PuzzlePacks">
+    <value>Puzzle packs</value>
+  </data>
   <data xml:space="preserve" name="Queen">
     <value>queen</value>
   </data>
@@ -563,6 +650,9 @@
   </data>
   <data xml:space="preserve" name="Rapid15Min5SecDelay">
     <value>Rapid · 15 min + 5 sec delay</value>
+  </data>
+  <data xml:space="preserve" name="RepertoirePractice">
+    <value>Repertoire practice</value>
   </data>
   <data xml:space="preserve" name="ReplaceDeviceData">
     <value>Replace device data</value>
@@ -591,6 +681,9 @@
   <data xml:space="preserve" name="Rook">
     <value>rook</value>
   </data>
+  <data xml:space="preserve" name="RulesChessLessons">
+    <value>Rules and fundamentals</value>
+  </data>
   <data xml:space="preserve" name="SaveAppearance">
     <value>Save appearance</value>
   </data>
@@ -602,6 +695,9 @@
   </data>
   <data xml:space="preserve" name="SavedGames">
     <value>Saved games</value>
+  </data>
+  <data xml:space="preserve" name="SavedPractice">
+    <value>Saved practice</value>
   </data>
   <data xml:space="preserve" name="SecondsPerMove">
     <value>Seconds per move</value>
@@ -618,6 +714,12 @@
   <data xml:space="preserve" name="SelectAnAvailableEloTargetOrChooseAnotherOpponent">
     <value>Select an available Elo target or choose another opponent.</value>
   </data>
+  <data xml:space="preserve" name="SelectItsDestination">
+    <value>Select its destination.</value>
+  </data>
+  <data xml:space="preserve" name="SelectPieceThenDestination">
+    <value>Select a piece, then its destination.</value>
+  </data>
   <data xml:space="preserve" name="SelectedSquare">
     <value>, selected</value>
   </data>
@@ -633,8 +735,14 @@
   <data xml:space="preserve" name="ShowAMoveSuggestedByStockfish">
     <value>Show a move suggested by Stockfish</value>
   </data>
+  <data xml:space="preserve" name="ShowAnswer">
+    <value>Show answer</value>
+  </data>
   <data xml:space="preserve" name="SideGivingOdds">
     <value>Side giving odds</value>
+  </data>
+  <data xml:space="preserve" name="SkillAssessment">
+    <value>Skill assessment</value>
   </data>
   <data xml:space="preserve" name="SquaresAndArrow">
     <value>Squares and arrow</value>
@@ -669,8 +777,17 @@
   <data xml:space="preserve" name="StockfishStrengthTargetUnratedGame">
     <value>Stockfish strength target · Unrated game</value>
   </data>
+  <data xml:space="preserve" name="StudyStartingBoard">
+    <value>Study the starting board.</value>
+  </data>
+  <data xml:space="preserve" name="StudyStartingBoardAgain">
+    <value>Study the starting board again</value>
+  </data>
   <data xml:space="preserve" name="SwapSides">
     <value>Swap sides</value>
+  </data>
+  <data xml:space="preserve" name="TacticalDrills">
+    <value>Tactical drills</value>
   </data>
   <data xml:space="preserve" name="TakeBack">
     <value>Take back</value>
@@ -705,6 +822,9 @@
   <data xml:space="preserve" name="ToMoveInCheck">
     <value>{0} to move · in check</value>
   </data>
+  <data xml:space="preserve" name="TryAgain">
+    <value>Try again.</value>
+  </data>
   <data xml:space="preserve" name="UCIExecutablePath">
     <value>UCI executable path</value>
   </data>
@@ -725,6 +845,9 @@
   </data>
   <data xml:space="preserve" name="VerticalCropPosition">
     <value>Vertical crop position</value>
+  </data>
+  <data xml:space="preserve" name="VisualizationMove">
+    <value>{0}: {1}</value>
   </data>
   <data xml:space="preserve" name="White">
     <value>White</value>

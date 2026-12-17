@@ -131,7 +131,9 @@ public sealed class ChessLessonSession
         return true;
     }
 
-    public void HideDiagram()
+    public void HideDiagram() => HideDiagram(static (side, notation) => $"{side}: {notation}");
+
+    public void HideDiagram(Func<ChessColor, string, string> formatMove)
     {
         if (Exercise is not LessonVisualization exercise || !StudyingDiagram || _board is not { } board)
             return;
@@ -144,7 +146,7 @@ public sealed class ChessLessonSession
             if (!final.TryPlay(new ChessMove(coordinates)))
                 throw new InvalidOperationException("A visualization move could not be played.");
 
-            notation.Add($"{side}: {final.LastMoveNotation ?? coordinates}");
+            notation.Add(formatMove(side, final.LastMoveNotation ?? coordinates));
         }
 
         _visualizationEnd = final;

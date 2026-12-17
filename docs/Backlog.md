@@ -8,7 +8,7 @@
 | Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local and computer gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Verify audible gameplay cues and persistent mute on installed Windows, Android, and iOS builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
-| Later | Extend Spanish translation to lesson content, analysis and review details, and remaining settings messages. Add more locales as translations become available. |
+| Later | Extend Spanish translation to puzzle packs, custom and imported challenges, guided introduction, analysis and review details, and remaining settings messages. Add more locales as translations become available. |
 | Platform verification | Verify spoken square names, turn changes, and last-move announcements with Orca, NVDA, TalkBack, and VoiceOver on installed builds. Linux AT-SPI exposes the labels and change events. |
 | Research | Optional automatic cross-device sync. Choose a storage provider and define conflict handling for progress and studies edited independently on multiple devices. File-based transfer is available under Settings. |
 | Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
@@ -49,3 +49,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Initial localization. Spanish display text covers Home, match setup, live play, and common settings controls. Other system locales use the English resources.
 - iOS gameplay audio implementation. The iPhone and iPad host packages the shared WAV cues and uses the saved mute preference. Playback respects silent mode and stops when the app becomes inactive. Native verification is tracked above.
 - On-device iOS computer opponent. New Game offers the built-in BlunderKind opponent for standard games, Chess960, and custom positions. It searches locally with a short time and depth budget and resumes from saved move history. Native verification is tracked above.
+- Spanish lessons. The six authored tracks in Learn include Spanish instructions, exercises, answer explanations, and navigation. Chess notation and the underlying exercises use the same data in both languages.

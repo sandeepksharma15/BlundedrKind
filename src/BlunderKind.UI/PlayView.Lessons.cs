@@ -1,10 +1,12 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BlunderKind.Domain;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -17,11 +19,11 @@ public sealed partial class PlayView
 
     private static readonly TacticalPieceOption[] _tacticalPieces =
     [
-        new(null, "All pieces"),
-        new(TacticalPiece.Queen, "Queen"),
-        new(TacticalPiece.Rook, "Rook"),
-        new(TacticalPiece.Bishop, "Bishop"),
-        new(TacticalPiece.Knight, "Knight")
+        new(null, Translate("AllPieces")),
+        new(TacticalPiece.Queen, Capitalize(Translate("Queen"))),
+        new(TacticalPiece.Rook, Capitalize(Translate("Rook"))),
+        new(TacticalPiece.Bishop, Capitalize(Translate("Bishop"))),
+        new(TacticalPiece.Knight, Capitalize(Translate("Knight")))
     ];
 
     private readonly List<TrainingSquare> _lessonSquares = [];
@@ -31,28 +33,28 @@ public sealed partial class PlayView
     private Button? _lessonReturnButton;
 
     private void FirstChessLessons_Click(object? sender, RoutedEventArgs e)
-        => OpenLessonTrack("First chess lessons", FirstChessLessons.All, FirstChessLessonsButton);
+        => OpenLessonTrack(Translate("FirstChessLessons"), FirstChessLessons.All, FirstChessLessonsButton);
 
     private void RulesChessLessons_Click(object? sender, RoutedEventArgs e)
-        => OpenLessonTrack("Rules and fundamentals", RulesChessLessons.All, RulesChessLessonsButton);
+        => OpenLessonTrack(Translate("RulesChessLessons"), RulesChessLessons.All, RulesChessLessonsButton);
 
     private void BeginningStrategy_Click(object? sender, RoutedEventArgs e)
-        => OpenLessonTrack("Beginning strategy", BeginningStrategyLessons.All, BeginningStrategyButton);
+        => OpenLessonTrack(Translate("BeginningStrategy"), BeginningStrategyLessons.All, BeginningStrategyButton);
 
     private void MatingVisualization_Click(object? sender, RoutedEventArgs e)
-        => OpenLessonTrack("Mating and visualization", MatingVisualizationLessons.All, MatingVisualizationButton);
+        => OpenLessonTrack(Translate("MatingVisualization"), MatingVisualizationLessons.All, MatingVisualizationButton);
 
     private void PawnEndgames_Click(object? sender, RoutedEventArgs e)
-        => OpenLessonTrack("Pawn endgames", PawnEndgameLessons.All, PawnEndgamesButton);
+        => OpenLessonTrack(Translate("PawnEndgames"), PawnEndgameLessons.All, PawnEndgamesButton);
 
     private void PuzzlePacks_Click(object? sender, RoutedEventArgs e)
-        => OpenLessonTrack("Puzzle packs", LicensedPuzzlePacks.All, PuzzlePacksButton);
+        => OpenLessonTrack(Translate("PuzzlePacks"), LicensedPuzzlePacks.All, PuzzlePacksButton);
 
     private void TacticalDrills_Click(object? sender, RoutedEventArgs e)
     {
         TacticalPiecePicker.ItemsSource = _tacticalPieces;
         TacticalPiecePicker.SelectedIndex = 0;
-        OpenLessonTrack("Tactical drills", TacticalChessDrills.ForPiece(), TacticalDrillsButton);
+        OpenLessonTrack(Translate("TacticalDrills"), TacticalChessDrills.ForPiece(), TacticalDrillsButton);
     }
 
     private void TacticalPiecePicker_Changed(object? sender, SelectionChangedEventArgs e)
@@ -83,6 +85,8 @@ public sealed partial class PlayView
 
     private void SelectLessonList(IReadOnlyList<ChessLesson> lessons)
     {
+        LessonPicker.ItemTemplate ??= new FuncDataTemplate<ChessLesson>((lesson, _) =>
+            new TextBlock { Text = lesson is null ? null : LessonText.Translate(lesson.Title), TextWrapping = TextWrapping.Wrap });
         LessonPicker.ItemsSource = lessons;
         LessonPicker.SelectedItem = lessons[0];
     }
@@ -121,7 +125,7 @@ public sealed partial class PlayView
     private void ShowLesson(ChessLesson lesson)
     {
         _lessonSession = Model.OpenLesson(lesson);
-        LessonInstruction.Text = lesson.Instruction;
+        LessonInstruction.Text = LessonText.Translate(lesson.Instruction);
         ShowLessonExercise();
     }
 
@@ -135,10 +139,11 @@ public sealed partial class PlayView
         RepertoireReviewStatus.Text = null;
         RepertoireReviewStatus.IsVisible = _repertoireSession is not null;
         if (_repertoireSession is { } cards)
-            LessonInstruction.Text = $"Position {session.Index + 1} of {cards.Count}";
+            LessonInstruction.Text = Translate("PracticePositionCounter", session.Index + 1, cards.Count);
         else if (session.Exercise is LessonPuzzle)
-            LessonInstruction.Text = $"Puzzle {session.Index + 1} of {session.Lesson.Exercises.Count}. {session.Lesson.Instruction}";
-        LessonFeedback.Text = session.Exercise is LessonMove ? "Select a piece, then its destination." : null;
+            LessonInstruction.Text = Translate("PuzzleCounterWithInstruction", session.Index + 1, session.Lesson.Exercises.Count,
+                LessonText.Translate(session.Lesson.Instruction));
+        LessonFeedback.Text = session.Exercise is LessonMove ? Translate("SelectPieceThenDestination") : null;
         LessonBoardFrame.IsVisible = session.Position is not null;
         LessonChoices.Children.Clear();
         if (session.Exercise is LessonChoice choice)
@@ -147,7 +152,7 @@ public sealed partial class PlayView
             {
                 Button option = new()
                 {
-                    Content = new TextBlock { Text = choice.Options[index], TextWrapping = TextWrapping.Wrap },
+                    Content = new TextBlock { Text = LessonText.Translate(choice.Options[index]), TextWrapping = TextWrapping.Wrap },
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     HorizontalContentAlignment = HorizontalAlignment.Left,
                     Tag = index,
@@ -179,17 +184,19 @@ public sealed partial class PlayView
             square.Button.IsHitTestVisible = !session.Answered && session.Exercise is not LessonChoice;
             square.Piece.Source = PieceImage(piece);
             square.Highlight.Background = selected ? _selectedTint : answer ? _coachTint : null;
-            AutomationProperties.SetName(square.Button,
-                $"{square.Name}, {PieceName(piece)}{(selected ? ", selected" : answer ? ", answer" : "")}");
+            string state = selected ? Translate("SelectedSquare") : answer ? Translate("AnswerSquare") : "";
+            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(piece)}{state}");
         }
     }
 
     private void RefreshLessonPrompt(ChessLessonSession session)
     {
-        LessonPrompt.Text = session.StudyingDiagram ? "Study the starting board." : session.Exercise.Prompt;
+        LessonPrompt.Text = session.StudyingDiagram ? Translate("StudyStartingBoard") : LessonText.Translate(session.Exercise.Prompt);
         VisualizationMoves.IsVisible = session.VisualizationMoves.Count > 0;
         VisualizationMoves.Text = string.Join("  ·  ", session.VisualizationMoves);
     }
+
+    private static string Capitalize(string label) => char.ToUpperInvariant(label[0]) + label[1..];
 
     private void ToggleLessonDiagram_Click(object? sender, RoutedEventArgs e)
     {
@@ -197,7 +204,7 @@ public sealed partial class PlayView
             return;
 
         if (session.StudyingDiagram)
-            session.HideDiagram();
+            session.HideDiagram(static (side, notation) => Translate("VisualizationMove", ColorName(side), notation));
         else
             session.StudyDiagramAgain();
 
@@ -252,7 +259,7 @@ public sealed partial class PlayView
         ClearLessonPromotionChoices();
         _lessonSource = _lessonSource != target && session.LegalMoves.Any(move => move.Uci[..2] == target)
             ? target : null;
-        LessonFeedback.Text = _lessonSource is null ? "Choose a piece that can move." : "Select its destination.";
+        LessonFeedback.Text = _lessonSource is null ? Translate("ChoosePieceThatCanMove") : Translate("SelectItsDestination");
         PaintLessonBoard(session);
     }
 
@@ -265,7 +272,7 @@ public sealed partial class PlayView
             string kind = PieceKind(move.Uci[^1]);
             Button choice = new()
             {
-                Content = char.ToUpperInvariant(kind[0]) + kind[1..],
+                Content = Capitalize(PieceLabel(move.Uci[^1])),
                 Tag = move,
                 Classes = { "tool" }
             };
@@ -275,7 +282,7 @@ public sealed partial class PlayView
         }
 
         LessonPromotionChoices.IsVisible = true;
-        LessonFeedback.Text = "Choose a piece for promotion.";
+        LessonFeedback.Text = Translate("ChoosePromotionPiece");
         ((Button)LessonPromotionChoices.Children[0]).Focus();
     }
 
@@ -310,12 +317,13 @@ public sealed partial class PlayView
         if (correct && !session.Answered)
         {
             ClearLessonSelection();
-            LessonFeedback.Text = "Correct. The reply is on the board. Find your next move.";
+            LessonFeedback.Text = Translate("CorrectFindNextMove");
             PaintLessonBoard(session);
             return;
         }
 
-        LessonFeedback.Text = correct ? $"Correct. {session.Exercise.Explanation}" : "Try again.";
+        LessonFeedback.Text = correct ? Translate("CorrectWithExplanation", LessonText.Translate(session.Exercise.Explanation))
+            : Translate("TryAgain");
         if (correct)
             FinishLessonExercise(session);
     }
@@ -327,7 +335,7 @@ public sealed partial class PlayView
 
         _ = GradeRepertoireCardAsync(session, recalled: false);
         session.Reveal();
-        LessonFeedback.Text = session.Exercise.Explanation;
+        LessonFeedback.Text = LessonText.Translate(session.Exercise.Explanation);
         FinishLessonExercise(session);
     }
 
@@ -345,21 +353,21 @@ public sealed partial class PlayView
     private void RefreshLessonActions(ChessLessonSession session)
     {
         ToggleLessonDiagram.IsVisible = session.Exercise is LessonVisualization && !session.Answered;
-        ToggleLessonDiagram.Content = session.StudyingDiagram ? "Hide pieces" : "Study the starting board again";
+        ToggleLessonDiagram.Content = session.StudyingDiagram ? Translate("HidePieces") : Translate("StudyStartingBoardAgain");
         RevealLessonAnswer.IsVisible = !session.Answered && !session.StudyingDiagram;
         NextLessonExercise.IsVisible = session.Answered;
         bool hasNextLesson = LessonPicker.SelectedIndex + 1 < LessonPicker.ItemCount;
         NextLessonExercise.Content = (_repertoireSession is not null, session.Exercise is LessonPuzzle,
             session.IsLastExercise, hasNextLesson) switch
         {
-            (true, _, false, _) => "Next position",
-            (true, _, true, _) => "Finish practice",
-            (_, true, false, _) => "Next puzzle",
-            (_, true, true, true) => "Next pack",
-            (_, true, true, false) => "Finish packs",
-            (_, _, false, _) => "Next question",
-            (_, _, true, true) => "Next lesson",
-            _ => "Finish track"
+            (true, _, false, _) => Translate("NextPosition"),
+            (true, _, true, _) => Translate("FinishPractice"),
+            (_, true, false, _) => Translate("NextPuzzle"),
+            (_, true, true, true) => Translate("NextPack"),
+            (_, true, true, false) => Translate("FinishPacks"),
+            (_, _, false, _) => Translate("NextQuestion"),
+            (_, _, true, true) => Translate("NextLesson"),
+            _ => Translate("FinishTrack")
         };
         LessonChoices.IsVisible = !session.StudyingDiagram;
         LessonChoices.IsEnabled = !session.Answered;

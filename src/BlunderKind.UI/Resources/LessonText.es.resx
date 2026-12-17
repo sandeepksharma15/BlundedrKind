@@ -1,0 +1,858 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data xml:space="preserve" name="The board and its squares">
+    <value>El tablero y sus casillas</value>
+  </data>
+  <data xml:space="preserve" name="With White at the bottom, the light corner is on your right. Files run from a to h across the board. Ranks run from 1 to 8 from White's side. A square's name gives its file first, then its rank.">
+    <value>Con las blancas abajo, la esquina clara queda a tu derecha. Las columnas van de la a a la h. Las filas se numeran del 1 al 8 desde el lado de las blancas. El nombre de cada casilla indica primero la columna y luego la fila.</value>
+  </data>
+  <data xml:space="preserve" name="Select White's light corner.">
+    <value>Selecciona la esquina clara del lado de las blancas.</value>
+  </data>
+  <data xml:space="preserve" name="The light corner at White's right is h1.">
+    <value>La esquina clara a la derecha de las blancas es h1.</value>
+  </data>
+  <data xml:space="preserve" name="Find d4.">
+    <value>Encuentra d4.</value>
+  </data>
+  <data xml:space="preserve" name="Start on file d, then follow it up to rank 4.">
+    <value>Busca la columna d y síguela hasta la fila 4.</value>
+  </data>
+  <data xml:space="preserve" name="Rooks, bishops, and queens">
+    <value>Torres, alfiles y damas</value>
+  </data>
+  <data xml:space="preserve" name="Rooks move along ranks and files. Bishops move diagonally and stay on the same color. Queens can move in either way. These pieces can travel any number of clear squares. To capture, land on an opponent’s piece.">
+    <value>Las torres se mueven por filas y columnas. Los alfiles se mueven en diagonal y permanecen en casillas del mismo color. La dama puede moverse de ambas maneras. Estas piezas pueden recorrer cualquier número de casillas libres. Para capturar, termina en la casilla de una pieza rival.</value>
+  </data>
+  <data xml:space="preserve" name="Use the rook to capture the knight.">
+    <value>Captura el caballo con la torre.</value>
+  </data>
+  <data xml:space="preserve" name="The rook travels from a1 to a5 along the a-file.">
+    <value>La torre va de a1 a a5 por la columna a.</value>
+  </data>
+  <data xml:space="preserve" name="Use the bishop to capture the rook.">
+    <value>Captura la torre con el alfil.</value>
+  </data>
+  <data xml:space="preserve" name="The bishop follows the clear diagonal from c4 to f7.">
+    <value>El alfil va de c4 a f7 por la diagonal libre.</value>
+  </data>
+  <data xml:space="preserve" name="Use the queen to capture the bishop.">
+    <value>Captura el alfil con la dama.</value>
+  </data>
+  <data xml:space="preserve" name="The queen moves horizontally from d3 to h3.">
+    <value>La dama se mueve de d3 a h3 por la tercera fila.</value>
+  </data>
+  <data xml:space="preserve" name="Kings, knights, and pawns">
+    <value>Reyes, caballos y peones</value>
+  </data>
+  <data xml:space="preserve" name="A king moves one square in any direction, provided it stays safe. A knight moves two squares in one direction and one across. It can jump over other pieces. A pawn moves straight ahead and captures one square diagonally ahead. From its starting rank it may move two squares if both are clear.">
+    <value>El rey se mueve una casilla en cualquier dirección, siempre que quede a salvo. El caballo avanza dos casillas en una dirección y una en perpendicular. Puede saltar sobre otras piezas. El peón avanza en línea recta y captura una casilla hacia delante en diagonal. Desde su fila inicial puede avanzar dos casillas si ambas están libres.</value>
+  </data>
+  <data xml:space="preserve" name="Use the king to capture the pawn on d3.">
+    <value>Captura con el rey el peón de d3.</value>
+  </data>
+  <data xml:space="preserve" name="The king can step diagonally to d3 because no black piece protects that square.">
+    <value>El rey puede ir en diagonal a d3 porque ninguna pieza negra protege esa casilla.</value>
+  </data>
+  <data xml:space="preserve" name="Use the knight to capture the bishop.">
+    <value>Captura el alfil con el caballo.</value>
+  </data>
+  <data xml:space="preserve" name="The knight jumps from b1 to c3 even with pawns on the second rank.">
+    <value>El caballo salta de b1 a c3 aunque haya peones en la segunda fila.</value>
+  </data>
+  <data xml:space="preserve" name="Advance the white e-pawn two squares.">
+    <value>Avanza dos casillas el peón blanco de la columna e.</value>
+  </data>
+  <data xml:space="preserve" name="Both e3 and e4 are clear. The pawn can move two squares from e2.">
+    <value>Tanto e3 como e4 están libres. El peón puede avanzar dos casillas desde e2.</value>
+  </data>
+  <data xml:space="preserve" name="Capture the knight with the white pawn.">
+    <value>Captura el caballo con el peón blanco.</value>
+  </data>
+  <data xml:space="preserve" name="The pawn goes diagonally from e4 to d5 to capture.">
+    <value>El peón va en diagonal de e4 a d5 para capturar.</value>
+  </data>
+  <data xml:space="preserve" name="Piece recap">
+    <value>Repaso de las piezas</value>
+  </data>
+  <data xml:space="preserve" name="Before moving, check what each piece can reach and whether its path is clear. Knights can jump. Pawns advance and capture in different directions. Every move must leave your own king safe.">
+    <value>Antes de mover, comprueba a qué casillas puede llegar cada pieza y si el camino está libre. Los caballos pueden saltar. Los peones avanzan y capturan en direcciones distintas. Toda jugada debe dejar a salvo a tu propio rey.</value>
+  </data>
+  <data xml:space="preserve" name="Which piece can jump over an occupied square on its way to a destination?">
+    <value>¿Qué pieza puede saltar sobre una casilla ocupada para llegar a su destino?</value>
+  </data>
+  <data xml:space="preserve" name="A knight can jump over other pieces.">
+    <value>El caballo puede saltar sobre otras piezas.</value>
+  </data>
+  <data xml:space="preserve" name="Bishop">
+    <value>Alfil</value>
+  </data>
+  <data xml:space="preserve" name="Knight">
+    <value>Caballo</value>
+  </data>
+  <data xml:space="preserve" name="Rook">
+    <value>Torre</value>
+  </data>
+  <data xml:space="preserve" name="Which piece combines the rook’s and bishop’s movement?">
+    <value>¿Qué pieza combina los movimientos de la torre y del alfil?</value>
+  </data>
+  <data xml:space="preserve" name="A queen moves in straight lines and diagonally.">
+    <value>La dama se mueve en línea recta y en diagonal.</value>
+  </data>
+  <data xml:space="preserve" name="Queen">
+    <value>Dama</value>
+  </data>
+  <data xml:space="preserve" name="King">
+    <value>Rey</value>
+  </data>
+  <data xml:space="preserve" name="Pawn">
+    <value>Peón</value>
+  </data>
+  <data xml:space="preserve" name="Check and checkmate">
+    <value>Jaque y jaque mate</value>
+  </data>
+  <data xml:space="preserve" name="A king is in check when an opponent attacks its square. To escape, move the king, capture the attacker, or block a line attack. If none of these is legal, the king is checkmated and the game ends.">
+    <value>El rey está en jaque cuando el rival ataca su casilla. Para salir del jaque, mueve el rey, captura la pieza atacante o interpón una pieza si el ataque es en línea. Si ninguna de esas jugadas es legal, es jaque mate y termina la partida.</value>
+  </data>
+  <data xml:space="preserve" name="White is in check. Capture the checking rook with the king.">
+    <value>Las blancas están en jaque. Captura con el rey la torre que da jaque.</value>
+  </data>
+  <data xml:space="preserve" name="Kxe2 is safe because the rook is undefended.">
+    <value>Kxe2 es segura porque la torre está indefensa.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Find checkmate in one.">
+    <value>Juegan las blancas. Encuentra mate en una.</value>
+  </data>
+  <data xml:space="preserve" name="Qb7# mates. The white king protects b7, and the queen covers a7 and b8.">
+    <value>Qb7# da mate. El rey blanco protege b7 y la dama cubre a7 y b8.</value>
+  </data>
+  <data xml:space="preserve" name="Castling">
+    <value>El enroque</value>
+  </data>
+  <data xml:space="preserve" name="Castling moves the king two squares toward a rook, then brings that rook to the square the king crossed. Neither piece may have moved. The squares between them must be empty, and the king must start, cross, and finish on safe squares.">
+    <value>Al enrocar, el rey avanza dos casillas hacia una torre. La torre pasa a la casilla que cruzó el rey. Ninguna de las dos piezas puede haberse movido antes. Las casillas entre ellas deben estar libres y el rey debe empezar, pasar y terminar en casillas seguras.</value>
+  </data>
+  <data xml:space="preserve" name="Castle kingside as White.">
+    <value>Haz el enroque corto con las blancas.</value>
+  </data>
+  <data xml:space="preserve" name="Move the king from e1 to g1. The rook moves from h1 to f1.">
+    <value>Mueve el rey de e1 a g1. La torre va de h1 a f1.</value>
+  </data>
+  <data xml:space="preserve" name="Castle queenside as White.">
+    <value>Haz el enroque largo con las blancas.</value>
+  </data>
+  <data xml:space="preserve" name="Move the king from e1 to c1. The rook moves from a1 to d1.">
+    <value>Mueve el rey de e1 a c1. La torre va de a1 a d1.</value>
+  </data>
+  <data xml:space="preserve" name="White's king is safe on e1 and would be safe on g1, but Black attacks f1. Can White castle kingside?">
+    <value>El rey blanco está a salvo en e1 y también lo estaría en g1, pero las negras atacan f1. ¿Pueden las blancas hacer el enroque corto?</value>
+  </data>
+  <data xml:space="preserve" name="No. The king would cross the attacked square f1.">
+    <value>No. El rey tendría que pasar por f1, que está atacada.</value>
+  </data>
+  <data xml:space="preserve" name="Yes">
+    <value>Sí</value>
+  </data>
+  <data xml:space="preserve" name="No">
+    <value>No</value>
+  </data>
+  <data xml:space="preserve" name="En passant and promotion">
+    <value>Captura al paso y coronación</value>
+  </data>
+  <data xml:space="preserve" name="If a pawn advances two squares and lands beside an enemy pawn, that enemy pawn may capture it as if it had moved one square. This is available only on the very next move. A pawn reaching the far rank becomes a queen, rook, bishop, or knight of its own color.">
+    <value>Si un peón avanza dos casillas y queda al lado de un peón rival, este puede capturarlo como si solo hubiera avanzado una. Solo puede hacerlo en la jugada inmediatamente siguiente. Al llegar a la última fila, el peón se convierte en dama, torre, alfil o caballo de su mismo color.</value>
+  </data>
+  <data xml:space="preserve" name="Black just played d7–d5. Capture en passant as White.">
+    <value>Las negras acaban de jugar d7–d5. Haz la captura al paso con las blancas.</value>
+  </data>
+  <data xml:space="preserve" name="e5xd6 removes the pawn from d5, even though White's pawn finishes on d6.">
+    <value>e5xd6 retira el peón de d5, aunque el peón blanco termine en d6.</value>
+  </data>
+  <data xml:space="preserve" name="Promote on a8 to a knight and give check.">
+    <value>Corona un caballo en a8 y da jaque.</value>
+  </data>
+  <data xml:space="preserve" name="a8=N+ attacks the king on c7. A queen on a8 would not give check in this position.">
+    <value>a8=N+ ataca al rey de c7. Una dama en a8 no daría jaque en esta posición.</value>
+  </data>
+  <data xml:space="preserve" name="Piece values and defense">
+    <value>Valor de las piezas y defensa</value>
+  </data>
+  <data xml:space="preserve" name="A rough material guide is pawn 1, knight and bishop 3, rook 5, queen 9. The king cannot be traded. These values help you compare exchanges. Also look for threats and whether a piece is safely defended.">
+    <value>Como referencia, el peón vale 1 punto, el caballo y el alfil 3, la torre 5 y la dama 9. El rey no se puede cambiar. Estos valores ayudan a comparar cambios de piezas. Fíjate también en las amenazas y en si tus piezas están defendidas.</value>
+  </data>
+  <data xml:space="preserve" name="If you trade a rook for a knight with no other captures, about how much material do you give up?">
+    <value>Si cambias una torre por un caballo y no hay más capturas, ¿cuánto material pierdes aproximadamente?</value>
+  </data>
+  <data xml:space="preserve" name="A rook is worth about five pawns and a knight about three, so the trade costs about two.">
+    <value>La torre vale unos cinco peones y el caballo unos tres. El cambio cuesta unos dos peones.</value>
+  </data>
+  <data xml:space="preserve" name="One pawn">
+    <value>Un peón</value>
+  </data>
+  <data xml:space="preserve" name="Two pawns">
+    <value>Dos peones</value>
+  </data>
+  <data xml:space="preserve" name="Five pawns">
+    <value>Cinco peones</value>
+  </data>
+  <data xml:space="preserve" name="White is in check. Use the bishop to block the rook on the e-file.">
+    <value>Las blancas están en jaque. Interpón el alfil para bloquear el ataque de la torre por la columna e.</value>
+  </data>
+  <data xml:space="preserve" name="Be2 blocks the rook's attack along the e-file.">
+    <value>Be2 bloquea el ataque de la torre por la columna e.</value>
+  </data>
+  <data xml:space="preserve" name="Pins, forks, and discovered attacks">
+    <value>Clavadas, dobles ataques y ataques a la descubierta</value>
+  </data>
+  <data xml:space="preserve" name="A pin makes moving a piece expose something behind it. A piece pinned to its own king cannot expose that king. A fork attacks two targets at once. A discovered attack opens a line for another piece by moving the piece that blocked it.">
+    <value>Una clavada hace que mover una pieza deje expuesta otra que está detrás. Si una pieza está clavada a su propio rey, no puede mover si con ello lo deja en jaque. Un doble ataque amenaza dos objetivos a la vez. En un ataque a la descubierta, una pieza se aparta y abre la línea de ataque de otra.</value>
+  </data>
+  <data xml:space="preserve" name="Move the bishop so the knight on c6 is pinned to the king on e8.">
+    <value>Mueve el alfil para clavar el caballo de c6 al rey de e8.</value>
+  </data>
+  <data xml:space="preserve" name="Bb5 puts c6 and e8 on the same diagonal. The knight cannot leave that line to expose its king.">
+    <value>Bb5 sitúa c6 y e8 en la misma diagonal. El caballo no puede salir de esa línea porque expondría a su rey.</value>
+  </data>
+  <data xml:space="preserve" name="Fork the king on e7 and the rook on f6 with the knight.">
+    <value>Haz un doble ataque de caballo contra el rey de e7 y la torre de f6.</value>
+  </data>
+  <data xml:space="preserve" name="Nd5+ attacks both e7 and f6. Black must answer the check.">
+    <value>Nd5+ ataca e7 y f6. Las negras deben responder al jaque.</value>
+  </data>
+  <data xml:space="preserve" name="Find a second knight fork, this time against the king on e8 and the queen on a8.">
+    <value>Encuentra otro doble ataque de caballo, esta vez contra el rey de e8 y la dama de a8.</value>
+  </data>
+  <data xml:space="preserve" name="Nc7+ attacks both e8 and a8. The queen is threatened while the king is in check.">
+    <value>Nc7+ ataca e8 y a8. La dama queda amenazada mientras el rey está en jaque.</value>
+  </data>
+  <data xml:space="preserve" name="Move the bishop to attack the rook on a8 while uncovering check along the e-file.">
+    <value>Mueve el alfil para atacar la torre de a8 y dar jaque a la descubierta por la columna e.</value>
+  </data>
+  <data xml:space="preserve" name="Bd5+ attacks a8 and opens the line from the white rook on e1 to the black king on e8.">
+    <value>Bd5+ ataca a8 y abre la línea de la torre blanca de e1 al rey negro de e8.</value>
+  </data>
+  <data xml:space="preserve" name="Stalemate and notation">
+    <value>Ahogado y notación algebraica</value>
+  </data>
+  <data xml:space="preserve" name="A player with no legal move is stalemated if their king is safe. The game is a draw. In algebraic notation N means knight, x means capture, + means check, and # means checkmate. A pawn move usually starts with the destination square.">
+    <value>Un jugador queda ahogado si no tiene jugadas legales y su rey no está en jaque. La partida termina en tablas. En la notación algebraica que muestra el juego, N representa al caballo, x indica captura, + indica jaque y # indica mate. Una jugada de peón suele empezar por la casilla de destino.</value>
+  </data>
+  <data xml:space="preserve" name="Black to move. Black's king is safe on a8 but has no legal move. What is the result?">
+    <value>Juegan las negras. Su rey está a salvo en a8, pero no tiene jugadas legales. ¿Cuál es el resultado?</value>
+  </data>
+  <data xml:space="preserve" name="Stalemate. The king on a8 is safe, but Black cannot move to a7, b7, or b8.">
+    <value>Tablas por ahogado. El rey de a8 está a salvo, pero las negras no pueden mover a a7, b7 ni b8.</value>
+  </data>
+  <data xml:space="preserve" name="White wins">
+    <value>Ganan las blancas</value>
+  </data>
+  <data xml:space="preserve" name="Draw by stalemate">
+    <value>Tablas por ahogado</value>
+  </data>
+  <data xml:space="preserve" name="Black can pass">
+    <value>Las negras pueden pasar el turno</value>
+  </data>
+  <data xml:space="preserve" name="Play the move written as Nf3.">
+    <value>Juega la jugada escrita como Nf3.</value>
+  </data>
+  <data xml:space="preserve" name="Nf3 sends the knight from g1 to f3. There is no x because nothing is captured.">
+    <value>Nf3 lleva el caballo de g1 a f3. No aparece la x porque no hay captura.</value>
+  </data>
+  <data xml:space="preserve" name="What does Qxe5+ mean?">
+    <value>¿Qué significa Qxe5+?</value>
+  </data>
+  <data xml:space="preserve" name="The queen captures on e5 and gives check.">
+    <value>La dama captura en e5 y da jaque.</value>
+  </data>
+  <data xml:space="preserve" name="Queen moves to e5 and mates">
+    <value>La dama va a e5 y da mate</value>
+  </data>
+  <data xml:space="preserve" name="Queen captures on e5 and gives check">
+    <value>La dama captura en e5 y da jaque</value>
+  </data>
+  <data xml:space="preserve" name="Pawn captures on e5">
+    <value>Un peón captura en e5</value>
+  </data>
+  <data xml:space="preserve" name="Opening basics and tournament play">
+    <value>Fundamentos de la apertura y torneos</value>
+  </data>
+  <data xml:space="preserve" name="In the opening, fight for central squares, develop your pieces, and get your king to safety. For over-the-board competition, check the event’s rules. Tournament play commonly uses a clock, touch-move, and an arbiter to resolve disputes.">
+    <value>En la apertura, lucha por el centro, desarrolla tus piezas y pon a salvo al rey. Si juegas un torneo presencial, consulta su reglamento. Normalmente se usa un reloj, se aplica la regla de pieza tocada y un árbitro resuelve las disputas.</value>
+  </data>
+  <data xml:space="preserve" name="Advance the e-pawn two squares to occupy the center.">
+    <value>Avanza dos casillas el peón de la columna e para ocupar el centro.</value>
+  </data>
+  <data xml:space="preserve" name="e4 occupies the center and opens lines for the bishop on f1 and the queen on d1.">
+    <value>e4 ocupa el centro y abre líneas para el alfil de f1 y la dama de d1.</value>
+  </data>
+  <data xml:space="preserve" name="On your turn, you deliberately touch a piece that can legally move. What does touch-move usually require?">
+    <value>Durante tu turno tocas deliberadamente una pieza que puede mover. ¿Qué exige normalmente la regla de pieza tocada?</value>
+  </data>
+  <data xml:space="preserve" name="You must move that piece. To adjust a piece without moving it, announce your intention first, on your turn.">
+    <value>Debes mover esa pieza. Si solo quieres acomodarla, avisa primero durante tu turno.</value>
+  </data>
+  <data xml:space="preserve" name="Move the piece you touched">
+    <value>Mover la pieza que tocaste</value>
+  </data>
+  <data xml:space="preserve" name="Move any piece">
+    <value>Mover cualquier pieza</value>
+  </data>
+  <data xml:space="preserve" name="Press the clock and pass">
+    <value>Pulsar el reloj y pasar el turno</value>
+  </data>
+  <data xml:space="preserve" name="You and your opponent disagree about an illegal move. What should you do?">
+    <value>Si no te pones de acuerdo con tu rival sobre una jugada ilegal, ¿qué debes hacer?</value>
+  </data>
+  <data xml:space="preserve" name="Ask the arbiter to apply the event's rules and resolve the position and clock if necessary.">
+    <value>Pide al árbitro que aplique el reglamento y que, si hace falta, ajuste la posición y el reloj.</value>
+  </data>
+  <data xml:space="preserve" name="Reset the board">
+    <value>Reiniciar la partida</value>
+  </data>
+  <data xml:space="preserve" name="Make another move">
+    <value>Hacer otra jugada</value>
+  </data>
+  <data xml:space="preserve" name="Ask the arbiter">
+    <value>Consultar al árbitro</value>
+  </data>
+  <data xml:space="preserve" name="Make a short plan">
+    <value>Traza un plan a corto plazo</value>
+  </data>
+  <data xml:space="preserve" name="Start with your opponent's threats. Then look at king safety, active pieces, and weak pawns. Pick a reachable goal, such as improving your least active piece or controlling an open file. Check your opponent's reply before committing.">
+    <value>Empieza por las amenazas del rival. Luego fíjate en la seguridad de los reyes, las piezas activas y los peones débiles. Elige un objetivo alcanzable, como mejorar tu pieza menos activa o controlar una columna abierta. Antes de decidir, comprueba cómo puede responder el rival.</value>
+  </data>
+  <data xml:space="preserve" name="Black's queen on h4 is checking White's king. What comes first?">
+    <value>La dama negra de h4 da jaque al rey blanco. ¿Qué debes hacer primero?</value>
+  </data>
+  <data xml:space="preserve" name="Answer the check. After your king is safe, reassess the position and choose a longer-term plan.">
+    <value>Responde al jaque. Cuando tu rey esté a salvo, vuelve a evaluar la posición y elige un plan a más largo plazo.</value>
+  </data>
+  <data xml:space="preserve" name="Develop the knight anywhere">
+    <value>Desarrollar el caballo a cualquier casilla</value>
+  </data>
+  <data xml:space="preserve" name="Find a legal response to the check">
+    <value>Encontrar una respuesta legal al jaque</value>
+  </data>
+  <data xml:space="preserve" name="Plan to advance a distant pawn">
+    <value>Planear el avance de un peón lejano</value>
+  </data>
+  <data xml:space="preserve" name="The d-file is open and neither king is in check. Which is a useful short-term goal for White’s rook?">
+    <value>La columna d está abierta y ningún rey está en jaque. ¿Qué objetivo a corto plazo le conviene a la torre blanca?</value>
+  </data>
+  <data xml:space="preserve" name="Bring the rook to an open file so it can influence squares farther up the board.">
+    <value>Lleva la torre a una columna abierta para que controle casillas más alejadas.</value>
+  </data>
+  <data xml:space="preserve" name="Occupy the open d-file">
+    <value>Ocupar la columna abierta d</value>
+  </data>
+  <data xml:space="preserve" name="Move a pawn simply to avoid moving the rook">
+    <value>Mover un peón solo para no mover la torre</value>
+  </data>
+  <data xml:space="preserve" name="Try for immediate checkmate without checking replies">
+    <value>Buscar mate inmediato sin comprobar las respuestas</value>
+  </data>
+  <data xml:space="preserve" name="The center and opening development">
+    <value>El centro y el desarrollo en la apertura</value>
+  </data>
+  <data xml:space="preserve" name="The central squares are d4, e4, d5, and e5. Pawns can occupy them, and pieces can control them from a distance. Develop knights and bishops to useful squares. Moving the same piece again may make sense when there is a threat or a concrete gain.">
+    <value>Las casillas centrales son d4, e4, d5 y e5. Los peones pueden ocuparlas y las piezas pueden controlarlas desde lejos. Desarrolla caballos y alfiles a casillas útiles. Volver a mover la misma pieza puede tener sentido si hay una amenaza o una ganancia concreta.</value>
+  </data>
+  <data xml:space="preserve" name="Develop White's kingside knight to attack the pawn on e5.">
+    <value>Desarrolla el caballo blanco del flanco de rey para atacar el peón de e5.</value>
+  </data>
+  <data xml:space="preserve" name="Nf3 develops the knight, attacks e5, and clears g1 for kingside castling.">
+    <value>Nf3 desarrolla el caballo, ataca e5 y libera g1 para el enroque corto.</value>
+  </data>
+  <data xml:space="preserve" name="Develop the bishop from f1 to the square that attacks f7.">
+    <value>Desarrolla el alfil de f1 a la casilla desde la que ataca f7.</value>
+  </data>
+  <data xml:space="preserve" name="Bc4 develops the bishop and puts pressure on f7. It also clears f1 for castling.">
+    <value>Bc4 desarrolla el alfil y presiona f7. También libera f1 para el enroque.</value>
+  </data>
+  <data xml:space="preserve" name="You have a safe king and a knight still on its starting square. There are no immediate threats. Which plan usually helps?">
+    <value>Tu rey está a salvo y todavía tienes un caballo en su casilla inicial. No hay amenazas inmediatas. ¿Qué plan suele ayudar?</value>
+  </data>
+  <data xml:space="preserve" name="Bring the undeveloped knight into play on a useful square and check what Black can do in reply.">
+    <value>Lleva el caballo a una casilla útil y comprueba cómo pueden responder las negras.</value>
+  </data>
+  <data xml:space="preserve" name="Bring the knight into play">
+    <value>Poner el caballo en juego</value>
+  </data>
+  <data xml:space="preserve" name="Move the queen repeatedly to avoid developing">
+    <value>Mover la dama repetidamente para evitar el desarrollo</value>
+  </data>
+  <data xml:space="preserve" name="Advance a flank pawn at random">
+    <value>Avanzar al azar un peón del flanco</value>
+  </data>
+  <data xml:space="preserve" name="Put rooks to work">
+    <value>Activa las torres</value>
+  </data>
+  <data xml:space="preserve" name="Rooks need clear files. An open file has no pawns from either side. A half-open file has no pawn of yours. Connected rooks can protect each other along a rank. A rook on the seventh rank can often pressure pawns or limit the enemy king.">
+    <value>Las torres necesitan columnas despejadas. Una columna abierta no tiene peones de ningún bando. Una columna semiabierta no tiene peones propios. Las torres comunicadas por una fila pueden protegerse entre sí. Una torre en séptima suele presionar peones o limitar al rey rival.</value>
+  </data>
+  <data xml:space="preserve" name="Move the white rook from a1 to the open d-file.">
+    <value>Lleva la torre blanca de a1 a la columna abierta d.</value>
+  </data>
+  <data xml:space="preserve" name="Rd1 puts the rook where no pawn blocks its view up the file.">
+    <value>Rd1 deja a la torre en una columna donde ningún peón bloquea su alcance.</value>
+  </data>
+  <data xml:space="preserve" name="Use the open d-file to bring White's rook to the seventh rank.">
+    <value>Usa la columna abierta d para llevar la torre blanca a la séptima fila.</value>
+  </data>
+  <data xml:space="preserve" name="Rd7 can pressure the f7-pawn along the seventh rank. Recheck Black's reply before attacking it.">
+    <value>Rd7 puede presionar al peón de f7 por la séptima fila. Antes de atacarlo, comprueba la respuesta de las negras.</value>
+  </data>
+  <data xml:space="preserve" name="No white pawn remains on the c-file, but a black pawn is still on c6. How do you describe the file for White?">
+    <value>No quedan peones blancos en la columna c, pero aún hay un peón negro en c6. ¿Cómo se describe esta columna para las blancas?</value>
+  </data>
+  <data xml:space="preserve" name="It is half-open for White. A white rook on the c-file can pressure the remaining black pawn.">
+    <value>Está semiabierta para las blancas. Una torre blanca en la columna c puede presionar al peón negro que queda.</value>
+  </data>
+  <data xml:space="preserve" name="Open">
+    <value>Abierta</value>
+  </data>
+  <data xml:space="preserve" name="Half-open">
+    <value>Semiabierta</value>
+  </data>
+  <data xml:space="preserve" name="Closed by a white pawn">
+    <value>Cerrada por un peón blanco</value>
+  </data>
+  <data xml:space="preserve" name="Read the pawn structure">
+    <value>Lee la estructura de peones</value>
+  </data>
+  <data xml:space="preserve" name="A pawn chain is a set of pawns protecting one another diagonally. Its base is the pawn that supports the rest without support from another pawn in the chain. An isolated pawn has no friendly pawn on either neighboring file. A passed pawn has no enemy pawn ahead on its own or adjacent files.">
+    <value>En una cadena, los peones se protegen en diagonal. La base es el peón que sostiene al resto sin que otro peón de la cadena lo defienda. Un peón aislado no tiene peones propios en las columnas vecinas. Un peón pasado no tiene peones rivales por delante en su columna ni en las adyacentes.</value>
+  </data>
+  <data xml:space="preserve" name="Select the base of White's c3–d4–e5 pawn chain.">
+    <value>Selecciona la base de la cadena blanca c3–d4–e5.</value>
+  </data>
+  <data xml:space="preserve" name="The c3-pawn supports d4, which supports e5. The c3-pawn is the base.">
+    <value>El peón de c3 protege d4 y el de d4 protege e5. El peón de c3 es la base.</value>
+  </data>
+  <data xml:space="preserve" name="Select White's isolated pawn in the center.">
+    <value>Selecciona el peón blanco aislado del centro.</value>
+  </data>
+  <data xml:space="preserve" name="White has no pawn on the c- or e-file to support d5. That makes d5 isolated.">
+    <value>Las blancas no tienen peones en las columnas c o e que puedan apoyar d5. Por eso el peón de d5 está aislado.</value>
+  </data>
+  <data xml:space="preserve" name="Advance White's central passed pawn one square closer to promotion.">
+    <value>Avanza el peón blanco pasado del centro una casilla hacia la coronación.</value>
+  </data>
+  <data xml:space="preserve" name="d6 brings the pawn closer to promotion. Black still may stop it with the king.">
+    <value>d6 acerca el peón a la coronación. Las negras aún pueden detenerlo con el rey.</value>
+  </data>
+  <data xml:space="preserve" name="Choose a pawn break">
+    <value>Elige una ruptura de peones</value>
+  </data>
+  <data xml:space="preserve" name="When central pawns block each other, a pawn break can challenge the structure. Look for a push that attacks an enemy pawn and think through the possible exchanges. When files are already open, placing a rook on one may be a useful way to improve your position.">
+    <value>Cuando los peones centrales se bloquean entre sí, una ruptura puede cambiar la estructura. Busca un avance que ataque a un peón rival y calcula los cambios posibles. Si ya hay columnas abiertas, colocar una torre en una de ellas puede mejorar tu posición.</value>
+  </data>
+  <data xml:space="preserve" name="Advance White's c-pawn two squares to challenge d5.">
+    <value>Avanza dos casillas el peón blanco de la columna c para atacar d5.</value>
+  </data>
+  <data xml:space="preserve" name="c4 challenges the d5-pawn. Black can exchange or support it, so check the replies before choosing the next move.">
+    <value>c4 ataca el peón de d5. Las negras pueden cambiarlo o defenderlo. Comprueba sus respuestas antes de elegir la siguiente jugada.</value>
+  </data>
+  <data xml:space="preserve" name="Your isolated central pawn is under attack and cannot advance safely. What is a useful first plan?">
+    <value>Tu peón aislado del centro está atacado y no puede avanzar con seguridad. ¿Qué plan puede servir?</value>
+  </data>
+  <data xml:space="preserve" name="Use a piece to defend the pawn, or calculate a favorable exchange. An isolated pawn cannot be defended by a pawn from a neighboring file.">
+    <value>Defiende el peón con una pieza o calcula un cambio favorable. Un peón aislado no puede recibir la defensa de un peón de una columna vecina.</value>
+  </data>
+  <data xml:space="preserve" name="Push it anyway">
+    <value>Avanzarlo de todos modos</value>
+  </data>
+  <data xml:space="preserve" name="Consider defending it with a piece or exchanging it safely">
+    <value>Considerar defenderlo con una pieza o cambiarlo con seguridad</value>
+  </data>
+  <data xml:space="preserve" name="Wait for a friendly pawn on the empty neighboring file">
+    <value>Esperar a que llegue un peón propio a la columna vecina vacía</value>
+  </data>
+  <data xml:space="preserve" name="Capture an undefended piece">
+    <value>Captura una pieza indefensa</value>
+  </data>
+  <data xml:space="preserve" name="Look for a piece you can capture without an immediate recapture.">
+    <value>Busca una pieza que puedas capturar sin que el rival pueda recapturar de inmediato.</value>
+  </data>
+  <data xml:space="preserve" name="Capture the knight with the queen.">
+    <value>Captura el caballo con la dama.</value>
+  </data>
+  <data xml:space="preserve" name="Qxd4 wins the undefended knight.">
+    <value>Qxd4 gana el caballo indefenso.</value>
+  </data>
+  <data xml:space="preserve" name="Capture the bishop with the rook.">
+    <value>Captura el alfil con la torre.</value>
+  </data>
+  <data xml:space="preserve" name="Rxb4 wins the undefended bishop.">
+    <value>Rxb4 gana el alfil indefenso.</value>
+  </data>
+  <data xml:space="preserve" name="Capture the knight with the bishop.">
+    <value>Captura el caballo con el alfil.</value>
+  </data>
+  <data xml:space="preserve" name="Bxf4 wins the undefended knight.">
+    <value>Bxf4 gana el caballo indefenso.</value>
+  </data>
+  <data xml:space="preserve" name="Capture the rook with the knight.">
+    <value>Captura la torre con el caballo.</value>
+  </data>
+  <data xml:space="preserve" name="Nxg5 wins the undefended rook.">
+    <value>Nxg5 gana la torre indefensa.</value>
+  </data>
+  <data xml:space="preserve" name="Find a fork">
+    <value>Encuentra un doble ataque</value>
+  </data>
+  <data xml:space="preserve" name="Find a single move that attacks both named targets. A check can force the opponent to spend a turn saving the king.">
+    <value>Busca una sola jugada que ataque los dos objetivos indicados. Un jaque puede obligar al rival a dedicar su turno a salvar al rey.</value>
+  </data>
+  <data xml:space="preserve" name="Fork the king on h8 and the rook on a7 with the queen.">
+    <value>Haz un doble ataque de dama contra el rey de h8 y la torre de a7.</value>
+  </data>
+  <data xml:space="preserve" name="Qd4+ checks along d4–h8 and attacks the rook along d4–a7.">
+    <value>Qd4+ da jaque por la diagonal d4–h8 y ataca la torre por la diagonal d4–a7.</value>
+  </data>
+  <data xml:space="preserve" name="Fork the king on g8 and the bishop on b2 with the rook.">
+    <value>Haz un doble ataque de torre contra el rey de g8 y el alfil de b2.</value>
+  </data>
+  <data xml:space="preserve" name="Rg2+ checks along the g-file and attacks the bishop across the second rank.">
+    <value>Rg2+ da jaque por la columna g y ataca el alfil por la segunda fila.</value>
+  </data>
+  <data xml:space="preserve" name="Fork the king on g8 and the rook on a2 with the bishop.">
+    <value>Haz un doble ataque de alfil contra el rey de g8 y la torre de a2.</value>
+  </data>
+  <data xml:space="preserve" name="Bd5+ checks along d5–g8 and attacks the rook along d5–a2.">
+    <value>Bd5+ da jaque por la diagonal d5–g8 y ataca la torre por la diagonal d5–a2.</value>
+  </data>
+  <data xml:space="preserve" name="Fork the king on g7 and the rook on h6 with the knight.">
+    <value>Haz un doble ataque de caballo contra el rey de g7 y la torre de h6.</value>
+  </data>
+  <data xml:space="preserve" name="Nf5+ checks on g7 and attacks the rook on h6.">
+    <value>Nf5+ da jaque al rey de g7 y ataca la torre de h6.</value>
+  </data>
+  <data xml:space="preserve" name="Give check">
+    <value>Da jaque</value>
+  </data>
+  <data xml:space="preserve" name="Move the named piece so Black’s king is attacked. Any legal check with that piece counts.">
+    <value>Mueve la pieza indicada para atacar al rey negro. Cuenta cualquier jaque legal con esa pieza.</value>
+  </data>
+  <data xml:space="preserve" name="Give check with the queen.">
+    <value>Da jaque con la dama.</value>
+  </data>
+  <data xml:space="preserve" name="For example, Qe8+ checks along the eighth rank.">
+    <value>Por ejemplo, Qe8+ da jaque por la octava fila.</value>
+  </data>
+  <data xml:space="preserve" name="Give check with the rook.">
+    <value>Da jaque con la torre.</value>
+  </data>
+  <data xml:space="preserve" name="For example, Rh2+ checks along the h-file.">
+    <value>Por ejemplo, Rh2+ da jaque por la columna h.</value>
+  </data>
+  <data xml:space="preserve" name="Give check with the bishop.">
+    <value>Da jaque con el alfil.</value>
+  </data>
+  <data xml:space="preserve" name="For example, Bc3+ checks along the long diagonal.">
+    <value>Por ejemplo, Bc3+ da jaque por la gran diagonal.</value>
+  </data>
+  <data xml:space="preserve" name="Give check with the knight.">
+    <value>Da jaque con el caballo.</value>
+  </data>
+  <data xml:space="preserve" name="For example, Ng6+ attacks h8.">
+    <value>Por ejemplo, Ng6+ ataca h8.</value>
+  </data>
+  <data xml:space="preserve" name="Pin a piece">
+    <value>Clava una pieza</value>
+  </data>
+  <data xml:space="preserve" name="Position your piece so the named target cannot move out of the line without exposing its king.">
+    <value>Coloca tu pieza de modo que la indicada no pueda salirse de la línea sin dejar a su rey en jaque.</value>
+  </data>
+  <data xml:space="preserve" name="Pin the bishop on g7 to its king with the queen.">
+    <value>Clava con la dama el alfil de g7 a su rey.</value>
+  </data>
+  <data xml:space="preserve" name="Qg3 puts the queen, bishop, and king on the g-file.">
+    <value>Qg3 alinea la dama, el alfil y el rey en la columna g.</value>
+  </data>
+  <data xml:space="preserve" name="Pin the knight on e7 to its king with the rook.">
+    <value>Clava con la torre el caballo de e7 a su rey.</value>
+  </data>
+  <data xml:space="preserve" name="Re2 puts the rook and black king on the same file, with the knight between them.">
+    <value>Re2 alinea la torre y el rey negro en la misma columna, con el caballo entre ambos.</value>
+  </data>
+  <data xml:space="preserve" name="Pin the knight on f6 to its king with the bishop.">
+    <value>Clava con el alfil el caballo de f6 a su rey.</value>
+  </data>
+  <data xml:space="preserve" name="Bg5 pins the knight along the diagonal to e7.">
+    <value>Bg5 clava el caballo por la diagonal que llega hasta e7.</value>
+  </data>
+  <data xml:space="preserve" name="Move to safety">
+    <value>Pon la pieza a salvo</value>
+  </data>
+  <data xml:space="preserve" name="Move the threatened piece to a square where Black cannot legally capture it on the next move.">
+    <value>Lleva la pieza amenazada a una casilla donde las negras no puedan capturarla legalmente en la siguiente jugada.</value>
+  </data>
+  <data xml:space="preserve" name="Save the queen on e4 from the rook.">
+    <value>Salva la dama de e4 del ataque de la torre.</value>
+  </data>
+  <data xml:space="preserve" name="For example, Qd4 leaves the rook's file.">
+    <value>Por ejemplo, Qd4 se aparta de la columna que controla la torre.</value>
+  </data>
+  <data xml:space="preserve" name="Save the rook on h4 from the bishop.">
+    <value>Salva la torre de h4 del ataque del alfil.</value>
+  </data>
+  <data xml:space="preserve" name="For example, Rh2 leaves the bishop's diagonal.">
+    <value>Por ejemplo, Rh2 se aparta de la diagonal del alfil.</value>
+  </data>
+  <data xml:space="preserve" name="Save the bishop on d4 from the knight.">
+    <value>Salva el alfil de d4 del ataque del caballo.</value>
+  </data>
+  <data xml:space="preserve" name="For example, Bc3 leaves the knight's reach.">
+    <value>Por ejemplo, Bc3 queda fuera del alcance del caballo.</value>
+  </data>
+  <data xml:space="preserve" name="Save the knight on e4 from the d5-pawn.">
+    <value>Salva el caballo de e4 del ataque del peón de d5.</value>
+  </data>
+  <data xml:space="preserve" name="For example, Nc3 is outside the pawn's diagonal.">
+    <value>Por ejemplo, Nc3 queda fuera de la diagonal del peón.</value>
+  </data>
+  <data xml:space="preserve" name="Mate in one">
+    <value>Mate en una</value>
+  </data>
+  <data xml:space="preserve" name="Give check with the named piece and leave Black no legal reply. Any checkmate with that piece counts.">
+    <value>Da jaque con la pieza indicada y deja a las negras sin respuesta legal. Cuenta cualquier mate con esa pieza.</value>
+  </data>
+  <data xml:space="preserve" name="Mate in one with the queen.">
+    <value>Da mate en una con la dama.</value>
+  </data>
+  <data xml:space="preserve" name="Qg7# works because the king protects g7 and the queen covers the escape squares.">
+    <value>Qg7# funciona porque el rey protege g7 y la dama cubre las casillas de escape.</value>
+  </data>
+  <data xml:space="preserve" name="Mate in one with the rook.">
+    <value>Da mate en una con la torre.</value>
+  </data>
+  <data xml:space="preserve" name="Re8# controls the back rank while Black's pawns block the squares below it.">
+    <value>Re8# controla la última fila y los peones negros bloquean las casillas de abajo.</value>
+  </data>
+  <data xml:space="preserve" name="Mate in one with the bishop.">
+    <value>Da mate en una con el alfil.</value>
+  </data>
+  <data xml:space="preserve" name="Bxg7# checks on h8. White's king protects g7 and controls g8.">
+    <value>Bxg7# da jaque en h8. El rey blanco protege g7 y controla g8.</value>
+  </data>
+  <data xml:space="preserve" name="Mate in one with the knight.">
+    <value>Da mate en una con el caballo.</value>
+  </data>
+  <data xml:space="preserve" name="Ng6# works because the bishop guards g8 and the rook pins the h7-pawn.">
+    <value>Ng6# funciona porque el alfil controla g8 y la torre clava el peón de h7.</value>
+  </data>
+  <data xml:space="preserve" name="King and queen">
+    <value>Rey y dama</value>
+  </data>
+  <data xml:space="preserve" name="Use the queen to confine the opposing king, then bring your king closer. Check that the defender still has a move until you can deliver mate. At the edge, a queen supported by your king can control the final escape squares.">
+    <value>Usa la dama para encerrar al rey rival y luego acerca tu rey. Comprueba que el defensor conserve alguna jugada hasta que puedas dar mate. En el borde, una dama protegida por tu rey puede cubrir las últimas casillas de escape.</value>
+  </data>
+  <data xml:space="preserve" name="Move the queen from e3 to c5 to cut off the c-file without giving check.">
+    <value>Mueve la dama de e3 a c5 para cortar el paso por la columna c sin dar jaque.</value>
+  </data>
+  <data xml:space="preserve" name="Qc5 confines the king to the a- and b-files. Black can still move, so this is not stalemate.">
+    <value>Qc5 encierra al rey en las columnas a y b. Las negras aún pueden mover, así que no es ahogado.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Use the queen to finish the mate.">
+    <value>Juegan las blancas. Da el mate final con la dama.</value>
+  </data>
+  <data xml:space="preserve" name="For example, Qg7# mates. The king on h6 protects g7 and controls h7.">
+    <value>Por ejemplo, Qg7# da mate. El rey de h6 protege g7 y controla h7.</value>
+  </data>
+  <data xml:space="preserve" name="King and rook">
+    <value>Rey y torre</value>
+  </data>
+  <data xml:space="preserve" name="The rook draws a boundary across a rank or file. Your king takes away the squares just inside that boundary. Once the opposing king reaches the edge, use the rook to give check along the edge while your king covers the way out.">
+    <value>La torre traza una barrera por una fila o columna. Tu rey controla las casillas justo al otro lado de esa barrera. Cuando el rey rival esté en el borde, da jaque con la torre a lo largo del borde mientras tu rey cubre las salidas.</value>
+  </data>
+  <data xml:space="preserve" name="Put the rook on the sixth rank at a6 to contain Black's king.">
+    <value>Coloca la torre en a6 para encerrar al rey negro.</value>
+  </data>
+  <data xml:space="preserve" name="Ra6 bars the sixth rank. White can now bring the king closer while keeping that boundary.">
+    <value>Ra6 corta el paso por la sexta fila. Las blancas pueden acercar su rey sin perder esa barrera.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Use the rook to find checkmate in one.">
+    <value>Juegan las blancas. Encuentra mate en una con la torre.</value>
+  </data>
+  <data xml:space="preserve" name="Rc8# takes away the back rank. The king on g6 guards g7 and h7.">
+    <value>Rc8# controla la última fila. El rey de g6 cubre g7 y h7.</value>
+  </data>
+  <data xml:space="preserve" name="King and two pawns">
+    <value>Rey y dos peones</value>
+  </data>
+  <data xml:space="preserve" name="Advanced pawns can take escape squares away from a king. Look for a pawn check first. If promotion is the way to mate, compare the files and ranks the new piece will control.">
+    <value>Los peones avanzados pueden quitarle casillas de escape al rey. Busca primero un jaque de peón. Si el mate requiere coronar, compara las filas y columnas que controlará la nueva pieza.</value>
+  </data>
+  <data xml:space="preserve" name="Deliver mate with the g-pawn.">
+    <value>Da mate con el peón de la columna g.</value>
+  </data>
+  <data xml:space="preserve" name="g7# checks h8. White's king guards g7 and h7, and the f7-pawn covers g8.">
+    <value>g7# da jaque en h8. El rey blanco protege g7 y controla h7, y el peón de f7 cubre g8.</value>
+  </data>
+  <data xml:space="preserve" name="Promote the e-pawn to a queen and deliver mate.">
+    <value>Corona en dama el peón de la columna e y da mate.</value>
+  </data>
+  <data xml:space="preserve" name="e8=Q# covers the back rank. The king on g6 covers the two escapes on rank seven.">
+    <value>e8=Q# cubre la última fila. El rey de g6 controla las dos salidas de la séptima fila.</value>
+  </data>
+  <data xml:space="preserve" name="Visualize a move sequence">
+    <value>Visualiza una secuencia de jugadas</value>
+  </data>
+  <data xml:space="preserve" name="Study the starting board, then hide the pieces and read the moves one at a time. After each move, picture the destination and clear the piece's old square. Use the empty board coordinates as a guide.">
+    <value>Estudia el tablero inicial, oculta las piezas y lee las jugadas una por una. Después de cada jugada, imagina la pieza en su destino y deja vacía su casilla de origen. Usa como guía las coordenadas del tablero vacío.</value>
+  </data>
+  <data xml:space="preserve" name="After the sequence, where is White's knight?">
+    <value>¿Dónde está el caballo blanco después de la secuencia?</value>
+  </data>
+  <data xml:space="preserve" name="The knight starts on c3, moves to d5, and finishes on e7.">
+    <value>El caballo empieza en c3, pasa por d5 y termina en e7.</value>
+  </data>
+  <data xml:space="preserve" name="After the sequence, where is Black's b-pawn?">
+    <value>¿Dónde está el peón negro de la columna b después de la secuencia?</value>
+  </data>
+  <data xml:space="preserve" name="The black pawn starts on b6, advances to b5, then moves again to b4.">
+    <value>El peón negro empieza en b6, avanza a b5 y luego a b4.</value>
+  </data>
+  <data xml:space="preserve" name="After the sequence, where is Black's rook?">
+    <value>¿Dónde está la torre negra después de la secuencia?</value>
+  </data>
+  <data xml:space="preserve" name="The rook moves once, from h2 to e2. Neither the pawn moves nor the knight moves change its square.">
+    <value>La torre solo se mueve una vez, de h2 a e2. Las jugadas del peón y del caballo no cambian su casilla.</value>
+  </data>
+  <data xml:space="preserve" name="Take the opposition">
+    <value>Gana la oposición</value>
+  </data>
+  <data xml:space="preserve" name="With one square between the kings on the same file, the side to move often has to step aside. Use the opposition to make room for your king or stop the opposing king from advancing.">
+    <value>Con una casilla entre los reyes en la misma columna, el bando al que le toca mover suele tener que apartarse. Usa la oposición para abrir paso a tu rey o impedir que el rival avance.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Take the opposition and keep the win.">
+    <value>Juegan las blancas. Toma la oposición y conserva la victoria.</value>
+  </data>
+  <data xml:space="preserve" name="Kd5 faces Black’s king on the d-file. Black must move first, giving White room to advance the king.">
+    <value>Kd5 enfrenta al rey negro por la columna d. Las negras deben mover primero y dejan espacio para que avance el rey blanco.</value>
+  </data>
+  <data xml:space="preserve" name="Black to move. Take the opposition to draw.">
+    <value>Juegan las negras. Toma la oposición para conseguir tablas.</value>
+  </data>
+  <data xml:space="preserve" name="Ke7 faces the white king across e6. White must give ground or push the pawn before the king is ready.">
+    <value>Ke7 enfrenta al rey blanco al otro lado de e6. Las blancas deben ceder terreno o avanzar el peón antes de que su rey esté listo.</value>
+  </data>
+  <data xml:space="preserve" name="White is to move with the kings facing each other. What is the result with best play?">
+    <value>Juegan las blancas con los reyes enfrentados. ¿Cuál es el resultado si ambos bandos juegan bien?</value>
+  </data>
+  <data xml:space="preserve" name="It is a draw. White must move the king away from d5, and the pawn has no move.">
+    <value>La partida termina en tablas. Las blancas deben apartar su rey de d5 y el peón no puede avanzar.</value>
+  </data>
+  <data xml:space="preserve" name="Draw">
+    <value>Tablas</value>
+  </data>
+  <data xml:space="preserve" name="Black wins">
+    <value>Ganan las negras</value>
+  </data>
+  <data xml:space="preserve" name="Reach a key square">
+    <value>Alcanza una casilla clave</value>
+  </data>
+  <data xml:space="preserve" name="When a non-rook pawn is on the fourth rank, its three key squares are two ranks ahead on its own file and the neighboring files. Reaching one with your king secures the win in a king-and-pawn endgame.">
+    <value>Para un peón que no sea de torre y que esté en la cuarta fila, las tres casillas clave están dos filas por delante, en su columna y las dos vecinas. Alcanzar una de ellas con el rey asegura la victoria en este final de rey y peón.</value>
+  </data>
+  <data xml:space="preserve" name="Which of these is a key square for White’s d4-pawn?">
+    <value>¿Cuál de estas es una casilla clave para el peón blanco de d4?</value>
+  </data>
+  <data xml:space="preserve" name="c6 is one of the three key squares, alongside d6 and e6.">
+    <value>c6 es una de las tres casillas clave, junto con d6 y e6.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Find a king move that keeps the win.">
+    <value>Juegan las blancas. Encuentra una jugada de rey que conserve la victoria.</value>
+  </data>
+  <data xml:space="preserve" name="Kc6 reaches a key square immediately. Kc5 also wins. The pawn push lets Black draw.">
+    <value>Kc6 alcanza de inmediato una casilla clave. Kc5 también gana. Si avanzas el peón, las negras consiguen tablas.</value>
+  </data>
+  <data xml:space="preserve" name="Black to move. Find a king move that keeps the win for the d5-pawn.">
+    <value>Juegan las negras. Encuentra una jugada de rey que mantenga la victoria del peón de d5.</value>
+  </data>
+  <data xml:space="preserve" name="Kc3 reaches a key square. Kc4 also wins. For Black, the key squares are counted toward rank one.">
+    <value>Kc3 llega a una casilla clave. Kc4 también gana. Las casillas clave de las negras se cuentan en dirección a la primera fila.</value>
+  </data>
+  <data xml:space="preserve" name="Count the pawn’s square">
+    <value>Calcula el cuadrado del peón</value>
+  </data>
+  <data xml:space="preserve" name="Picture a square with one side running from the pawn to its promotion square. If the defending king can enter it on its turn, check whether it can catch the pawn. Count a legal initial double push as one turn. An escort can also change the result.">
+    <value>Imagina un cuadrado con un lado que va desde el peón hasta su casilla de coronación. Si el rey defensor puede entrar en el cuadrado en su turno, comprueba si puede alcanzar al peón. Cuenta un avance inicial legal de dos casillas como una sola jugada. El apoyo del rey atacante también puede cambiar el resultado.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Send the passed pawn toward promotion.">
+    <value>Juegan las blancas. Avanza el peón pasado hacia la coronación.</value>
+  </data>
+  <data xml:space="preserve" name="c5 starts the race. Black’s king is too far from the c-file to stop this pawn.">
+    <value>c5 inicia la carrera. El rey negro está demasiado lejos de la columna c para detener el peón.</value>
+  </data>
+  <data xml:space="preserve" name="Black to move. Enter the pawn’s square and hold a draw.">
+    <value>Juegan las negras. Entra en el cuadrado del peón y consigue tablas.</value>
+  </data>
+  <data xml:space="preserve" name="Kf6, Kf7 and Kf8 all bring the king close enough to catch the pawn.">
+    <value>Kf6, Kf7 y Kf8 acercan al rey lo suficiente para alcanzar al peón.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. The pawn cannot run alone. Keep the win with a king move.">
+    <value>Juegan las blancas. El peón no puede avanzar solo. Conserva la victoria con una jugada de rey.</value>
+  </data>
+  <data xml:space="preserve" name="Kb2 and Ka2 both bring the king toward the pawn in time. The immediate c5 allows Black to draw.">
+    <value>Kb2 y Ka2 acercan a tiempo al rey al peón. Si juegas c5 de inmediato, las negras consiguen tablas.</value>
+  </data>
+  <data xml:space="preserve" name="Defend against a rook pawn">
+    <value>Defiéndete contra un peón de torre</value>
+  </data>
+  <data xml:space="preserve" name="A rook pawn promotes on the edge of the board. If the defending king can control that corner, the attacker may run out of moves without finding a way through.">
+    <value>Un peón de torre corona en el borde del tablero. Si el rey defensor controla esa esquina, el atacante puede quedarse sin jugadas y sin forma de avanzar.</value>
+  </data>
+  <data xml:space="preserve" name="Black to move. Find a king move that draws against the a-pawn.">
+    <value>Juegan las negras. Encuentra una jugada de rey que consiga tablas contra el peón de la columna a.</value>
+  </data>
+  <data xml:space="preserve" name="Ka8 occupies the promotion square. Ka7 also holds by staying close to that corner. Kc8 lets White win.">
+    <value>Ka8 ocupa la casilla de coronación. Ka7 también consigue tablas porque el rey se queda cerca de la esquina. Kc8 deja ganar a las blancas.</value>
+  </data>
+  <data xml:space="preserve" name="What happens immediately after White plays Kb6?">
+    <value>¿Qué ocurre inmediatamente después de que las blancas jueguen Kb6?</value>
+  </data>
+  <data xml:space="preserve" name="Black has no legal move and is out of check. The pawn covers b8 and White’s king covers a7 and b7.">
+    <value>Las negras no tienen jugadas legales y no están en jaque. El peón controla b8 y el rey blanco cubre a7 y b7.</value>
+  </data>
+  <data xml:space="preserve" name="Checkmate">
+    <value>Jaque mate</value>
+  </data>
+  <data xml:space="preserve" name="Stalemate">
+    <value>Ahogado</value>
+  </data>
+  <data xml:space="preserve" name="Black captures the pawn">
+    <value>Las negras capturan el peón</value>
+  </data>
+  <data xml:space="preserve" name="Promotion and pawn races">
+    <value>Coronación y carreras de peones</value>
+  </data>
+  <data xml:space="preserve" name="Check whether promotion gives check or stalemates the king. In a pawn race, look for captures and checks before deciding which pawn to push.">
+    <value>Comprueba si al coronar das jaque o dejas ahogado al rey. En una carrera de peones, busca capturas y jaques antes de decidir cuál avanzar.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Promote the pawn and keep the win.">
+    <value>Juegan las blancas. Corona el peón y conserva la victoria.</value>
+  </data>
+  <data xml:space="preserve" name="c8=R leaves a6 available and wins. A queen on c8 would also cover a6 and end the game in stalemate.">
+    <value>c8=R deja libre a6 y gana. Una dama en c8 también cubriría a6 y la partida terminaría en tablas por ahogado.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Promote with check so Black has to answer it.">
+    <value>Juegan las blancas. Corona con jaque para obligar a las negras a responder.</value>
+  </data>
+  <data xml:space="preserve" name="c8=Q+ and c8=R+ both give check. Black must answer before the g-pawn can promote.">
+    <value>Tanto c8=Q+ como c8=R+ dan jaque. Las negras deben responder antes de poder coronar el peón de la columna g.</value>
+  </data>
+  <data xml:space="preserve" name="White to move. Find the only move that wins this pawn race.">
+    <value>Juegan las blancas. Encuentra la única jugada que gana esta carrera de peones.</value>
+  </data>
+  <data xml:space="preserve" name="Kxg2 stops Black’s promotion and leaves White’s c-pawn free to advance. Immediate promotion to a queen allows a draw.">
+    <value>Kxg2 impide la coronación de las negras y deja libre para avanzar al peón blanco de la columna c. Si las blancas coronan en dama de inmediato, la partida termina en tablas.</value>
+  </data>
+</root>
