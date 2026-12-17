@@ -10,7 +10,7 @@
 | Release verification | Complete playback and mute checks on Windows, an Android device, and iOS. The Android emulator confirmed quiet moves, checkmate, and persistent mute. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
 | Later | Add more display languages as translations become available. |
 | Platform verification | Retest Orca after the Linux accessibility bridge reports focus for controls that have not been inspected and emits live-region announcements. Verify spoken square names, turn changes, and last moves with NVDA, TalkBack, and VoiceOver on installed builds. [Linux findings](UX.md#screen-reader-verification) |
-| Research | Optional automatic cross-device sync. Choose a storage provider and define conflict handling for progress and studies edited independently on multiple devices. File-based transfer is available under Settings. |
+| Pilot proposed | Optional automatic cross-device sync. Validate a player-configured WebDAV collection and concurrent study and progress edits on two devices. File-based transfer is available under Settings. [Sync design](SyncDesign.md) |
 | Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
 | Under consideration | More variants and a 3D board |
 | Outside current plan | Online multiplayer, remote AI coaching, mandatory accounts and subscriptions |
