@@ -7,7 +7,7 @@
 | Research | Ranked custom-position games. Define eligible starting positions and how to calibrate the effect of the starting position and side before allowing these games to count toward a rating. |
 | Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local and computer gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
-| Release verification | Verify audible gameplay cues and persistent mute on installed Windows, Android, and iOS builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
+| Release verification | Complete playback and mute checks on Windows, an Android device, and iOS. The Android emulator confirmed quiet moves, checkmate, and persistent mute. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
 | Later | Add more display languages as translations become available. |
 | Platform verification | Retest Orca after the Linux accessibility bridge reports focus for controls that have not been inspected and emits live-region announcements. Verify spoken square names, turn changes, and last moves with NVDA, TalkBack, and VoiceOver on installed builds. [Linux findings](UX.md#screen-reader-verification) |
 | Research | Optional automatic cross-device sync. Choose a storage provider and define conflict handling for progress and studies edited independently on multiple devices. File-based transfer is available under Settings. |
