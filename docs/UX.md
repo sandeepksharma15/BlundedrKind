@@ -149,7 +149,7 @@ In **Settings → Backup and restore**, choose **Save backup…** to export your
 
 ## Keyboard board controls
 
-Use **Tab** to enter or leave a board and the arrow keys to move one square in the direction shown on screen. **Space** or **Enter** selects a square when the current board accepts moves. The same keys let you inspect read-only boards in review, lessons, and analysis previews. Square accessibility labels include coordinates and piece names. During a match, the status panel also exposes turn changes and the last move as live text.
+Use **Tab** to enter or leave a board and the arrow keys to move one square in the direction shown on screen. **Space** or **Enter** selects a square when the current board accepts moves. The same keys let you inspect read-only boards in review, lessons, and analysis previews. Square accessibility labels include coordinates and piece names. During a match, the status panel also exposes turn changes and the last move as live text. In the Linux desktop check, Orca 48.1 spoke the application window title. Moving between board squares and playing a move produced no board speech in that session.
 
 ## Display language
 

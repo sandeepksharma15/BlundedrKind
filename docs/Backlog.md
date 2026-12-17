@@ -9,7 +9,7 @@
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local and computer gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Verify audible gameplay cues and persistent mute on installed Windows, Android, and iOS builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
 | Later | Add more display languages as translations become available. |
-| Platform verification | Verify spoken square names, turn changes, and last-move announcements with Orca, NVDA, TalkBack, and VoiceOver on installed builds. Linux AT-SPI exposes the labels and change events. |
+| Accessibility follow-up | Diagnose why Orca 48.1 reads the BlunderKind window title but skips square focus and move announcements in the Linux desktop check. Verify spoken square names, turn changes, and last moves in Orca, NVDA, TalkBack, and VoiceOver. |
 | Research | Optional automatic cross-device sync. Choose a storage provider and define conflict handling for progress and studies edited independently on multiple devices. File-based transfer is available under Settings. |
 | Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
 | Under consideration | More variants and a 3D board |
