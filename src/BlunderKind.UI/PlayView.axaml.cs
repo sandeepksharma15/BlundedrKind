@@ -233,8 +233,10 @@ public sealed partial class PlayView : UserControl
     {
         string? last = Model.LastMove?.Uci;
         IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
+        LastMoveIndicator indicator = CurrentLastMoveIndicator;
+        bool shadeLastMove = indicator is LastMoveIndicator.Squares or LastMoveIndicator.SquaresAndArrow;
         MoveArrows.SetMoves(Model.IsFlipped, last, lines.Count > 0 ? lines[0].Move : null,
-            lines.Count > 1 ? lines[1].Move : null);
+            lines.Count > 1 ? lines[1].Move : null, indicator);
         for (int index = 0; index < _squares.Length; index++)
         {
             SquareVisual visual = _squares[index];
@@ -254,7 +256,7 @@ public sealed partial class PlayView : UserControl
                 (_, true, _, _) => _checkTint,
                 (true, _, _, _) => _selectedTint,
                 (_, _, true, _) => _coachTint,
-                (_, _, _, true) => _previousMoveTint,
+                (_, _, _, true) when shadeLastMove => _previousMoveTint,
                 _ => null
             };
             visual.Piece.Source = PieceImage(piece);
@@ -269,7 +271,8 @@ public sealed partial class PlayView : UserControl
             string suffix = selected ? ", selected" : destination ? ", legal destination" : string.Empty;
             string check = inCheck ? ", in check" : string.Empty;
             string suggestion = suggested ? ", coach suggestion" : string.Empty;
-            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}{advice}");
+            string lastMove = !previous ? string.Empty : last![..2] == square ? ", last move origin" : ", last move destination";
+            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}{advice}{lastMove}");
             AutomationProperties.SetAutomationId(visual.Button, $"square-{square}");
         }
     }

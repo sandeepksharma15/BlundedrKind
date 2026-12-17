@@ -22,9 +22,14 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
         {
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT board_id, piece_set_id FROM appearance_settings WHERE id = 1";
+            command.CommandText = "SELECT board_id, piece_set_id, last_move_indicator FROM appearance_settings WHERE id = 1";
             using SqliteDataReader reader = command.ExecuteReader();
-            return reader.Read() ? new AppearanceSettings(reader.GetString(0), reader.GetString(1)) : null;
+            return reader.Read()
+                ? new AppearanceSettings(reader.GetString(0), reader.GetString(1))
+                {
+                    LastMoveIndicator = (LastMoveIndicator)reader.GetInt32(2)
+                }
+                : null;
         }, cancellationToken);
 
     public Task SaveAppearanceAsync(AppearanceSettings appearance, CancellationToken cancellationToken = default)
@@ -33,11 +38,14 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
-                INSERT INTO appearance_settings (id, board_id, piece_set_id) VALUES (1, $board, $pieces)
-                ON CONFLICT(id) DO UPDATE SET board_id = excluded.board_id, piece_set_id = excluded.piece_set_id
+                INSERT INTO appearance_settings (id, board_id, piece_set_id, last_move_indicator)
+                VALUES (1, $board, $pieces, $lastMove)
+                ON CONFLICT(id) DO UPDATE SET board_id = excluded.board_id, piece_set_id = excluded.piece_set_id,
+                    last_move_indicator = excluded.last_move_indicator
                 """;
             command.Parameters.AddWithValue("$board", appearance.BoardId);
             command.Parameters.AddWithValue("$pieces", appearance.PieceSetId);
+            command.Parameters.AddWithValue("$lastMove", (int)appearance.LastMoveIndicator);
             return command.ExecuteNonQuery();
         }, cancellationToken);
 
@@ -188,9 +196,9 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "PRAGMA user_version";
             long version = (long)command.ExecuteScalar()!;
-            if (version == 6)
+            if (version == 7)
                 return connection;
-            if (version is < 0 or > 6)
+            if (version is < 0 or > 7)
                 throw new InvalidDataException($"Unsupported game database version {version}.");
 
             Migrate(connection);
@@ -245,8 +253,21 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             version = 5;
         }
         if (version == 5)
+        {
             MigrateAnalysisLibrary(command);
-        else if (version != 6)
+            version = 6;
+        }
+
+        if (version == 6)
+        {
+            command.CommandText = """
+                ALTER TABLE appearance_settings ADD COLUMN last_move_indicator INTEGER NOT NULL DEFAULT 0
+                    CHECK (last_move_indicator BETWEEN 0 AND 3);
+                PRAGMA user_version = 7;
+                """;
+            command.ExecuteNonQuery();
+        }
+        else if (version != 7)
             throw new InvalidDataException($"Unsupported game database version {version}.");
 
         transaction.Commit();

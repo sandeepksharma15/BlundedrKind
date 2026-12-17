@@ -7,7 +7,6 @@
 | Profile avatars | Let each local profile choose a built-in illustrated avatar or import its own image. Preview both choices and crop imported images. Persist the selection locally and show it in player information and beside the player's name and clock on the match board. |
 | Force a computer move in Practice | Let the player choose one legal move for the computer to play on its next turn so they can steer into a variation. Return control to the selected engine after the forced move. Keep the action out of Unassisted play. |
 | Piece movement settings | Build on the existing input controls. Let players configure drag-and-drop and click or tap selection, with a piece-slide animation toggle. Review how the reference's Quick Entry option fits the current input behavior. |
-| Last-move indicator | Offer a choice of colored origin and destination squares, a directional arrow, or faded circles on both squares. |
 | Gameplay sounds | Use the WAV files in [`sounds/`](../sounds/) for live play on Windows and Android. Play `wmove.wav` or `bmove.wav` for an ordinary move and the matching `capture.wav`, `castle.wav`, `promo.wav`, `check.wav`, `mate.wav`, or `draw.wav` for special moves, check, and game outcomes. Play one cue when events coincide, with mate and draw taking precedence. Verify playback for player and engine moves, and let players mute gameplay sounds in Settings. |
 | Board coordinates and turn cue | Make file letters and rank numbers more prominent across themes and phone layouts. Add a small light or dark turn marker at the board corner nearest the side to move, with a contrasting outline for Black. Keep the existing turn text and update the marker and coordinates when the board flips. |
 
@@ -39,3 +38,7 @@ Add these tracks alongside the guided introduction, assessment, and practice fro
 | Outside current plan | Online multiplayer, remote AI coaching, mandatory accounts and subscriptions |
 
 PGN/FEN interchange and an editable analysis board are part of the main product plan. Dedicated games and challenges using those inputs are later scope.
+
+## Completed
+
+- Last-move indicator. Settings offers colored origin and destination squares, a directional arrow, faded circles, or the original squares-and-arrow display.

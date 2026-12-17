@@ -131,6 +131,35 @@ public sealed class LocalProfileTests : IDisposable
     }
 
     [Fact]
+    public async Task Appearance_VersionSixDatabase_KeepsThemesAndPersistsLastMoveIndicator()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(_path);
+        AppearanceSettings original = new("sapphire", "tournament-staunton");
+        using (SqliteConnection connection = new($"Data Source={_path}"))
+        {
+            connection.Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE appearance_settings (
+                    id INTEGER PRIMARY KEY CHECK (id = 1), board_id TEXT NOT NULL, piece_set_id TEXT NOT NULL
+                );
+                INSERT INTO appearance_settings VALUES (1, $board, $pieces);
+                PRAGMA user_version = 6;
+                """;
+            command.Parameters.AddWithValue("$board", original.BoardId);
+            command.Parameters.AddWithValue("$pieces", original.PieceSetId);
+            command.ExecuteNonQuery();
+        }
+
+        Assert.Equal(original, await store.ReadAppearanceAsync(cancellation));
+        AppearanceSettings updated = original with { LastMoveIndicator = LastMoveIndicator.Circles };
+        await store.SaveAppearanceAsync(updated, cancellation);
+
+        Assert.Equal(updated, await new SqliteChessGameStore(_path).ReadAppearanceAsync(cancellation));
+    }
+
+    [Fact]
     public async Task Introduction_DismissedForOneProfile_ReopensIndependently()
     {
         CancellationToken cancellation = TestContext.Current.CancellationToken;

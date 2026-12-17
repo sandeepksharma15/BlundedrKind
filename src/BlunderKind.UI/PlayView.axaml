@@ -918,6 +918,12 @@
                                 </UniformGrid>
                             </Border>
                         </Grid>
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Last-move indicator" />
+                            <ComboBox x:Name="LastMoveIndicatorChoice" HorizontalAlignment="Stretch" MinHeight="44"
+                                      AutomationProperties.Name="Last-move indicator"
+                                      AutomationProperties.AutomationId="last-move-indicator" />
+                        </StackPanel>
                         <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="Save appearance" IsEnabled="False"
                                 Click="SaveAppearance_Click" AutomationProperties.AutomationId="save-appearance" />
                         <TextBlock x:Name="AppearanceMessage" TextWrapping="Wrap" IsVisible="False"

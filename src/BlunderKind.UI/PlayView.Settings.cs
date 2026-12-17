@@ -11,6 +11,14 @@ namespace BlunderKind.UI;
 
 public sealed partial class PlayView
 {
+    private static readonly LastMoveIndicatorOption[] _lastMoveIndicatorOptions =
+    [
+        new(LastMoveIndicator.SquaresAndArrow, "Squares and arrow"),
+        new(LastMoveIndicator.Squares, "Colored squares"),
+        new(LastMoveIndicator.Arrow, "Arrow"),
+        new(LastMoveIndicator.Circles, "Faded circles")
+    ];
+
     private readonly Dictionary<string, Bitmap> _artwork = [];
     private readonly Dictionary<string, IBrush> _tileBrushes = [];
     private ThemeCatalog? _themes;
@@ -27,6 +35,12 @@ public sealed partial class PlayView
     {
         BoardThemeChoice.ItemsSource = Themes.Boards;
         PieceThemeChoice.ItemsSource = Themes.PieceSets;
+        LastMoveIndicatorChoice.ItemsSource = _lastMoveIndicatorOptions;
+        LastMoveIndicatorChoice.SelectionChanged += (_, _) =>
+        {
+            AppearanceMessage.IsVisible = false;
+            UpdateAppearanceSave();
+        };
         BoardThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
         PieceThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
     }
@@ -85,8 +99,13 @@ public sealed partial class PlayView
     {
         SaveAppearanceButton.IsEnabled = Model.IsSettingsOpen && !_savingAppearance
             && BoardThemeChoice.SelectedItem is BoardTheme board && PieceThemeChoice.SelectedItem is PieceTheme pieces
-            && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance));
+            && LastMoveIndicatorChoice.SelectedItem is LastMoveIndicatorOption indicator
+            && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance)
+                || indicator.Value != CurrentLastMoveIndicator);
     }
+
+    private LastMoveIndicator CurrentLastMoveIndicator
+        => Model.Appearance?.LastMoveIndicator ?? LastMoveIndicator.SquaresAndArrow;
 
     private Bitmap? PieceImage(char piece) => _pieceTheme is { } theme && piece != '\0' ? PieceImage(theme, piece) : null;
 
@@ -144,6 +163,7 @@ public sealed partial class PlayView
         {
             BoardThemeChoice.SelectedItem = Themes.Board(Model.Appearance);
             PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
+            LastMoveIndicatorChoice.SelectedItem = _lastMoveIndicatorOptions.First(option => option.Value == CurrentLastMoveIndicator);
             AppearanceMessage.IsVisible = false;
             UpdateAppearanceSave();
             SettingsPage.Offset = default;
@@ -180,16 +200,17 @@ public sealed partial class PlayView
     private async void SaveAppearance_Click(object? sender, RoutedEventArgs e)
     {
         if (!SaveAppearanceButton.IsEnabled || BoardThemeChoice.SelectedItem is not BoardTheme board
-            || PieceThemeChoice.SelectedItem is not PieceTheme pieces)
+            || PieceThemeChoice.SelectedItem is not PieceTheme pieces
+            || LastMoveIndicatorChoice.SelectedItem is not LastMoveIndicatorOption indicator)
             return;
 
         _savingAppearance = true;
         CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = SaveAppearanceButton.IsEnabled = false;
         AppearanceMessage.IsVisible = false;
-        BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = false;
+        BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = false;
         try
         {
-            await Model.SaveAppearanceAsync(new(board.Id, pieces.Id));
+            await Model.SaveAppearanceAsync(new(board.Id, pieces.Id) { LastMoveIndicator = indicator.Value });
         }
         catch (Exception error)
         {
@@ -201,7 +222,7 @@ public sealed partial class PlayView
         {
             _savingAppearance = false;
             CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = true;
-            BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = true;
+            BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = true;
             UpdateAppearanceSave();
         }
     }
@@ -277,6 +298,11 @@ public sealed partial class PlayView
             _downloadingStockfish = null;
             RefreshEngineSettings();
         }
+    }
+
+    private sealed record LastMoveIndicatorOption(LastMoveIndicator Value, string Label)
+    {
+        public override string ToString() => Label;
     }
 
     private async void CheckEngines_Click(object? sender, RoutedEventArgs e)

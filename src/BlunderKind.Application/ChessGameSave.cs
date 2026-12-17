@@ -74,7 +74,18 @@ public sealed record ChessGameSave(
     bool Flipped,
     bool EngineMatchPaused = false);
 
-public sealed record AppearanceSettings(string BoardId, string PieceSetId);
+public enum LastMoveIndicator
+{
+    SquaresAndArrow = 0,
+    Squares = 1,
+    Arrow = 2,
+    Circles = 3
+}
+
+public sealed record AppearanceSettings(string BoardId, string PieceSetId)
+{
+    public LastMoveIndicator LastMoveIndicator { get; init; }
+}
 
 public sealed record AnalysisStudyEntry(Guid Id, string Name);
 
