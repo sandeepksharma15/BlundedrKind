@@ -1,5 +1,6 @@
 using System.Text.Json;
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -37,21 +38,21 @@ internal sealed record EngineRelease(string Name, string Repository, string TagP
 
         string? current = await installedName;
         cancellationToken.ThrowIfCancellationRequested();
-        string local = current ?? (installed is null ? $"{Name} is not installed" : $"{Name} version unavailable");
+        string local = current ?? Translate(installed is null ? "EngineNotInstalled" : "EngineVersionUnavailable", Name);
         if (string.IsNullOrWhiteSpace(latest))
-            return $"{local}. Could not check the latest release.";
+            return Translate("EngineReleaseCheckFailed", local);
 
         string releaseName = latest.StartsWith(TagPrefix, StringComparison.Ordinal) ? latest[TagPrefix.Length..] : latest;
         string? currentVersion = current?.Split(' ', StringSplitOptions.RemoveEmptyEntries).ElementAtOrDefault(1);
         Version? actualVersion = ParseVersion(currentVersion);
         Version? releaseVersion = ParseVersion(releaseName);
-        string comparison = (actualVersion, releaseVersion) switch
+        string message = (actualVersion, releaseVersion) switch
         {
-            ({ } actual, { } stable) when actual < stable => " · Update available",
-            ({ } actual, { } stable) when actual == stable => " · Up to date",
-            _ => ""
+            ({ } actual, { } stable) when actual < stable => "EngineReleaseUpdateAvailable",
+            ({ } actual, { } stable) when actual == stable => "EngineReleaseUpToDate",
+            _ => "EngineReleaseLatest"
         };
-        return $"{local} · Latest stable: {releaseName}{comparison}.";
+        return Translate(message, local, releaseName);
     }
 
     private static Version? ParseVersion(string? value)

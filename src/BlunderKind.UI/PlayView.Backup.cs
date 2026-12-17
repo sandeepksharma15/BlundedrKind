@@ -2,12 +2,13 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
 public sealed partial class PlayView
 {
-    private static readonly FilePickerFileType _backupFileType = new("BlunderKind backup")
+    private static readonly FilePickerFileType _backupFileType = new(Translate("BackupFileType"))
     {
         Patterns = ["*.bkbackup"],
         MimeTypes = ["application/octet-stream"]
@@ -37,7 +38,7 @@ public sealed partial class PlayView
         {
             using IStorageFile? file = await storage.SaveFilePickerAsync(new()
             {
-                Title = "Save BlunderKind backup",
+                Title = Translate("BackupSaveTitle"),
                 SuggestedFileName = $"BlunderKind-{DateTime.Now:yyyy-MM-dd}",
                 DefaultExtension = "bkbackup",
                 FileTypeChoices = [_backupFileType]
@@ -46,19 +47,19 @@ public sealed partial class PlayView
                 return;
             if (!file.Name.EndsWith(".bkbackup", StringComparison.OrdinalIgnoreCase))
             {
-                BackupStatus.Text = "Save the file with the .bkbackup extension.";
+                BackupStatus.Text = Translate("BackupExtensionRequired");
                 return;
             }
 
             await using (Stream destination = await file.OpenWriteAsync())
                 await Model.WriteBackupAsync(destination);
 
-            BackupStatus.Text = $"Backup saved to {file.Name}.";
+            BackupStatus.Text = Translate("BackupSavedTo", file.Name);
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
-            BackupStatus.Text = "The backup could not be saved.";
+            BackupStatus.Text = Translate("BackupSaveFailed");
         }
         finally
         {
@@ -78,20 +79,20 @@ public sealed partial class PlayView
         {
             IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new()
             {
-                Title = "Open BlunderKind backup",
+                Title = Translate("BackupOpenTitle"),
                 FileTypeFilter = [_backupFileType]
             });
             if (files.Count == 0)
                 return;
 
             _pendingBackup = files[0];
-            BackupStatus.Text = $"Restore {files[0].Name}? This replaces all BlunderKind profiles, games, studies, practice progress, and game settings on this device.";
+            BackupStatus.Text = Translate("BackupRestoreConfirm", files[0].Name);
             BackupConfirmation.IsVisible = true;
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
-            BackupStatus.Text = "The backup file could not be opened.";
+            BackupStatus.Text = Translate("BackupOpenFailed");
         }
         finally
         {
@@ -111,7 +112,7 @@ public sealed partial class PlayView
         _pendingBackup = null;
         BackupConfirmation.IsVisible = false;
         SetBackupTransferActive(true);
-        BackupStatus.Text = "Restoring backup…";
+        BackupStatus.Text = Translate("BackupRestoreProgress");
         try
         {
             await using Stream source = await backup.OpenReadAsync();
@@ -119,12 +120,12 @@ public sealed partial class PlayView
             _homeDestination = null;
             _homeDestinationButton = null;
             LoadAppearanceSettings();
-            BackupStatus.Text = Model.Notice ?? "Backup restored.";
+            BackupStatus.Text = Model.Notice ?? Translate("BackupRestored");
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
-            BackupStatus.Text = error is InvalidDataException ? error.Message : "The backup could not be restored.";
+            BackupStatus.Text = error is InvalidDataException ? BackupValidationMessage(error.Message) : Translate("BackupRestoreFailed");
         }
         finally
         {
@@ -132,6 +133,17 @@ public sealed partial class PlayView
             ChooseBackupButton.Focus();
         }
     }
+
+    private static string BackupValidationMessage(string message) => message switch
+    {
+        "This backup format is incompatible with this version of BlunderKind." => Translate("BackupIncompatible"),
+        "Choose a backup created by BlunderKind." => Translate("BackupNotBlunderKind"),
+        "The backup is damaged." => Translate("BackupDamaged"),
+        "The backup has missing profile or game data." => Translate("BackupMissingData"),
+        "The backup has an invalid profile." => Translate("BackupInvalidProfile"),
+        "The backup has no active profile." => Translate("BackupNoActiveProfile"),
+        _ => message
+    };
 
     private void CancelBackup_Click(object? sender, RoutedEventArgs e)
     {

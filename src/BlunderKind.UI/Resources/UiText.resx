@@ -1590,4 +1590,148 @@
   <data xml:space="preserve" name="Zoom">
     <value>Zoom</value>
   </data>
+  <data name="EngineInstallAndroid" xml:space="preserve">
+    <value>Install or update the BlunderKind APK with engines to get Stockfish and Berserk.</value>
+  </data>
+  <data name="EngineInstallWindows" xml:space="preserve">
+    <value>Download Stockfish 19 (about 81 MB) or add a trusted UCI executable.</value>
+  </data>
+  <data name="EngineInstallLocal" xml:space="preserve">
+    <value>Add a trusted UCI executable and keep it in its original folder.</value>
+  </data>
+  <data name="EngineInstallHelp" xml:space="preserve">
+    <value>Engine availability depends on your installation.</value>
+  </data>
+  <data name="EngineFullPathRequired" xml:space="preserve">
+    <value>Enter the full path to the UCI executable.</value>
+  </data>
+  <data name="EnginePickerTitle" xml:space="preserve">
+    <value>Choose a trusted UCI engine</value>
+  </data>
+  <data name="EnginePickerWindows" xml:space="preserve">
+    <value>Windows engine</value>
+  </data>
+  <data name="EngineCheckingUci" xml:space="preserve">
+    <value>Checking the engine’s UCI support…</value>
+  </data>
+  <data name="EngineStartFailed" xml:space="preserve">
+    <value>This executable could not be started as a UCI engine.</value>
+  </data>
+  <data name="StockfishDownloadProgress" xml:space="preserve">
+    <value>Downloading and verifying Stockfish…</value>
+  </data>
+  <data name="StockfishDownloadComplete" xml:space="preserve">
+    <value>Stockfish is ready. Choose Play against Stockfish in New game.</value>
+  </data>
+  <data name="StockfishDownloadCancelled" xml:space="preserve">
+    <value>Stockfish download cancelled.</value>
+  </data>
+  <data name="StockfishInstallFailed" xml:space="preserve">
+    <value>Stockfish could not be installed. Check your connection and available storage, then try again.</value>
+  </data>
+  <data name="EngineCheckingReleases" xml:space="preserve">
+    <value>Checking official releases…</value>
+  </data>
+  <data name="EnginesAvailable" xml:space="preserve">
+    <value>Available: {0}</value>
+  </data>
+  <data name="EngineReady" xml:space="preserve">
+    <value>{0} is ready to play.</value>
+  </data>
+  <data name="EngineNotInstalled" xml:space="preserve">
+    <value>{0} is not installed</value>
+  </data>
+  <data name="EngineVersionUnavailable" xml:space="preserve">
+    <value>{0} version unavailable</value>
+  </data>
+  <data name="EngineReleaseCheckFailed" xml:space="preserve">
+    <value>{0}. Could not check the latest release.</value>
+  </data>
+  <data name="EngineReleaseLatest" xml:space="preserve">
+    <value>{0} · Latest stable: {1}.</value>
+  </data>
+  <data name="EngineReleaseUpdateAvailable" xml:space="preserve">
+    <value>{0} · Latest stable: {1} · Update available.</value>
+  </data>
+  <data name="EngineReleaseUpToDate" xml:space="preserve">
+    <value>{0} · Latest stable: {1} · Up to date.</value>
+  </data>
+  <data name="BackupFileType" xml:space="preserve">
+    <value>BlunderKind backup</value>
+  </data>
+  <data name="BackupSaveTitle" xml:space="preserve">
+    <value>Save BlunderKind backup</value>
+  </data>
+  <data name="BackupExtensionRequired" xml:space="preserve">
+    <value>Save the file with the .bkbackup extension.</value>
+  </data>
+  <data name="BackupSaveFailed" xml:space="preserve">
+    <value>The backup could not be saved.</value>
+  </data>
+  <data name="BackupOpenTitle" xml:space="preserve">
+    <value>Open BlunderKind backup</value>
+  </data>
+  <data name="BackupOpenFailed" xml:space="preserve">
+    <value>The backup file could not be opened.</value>
+  </data>
+  <data name="BackupRestoreProgress" xml:space="preserve">
+    <value>Restoring backup…</value>
+  </data>
+  <data name="BackupRestored" xml:space="preserve">
+    <value>Backup restored.</value>
+  </data>
+  <data name="BackupRestoreFailed" xml:space="preserve">
+    <value>The backup could not be restored.</value>
+  </data>
+  <data name="BackupSavedTo" xml:space="preserve">
+    <value>Backup saved to {0}.</value>
+  </data>
+  <data name="BackupRestoreConfirm" xml:space="preserve">
+    <value>Restore {0}? This replaces all BlunderKind profiles, games, studies, practice progress, and game settings on this device.</value>
+  </data>
+  <data name="BackupIncompatible" xml:space="preserve">
+    <value>This backup format is incompatible with this version of BlunderKind.</value>
+  </data>
+  <data name="BackupNotBlunderKind" xml:space="preserve">
+    <value>Choose a backup created by BlunderKind.</value>
+  </data>
+  <data name="BackupDamaged" xml:space="preserve">
+    <value>The backup is damaged.</value>
+  </data>
+  <data name="BackupMissingData" xml:space="preserve">
+    <value>The backup has missing profile or game data.</value>
+  </data>
+  <data name="BackupInvalidProfile" xml:space="preserve">
+    <value>The backup has an invalid profile.</value>
+  </data>
+  <data name="BackupNoActiveProfile" xml:space="preserve">
+    <value>The backup has no active profile.</value>
+  </data>
+  <data name="BackupRestartRequired" xml:space="preserve">
+    <value>The backup was restored. Restart BlunderKind to reload your data.</value>
+  </data>
+  <data name="ThemeMapleWalnut" xml:space="preserve">
+    <value>Maple and Walnut</value>
+  </data>
+  <data name="ThemeSapphire" xml:space="preserve">
+    <value>Sapphire</value>
+  </data>
+  <data name="ThemeOlivine" xml:space="preserve">
+    <value>Olivine</value>
+  </data>
+  <data name="ThemeParchmentSlate" xml:space="preserve">
+    <value>Parchment and Slate</value>
+  </data>
+  <data name="ThemeIvoryPlum" xml:space="preserve">
+    <value>Ivory and Plum</value>
+  </data>
+  <data name="ThemeTournamentStaunton" xml:space="preserve">
+    <value>Tournament Staunton</value>
+  </data>
+  <data name="ThemeClassic2D" xml:space="preserve">
+    <value>Classic 2D</value>
+  </data>
+  <data name="ThemeWorkshop" xml:space="preserve">
+    <value>Workshop</value>
+  </data>
 </root>

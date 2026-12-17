@@ -57,7 +57,7 @@ public sealed partial class PlayView
     private void RefreshEngineSettings()
     {
         EngineAvailability.Text = Model.Engines.Count == 0 ? Translate("NoEnginesAreInstalled")
-            : $"Available: {string.Join(", ", Model.Engines.Select(engine => engine.Name))}";
+            : Translate("EnginesAvailable", string.Join(", ", Model.Engines.Select(engine => engine.Name)));
         DownloadStockfishButton.IsVisible = Model.CanInstallStockfish || _downloadingStockfish is not null;
         DownloadStockfishButton.Content = _downloadingStockfish is null ? Translate("DownloadStockfish") : Translate("CancelDownload");
         DownloadStockfishButton.IsEnabled = _checkingEngines is null && _addingEngine is null;
@@ -69,10 +69,10 @@ public sealed partial class PlayView
         AddEngineButton.Content = EngineExecutablePath.IsVisible ? Translate("AddUCIEngine") : Translate("BrowseForUciEngine");
         GetBerserkLink.IsVisible = OperatingSystem.IsWindows() && Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
         EngineUpdateHelp.Text = OperatingSystem.IsAndroid()
-            ? "Install or update the BlunderKind APK with engines to get Stockfish and Berserk."
-            : Model.CanInstallStockfish ? "Download Stockfish 19 (about 81 MB) or add a trusted UCI executable."
-                : Model.CanAddEngine ? "Add a trusted UCI executable and keep it in its original folder."
-                : "Engine availability depends on your installation.";
+            ? Translate("EngineInstallAndroid")
+            : Model.CanInstallStockfish ? Translate("EngineInstallWindows")
+                : Model.CanAddEngine ? Translate("EngineInstallLocal")
+                : Translate("EngineInstallHelp");
     }
 
     private void ApplyAppearance()
@@ -301,7 +301,7 @@ public sealed partial class PlayView
             {
                 if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path))
                 {
-                    EngineUpdateMessage.Text = "Enter the full path to the UCI executable.";
+                    EngineUpdateMessage.Text = Translate("EngineFullPathRequired");
                     return;
                 }
             }
@@ -312,9 +312,9 @@ public sealed partial class PlayView
 
                 IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
                 {
-                    Title = "Choose a trusted UCI engine",
+                    Title = Translate("EnginePickerTitle"),
                     FileTypeFilter = OperatingSystem.IsWindows()
-                        ? [new FilePickerFileType("Windows engine") { Patterns = ["*.exe"] }]
+                        ? [new FilePickerFileType(Translate("EnginePickerWindows")) { Patterns = ["*.exe"] }]
                         : [FilePickerFileTypes.All]
                 });
                 path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
@@ -323,10 +323,10 @@ public sealed partial class PlayView
             if (path is null || registration.IsCancellationRequested)
                 return;
 
-            EngineUpdateMessage.Text = "Checking the engine’s UCI support…";
+            EngineUpdateMessage.Text = Translate("EngineCheckingUci");
             ComputerEngine engine = await Model.AddEngineAsync(path, registration.Token);
             EngineExecutablePath.Text = null;
-            EngineUpdateMessage.Text = $"{engine.Name} is ready to play.";
+            EngineUpdateMessage.Text = Translate("EngineReady", engine.Name);
         }
         catch (OperationCanceledException) when (registration.IsCancellationRequested)
         {
@@ -334,7 +334,7 @@ public sealed partial class PlayView
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            EngineUpdateMessage.Text = "This executable could not be started as a UCI engine.";
+            EngineUpdateMessage.Text = Translate("EngineStartFailed");
         }
         finally
         {
@@ -357,20 +357,20 @@ public sealed partial class PlayView
         using CancellationTokenSource download = new();
         _downloadingStockfish = download;
         RefreshEngineSettings();
-        EngineUpdateMessage.Text = "Downloading and verifying Stockfish…";
+        EngineUpdateMessage.Text = Translate("StockfishDownloadProgress");
         try
         {
             await Model.InstallStockfishAsync(download.Token);
-            EngineUpdateMessage.Text = "Stockfish is ready. Choose Play against Stockfish in New game.";
+            EngineUpdateMessage.Text = Translate("StockfishDownloadComplete");
         }
         catch (OperationCanceledException) when (download.IsCancellationRequested)
         {
-            EngineUpdateMessage.Text = "Stockfish download cancelled.";
+            EngineUpdateMessage.Text = Translate("StockfishDownloadCancelled");
         }
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            EngineUpdateMessage.Text = "Stockfish could not be installed. Check your connection and available storage, then try again.";
+            EngineUpdateMessage.Text = Translate("StockfishInstallFailed");
         }
         finally
         {
@@ -392,7 +392,7 @@ public sealed partial class PlayView
         using CancellationTokenSource check = new();
         _checkingEngines = check;
         RefreshEngineSettings();
-        EngineUpdateMessage.Text = "Checking official releases…";
+        EngineUpdateMessage.Text = Translate("EngineCheckingReleases");
         try
         {
             string[] results = await Task.WhenAll(

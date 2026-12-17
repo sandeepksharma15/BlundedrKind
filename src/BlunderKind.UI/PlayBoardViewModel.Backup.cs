@@ -1,4 +1,5 @@
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -45,7 +46,7 @@ internal sealed partial class PlayBoardViewModel
             }
             catch (Exception error)
             {
-                ReportStorageError("The backup was restored. Restart BlunderKind to reload your data.", error);
+                ReportStorageError(Translate("BackupRestartRequired"), error);
             }
         }
         finally

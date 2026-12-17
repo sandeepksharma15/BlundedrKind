@@ -1590,4 +1590,148 @@
   <data xml:space="preserve" name="Zoom">
     <value>Zoom</value>
   </data>
+  <data name="EngineInstallAndroid" xml:space="preserve">
+    <value>Instala o actualiza el APK de BlunderKind que incluye Stockfish y Berserk.</value>
+  </data>
+  <data name="EngineInstallWindows" xml:space="preserve">
+    <value>Descarga Stockfish 19 (unos 81 MB) o añade un ejecutable UCI de confianza.</value>
+  </data>
+  <data name="EngineInstallLocal" xml:space="preserve">
+    <value>Añade un ejecutable UCI de confianza y consérvalo en su carpeta original.</value>
+  </data>
+  <data name="EngineInstallHelp" xml:space="preserve">
+    <value>Los motores disponibles dependen de tu instalación.</value>
+  </data>
+  <data name="EngineFullPathRequired" xml:space="preserve">
+    <value>Introduce la ruta completa del ejecutable UCI.</value>
+  </data>
+  <data name="EnginePickerTitle" xml:space="preserve">
+    <value>Elige un motor UCI de confianza</value>
+  </data>
+  <data name="EnginePickerWindows" xml:space="preserve">
+    <value>Motor para Windows</value>
+  </data>
+  <data name="EngineCheckingUci" xml:space="preserve">
+    <value>Comprobando la compatibilidad del motor con UCI…</value>
+  </data>
+  <data name="EngineStartFailed" xml:space="preserve">
+    <value>No se pudo iniciar este ejecutable como motor UCI.</value>
+  </data>
+  <data name="StockfishDownloadProgress" xml:space="preserve">
+    <value>Descargando y verificando Stockfish…</value>
+  </data>
+  <data name="StockfishDownloadComplete" xml:space="preserve">
+    <value>Stockfish está listo. Elige Jugar contra Stockfish en Nueva partida.</value>
+  </data>
+  <data name="StockfishDownloadCancelled" xml:space="preserve">
+    <value>Se canceló la descarga de Stockfish.</value>
+  </data>
+  <data name="StockfishInstallFailed" xml:space="preserve">
+    <value>No se pudo instalar Stockfish. Comprueba la conexión y el espacio disponible y vuelve a intentarlo.</value>
+  </data>
+  <data name="EngineCheckingReleases" xml:space="preserve">
+    <value>Buscando versiones oficiales…</value>
+  </data>
+  <data name="EnginesAvailable" xml:space="preserve">
+    <value>Disponibles: {0}</value>
+  </data>
+  <data name="EngineReady" xml:space="preserve">
+    <value>{0} está listo para jugar.</value>
+  </data>
+  <data name="EngineNotInstalled" xml:space="preserve">
+    <value>{0} no está instalado</value>
+  </data>
+  <data name="EngineVersionUnavailable" xml:space="preserve">
+    <value>No se pudo determinar la versión de {0}</value>
+  </data>
+  <data name="EngineReleaseCheckFailed" xml:space="preserve">
+    <value>{0}. No se pudo consultar la última versión.</value>
+  </data>
+  <data name="EngineReleaseLatest" xml:space="preserve">
+    <value>{0} · Última versión estable: {1}.</value>
+  </data>
+  <data name="EngineReleaseUpdateAvailable" xml:space="preserve">
+    <value>{0} · Última versión estable: {1} · Actualización disponible.</value>
+  </data>
+  <data name="EngineReleaseUpToDate" xml:space="preserve">
+    <value>{0} · Última versión estable: {1} · Al día.</value>
+  </data>
+  <data name="BackupFileType" xml:space="preserve">
+    <value>Copia de seguridad de BlunderKind</value>
+  </data>
+  <data name="BackupSaveTitle" xml:space="preserve">
+    <value>Guardar copia de seguridad de BlunderKind</value>
+  </data>
+  <data name="BackupExtensionRequired" xml:space="preserve">
+    <value>Guarda el archivo con la extensión .bkbackup.</value>
+  </data>
+  <data name="BackupSaveFailed" xml:space="preserve">
+    <value>No se pudo guardar la copia de seguridad.</value>
+  </data>
+  <data name="BackupOpenTitle" xml:space="preserve">
+    <value>Abrir copia de seguridad de BlunderKind</value>
+  </data>
+  <data name="BackupOpenFailed" xml:space="preserve">
+    <value>No se pudo abrir el archivo de copia de seguridad.</value>
+  </data>
+  <data name="BackupRestoreProgress" xml:space="preserve">
+    <value>Restaurando la copia de seguridad…</value>
+  </data>
+  <data name="BackupRestored" xml:space="preserve">
+    <value>Se restauró la copia de seguridad.</value>
+  </data>
+  <data name="BackupRestoreFailed" xml:space="preserve">
+    <value>No se pudo restaurar la copia de seguridad.</value>
+  </data>
+  <data name="BackupSavedTo" xml:space="preserve">
+    <value>Se guardó la copia de seguridad en {0}.</value>
+  </data>
+  <data name="BackupRestoreConfirm" xml:space="preserve">
+    <value>¿Restaurar {0}? Se reemplazarán todos los perfiles, partidas, estudios, el progreso de práctica y los ajustes de BlunderKind en este dispositivo.</value>
+  </data>
+  <data name="BackupIncompatible" xml:space="preserve">
+    <value>El formato de la copia de seguridad es incompatible con esta versión de BlunderKind.</value>
+  </data>
+  <data name="BackupNotBlunderKind" xml:space="preserve">
+    <value>Elige una copia de seguridad creada por BlunderKind.</value>
+  </data>
+  <data name="BackupDamaged" xml:space="preserve">
+    <value>La copia de seguridad está dañada.</value>
+  </data>
+  <data name="BackupMissingData" xml:space="preserve">
+    <value>Faltan datos de perfiles o partidas en la copia de seguridad.</value>
+  </data>
+  <data name="BackupInvalidProfile" xml:space="preserve">
+    <value>La copia de seguridad contiene un perfil no válido.</value>
+  </data>
+  <data name="BackupNoActiveProfile" xml:space="preserve">
+    <value>La copia de seguridad no tiene un perfil activo.</value>
+  </data>
+  <data name="BackupRestartRequired" xml:space="preserve">
+    <value>Se restauró la copia de seguridad. Reinicia BlunderKind para volver a cargar tus datos.</value>
+  </data>
+  <data name="ThemeMapleWalnut" xml:space="preserve">
+    <value>Arce y nogal</value>
+  </data>
+  <data name="ThemeSapphire" xml:space="preserve">
+    <value>Zafiro</value>
+  </data>
+  <data name="ThemeOlivine" xml:space="preserve">
+    <value>Olivino</value>
+  </data>
+  <data name="ThemeParchmentSlate" xml:space="preserve">
+    <value>Pergamino y pizarra</value>
+  </data>
+  <data name="ThemeIvoryPlum" xml:space="preserve">
+    <value>Marfil y ciruela</value>
+  </data>
+  <data name="ThemeTournamentStaunton" xml:space="preserve">
+    <value>Staunton de torneo</value>
+  </data>
+  <data name="ThemeClassic2D" xml:space="preserve">
+    <value>Clásicas en 2D</value>
+  </data>
+  <data name="ThemeWorkshop" xml:space="preserve">
+    <value>Taller</value>
+  </data>
 </root>
