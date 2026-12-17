@@ -26,6 +26,8 @@ public sealed class AnalysisLibraryTests
                     DROP TABLE analysis_studies;
                     ALTER TABLE appearance_settings DROP COLUMN last_move_indicator;
                     ALTER TABLE appearance_settings DROP COLUMN gameplay_sounds_muted;
+                    ALTER TABLE appearance_settings DROP COLUMN piece_input;
+                    ALTER TABLE appearance_settings DROP COLUMN animate_piece_moves;
                     PRAGMA user_version = 5;
                     """;
                 await command.ExecuteNonQueryAsync(cancellation);

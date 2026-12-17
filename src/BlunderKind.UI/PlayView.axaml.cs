@@ -193,6 +193,7 @@ public sealed partial class PlayView : UserControl
         if (_pieceSize == pieceSize)
             return;
 
+        StopPieceSlide();
         _pieceSize = pieceSize;
         foreach (SquareVisual square in _squares)
         {
@@ -200,8 +201,8 @@ public sealed partial class PlayView : UserControl
             square.Piece.Height = pieceSize;
         }
 
-        DraggedPiece.Width = pieceSize;
-        DraggedPiece.Height = pieceSize;
+        DraggedPiece.Width = DraggedPiece.Height = pieceSize;
+        SlidingPiece.Width = SlidingPiece.Height = pieceSize;
 
         RefreshSquares();
     }
@@ -295,6 +296,8 @@ public sealed partial class PlayView : UserControl
             AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}{advice}{lastMove}");
             AutomationProperties.SetAutomationId(visual.Button, $"square-{square}");
         }
+
+        RefreshPieceSlide(last);
     }
 
     private static readonly IBrush _strongerDestination = Brush.Parse("#9ADB9B");
@@ -547,7 +550,8 @@ public sealed partial class PlayView : UserControl
 
         if (Model.IsSettingsOpen)
         {
-            if (e.Key == Key.Escape && !BoardThemeChoice.IsDropDownOpen && !PieceThemeChoice.IsDropDownOpen)
+            if (e.Key == Key.Escape && !BoardThemeChoice.IsDropDownOpen && !PieceThemeChoice.IsDropDownOpen
+                && !LastMoveIndicatorChoice.IsDropDownOpen && !PieceInputChoice.IsDropDownOpen)
             {
                 CloseSettings();
                 e.Handled = true;

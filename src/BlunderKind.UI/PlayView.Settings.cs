@@ -19,6 +19,13 @@ public sealed partial class PlayView
         new(LastMoveIndicator.Circles, "Faded circles")
     ];
 
+    private static readonly PieceInputOption[] _pieceInputOptions =
+    [
+        new(PieceInputMode.ClickAndDrag, "Click, tap, or drag"),
+        new(PieceInputMode.ClickOrTap, "Click or tap only"),
+        new(PieceInputMode.DragOnly, "Drag only")
+    ];
+
     private readonly Dictionary<string, Bitmap> _artwork = [];
     private readonly Dictionary<string, IBrush> _tileBrushes = [];
     private ThemeCatalog? _themes;
@@ -37,16 +44,11 @@ public sealed partial class PlayView
         PieceThemeChoice.ItemsSource = Themes.PieceSets;
         LastMoveIndicatorChoice.ItemsSource = _lastMoveIndicatorOptions;
         MuteGameplaySounds.IsVisible = Model.SupportsGameplaySounds;
-        MuteGameplaySounds.IsCheckedChanged += (_, _) =>
-        {
-            AppearanceMessage.IsVisible = false;
-            UpdateAppearanceSave();
-        };
-        LastMoveIndicatorChoice.SelectionChanged += (_, _) =>
-        {
-            AppearanceMessage.IsVisible = false;
-            UpdateAppearanceSave();
-        };
+        PieceInputChoice.ItemsSource = _pieceInputOptions;
+        PieceInputChoice.SelectionChanged += (_, _) => AppearanceEdited();
+        AnimatePieceMoves.IsCheckedChanged += (_, _) => AppearanceEdited();
+        MuteGameplaySounds.IsCheckedChanged += (_, _) => AppearanceEdited();
+        LastMoveIndicatorChoice.SelectionChanged += (_, _) => AppearanceEdited();
         BoardThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
         PieceThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
     }
@@ -97,6 +99,11 @@ public sealed partial class PlayView
         PreviewDark.Background = PreviewDarkSecond.Background = TileBrush(board.Dark);
         PreviewBlack.Source = PieceImage(pieces, 'n');
         PreviewWhite.Source = PieceImage(pieces, 'N');
+        AppearanceEdited();
+    }
+
+    private void AppearanceEdited()
+    {
         AppearanceMessage.IsVisible = false;
         UpdateAppearanceSave();
     }
@@ -106,13 +113,19 @@ public sealed partial class PlayView
         SaveAppearanceButton.IsEnabled = Model.IsSettingsOpen && !_savingAppearance
             && BoardThemeChoice.SelectedItem is BoardTheme board && PieceThemeChoice.SelectedItem is PieceTheme pieces
             && LastMoveIndicatorChoice.SelectedItem is LastMoveIndicatorOption indicator
+            && PieceInputChoice.SelectedItem is PieceInputOption input
             && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance)
-                || indicator.Value != CurrentLastMoveIndicator
+                || indicator.Value != CurrentLastMoveIndicator || input.Value != CurrentPieceInput
+                || (AnimatePieceMoves.IsChecked == true) != PieceSlidesEnabled
                 || (MuteGameplaySounds.IsChecked == true) != Model.GameplaySoundsMuted);
     }
 
     private LastMoveIndicator CurrentLastMoveIndicator
         => Model.Appearance?.LastMoveIndicator ?? LastMoveIndicator.SquaresAndArrow;
+
+    private PieceInputMode CurrentPieceInput => Model.Appearance?.PieceInput ?? PieceInputMode.ClickAndDrag;
+
+    private bool PieceSlidesEnabled => Model.Appearance?.AnimatePieceMoves == true;
 
     private Bitmap? PieceImage(char piece) => _pieceTheme is { } theme && piece != '\0' ? PieceImage(theme, piece) : null;
 
@@ -172,6 +185,8 @@ public sealed partial class PlayView
             PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
             LastMoveIndicatorChoice.SelectedItem = _lastMoveIndicatorOptions.First(option => option.Value == CurrentLastMoveIndicator);
             MuteGameplaySounds.IsChecked = Model.GameplaySoundsMuted;
+            PieceInputChoice.SelectedItem = _pieceInputOptions.First(option => option.Value == CurrentPieceInput);
+            AnimatePieceMoves.IsChecked = PieceSlidesEnabled;
             AppearanceMessage.IsVisible = false;
             UpdateAppearanceSave();
             SettingsPage.Offset = default;
@@ -209,19 +224,22 @@ public sealed partial class PlayView
     {
         if (!SaveAppearanceButton.IsEnabled || BoardThemeChoice.SelectedItem is not BoardTheme board
             || PieceThemeChoice.SelectedItem is not PieceTheme pieces
-            || LastMoveIndicatorChoice.SelectedItem is not LastMoveIndicatorOption indicator)
+            || LastMoveIndicatorChoice.SelectedItem is not LastMoveIndicatorOption indicator
+            || PieceInputChoice.SelectedItem is not PieceInputOption input)
             return;
 
         _savingAppearance = true;
         CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = SaveAppearanceButton.IsEnabled = false;
         AppearanceMessage.IsVisible = false;
-        BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = MuteGameplaySounds.IsEnabled = false;
+        SetAppearanceControlsEnabled(false);
         try
         {
             await Model.SaveAppearanceAsync(new(board.Id, pieces.Id)
             {
                 LastMoveIndicator = indicator.Value,
-                GameplaySoundsMuted = MuteGameplaySounds.IsChecked == true
+                GameplaySoundsMuted = MuteGameplaySounds.IsChecked == true,
+                PieceInput = input.Value,
+                AnimatePieceMoves = AnimatePieceMoves.IsChecked == true
             });
         }
         catch (Exception error)
@@ -234,9 +252,20 @@ public sealed partial class PlayView
         {
             _savingAppearance = false;
             CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = true;
-            BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = MuteGameplaySounds.IsEnabled = true;
+            SetAppearanceControlsEnabled(true);
             UpdateAppearanceSave();
         }
+    }
+
+    private void SetAppearanceControlsEnabled(bool enabled)
+    {
+        BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = enabled;
+        PieceInputChoice.IsEnabled = AnimatePieceMoves.IsEnabled = MuteGameplaySounds.IsEnabled = enabled;
+    }
+
+    private sealed record PieceInputOption(PieceInputMode Value, string Label)
+    {
+        public override string ToString() => Label;
     }
 
     private async void AddEngine_Click(object? sender, RoutedEventArgs e)

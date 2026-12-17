@@ -56,6 +56,7 @@ public sealed partial class PlayView
             Model.Changed -= Model_Changed;
             Model.ClockChanged -= Model_ClockChanged;
             _clockTimer.Stop();
+            StopPieceSlide();
             Model.CancelGameReview();
             CancelStudyAnalysis();
             ClearMateSearch();
@@ -188,17 +189,24 @@ public sealed partial class PlayView
 
     private void Board_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (_dragPointer is not null || e.Pointer.Type == PointerType.Mouse
-                && e.GetCurrentPoint(Squares).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+        PieceInputMode input = CurrentPieceInput;
+        if (input == PieceInputMode.ClickOrTap || (e.Pointer.Type == PointerType.Mouse
+            && e.GetCurrentPoint(Squares).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed))
         {
             return;
         }
 
         Point position = e.GetPosition(Squares);
         int index = SquareAt(position);
-        if (index < 0 || !Model.CanStartDrag(SquareName(index)))
-            return;
+        if (_dragPointer is not null || index < 0 || !Model.CanStartDrag(SquareName(index)))
+        {
+            if (input == PieceInputMode.DragOnly)
+                e.Handled = true;
 
+            return;
+        }
+
+        StopPieceSlide();
         _dragPointer = e.Pointer;
         _dragOrigin = position;
         _dragIndex = index;
@@ -243,10 +251,20 @@ public sealed partial class PlayView
         ClearDrag();
         e.Pointer.Capture(null);
         e.Handled = true;
-        if (!dragging && target >= 0 && SquareName(target) == source)
+        if (!dragging && CurrentPieceInput != PieceInputMode.DragOnly && target >= 0 && SquareName(target) == source)
             Model.SelectSquare(source);
         else if (dragging && target >= 0 && Model.IsDestination(SquareName(target)))
-            Model.SelectSquare(SquareName(target));
+        {
+            _droppedPiece = source + SquareName(target);
+            try
+            {
+                Model.SelectSquare(SquareName(target));
+            }
+            finally
+            {
+                _droppedPiece = null;
+            }
+        }
         else if (dragging)
             Model.Cancel();
     }

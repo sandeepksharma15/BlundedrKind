@@ -5,7 +5,6 @@
 | Feature | Planned scope |
 | --- | --- |
 | Profile avatars | Let each local profile choose a built-in illustrated avatar or import its own image. Preview both choices and crop imported images. Persist the selection locally and show it in player information and beside the player's name and clock on the match board. |
-| Piece movement settings | Build on the existing input controls. Let players configure drag-and-drop and click or tap selection, with a piece-slide animation toggle. Review how the reference's Quick Entry option fits the current input behavior. |
 
 ## Learn
 
@@ -25,6 +24,7 @@ Add these tracks alongside the guided introduction, assessment, and practice fro
 | --- | --- |
 | Next | Chess960, material odds games, opening-position games and FEN challenges |
 | Research | Ranked custom-position games. Define eligible starting positions and how to calibrate the effect of the starting position and side before allowing these games to count toward a rating. |
+| Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
 | Next | Additional compatible UCI engines and an iOS host |
 | Release verification | Verify gameplay sound playback and mute on a Windows installation and an Android APK. Record the provenance and redistribution terms for the WAV clips before distributing them. |
 | Later | Opening explorer, repertoire building and spaced-repetition training |
@@ -44,3 +44,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Gameplay sounds. Windows and Android use the eight supplied WAV clips and share a saved mute setting. Each move selects one cue, prioritizing mate or draw, then promotion, castling, capture, check, and the side's ordinary move.
 - Custom mate puzzles. Learn opens the shared board editor and can prove the shortest forced mate within six moves or a smaller selected limit. It shows a legal mating line and reports when the search budget expires before proof.
 - Unrated custom-position games. Set up a board or import FEN in the analysis board, then choose **Play this position** to start a Practice or Unassisted game. Saves, engine play, and review use the selected position.
+- Piece movement settings. Choose click, tap, and drag together, click or tap only, or drag only. Keyboard input remains available in all modes. Optional piece slides animate moves entered without dragging.

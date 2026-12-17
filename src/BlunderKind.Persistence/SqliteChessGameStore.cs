@@ -22,13 +22,18 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
         {
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted FROM appearance_settings WHERE id = 1";
+            command.CommandText = """
+                SELECT board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted, piece_input, animate_piece_moves
+                FROM appearance_settings WHERE id = 1
+                """;
             using SqliteDataReader reader = command.ExecuteReader();
             return reader.Read()
                 ? new AppearanceSettings(reader.GetString(0), reader.GetString(1))
                 {
                     LastMoveIndicator = (LastMoveIndicator)reader.GetInt32(2),
-                    GameplaySoundsMuted = reader.GetBoolean(3)
+                    GameplaySoundsMuted = reader.GetBoolean(3),
+                    PieceInput = (PieceInputMode)reader.GetInt32(4),
+                    AnimatePieceMoves = reader.GetBoolean(5)
                 }
                 : null;
         }, cancellationToken);
@@ -39,15 +44,19 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
-                INSERT INTO appearance_settings (id, board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted)
-                VALUES (1, $board, $pieces, $lastMove, $muted)
+                INSERT INTO appearance_settings
+                    (id, board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted, piece_input, animate_piece_moves)
+                VALUES (1, $board, $pieces, $lastMove, $muted, $pieceInput, $animateMoves)
                 ON CONFLICT(id) DO UPDATE SET board_id = excluded.board_id, piece_set_id = excluded.piece_set_id,
-                    last_move_indicator = excluded.last_move_indicator, gameplay_sounds_muted = excluded.gameplay_sounds_muted
+                    last_move_indicator = excluded.last_move_indicator, gameplay_sounds_muted = excluded.gameplay_sounds_muted,
+                    piece_input = excluded.piece_input, animate_piece_moves = excluded.animate_piece_moves
                 """;
             command.Parameters.AddWithValue("$board", appearance.BoardId);
             command.Parameters.AddWithValue("$pieces", appearance.PieceSetId);
             command.Parameters.AddWithValue("$lastMove", (int)appearance.LastMoveIndicator);
             command.Parameters.AddWithValue("$muted", appearance.GameplaySoundsMuted);
+            command.Parameters.AddWithValue("$pieceInput", (int)appearance.PieceInput);
+            command.Parameters.AddWithValue("$animateMoves", appearance.AnimatePieceMoves);
             return command.ExecuteNonQuery();
         }, cancellationToken);
 
@@ -198,9 +207,9 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "PRAGMA user_version";
             long version = (long)command.ExecuteScalar()!;
-            if (version == 8)
+            if (version == 9)
                 return connection;
-            if (version is < 0 or > 8)
+            if (version is < 0 or > 9)
                 throw new InvalidDataException($"Unsupported game database version {version}.");
 
             Migrate(connection);
@@ -279,8 +288,21 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
                 PRAGMA user_version = 8;
                 """;
             command.ExecuteNonQuery();
+            version = 8;
         }
-        else if (version != 8)
+
+        if (version == 8)
+        {
+            command.CommandText = """
+                ALTER TABLE appearance_settings ADD COLUMN piece_input INTEGER NOT NULL DEFAULT 0
+                    CHECK (piece_input BETWEEN 0 AND 2);
+                ALTER TABLE appearance_settings ADD COLUMN animate_piece_moves INTEGER NOT NULL DEFAULT 0
+                    CHECK (animate_piece_moves IN (0, 1));
+                PRAGMA user_version = 9;
+                """;
+            command.ExecuteNonQuery();
+        }
+        else if (version != 9)
             throw new InvalidDataException($"Unsupported game database version {version}.");
 
         transaction.Commit();

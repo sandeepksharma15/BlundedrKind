@@ -176,6 +176,7 @@
                                     IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"
                                     AutomationProperties.AutomationId="board-turn-marker" />
                             <Canvas IsHitTestVisible="False">
+                                <Image x:Name="SlidingPiece" IsVisible="False" Stretch="Uniform" />
                                 <Image x:Name="DraggedPiece" IsVisible="False" Stretch="Uniform" Opacity="0.92" />
                             </Canvas>
                         </Grid>
@@ -952,6 +953,14 @@
                             <ComboBox x:Name="LastMoveIndicatorChoice" HorizontalAlignment="Stretch" MinHeight="44"
                                       AutomationProperties.Name="Last-move indicator"
                                       AutomationProperties.AutomationId="last-move-indicator" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Piece movement" />
+                            <ComboBox x:Name="PieceInputChoice" HorizontalAlignment="Stretch" MinHeight="44"
+                                      AutomationProperties.Name="Piece movement"
+                                      AutomationProperties.AutomationId="piece-input" />
+                            <CheckBox x:Name="AnimatePieceMoves" Content="Animate piece slides"
+                                      AutomationProperties.AutomationId="animate-piece-moves" />
                         </StackPanel>
                         <CheckBox x:Name="MuteGameplaySounds" Content="Mute gameplay sounds"
                                   AutomationProperties.AutomationId="mute-gameplay-sounds" />

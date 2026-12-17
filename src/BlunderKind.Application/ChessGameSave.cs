@@ -86,11 +86,22 @@ public enum LastMoveIndicator
     Circles = 3
 }
 
+public enum PieceInputMode
+{
+    ClickAndDrag = 0,
+    ClickOrTap = 1,
+    DragOnly = 2
+}
+
 public sealed record AppearanceSettings(string BoardId, string PieceSetId)
 {
     public LastMoveIndicator LastMoveIndicator { get; init; }
 
     public bool GameplaySoundsMuted { get; init; }
+
+    public PieceInputMode PieceInput { get; init; }
+
+    public bool AnimatePieceMoves { get; init; }
 }
 
 public sealed record AnalysisStudyEntry(Guid Id, string Name);
