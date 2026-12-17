@@ -9,12 +9,12 @@ namespace BlunderKind.UI;
 
 public sealed partial class PlayView
 {
-    private const string StandardStockfish = "Stockfish (standard)";
-    private const string CustomStrength = "Custom strength";
+    private const string _standardStockfish = "Stockfish (standard)";
+    private const string _customStrength = "Custom strength";
     private CancellationTokenSource? _eloProbe;
     private int _preferredElo = StockfishEloSettings.DefaultTarget;
 
-    private static readonly string[] GameModes = ["Local two-player", "Play against Stockfish", "Computer vs computer"];
+    private static readonly string[] _gameModes = ["Local two-player", "Play against Stockfish", "Computer vs computer"];
 
     private enum GameModeChoice
     {
@@ -23,17 +23,17 @@ public sealed partial class PlayView
         EngineMatch
     }
 
-    private static readonly string[] BonusTypes = ["None", "Fischer increment", "Delay"];
+    private static readonly string[] _bonusTypes = ["None", "Fischer increment", "Delay"];
 
     private void ConfigureNewGameControls()
     {
         PlayRulesPicker.ItemsSource = new[] { "Practice", "Unassisted" };
         PlayRulesPicker.SelectionChanged += (_, _) => RefreshPlayRulesHelp();
-        BonusPicker.ItemsSource = BonusTypes;
+        BonusPicker.ItemsSource = _bonusTypes;
         TimeControlPicker.SelectionChanged += (_, _) => RefreshGameOptions();
         BonusPicker.SelectionChanged += (_, _) => RefreshGameOptions();
-        ModePicker.ItemsSource = GameModes;
-        OpponentPicker.ItemsSource = StockfishOpponent.All.Cast<object>().Concat([StandardStockfish, CustomStrength]);
+        ModePicker.ItemsSource = _gameModes;
+        OpponentPicker.ItemsSource = StockfishOpponent.All.Cast<object>().Concat([_standardStockfish, _customStrength]);
         OpponentPicker.SelectionChanged += async (_, _) =>
         {
             RefreshOpponentPreview();
@@ -45,13 +45,13 @@ public sealed partial class PlayView
 
     private void SetGameOptions()
     {
-        ComputerEngine[] engines = Model.Engines.ToArray();
+        ComputerEngine[] engines = [.. Model.Engines];
         WhiteEnginePicker.ItemsSource = engines;
         BlackEnginePicker.ItemsSource = engines;
         GameSettings settings = Model.Settings;
         PlayRulesPicker.SelectedIndex = settings.EngineMatch is null && settings.Rules == PlayRules.Unassisted ? 1 : 0;
         RefreshPlayRulesHelp();
-        TimeControlPicker.SelectedItem = TimeOptions.First(option => option.Control == settings.TimeControl);
+        TimeControlPicker.SelectedItem = _timeOptions.First(option => option.Control == settings.TimeControl);
         GameModeChoice mode = settings.EngineMatch is not null ? GameModeChoice.EngineMatch
             : settings.ComputerOpponent ? GameModeChoice.Stockfish : GameModeChoice.Local;
         ModePicker.SelectedIndex = (int)mode;
@@ -59,14 +59,14 @@ public sealed partial class PlayView
         _preferredElo = settings.StockfishElo?.TargetElo ?? StockfishEloSettings.DefaultTarget;
         OpponentPicker.SelectedItem = settings switch
         {
-            { StockfishElo: not null } => CustomStrength,
-            { ComputerOpponent: true } => (object?)StockfishOpponent.Find(settings.OpponentId) ?? StandardStockfish,
+            { StockfishElo: not null } => _customStrength,
+            { ComputerOpponent: true } => (object?)StockfishOpponent.Find(settings.OpponentId) ?? _standardStockfish,
             _ => StockfishOpponent.All[0]
         };
         WhiteEnginePicker.SelectedItem = settings.EngineMatch is { } match ? Model.FindEngine(match.WhiteEngineId)
-            : Model.Engines.FirstOrDefault();
+            : (Model.Engines.Count > 0 ? Model.Engines[0] : null);
         BlackEnginePicker.SelectedItem = settings.EngineMatch is { } other ? Model.FindEngine(other.BlackEngineId)
-            : Model.Engines.FirstOrDefault();
+            : (Model.Engines.Count > 0 ? Model.Engines[0] : null);
         if (settings.PlayerColor == ChessColor.Black)
             PlayBlack.IsChecked = true;
         else
@@ -164,7 +164,7 @@ public sealed partial class PlayView
         };
 
         StockfishEloSettings? elo = null;
-        if (computer && OpponentPicker.SelectedItem is CustomStrength)
+        if (computer && OpponentPicker.SelectedItem is _customStrength)
         {
             if (EloPicker.SelectedItem is not int target)
             {
@@ -192,7 +192,7 @@ public sealed partial class PlayView
             _preferredElo = previous;
 
         _eloProbe?.Cancel();
-        CustomStrengthOptions.IsVisible = OpponentPicker.SelectedItem is CustomStrength;
+        CustomStrengthOptions.IsVisible = OpponentPicker.SelectedItem is _customStrength;
         EloPicker.ItemsSource = null;
         EloPicker.IsEnabled = false;
         if (!CustomStrengthOptions.IsVisible)
@@ -214,11 +214,10 @@ public sealed partial class PlayView
                 return;
 
             const int step = StockfishEloSettings.TargetIncrement;
-            int[] targets = Enumerable.Range(StockfishEloSettings.MinimumTarget / step,
+            int[] targets = [.. Enumerable.Range(StockfishEloSettings.MinimumTarget / step,
                 (StockfishEloSettings.MaximumTarget - StockfishEloSettings.MinimumTarget) / step + 1)
                 .Select(value => value * step)
-                .Where(value => range?.Contains(value) == true)
-                .ToArray();
+                .Where(value => range?.Contains(value) == true)];
             EloPicker.ItemsSource = targets;
             if (targets.Length == 0)
             {
@@ -265,8 +264,8 @@ public sealed partial class PlayView
         bool wide = Model.IsNewGamePending && OpponentOptions.IsVisible && width >= 750;
         DecisionPanel.MaxWidth = wide ? 810 : Model.IsNewGamePending ? 470 : 380;
         DecisionPanel.Width = Math.Min(width - 32, DecisionPanel.MaxWidth);
-        NewGameLayout.ColumnDefinitions = new ColumnDefinitions(wide ? "3*,2*" : "*");
-        NewGameLayout.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,Auto");
+        NewGameLayout.ColumnDefinitions = [with(wide ? "3*,2*" : "*")];
+        NewGameLayout.RowDefinitions = [with(wide ? "Auto" : "Auto,Auto")];
         Grid.SetColumn(MatchRules, wide ? 1 : 0);
         Grid.SetRow(MatchRules, wide ? 0 : 1);
         OpponentPortraitFrame.Width = OpponentPortraitFrame.Height = wide ? 146 : width >= 390 ? 112 : 96;
@@ -279,7 +278,7 @@ public sealed partial class PlayView
 
         IReadOnlyList<StockfishOpponent> opponents = StockfishOpponent.All;
         int offset = direction == "-1" ? -1 : 1;
-        int index = Array.IndexOf(opponents.ToArray(), current);
+        int index = Array.IndexOf([.. opponents], current);
         OpponentPicker.SelectedItem = opponents[(index + offset + opponents.Count) % opponents.Count];
     }
 
@@ -307,7 +306,7 @@ public sealed partial class PlayView
     private static string DescribeTimeControl(GameSettings settings)
     {
         if (settings.TimeControl != ChessTimeControl.Custom || settings.CustomClock is not { } clock)
-            return TimeOptions.FirstOrDefault(option => option.Control == settings.TimeControl)?.Label ?? "Time control";
+            return _timeOptions.FirstOrDefault(option => option.Control == settings.TimeControl)?.Label ?? "Time control";
 
         string baseTime = $"{clock.InitialSeconds / 60}:{clock.InitialSeconds % 60:D2}";
         string bonus = clock.IncrementSeconds > 0 ? $" + {clock.IncrementSeconds} sec"

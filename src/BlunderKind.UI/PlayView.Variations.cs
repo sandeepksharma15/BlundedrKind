@@ -53,7 +53,7 @@ public sealed partial class PlayView
         Border frame = new()
         {
             Background = Brush.Parse("#35251A"),
-            BorderBrush = Accent,
+            BorderBrush = _accent,
             BorderThickness = new Thickness(1),
             Padding = new Thickness(3),
             CornerRadius = new CornerRadius(5),
@@ -67,7 +67,7 @@ public sealed partial class PlayView
         TextBlock caption = new()
         {
             Text = reply.HasValue ? $"1 {candidateNotation}   2 {moves[1].Notation}" : $"1 {candidateNotation}   ·   No reply in line",
-            Foreground = Parchment,
+            Foreground = _parchment,
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12
         };
@@ -103,7 +103,7 @@ public sealed partial class PlayView
         bool showBoth = _showBothVariations && count > 1;
         VariationBoards.IsVisible = PracticeAnalysisPanel.IsVisible && count > 0;
         VariationPicker.IsVisible = VariationBoards.IsVisible && !showBoth && count > 1;
-        VariationBoards.ColumnDefinitions = new ColumnDefinitions(showBoth ? "*,*" : "*");
+        VariationBoards.ColumnDefinitions = [with(showBoth ? "*,*" : "*")];
         int selected = Math.Min(_selectedVariation, count - 1);
         FirstVariationButton.Classes.Set("primary", selected == 0);
         SecondVariationButton.Classes.Set("primary", selected == 1);

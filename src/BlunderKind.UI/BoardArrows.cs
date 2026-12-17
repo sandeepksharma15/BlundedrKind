@@ -7,14 +7,14 @@ namespace BlunderKind.UI;
 
 public sealed class BoardArrows : Control
 {
-    private static readonly IBrush LastMoveBrush = Brush.Parse("#80977346");
-    private static readonly IBrush BestMoveBrush = Brush.Parse("#E51B765B");
-    private static readonly IBrush AlternateMoveBrush = Brush.Parse("#A8499C8B");
+    private static readonly IBrush _lastMoveBrush = Brush.Parse("#80977346");
+    private static readonly IBrush _bestMoveBrush = Brush.Parse("#E51B765B");
+    private static readonly IBrush _alternateMoveBrush = Brush.Parse("#A8499C8B");
 
-    private static readonly IBrush CandidateBrush = Brush.Parse("#E7B85E");
-    private static readonly IBrush ReplyBrush = Brush.Parse("#78D4BE");
-    private static readonly IBrush LabelInk = Brush.Parse("#14241C");
-    private static readonly Pen LabelOutline = new(LabelInk, 1.25);
+    private static readonly IBrush _candidateBrush = Brush.Parse("#E7B85E");
+    private static readonly IBrush _replyBrush = Brush.Parse("#78D4BE");
+    private static readonly IBrush _labelInk = Brush.Parse("#14241C");
+    private static readonly Pen _labelOutline = new(_labelInk, 1.25);
 
     private bool _flipped;
     private bool _numbered;
@@ -50,16 +50,16 @@ public sealed class BoardArrows : Control
 
         if (_numbered)
         {
-            DrawArrow(context, _best, cell, 0.22, CandidateBrush);
-            DrawArrow(context, _alternate, cell, 0.18, ReplyBrush);
-            DrawNumber(context, _best, cell, "1", CandidateBrush);
-            DrawNumber(context, _alternate, cell, "2", ReplyBrush);
+            DrawArrow(context, _best, cell, 0.22, _candidateBrush);
+            DrawArrow(context, _alternate, cell, 0.18, _replyBrush);
+            DrawNumber(context, _best, cell, "1", _candidateBrush);
+            DrawNumber(context, _alternate, cell, "2", _replyBrush);
             return;
         }
 
-        DrawArrow(context, _last, cell, 0.11, LastMoveBrush);
-        DrawArrow(context, _alternate, cell, 0.09, AlternateMoveBrush);
-        DrawArrow(context, _best, cell, 0.17, BestMoveBrush);
+        DrawArrow(context, _last, cell, 0.11, _lastMoveBrush);
+        DrawArrow(context, _alternate, cell, 0.09, _alternateMoveBrush);
+        DrawArrow(context, _best, cell, 0.17, _bestMoveBrush);
     }
 
     private void DrawArrow(DrawingContext context, string? move, double cell, double thickness, IBrush brush)
@@ -113,8 +113,8 @@ public sealed class BoardArrows : Control
         Point center = start + ((delta / length) * (cell * 0.36));
         double radius = Math.Clamp(cell * 0.28, 4, 8);
         FormattedText text = new(number, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(FontFamily.Default, weight: FontWeight.Bold), radius * 1.48, LabelInk);
-        context.DrawEllipse(brush, LabelOutline, center, radius, radius);
+            new Typeface(FontFamily.Default, weight: FontWeight.Bold), radius * 1.48, _labelInk);
+        context.DrawEllipse(brush, _labelOutline, center, radius, radius);
         context.DrawText(text, new Point(center.X - (text.Width / 2), center.Y - (text.Height / 2)));
     }
 

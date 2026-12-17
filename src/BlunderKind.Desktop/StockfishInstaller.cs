@@ -9,12 +9,12 @@ internal sealed class StockfishInstaller(string directory)
 {
     #region Fields
 
-    private const string PackageName = "stockfish-windows-x86-64-universal";
-    private const string ArchiveHash = "3C8BF1F9EA66A09350A40DF4F632288285AC206D99F33AB5842C408FC30B48A7";
-    private const long ArchiveSize = 81_431_614;
-    private static readonly Uri DownloadUri = new(
-        $"https://github.com/official-stockfish/Stockfish/releases/download/sf_19/{PackageName}.zip");
-    private static readonly HttpClient Client = new();
+    private const string _packageName = "stockfish-windows-x86-64-universal";
+    private const string _archiveHash = "3C8BF1F9EA66A09350A40DF4F632288285AC206D99F33AB5842C408FC30B48A7";
+    private const long _archiveSize = 81_431_614;
+    private static readonly Uri _downloadUri = new(
+        $"https://github.com/official-stockfish/Stockfish/releases/download/sf_19/{_packageName}.zip");
+    private static readonly HttpClient _client = new();
 
     #endregion
 
@@ -37,14 +37,14 @@ internal sealed class StockfishInstaller(string directory)
             await DownloadAsync(archivePath, timeout.Token).ConfigureAwait(false);
             using (ZipArchive archive = ZipFile.OpenRead(archivePath))
             {
-                ZipArchiveEntry entry = archive.GetEntry($"stockfish/{PackageName}.exe")
+                ZipArchiveEntry entry = archive.GetEntry($"stockfish/{_packageName}.exe")
                     ?? throw new InvalidDataException("The Stockfish archive is missing the Windows executable.");
                 await using Stream input = entry.Open();
                 await using FileStream output = File.Create(executable);
                 await input.CopyToAsync(output, cancellationToken).ConfigureAwait(false);
             }
 
-            await using (UciEngineProcess engine = await UciEngineProcess.StartAsync(executable, cancellationToken).ConfigureAwait(false))
+            await using (UciEngineProcess engine = await UciEngineProcess.StartAsync(executable, null, null, 1, cancellationToken).ConfigureAwait(false))
             {
                 if (engine.Name != "Stockfish 19")
                     throw new InvalidDataException("Stockfish reported an unexpected engine version.");
@@ -72,7 +72,7 @@ internal sealed class StockfishInstaller(string directory)
 
     private static async Task DownloadAsync(string path, CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await Client.GetAsync(DownloadUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+        using HttpResponseMessage response = await _client.GetAsync(_downloadUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         await using Stream input = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
@@ -81,7 +81,7 @@ internal sealed class StockfishInstaller(string directory)
         int read;
         while ((read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) != 0)
         {
-            if (download.Position + read > ArchiveSize)
+            if (download.Position + read > _archiveSize)
                 throw new InvalidDataException("The Stockfish download is larger than expected.");
 
             await download.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
@@ -89,7 +89,7 @@ internal sealed class StockfishInstaller(string directory)
 
         download.Position = 0;
         byte[] hash = await SHA256.HashDataAsync(download, cancellationToken).ConfigureAwait(false);
-        if (download.Length != ArchiveSize || Convert.ToHexString(hash) != ArchiveHash)
+        if (download.Length != _archiveSize || Convert.ToHexString(hash) != _archiveHash)
             throw new InvalidDataException("The Stockfish download did not match the official release checksum.");
     }
 

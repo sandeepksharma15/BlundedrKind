@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using BlunderKind.Application;
+using BlunderKind.Training;
 
 namespace BlunderKind.UI;
 
@@ -17,7 +18,7 @@ public sealed partial class PlayView
         Assessment
     }
 
-    private static readonly string[] ExperienceChoices = ["New to chess", "I know the rules", "I play regularly"];
+    private static readonly string[] _experienceChoices = ["New to chess", "I know the rules", "I play regularly"];
     private IntroductionStep _introductionStep;
     private bool _practiceSelected;
     private bool _practiceComplete;
@@ -39,7 +40,7 @@ public sealed partial class PlayView
             _introductionStep = IntroductionStep.Welcome;
             _practiceSelected = _practiceComplete = false;
             _assessment = null;
-            IntroductionExperience.ItemsSource = ExperienceChoices;
+            IntroductionExperience.ItemsSource = _experienceChoices;
             IntroductionExperience.SelectedIndex = 0;
             IntroductionPage.Offset = default;
             Dispatcher.UIThread.Post(() =>
@@ -62,7 +63,7 @@ public sealed partial class PlayView
         IntroductionSkip.IsVisible = !assessing;
         IntroductionSkip.IsEnabled = IntroductionBack.IsEnabled = !Model.IsDismissingIntroduction;
         IntroductionNext.IsEnabled = !Model.IsDismissingIntroduction && (!assessing || _assessment?.Answer is not null);
-        IntroductionNext.Content = opponent ? "Set up a game" : assessing && _assessment?.Number == _assessment?.Total
+        IntroductionNext.Content = opponent ? "Set up a game" : assessing && _assessment?.Number == SkillAssessment.Total
             ? "See recommendation" : "Next";
         AssessmentPanel.IsVisible = assessing;
         AssessmentSummary.IsVisible = opponent && hasResult;
@@ -75,7 +76,7 @@ public sealed partial class PlayView
                 "Play a friend on this device or choose an illustrated computer opponent. Your local profile keeps your unfinished games ready to resume."),
             IntroductionStep.Practice => ("Try your first move",
                 "A pawn can advance two squares on its first move if both are clear. Try it on this practice board."),
-            IntroductionStep.Assessment => ($"Position {_assessment!.Number} of {_assessment.Total}", $"White to move. {_assessment.Prompt}"),
+            IntroductionStep.Assessment => ($"Position {_assessment!.Number} of {SkillAssessment.Total}", $"White to move. {_assessment.Prompt}"),
             _ when hasResult => ("Your assessment result", "Use this result as a starting point for your first game."),
             _ => ("Choose a first game", Model.CanPlayComputer
                 ? "Tell us how often you play to get a starting recommendation. You can change the opponent in New game."
@@ -87,7 +88,7 @@ public sealed partial class PlayView
         if (opponent)
         {
             if (_assessment is { IsComplete: true } result)
-                AssessmentSummary.Text = $"You solved {result.CorrectCount} of {result.Total} positions.";
+                AssessmentSummary.Text = $"You solved {result.CorrectCount} of {SkillAssessment.Total} positions.";
 
             RefreshRecommendedOpponent();
         }
@@ -113,11 +114,11 @@ public sealed partial class PlayView
 
     private StockfishOpponent RecommendedOpponent => _assessment is { IsComplete: true } result
         ? result.Recommendation : StockfishOpponent.Find(IntroductionExperience.SelectedIndex switch
-    {
-        1 => "pippin-thimble",
-        2 => "calder-slate",
-        _ => "mira-moss"
-    })!;
+        {
+            1 => "pippin-thimble",
+            2 => "calder-slate",
+            _ => "mira-moss"
+        })!;
 
     private void RefreshRecommendedOpponent()
     {

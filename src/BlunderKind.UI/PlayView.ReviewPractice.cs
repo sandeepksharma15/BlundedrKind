@@ -2,8 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using BlunderKind.Domain;
 using BlunderKind.Application;
+using BlunderKind.Domain;
 using BlunderKind.Training;
 
 namespace BlunderKind.UI;
@@ -69,7 +69,7 @@ public sealed partial class PlayView
         if (_practiceSource is { } source)
         {
             string coordinates = source + target;
-            ChessMove[] moves = practice.LegalMoves.Where(move => move.Uci.StartsWith(coordinates, StringComparison.Ordinal)).ToArray();
+            ChessMove[] moves = [.. practice.LegalMoves.Where(move => move.Uci.StartsWith(coordinates, StringComparison.Ordinal))];
             if (moves.Length == 1)
             {
                 SubmitReviewMove(practice, moves[0]);
@@ -130,7 +130,7 @@ public sealed partial class PlayView
         ReviewTimelinePanel.IsVisible = _finishedReview is not null && !practicing;
         RefreshSavePracticeButton();
         ReviewReason.IsVisible = ReviewPlayedMove.IsVisible = ReviewCompareButtons.IsVisible = ReviewMistakeNavigation.IsVisible = !practicing;
-        ReviewMistakeNavigation.IsVisible = !practicing && _reviewMistakes.Count > 1;
+        ReviewMistakeNavigation.IsVisible = !practicing && _reviewMistakes.Length > 1;
         ReviewPracticeStatus.IsVisible = practicing;
         ReviewPromotionChoices.IsVisible = _practicePromotions.Length > 0;
         ReviewBetterButton.IsVisible = ReviewBetterMove.IsVisible = _reviewRevealed && !practicing;

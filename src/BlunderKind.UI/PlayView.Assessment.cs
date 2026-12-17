@@ -66,7 +66,7 @@ public sealed partial class PlayView
         TextBlock coordinate = CreateCoordinate(horizontal, vertical);
         coordinate.Text = text;
         coordinate.FontSize = 9;
-        coordinate.Foreground = light ? Ink : Parchment;
+        coordinate.Foreground = light ? _ink : _parchment;
         content.Children.Add(coordinate);
     }
 
@@ -99,7 +99,7 @@ public sealed partial class PlayView
             square.Button.IsEnabled = !assessment.Answer.HasValue;
             square.Piece.Source = PieceImage(piece);
             bool selected = square.Name == _selectedAssessmentSquare;
-            square.Highlight.Background = selected ? SelectedTint : null;
+            square.Highlight.Background = selected ? _selectedTint : null;
             AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(piece)}{(selected ? ", selected" : "")}");
         }
     }

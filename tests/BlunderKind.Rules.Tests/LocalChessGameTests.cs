@@ -7,8 +7,8 @@ namespace BlunderKind.Rules.Tests;
 
 public sealed class LocalChessGameTests
 {
-    private static readonly string[] KnightCycle = ["g1f3", "g8f6", "f3g1", "f6g8"];
-    private const string RookEndgame = "8/8/8/3k4/8/8/5R2/K7 w - - ";
+    private static readonly string[] _knightCycle = ["g1f3", "g8f6", "f3g1", "f6g8"];
+    private const string _rookEndgame = "8/8/8/3k4/8/8/5R2/K7 w - - ";
 
     [Fact]
     public void TryAgreeDraw_EndsTheGameWithoutAWinner()
@@ -54,7 +54,7 @@ public sealed class LocalChessGameTests
     {
         LocalChessGame game = new(new ChessGame());
         PlayCycles(game, 1);
-        foreach (string move in KnightCycle[..^1])
+        foreach (string move in _knightCycle[..^1])
             Assert.True(game.TryPlay(new ChessMove(move)));
 
         ChessPosition before = game.Position;
@@ -80,7 +80,7 @@ public sealed class LocalChessGameTests
     [Fact]
     public void TryClaimDraw_AtFiftyMoves_IsClaimable()
     {
-        LocalChessGame game = new(ChessGame.FromFen(RookEndgame + "99 51"));
+        LocalChessGame game = new(ChessGame.FromFen(_rookEndgame + "99 51"));
         Assert.False(game.TryClaimDraw(DrawClaim.FiftyMoves));
 
         Assert.True(game.TryPlay(new ChessMove("f2f3")));
@@ -94,7 +94,7 @@ public sealed class LocalChessGameTests
     [Fact]
     public void TryClaimDraw_IntendedFiftiethMove_DoesNotChangePosition()
     {
-        LocalChessGame game = new(ChessGame.FromFen(RookEndgame + "99 51"));
+        LocalChessGame game = new(ChessGame.FromFen(_rookEndgame + "99 51"));
         ChessPosition before = game.Position;
 
         Assert.False(game.TryClaimDraw(DrawClaim.FiftyMoves, new ChessMove("a1a3")));
@@ -107,7 +107,7 @@ public sealed class LocalChessGameTests
     [Fact]
     public void TryPlay_AtSeventyFiveMoves_EndsGameAutomatically()
     {
-        LocalChessGame game = new(ChessGame.FromFen(RookEndgame + "149 76"));
+        LocalChessGame game = new(ChessGame.FromFen(_rookEndgame + "149 76"));
 
         Assert.True(game.TryPlay(new ChessMove("f2f3")));
 
@@ -170,7 +170,7 @@ public sealed class LocalChessGameTests
     {
         for (int cycle = 0; cycle < count; cycle++)
         {
-            foreach (string move in KnightCycle)
+            foreach (string move in _knightCycle)
                 Assert.True(game.TryPlay(new ChessMove(move)));
         }
     }

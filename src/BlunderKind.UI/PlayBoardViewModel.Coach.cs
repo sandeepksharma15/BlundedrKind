@@ -74,7 +74,7 @@ internal sealed partial class PlayBoardViewModel
         try
         {
             ComputerEngine? engine = FindEngine(ComputerEngine.StockfishId);
-            ChessMove move = engine is null ? _legalMoves[0] : new(await engine.FindMove(_played.ToArray(), search.Token));
+            ChessMove move = engine is null ? _legalMoves[0] : new(await engine.FindMove([.. _played], search.Token));
             if (_coachSearch != search)
                 return;
 
@@ -159,7 +159,7 @@ internal sealed partial class PlayBoardViewModel
         if (!CanTakeBack)
             return;
 
-        string[] moves = _played.Take(_played.Count - TakeBackPlyCount).ToArray();
+        string[] moves = [.. _played.Take(_played.Count - TakeBackPlyCount)];
         PauseTurn();
         Restore(new(_id, DateTimeOffset.UtcNow, _settings, moves, null, null, IsFlipped));
         RunCurrentTurn();

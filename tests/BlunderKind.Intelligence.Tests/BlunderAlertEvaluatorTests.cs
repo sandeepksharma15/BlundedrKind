@@ -34,7 +34,7 @@ public sealed class BlunderAlertEvaluatorTests
     [Fact]
     public async Task EvaluateAsync_EnginePreferredMove_SkipsTheReplySearch()
     {
-        Task<ComputerMoveCandidates> Analyze(IReadOnlyList<string> moves, int depth, int count, CancellationToken cancellationToken)
+        static Task<ComputerMoveCandidates> Analyze(IReadOnlyList<string> moves, int depth, int count, CancellationToken cancellationToken)
         {
             Assert.Empty(moves);
             return Task.FromResult(new ComputerMoveCandidates("e2e4", [new("e2e4", 20, null)]));

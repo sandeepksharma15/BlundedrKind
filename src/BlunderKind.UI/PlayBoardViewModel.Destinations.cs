@@ -11,7 +11,7 @@ internal sealed partial class PlayBoardViewModel
     private Task _destinationJob = Task.CompletedTask;
     private string? _assessedSource;
     private string? _destinationMessage;
-    private IReadOnlyDictionary<string, MoveFeedback> _destinations = new Dictionary<string, MoveFeedback>();
+    private Dictionary<string, MoveFeedback> _destinations = [];
 
     private AnalyzeLegalDestinations? DestinationAnalysis => FindEngine(ComputerEngine.StockfishId)?.AnalyzeDestinations;
 
@@ -30,12 +30,12 @@ internal sealed partial class PlayBoardViewModel
         if (!CanAssessDestinations || SelectedSquare is not { } source || DestinationAnalysis is not { } analyze || CheckFlag())
             return Task.CompletedTask;
 
-        ChessMove[] candidates = _legalMoves.Where(move => move.Uci.StartsWith(source, StringComparison.Ordinal)).ToArray();
+        ChessMove[] candidates = [.. _legalMoves.Where(move => move.Uci.StartsWith(source, StringComparison.Ordinal))];
         if (candidates.Length == 0)
             return Task.CompletedTask;
 
         ClearDestinationAnalysis();
-        return _destinationJob = AssessDestinationsAsync(analyze, _played.ToArray(), candidates, source, _destinationJob);
+        return _destinationJob = AssessDestinationsAsync(analyze, [.. _played], candidates, source, _destinationJob);
     }
 
     private async Task AssessDestinationsAsync(AnalyzeLegalDestinations analyze, string[] moves, ChessMove[] candidates,
@@ -85,6 +85,6 @@ internal sealed partial class PlayBoardViewModel
         search?.Cancel();
         _assessedSource = null;
         _destinationMessage = null;
-        _destinations = new Dictionary<string, MoveFeedback>();
+        _destinations = [];
     }
 }

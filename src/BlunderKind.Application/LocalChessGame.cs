@@ -13,7 +13,7 @@ public sealed class LocalChessGame
     #region Fields
 
     private readonly IChessGame _board;
-    private readonly Dictionary<string, int> _positionCounts = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> _positionCounts = [with(StringComparer.Ordinal)];
 
     #endregion
 

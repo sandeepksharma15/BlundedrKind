@@ -221,7 +221,7 @@ public sealed partial class PlayView
                 Title = "Choose a trusted UCI engine",
                 FileTypeFilter = [new FilePickerFileType("Windows engine") { Patterns = ["*.exe"] }]
             });
-            if (files.FirstOrDefault()?.TryGetLocalPath() is not { } path || registration.IsCancellationRequested)
+            if ((files.Count > 0 ? files[0].TryGetLocalPath() : null) is not { } path || registration.IsCancellationRequested)
                 return;
 
             EngineUpdateMessage.Text = "Checking the engine’s UCI support…";

@@ -4,13 +4,13 @@ namespace BlunderKind.Rules;
 
 public sealed partial class ChessGame
 {
-    private const int MaximumProofDepth = 6;
-    private const int MaximumProofPositions = 128;
+    private const int _maximumProofDepth = 6;
+    private const int _maximumProofPositions = 128;
 
     public bool IsCheckmateImpossible(ChessColor color)
     {
-        int remainingPositions = MaximumProofPositions;
-        return ProveNoCheckmate(color, MaximumProofDepth, ref remainingPositions)
+        int remainingPositions = _maximumProofPositions;
+        return ProveNoCheckmate(color, _maximumProofDepth, ref remainingPositions)
             || ChaSolver.ProvesUnwinnable(_board.ToFen(), color);
     }
 

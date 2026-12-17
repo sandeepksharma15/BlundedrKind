@@ -7,7 +7,7 @@ internal sealed class UciCandidates(int targetDepth)
 {
     private readonly SortedDictionary<int, ComputerMoveCandidate> _moves = [];
 
-    public IReadOnlyList<ComputerMoveCandidate> Moves => _moves.Values.ToArray();
+    public IReadOnlyList<ComputerMoveCandidate> Moves => [.. _moves.Values];
 
     public void Read(string line)
     {

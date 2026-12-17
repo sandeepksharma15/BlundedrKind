@@ -14,7 +14,7 @@ public sealed class SkillAssessment
 {
     #region Fields
 
-    private static readonly PositionPrompt[] Prompts =
+    private static readonly PositionPrompt[] _prompts =
     [
         new("4k3/8/8/3q4/8/2N5/8/4K3 w - - 0 1", "Capture the undefended queen.",
             "c3d5", "The knight on c3 can capture the queen on d5."),
@@ -35,7 +35,7 @@ public sealed class SkillAssessment
     public SkillAssessment(Func<string, IChessGame> loadPosition)
     {
         _loadPosition = loadPosition;
-        _board = _loadPosition(Prompts[0].Fen);
+        _board = _loadPosition(_prompts[0].Fen);
     }
 
     #endregion
@@ -48,13 +48,13 @@ public sealed class SkillAssessment
 
     public int Number => _index + 1;
 
-    public int Total => Prompts.Length;
+    public static int Total => _prompts.Length;
 
     public int CorrectCount { get; private set; }
 
-    public string Prompt => Prompts[_index].Task;
+    public string Prompt => _prompts[_index].Task;
 
-    public string Explanation => Prompts[_index].Explanation;
+    public string Explanation => _prompts[_index].Explanation;
 
     public AssessmentAttempt? Answer { get; private set; }
 
@@ -79,7 +79,7 @@ public sealed class SkillAssessment
         if (Answer.HasValue || IsComplete || !_board.TryPlay(move))
             return AssessmentAttempt.Invalid;
 
-        PositionPrompt prompt = Prompts[_index];
+        PositionPrompt prompt = _prompts[_index];
         bool correct = prompt.Solution is { } solution ? move.Uci == solution
             : _board.BoardOutcome?.Reason == ChessEndReason.Checkmate;
         if (correct)
@@ -100,7 +100,7 @@ public sealed class SkillAssessment
             return;
         }
 
-        _board = _loadPosition(Prompts[++_index].Fen);
+        _board = _loadPosition(_prompts[++_index].Fen);
         Answer = null;
     }
 

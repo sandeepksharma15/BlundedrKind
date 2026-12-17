@@ -45,7 +45,7 @@ public static class GameReviewer
             (int priority, string reason) = (best.MateIn, reply.MateIn) switch
             {
                 (_, > 0) => (3, "Allowed forced mate"),
-                (> 0, null) => (2, "Missed a forced mate"),
+                ( > 0, null) => (2, "Missed a forced mate"),
                 (null, null) when loss >= 150 => (1, "Significantly worsened the position"),
                 _ => (0, string.Empty)
             };
@@ -63,8 +63,8 @@ public static class GameReviewer
         }
 
         const int maximumMistakes = 8;
-        ReviewMistake[] highlights = mistakes.OrderByDescending(item => item.Priority).ThenByDescending(item => item.Loss)
-            .Take(maximumMistakes).Select(item => item.Mistake).OrderBy(mistake => mistake.Ply).ToArray();
+        ReviewMistake[] highlights = [.. mistakes.OrderByDescending(item => item.Priority).ThenByDescending(item => item.Loss)
+            .Take(maximumMistakes).Select(item => item.Mistake).OrderBy(mistake => mistake.Ply)];
         return new GameReview(GameReview.CurrentVersion, game.Moves, notation, positions, highlights);
     }
 }

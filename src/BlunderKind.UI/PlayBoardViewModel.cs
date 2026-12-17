@@ -197,7 +197,7 @@ internal sealed partial class PlayBoardViewModel
             Profiles = selection.Profiles;
             Profile = selection.Active;
             SavedGames = await _store.ReadUnfinishedAsync(Profile.Id);
-            if (SavedGames.FirstOrDefault() is { } latest)
+            if ((SavedGames.Count > 0 ? SavedGames[0] : null) is { } latest)
                 Restore(latest);
             Appearance = await _store.ReadAppearanceAsync();
 
@@ -264,7 +264,7 @@ internal sealed partial class PlayBoardViewModel
             {
                 await _store.MarkIntroductionSeenAsync(profile.Id);
                 LocalProfile updated = profile with { IntroductionSeen = true };
-                Profiles = Profiles.Select(item => item.Id == updated.Id ? updated : item).ToArray();
+                Profiles = [.. Profiles.Select(item => item.Id == updated.Id ? updated : item)];
                 Profile = updated;
             }
         }
@@ -386,9 +386,7 @@ internal sealed partial class PlayBoardViewModel
         if (SelectedSquare is { } selected)
         {
             string coordinates = selected + square;
-            ChessMove[] candidates = _legalMoves
-                .Where(move => move.Uci.StartsWith(coordinates, StringComparison.Ordinal))
-                .ToArray();
+            ChessMove[] candidates = [.. _legalMoves.Where(move => move.Uci.StartsWith(coordinates, StringComparison.Ordinal))];
 
             if (candidates.Length == 1)
             {
@@ -553,7 +551,7 @@ internal sealed partial class PlayBoardViewModel
     public Task CreateProfileAsync(string name) => SwitchProfileAsync(async () =>
     {
         LocalProfile profile = await _store.CreateProfileAsync(name);
-        Profiles = Profiles.Append(profile).OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        Profiles = [.. Profiles.Append(profile).OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)];
         return profile;
     });
 
@@ -591,7 +589,7 @@ internal sealed partial class PlayBoardViewModel
             SavedGames = saves;
             ResetSessionForProfile();
             IsHome = true;
-            if (saves.FirstOrDefault() is { } latest)
+            if ((saves.Count > 0 ? saves[0] : null) is { } latest)
             {
                 try
                 {
@@ -716,7 +714,7 @@ internal sealed partial class PlayBoardViewModel
         }
         else if (humanMove && BlunderAlertsEnabled && BlunderAnalysis is { } analyze)
         {
-            _blunderAlertJob = CheckForBlunderAsync(analyze, _played.ToArray(), _moves[^1], _blunderAlertJob);
+            _blunderAlertJob = CheckForBlunderAsync(analyze, [.. _played], _moves[^1], _blunderAlertJob);
         }
 
         _ = PersistAsync();
@@ -768,7 +766,7 @@ internal sealed partial class PlayBoardViewModel
             if (_settings.EngineMatch is not null && _clock is null)
                 await Task.Delay(TimeSpan.FromMilliseconds(600), search.Token);
 
-            string reply = await FindComputerMoveAsync(engine, _played.ToArray(), search.Token);
+            string reply = await FindComputerMoveAsync(engine, [.. _played], search.Token);
             if (_search != search || search.IsCancellationRequested)
                 return;
 
@@ -912,7 +910,7 @@ internal sealed partial class PlayBoardViewModel
         }
 
         _lastCheckpoint = Stopwatch.GetTimestamp();
-        ChessGameSave save = new(_id, DateTimeOffset.UtcNow, _settings, _played.ToArray(),
+        ChessGameSave save = new(_id, DateTimeOffset.UtcNow, _settings, [.. _played],
             _clock?.Reading, _game.Outcome, IsFlipped, _engineMatchPaused);
         try
         {

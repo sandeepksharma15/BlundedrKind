@@ -28,8 +28,8 @@ public sealed class ChessGameTests
     {
         ChessGame board = ChessGame.FromFen("7k/P7/8/8/8/8/8/7K w - - 0 1");
 
-        string[] promotions = board.GetLegalMoves().Select(move => move.Uci)
-            .Where(uci => uci.StartsWith("a7a8", StringComparison.Ordinal)).Order().ToArray();
+        string[] promotions = [.. board.GetLegalMoves().Select(move => move.Uci)
+            .Where(uci => uci.StartsWith("a7a8", StringComparison.Ordinal)).Order()];
 
         Assert.Equal(["a7a8b", "a7a8n", "a7a8q", "a7a8r"], promotions);
         Assert.False(board.TryPlay(new ChessMove("a7a8")));

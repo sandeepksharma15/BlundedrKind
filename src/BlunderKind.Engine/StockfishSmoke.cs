@@ -27,7 +27,7 @@ public static class StockfishSmoke
         using CancellationTokenSource cancellation = new();
         try
         {
-            await engine.FindMoveAsync([], null, cancellation.Token, _ => cancellation.Cancel())
+            await engine.FindMoveAsync([], null, _ => cancellation.Cancel(), null, cancellation.Token)
                 .ConfigureAwait(false);
             throw new InvalidOperationException("The infinite search finished without being cancelled.");
         }

@@ -5,22 +5,13 @@ using Microsoft.Data.Sqlite;
 
 namespace BlunderKind.Persistence;
 
-public sealed partial class SqliteChessGameStore : IChessGameStore
+public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
 {
     #region Fields
 
-    private const string DefaultProfileId = "00000000-0000-0000-0000-000000000001";
-    private readonly string _path;
+    private const string _defaultProfileId = "00000000-0000-0000-0000-000000000001";
+    private readonly string _path = Path.GetFullPath(path);
     private readonly SemaphoreSlim _operations = new(1);
-
-    #endregion
-
-    #region Constructors
-
-    public SqliteChessGameStore(string path)
-    {
-        _path = Path.GetFullPath(path);
-    }
 
     #endregion
 
@@ -283,7 +274,7 @@ public sealed partial class SqliteChessGameStore : IChessGameStore
             CREATE INDEX chess_saves_profile_updated ON chess_saves(profile_id, finished, updated DESC);
             PRAGMA user_version = 2;
             """;
-        command.Parameters.AddWithValue("$defaultProfile", DefaultProfileId);
+        command.Parameters.AddWithValue("$defaultProfile", _defaultProfileId);
         command.ExecuteNonQuery();
         command.Parameters.Clear();
     }

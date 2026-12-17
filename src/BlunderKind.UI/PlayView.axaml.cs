@@ -8,7 +8,6 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using BlunderKind.Application;
-using BlunderKind.Domain;
 using BlunderKind.Intelligence;
 
 namespace BlunderKind.UI;
@@ -18,13 +17,13 @@ public sealed partial class PlayView : UserControl
     #region Fields
 
 
-    private static readonly IBrush PreviousMoveTint = Brush.Parse("#80DEBF57");
-    private static readonly IBrush SelectedTint = Brush.Parse("#B8F6CB73");
-    private static readonly IBrush CoachTint = Brush.Parse("#B95CA79A");
-    private static readonly IBrush CheckTint = Brush.Parse("#BFD45545");
-    private static readonly IBrush Ink = Brush.Parse("#302016");
-    private static readonly IBrush Parchment = Brush.Parse("#FBF0D4");
-    private static readonly IBrush Accent = Brush.Parse("#C99652");
+    private static readonly IBrush _previousMoveTint = Brush.Parse("#80DEBF57");
+    private static readonly IBrush _selectedTint = Brush.Parse("#B8F6CB73");
+    private static readonly IBrush _coachTint = Brush.Parse("#B95CA79A");
+    private static readonly IBrush _checkTint = Brush.Parse("#BFD45545");
+    private static readonly IBrush _ink = Brush.Parse("#302016");
+    private static readonly IBrush _parchment = Brush.Parse("#FBF0D4");
+    private static readonly IBrush _accent = Brush.Parse("#C99652");
     private readonly PlayBoardViewModel? _model;
     private readonly SquareVisual[] _squares = new SquareVisual[64];
     private int _layoutColumns;
@@ -85,7 +84,7 @@ public sealed partial class PlayView : UserControl
                 VerticalAlignment = VerticalAlignment.Center,
                 IsHitTestVisible = false
             };
-            TextBlock feedback = new() { FontSize = 12, FontWeight = FontWeight.Bold, Foreground = Ink };
+            TextBlock feedback = new() { FontSize = 12, FontWeight = FontWeight.Bold, Foreground = _ink };
             Border feedbackBadge = new()
             {
                 HorizontalAlignment = HorizontalAlignment.Right,
@@ -154,9 +153,9 @@ public sealed partial class PlayView : UserControl
 
             _layoutColumns = layoutColumns;
             _matchSidebarWidth = rightWidth;
-            Workspace.ColumnDefinitions = new ColumnDefinitions(coachOnLeft ? $"209,14,*,16,{rightWidth}"
-                : wide ? $"*,16,{rightWidth}" : "*");
-            Workspace.RowDefinitions = new RowDefinitions(coachOnLeft ? "Auto" : wide ? "Auto,10,Auto" : "Auto,10,Auto,10,Auto");
+            Workspace.ColumnDefinitions = [with(coachOnLeft ? $"209,14,*,16,{rightWidth}"
+                : wide ? $"*,16,{rightWidth}" : "*")];
+            Workspace.RowDefinitions = [with(coachOnLeft ? "Auto" : wide ? "Auto,10,Auto" : "Auto,10,Auto,10,Auto")];
             Grid.SetColumn(BoardColumn, coachOnLeft ? 2 : 0);
             Grid.SetColumn(CoachPanel, 0);
             Grid.SetRow(CoachPanel, coachOnLeft ? 0 : 2);
@@ -250,14 +249,14 @@ public sealed partial class PlayView : UserControl
             bool suggested = coach is not null && (coach[..2] == square || (Model.ShowCoachDestination && coach[2..4] == square));
             visual.Highlight.Background = (selected, inCheck, suggested, previous) switch
             {
-                (_, true, _, _) => CheckTint,
-                (true, _, _, _) => SelectedTint,
-                (_, _, true, _) => CoachTint,
-                (_, _, _, true) => PreviousMoveTint,
+                (_, true, _, _) => _checkTint,
+                (true, _, _, _) => _selectedTint,
+                (_, _, true, _) => _coachTint,
+                (_, _, _, true) => _previousMoveTint,
                 _ => null
             };
             visual.Piece.Source = PieceImage(piece);
-            IBrush coordinateColor = light || selected && !inCheck ? Ink : Parchment;
+            IBrush coordinateColor = light || selected && !inCheck ? _ink : _parchment;
             visual.Rank.Foreground = coordinateColor;
             visual.Rank.Text = column == 0 ? square[1..] : null;
             visual.File.Foreground = coordinateColor;
@@ -273,9 +272,9 @@ public sealed partial class PlayView : UserControl
         }
     }
 
-    private static readonly IBrush StrongerDestination = Brush.Parse("#9ADB9B");
-    private static readonly IBrush PlayableDestination = Brush.Parse("#EAD7AA");
-    private static readonly IBrush RiskierDestination = Brush.Parse("#FAA486");
+    private static readonly IBrush _strongerDestination = Brush.Parse("#9ADB9B");
+    private static readonly IBrush _playableDestination = Brush.Parse("#EAD7AA");
+    private static readonly IBrush _riskierDestination = Brush.Parse("#FAA486");
 
     private static string UpdateDestinationBadge(SquareVisual square, MoveFeedback? feedback)
     {
@@ -285,9 +284,9 @@ public sealed partial class PlayView : UserControl
 
         (string symbol, IBrush brush, string label) = feedback switch
         {
-            MoveFeedback.Stronger => ("★", StrongerDestination, "stronger destination"),
-            MoveFeedback.Riskier => ("!", RiskierDestination, "riskier destination"),
-            _ => ("•", PlayableDestination, "playable destination")
+            MoveFeedback.Stronger => ("★", _strongerDestination, "stronger destination"),
+            MoveFeedback.Riskier => ("!", _riskierDestination, "riskier destination"),
+            _ => ("•", _playableDestination, "playable destination")
         };
         square.FeedbackBadge.Background = brush;
         square.Feedback.Text = symbol;
@@ -301,8 +300,8 @@ public sealed partial class PlayView : UserControl
         marker.Width = size;
         marker.Height = size;
         marker.CornerRadius = new CornerRadius(size / 2);
-        marker.Background = occupied ? null : light ? Ink : Parchment;
-        marker.BorderBrush = occupied ? Parchment : null;
+        marker.Background = occupied ? null : light ? _ink : _parchment;
+        marker.BorderBrush = occupied ? _parchment : null;
         marker.BorderThickness = occupied ? new Thickness(3) : default;
     }
 
@@ -335,21 +334,21 @@ public sealed partial class PlayView : UserControl
             {
                 Grid row = new()
                 {
-                    ColumnDefinitions = new ColumnDefinitions("34,*,*"),
+                    ColumnDefinitions = [with("34,*,*")],
                     Background = Brush.Parse(MoveRows.Children.Count % 2 == 0 ? "#26352C" : "#1C2923")
                 };
-                AddHistoryCell(row, 0, $"{_shownMoves / 2 + 1}.", Parchment, null);
+                AddHistoryCell(row, 0, $"{_shownMoves / 2 + 1}.", _parchment, null);
                 MoveRows.Children.Add(row);
             }
 
             Grid current = (Grid)MoveRows.Children[^1];
             if (_latestMoveCell is { } previous)
             {
-                previous.Foreground = Parchment;
+                previous.Foreground = _parchment;
                 previous.FontWeight = FontWeight.Normal;
             }
 
-            _latestMoveCell = AddHistoryCell(current, _shownMoves % 2 + 1, moves[_shownMoves], Accent, $"move-{_shownMoves + 1}");
+            _latestMoveCell = AddHistoryCell(current, _shownMoves % 2 + 1, moves[_shownMoves], _accent, $"move-{_shownMoves + 1}");
             _latestMoveCell.FontWeight = FontWeight.SemiBold;
             _shownMoves++;
         }

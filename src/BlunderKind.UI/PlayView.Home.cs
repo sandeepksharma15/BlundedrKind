@@ -19,8 +19,8 @@ public sealed partial class PlayView
             return;
 
         _wideHome = wide;
-        HomeLayout.ColumnDefinitions = new ColumnDefinitions(wide ? "5*,3*" : "*");
-        HomeLayout.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,Auto");
+        HomeLayout.ColumnDefinitions = [with(wide ? "5*,3*" : "*")];
+        HomeLayout.RowDefinitions = [with(wide ? "Auto" : "Auto,Auto")];
         Grid.SetColumn(HomeResumePanel, wide ? 1 : 0);
         Grid.SetRow(HomeResumePanel, wide ? 0 : 1);
         HomeHero.Height = wide ? 224 : 156;
@@ -35,8 +35,7 @@ public sealed partial class PlayView
         if (!home)
             return;
 
-        if (HomeArtworkImage.Source is null)
-            HomeArtworkImage.Source = Artwork("Home/chess-study.jpg");
+        HomeArtworkImage.Source ??= Artwork("Home/chess-study.jpg");
 
         bool available = !Model.IsLoading && Model.Profile is not null;
         HomeActions.IsEnabled = HomeDestinations.IsEnabled = available;

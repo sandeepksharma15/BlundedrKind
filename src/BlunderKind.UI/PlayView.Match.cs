@@ -14,7 +14,7 @@ public sealed partial class PlayView
 {
     #region Fields
 
-    private static readonly TimeOption[] TimeOptions =
+    private static readonly TimeOption[] _timeOptions =
     [
         new(ChessTimeControl.Untimed, "Untimed"),
         new(ChessTimeControl.Rapid, "Rapid · 10 min"),
@@ -71,7 +71,7 @@ public sealed partial class PlayView
 
     private void ConfigureMatchControls()
     {
-        TimeControlPicker.ItemsSource = TimeOptions;
+        TimeControlPicker.ItemsSource = _timeOptions;
         ConfigureNewGameControls();
         _clockTimer.Tick += (_, _) => Model.Tick();
     }
@@ -128,8 +128,8 @@ public sealed partial class PlayView
     {
         ClockReading? clock = Model.Clock;
         WhiteClockBadge.IsVisible = BlackClockBadge.IsVisible = clock is not null;
-        WhiteClockPanel.BorderBrush = !Model.IsFinished && Model.IsWhiteTurn ? Accent : null;
-        BlackClockPanel.BorderBrush = !Model.IsFinished && !Model.IsWhiteTurn ? Accent : null;
+        WhiteClockPanel.BorderBrush = !Model.IsFinished && Model.IsWhiteTurn ? _accent : null;
+        BlackClockPanel.BorderBrush = !Model.IsFinished && !Model.IsWhiteTurn ? _accent : null;
         if (clock is not null)
         {
             WhiteClock.Text = FormatClock(clock.White);
@@ -152,7 +152,7 @@ public sealed partial class PlayView
         SavedGameChoices.Children.Clear();
         if (_shownSaves.Count == 0)
         {
-            SavedGameChoices.Children.Add(new TextBlock { Text = "No unfinished games.", Foreground = Parchment });
+            SavedGameChoices.Children.Add(new TextBlock { Text = "No unfinished games.", Foreground = _parchment });
             return;
         }
 

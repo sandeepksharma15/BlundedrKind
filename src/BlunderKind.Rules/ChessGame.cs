@@ -79,7 +79,7 @@ public sealed partial class ChessGame : IChessGame
     }
 
     public IReadOnlyList<ChessMove> GetLegalMoves()
-        => _board.Moves(generateSan: false).Select(ConvertMove).ToArray();
+        => [.. _board.Moves(generateSan: false).Select(ConvertMove)];
 
     public bool TryPlay(ChessMove move)
         => TryFindMove(move, out Move? legalMove) && _board.Move(legalMove);

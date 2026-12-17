@@ -22,11 +22,11 @@ public sealed partial class PlayView
         Dictionary<int, ReviewMistake> mistakes = review.Mistakes.ToDictionary(mistake => mistake.Ply);
         for (int index = 0; index < review.Moves.Length; index += 2)
         {
-            Grid row = new() { ColumnDefinitions = new ColumnDefinitions("34,*,*"), ColumnSpacing = 4 };
+            Grid row = new() { ColumnDefinitions = [with("34,*,*")], ColumnSpacing = 4 };
             row.Children.Add(new TextBlock
             {
                 Text = $"{index / 2 + 1}.",
-                Foreground = Parchment,
+                Foreground = _parchment,
                 VerticalAlignment = VerticalAlignment.Center
             });
             for (int offset = 0; offset < 2 && index + offset < review.Moves.Length; offset++)
@@ -74,7 +74,7 @@ public sealed partial class PlayView
         if (_finishedReview is not { } review || ply <= 0 || ply > review.Moves.Length)
             return;
 
-        for (int index = 0; index < _reviewMistakes.Count; index++)
+        for (int index = 0; index < _reviewMistakes.Length; index++)
         {
             if (_reviewMistakes[index].Ply == ply)
             {

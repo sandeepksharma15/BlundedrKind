@@ -41,7 +41,7 @@ internal sealed class LocalUciEngines(string directory)
             throw new InvalidDataException("Choose a Windows UCI engine executable.");
 
         string name;
-        await using (UciEngineProcess process = await UciEngineProcess.StartAsync(path, cancellationToken).ConfigureAwait(false))
+        await using (UciEngineProcess process = await UciEngineProcess.StartAsync(path, null, null, 1, cancellationToken).ConfigureAwait(false))
             name = process.Name.Trim();
 
         if (name.Length == 0)

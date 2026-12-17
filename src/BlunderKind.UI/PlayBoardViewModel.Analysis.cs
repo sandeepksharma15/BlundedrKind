@@ -51,7 +51,7 @@ internal sealed partial class PlayBoardViewModel
         }
 
         _practiceAnalysisRequested = true;
-        _practiceJob = AnalyzePracticeAsync(analyze, _played.ToArray(), _legalMoves, _practiceJob);
+        _practiceJob = AnalyzePracticeAsync(analyze, [.. _played], _legalMoves, _practiceJob);
     }
 
     private async Task AnalyzePracticeAsync(FindComputerCandidates analyze, string[] moves,
@@ -66,7 +66,7 @@ internal sealed partial class PlayBoardViewModel
             search.CancelAfter(TimeSpan.FromSeconds(6));
             ComputerMoveCandidates result = await analyze(moves, 10, Math.Min(3, legalMoves.Count), search.Token);
             if (_practiceSearch == search && !search.IsCancellationRequested)
-                PracticeLines = result.Candidates.Where(candidate => legalMoves.Contains(new ChessMove(candidate.Move))).ToArray();
+                PracticeLines = [.. result.Candidates.Where(candidate => legalMoves.Contains(new ChessMove(candidate.Move)))];
         }
         catch (Exception error)
         {
@@ -125,7 +125,7 @@ internal sealed partial class PlayBoardViewModel
         Notice = "The opponent is considering your draw offer…";
         try
         {
-            string[] moves = _played.ToArray();
+            string[] moves = [.. _played];
             await previous;
             search.Token.ThrowIfCancellationRequested();
             search.CancelAfter(TimeSpan.FromSeconds(6));

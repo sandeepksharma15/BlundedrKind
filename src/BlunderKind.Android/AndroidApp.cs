@@ -13,13 +13,8 @@ using BlunderKind.UI;
 namespace BlunderKind.Android;
 
 [Application]
-public sealed class AndroidApp : AvaloniaAndroidApplication<App>
+public sealed class AndroidApp(nint handle, JniHandleOwnership transfer) : AvaloniaAndroidApplication<App>(handle, transfer)
 {
-    public AndroidApp(nint handle, JniHandleOwnership transfer)
-        : base(handle, transfer)
-    {
-    }
-
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
         string native = ApplicationInfo?.NativeLibraryDir ?? string.Empty;

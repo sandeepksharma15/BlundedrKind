@@ -15,7 +15,7 @@ public static class BlunderAlertEvaluator
     {
         const int depth = 11;
         string playedMove = moves[^1];
-        ComputerMoveCandidates before = await analyze(moves.Take(moves.Count - 1).ToArray(), depth, 1, cancellationToken)
+        ComputerMoveCandidates before = await analyze([.. moves.Take(moves.Count - 1)], depth, 1, cancellationToken)
             .ConfigureAwait(false);
         if (before.BestMove == playedMove || BestScore(before) is not { } best || best.MateIn is <= 0)
             return null;

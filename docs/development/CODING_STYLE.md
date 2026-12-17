@@ -19,6 +19,16 @@ Match the project owner's established coding style. Use nearby well-maintained c
 - Keep asynchronous I/O asynchronous and pass cancellation through where supported.
 - Comment only when a reason, invariant, or ownership rule needs explanation. Add brief XML documentation where a public contract needs clarification.
 
+## Analyzer-safe conventions
+
+- Use `_camelCase` for private and protected backing and dependency fields.
+- Prefer collection expressions or collection initializers for collection creation when they improve clarity and the target type is apparent.
+- Place `CancellationToken` as the final parameter on methods that accept it. Preserve existing public signatures with a compatibility overload when reordering is necessary, and update all call sites.
+- Mark methods and local functions `static` when they do not use instance state.
+- Use direct indexing for indexable collections instead of LINQ methods such as `FirstOrDefault`, `Count`, or `Last` when direct access expresses the operation more clearly.
+- Prefer a concrete internal collection type (List<T>, Dictionary<TKey,TValue>, or an array) when the implementation does not require an abstraction and the analyzer identifies a runtime benefit.
+- Use primary constructors only when they reduce ceremony and make the constructor dependencies or contract clearer; otherwise use a conventional constructor.
+
 ## Validation
 
 - When tests are added, prefer xUnit. Use behavior-oriented names such as `Method_Scenario_ExpectedBehavior` and separate Arrange, Act, and Assert with blank lines.

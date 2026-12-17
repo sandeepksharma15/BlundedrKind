@@ -5,7 +5,7 @@ namespace BlunderKind.UI;
 
 internal sealed record EngineRelease(string Name, string Repository, string TagPrefix)
 {
-    private static readonly HttpClient Client = new()
+    private static readonly HttpClient _client = new()
     {
         BaseAddress = new("https://api.github.com/"),
         Timeout = TimeSpan.FromSeconds(12)
@@ -23,7 +23,7 @@ internal sealed record EngineRelease(string Name, string Repository, string TagP
             using HttpRequestMessage request = new(HttpMethod.Get, $"repos/{Repository}/releases/latest");
             request.Headers.UserAgent.ParseAdd("BlunderKind");
             request.Headers.Accept.ParseAdd("application/vnd.github+json");
-            using HttpResponseMessage response = await Client.SendAsync(request, cancellationToken);
+            using HttpResponseMessage response = await _client.SendAsync(request, cancellationToken);
             response.EnsureSuccessStatusCode();
             using Stream content = await response.Content.ReadAsStreamAsync(cancellationToken);
             using JsonDocument release = await JsonDocument.ParseAsync(content, cancellationToken: cancellationToken);

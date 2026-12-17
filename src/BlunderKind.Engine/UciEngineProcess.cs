@@ -6,9 +6,9 @@ namespace BlunderKind.Engine;
 
 public sealed class UciEngineProcess : IAsyncDisposable
 {
-    private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(15);
-    private static readonly TimeSpan SearchTimeout = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan _startupTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan _searchTimeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan _stopTimeout = TimeSpan.FromSeconds(5);
 
     private readonly Process _process;
     private readonly StreamWriter _input;
@@ -27,12 +27,21 @@ public sealed class UciEngineProcess : IAsyncDisposable
 
     public StockfishEloRange? EloRange { get; private set; }
 
-    public static async Task<UciEngineProcess> StartAsync(
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1068:CancellationToken parameters must come last", Justification = "Preserved for public API compatibility; use the token-last overload for new calls.")]
+    public static Task<UciEngineProcess> StartAsync(
         string executablePath,
         CancellationToken cancellationToken = default,
         int? skillLevel = null,
         int? targetElo = null,
         int candidateCount = 1)
+        => StartAsync(executablePath, skillLevel, targetElo, candidateCount, cancellationToken);
+
+    public static async Task<UciEngineProcess> StartAsync(
+        string executablePath,
+        int? skillLevel,
+        int? targetElo,
+        int candidateCount,
+        CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(candidateCount, 1);
         if (skillLevel is < 0 or > 20)
@@ -71,11 +80,21 @@ public sealed class UciEngineProcess : IAsyncDisposable
         }
     }
 
-    public async Task<string> FindMoveAsync(
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1068:CancellationToken parameters must come last", Justification = "Preserved for public API compatibility; use the token-last overload for new calls.")]
+    public Task<string> FindMoveAsync(
         IReadOnlyList<string> moves,
         int? depth,
         CancellationToken cancellationToken = default,
-        Action<string>? onSearchInfo = null, IReadOnlyList<string>? searchMoves = null)
+        Action<string>? onSearchInfo = null,
+        IReadOnlyList<string>? searchMoves = null)
+        => FindMoveAsync(moves, depth, onSearchInfo, searchMoves, cancellationToken);
+
+    public async Task<string> FindMoveAsync(
+        IReadOnlyList<string> moves,
+        int? depth,
+        Action<string>? onSearchInfo,
+        IReadOnlyList<string>? searchMoves,
+        CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depth ?? 1);
         string moveList = string.Join(' ', moves.Select(RequireUciMove));
@@ -94,7 +113,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
             Task<string> search = ReadBestMoveAsync(onSearchInfo);
             try
             {
-                return await search.WaitAsync(SearchTimeout, cancellationToken).ConfigureAwait(false);
+                return await search.WaitAsync(_searchTimeout, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -133,7 +152,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
                 supportsLimitStrength = true;
             else if (line.StartsWith("option name UCI_Elo type spin ", StringComparison.Ordinal))
                 advertisedElo = ReadEloRange(line);
-        }).WaitAsync(StartupTimeout, cancellationToken).ConfigureAwait(false);
+        }).WaitAsync(_startupTimeout, cancellationToken).ConfigureAwait(false);
 
         if (Name.Length == 0)
             throw new InvalidDataException("The UCI engine did not report its name.");
@@ -167,7 +186,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
         }
 
         await SendAsync("isready").ConfigureAwait(false);
-        await ReadUntilAsync("readyok").WaitAsync(StartupTimeout, cancellationToken).ConfigureAwait(false);
+        await ReadUntilAsync("readyok").WaitAsync(_startupTimeout, cancellationToken).ConfigureAwait(false);
     }
 
     private static StockfishEloRange? ReadEloRange(string option)
@@ -230,7 +249,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
         try
         {
             await SendAsync("stop").ConfigureAwait(false);
-            await search.WaitAsync(StopTimeout).ConfigureAwait(false);
+            await search.WaitAsync(_stopTimeout).ConfigureAwait(false);
         }
         catch
         {
@@ -265,7 +284,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
                 if (!_process.HasExited)
                 {
                     await SendAsync("quit").ConfigureAwait(false);
-                    await _process.WaitForExitAsync().WaitAsync(StopTimeout).ConfigureAwait(false);
+                    await _process.WaitForExitAsync().WaitAsync(_stopTimeout).ConfigureAwait(false);
                 }
             }
             catch (Exception error) when (error is IOException or TimeoutException)
