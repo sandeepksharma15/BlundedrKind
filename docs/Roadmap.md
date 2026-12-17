@@ -34,9 +34,9 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 
 ## M2 status · 2026-12-08
 
-- New Game offers Mira Moss, Calder Slate and Lady Vesper with three fixed Stockfish skill levels. Unfinished games retain the opponent through restart. [Illustrated opponents and verification](Opponents.md)
+- New Game offers six illustrated personalities with style-based move selection, from Mira Moss the Blunderer to Lady Vesper the Strategist. Unfinished games retain the selected opponent and configuration through restart. [Illustrated opponents and verification](Opponents.md)
 - Custom strength offers Stockfish Elo targets from 1400–3100 in steps of 100 and saves the target with the game.
-- The roster now has six illustrated personalities with style-based move selection, from Mira Moss the Blunderer to Lady Vesper the Strategist. Existing saved personality games keep their original settings.
+
 - The skippable introduction provides a pawn practice move and an experience-based opponent recommendation. Local profiles remember dismissal and can replay it from Settings.
 - The optional assessment uses three offline positions to refine the first opponent recommendation. The score is for the introduction session. Player ratings are separate future work.
 - Home is the startup destination. It links directly to play, saved games, the introductory recommendation, and the assessment. Themed Windows chrome and shared navigation frame those features and the planned Learn, Analyze, and Progress destinations.

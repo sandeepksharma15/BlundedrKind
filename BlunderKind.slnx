@@ -7,6 +7,34 @@
     <File Path="global.json" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/Docs/">
+    <File Path="docs/Architecture.md" />
+    <File Path="docs/Backlog.md" />
+    <File Path="docs/ChessAdjudication.md" />
+    <File Path="docs/EnginePackaging.md" />
+    <File Path="docs/EngineStrategy.md" />
+    <File Path="docs/Licensing.md" />
+    <File Path="docs/M1Packaging.md" />
+    <File Path="docs/Opponents.md" />
+    <File Path="docs/RatingSystem.md" />
+    <File Path="docs/Requirements.md" />
+    <File Path="docs/Roadmap.md" />
+    <File Path="docs/StockfishSmoke.md" />
+    <File Path="docs/ThemeAssets.md" />
+    <File Path="docs/UX.md" />
+    <File Path="docs/Vision.md" />
+  </Folder>
+  <Folder Name="/Docs/Decisions/">
+    <File Path="docs/decisions/0001-framework-and-platforms.md" />
+    <File Path="docs/decisions/0002-module-boundaries.md" />
+    <File Path="docs/decisions/0003-open-technical-decisions.md" />
+    <File Path="docs/decisions/0004-standard-chess-rules.md" />
+    <File Path="docs/decisions/README.md" />
+  </Folder>
+  <Folder Name="/Docs/Development/">
+    <File Path="docs/development/CODING_STYLE.md" />
+    <File Path="docs/development/PROJECT_MEMORY.md" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/BlunderKind.Android/BlunderKind.Android.csproj" />
     <Project Path="src/BlunderKind.Application/BlunderKind.Application.csproj" />

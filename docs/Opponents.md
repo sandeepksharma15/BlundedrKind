@@ -30,11 +30,6 @@ The six profiles each returned legal moves from three opening positions with the
 
 Windows x64 showed all six previews and restored Rafe Ember after a restart. Rafe played the next reply while the test process could not reach the network over HTTPS. The Android API 36 emulator restored Pippin Thimble and played the next reply in airplane mode with no active default network. The solution built and all 61 tests passed.
 
-### Earlier three-opponent build
-
-- Windows x64 restored Calder Slate and the saved moves after a full restart, then played another engine reply. The app used an unreachable per-process HTTPS proxy, and its online release check failed as expected.
-- Android API 36 x86_64 restored Lady Vesper after force-stop and relaunch, then played another engine reply. Airplane mode was enabled, and Android reported no active default network.
-- The bundled Stockfish 19 accepted all three skill levels and returned different sets of replies across four opening positions. This was a smoke check of the settings and their effect on play.
 
 ## Custom strength
 

@@ -1,5 +1,29 @@
 # Backlog
 
+## Profiles and board preferences
+
+| Feature | Planned scope |
+| --- | --- |
+| Profile avatars | Let each local profile choose a built-in illustrated avatar or import its own image. Preview both choices and crop imported images. Persist the selection locally and show it in player information and beside the player's name and clock on the match board. |
+| Force a computer move in Practice | Let the player choose one legal move for the computer to play on its next turn so they can steer into a variation. Return control to the selected engine after the forced move. Keep the action out of Unassisted play. |
+| Piece movement settings | Build on the existing input controls. Let players configure drag-and-drop and click or tap selection, with a piece-slide animation toggle. Review how the reference's Quick Entry option fits the current input behavior. |
+| Last-move indicator | Offer a choice of colored origin and destination squares, a directional arrow, or faded circles on both squares. |
+| Board coordinates and turn cue | Make file letters and rank numbers more prominent across themes and phone layouts. Add a small light or dark turn marker at the board corner nearest the side to move, with a contrasting outline for Black. Keep the existing turn text and update the marker and coordinates when the board flips. |
+
+## Learn
+
+Add these tracks alongside the guided introduction, assessment, and practice from saved mistakes. Use the screenshots as curriculum references for original BlunderKind lessons, quizzes, and positions.
+
+| Track | Planned content |
+| --- | --- |
+| First chess lessons | Board orientation and coordinates, movement and captures for the king, queen, rook, bishop, knight, and pawn, a piece recap, and check and checkmate. Include short quizzes throughout. |
+| Rules and fundamentals | Castling, en passant, promotion, piece values, defense, pins, forks, discovered attacks, stalemate, opening basics, algebraic notation, and tournament play. Include topic quizzes and multiple examples for tactics such as forks. |
+| Beginning strategy | Making a plan, opening principles, pawn structure, developing rooks, bishops, knights, and the queen, and choosing plans based on the pawn structure. Pair lessons with short quizzes. |
+| Tactical drills | Capture an undefended piece, find a fork, give check, pin a piece, move to safety, and find mate in one. Offer drills by moving piece where applicable, including queen, rook, bishop, and knight. |
+| Mating and visualization drills | Practice king-and-queen mate, king-and-rook mate, and mating positions with a king and two pawns. Add exercises to memorize a position with 4–6 pieces and follow a sequence of 3–5 moves. |
+
+## Other planned and deferred work
+
 | Status | Work |
 | --- | --- |
 | Next | Chess960, material odds games, dedicated custom-position games, opening-position games and FEN challenges |
