@@ -166,6 +166,10 @@ public interface IChessGameStore
     Task<IReadOnlyList<AnalysisStudyEntry>> ReadAnalysisLibraryAsync(Guid profileId, CancellationToken cancellationToken = default);
     Task<string?> ReadAnalysisStudyAsync(Guid profileId, Guid studyId, CancellationToken cancellationToken = default);
     Task SaveAnalysisStudyAsync(Guid profileId, AnalysisStudyEntry entry, string pgn, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<RepertoireStudy>> ReadRepertoireStudiesAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<RepertoireReview>> ReadRepertoireReviewsAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<bool> SaveRepertoireReviewAsync(Guid profileId, RepertoireReview review, RepertoireReview? previous,
+        CancellationToken cancellationToken = default);
 }
 
 public delegate Task<string> FindComputerMove(IReadOnlyList<string> moves, CancellationToken cancellationToken);

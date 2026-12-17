@@ -57,11 +57,15 @@ public sealed partial class PlayView
 
     private void OpenLessonTrack(string title, IReadOnlyList<ChessLesson> lessons, Button returnButton)
     {
+        if (returnButton != RepertoireTrainingButton)
+            CancelRepertoireTrainingLoad();
+
         if (_lessonSquares.Count == 0)
             CreateTrainingSquares(LessonSquares, _lessonSquares, LessonSquare_Click, "lesson");
 
         _lessonReturnButton = returnButton;
         LessonTrackTitle.Text = title;
+        LessonPicker.IsVisible = returnButton != RepertoireTrainingButton;
         TacticalPiecePicker.IsVisible = returnButton == TacticalDrillsButton;
         FenChallengeSetup.IsVisible = returnButton == FenChallengesButton;
         SelectLessonList(lessons);
@@ -83,6 +87,7 @@ public sealed partial class PlayView
     {
         CancelFenChallengeImport();
         _lessonSession = null;
+        _repertoireSession = null;
         ClearLessonSelection();
         LessonPicker.ItemsSource = null;
         Refresh();
@@ -121,6 +126,10 @@ public sealed partial class PlayView
 
         ClearLessonSelection();
         RefreshLessonPrompt(session);
+        RepertoireReviewStatus.Text = null;
+        RepertoireReviewStatus.IsVisible = _repertoireSession is not null;
+        if (_repertoireSession is { } cards)
+            LessonInstruction.Text = $"Position {session.Index + 1} of {cards.Count}";
         LessonFeedback.Text = session.Exercise is LessonMove ? "Select a piece, then its destination." : null;
         LessonBoardFrame.IsVisible = session.Position is not null;
         LessonChoices.Children.Clear();
@@ -289,6 +298,7 @@ public sealed partial class PlayView
 
     private void CheckLessonAnswer(ChessLessonSession session, bool correct)
     {
+        _ = GradeRepertoireCardAsync(session, correct);
         LessonFeedback.Text = correct ? $"Correct. {session.Exercise.Explanation}" : "Try again.";
         if (correct)
             FinishLessonExercise(session);
@@ -299,6 +309,7 @@ public sealed partial class PlayView
         if (_lessonSession is not { Answered: false } session)
             return;
 
+        _ = GradeRepertoireCardAsync(session, recalled: false);
         session.Reveal();
         LessonFeedback.Text = session.Exercise.Explanation;
         FinishLessonExercise(session);
@@ -321,7 +332,9 @@ public sealed partial class PlayView
         ToggleLessonDiagram.Content = session.StudyingDiagram ? "Hide pieces" : "Study the starting board again";
         RevealLessonAnswer.IsVisible = !session.Answered && !session.StudyingDiagram;
         NextLessonExercise.IsVisible = session.Answered;
-        NextLessonExercise.Content = !session.IsLastExercise ? "Next question"
+        NextLessonExercise.Content = _repertoireSession is not null
+            ? (session.IsLastExercise ? "Finish practice" : "Next position")
+            : !session.IsLastExercise ? "Next question"
             : LessonPicker.SelectedIndex + 1 < LessonPicker.ItemCount ? "Next lesson" : "Finish track";
         LessonChoices.IsVisible = !session.StudyingDiagram;
         LessonChoices.IsEnabled = !session.Answered;

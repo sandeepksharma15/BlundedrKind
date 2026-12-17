@@ -63,6 +63,7 @@ public sealed partial class PlayView
             CancelStudyAnalysis();
             ClearMateSearch();
             CancelFenChallengeImport();
+            CancelRepertoireTrainingLoad();
             _loadingStudyLibrary?.Cancel();
             _loadingReviewLibrary?.Cancel();
             _loadingSavedPractice?.Cancel();

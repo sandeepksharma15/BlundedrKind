@@ -439,6 +439,10 @@
                             Click="FenChallenges_Click" AutomationProperties.AutomationId="learn-fen-challenges" />
                     <Button x:Name="CustomMateButton" Classes="home-action" Content="Custom mate puzzle" Click="OpenStudy_Click"
                             AutomationProperties.AutomationId="learn-custom-mate" />
+                    <Button x:Name="RepertoireTrainingButton" Classes="home-action" Content="Repertoire practice"
+                            Click="RepertoireTraining_Click" AutomationProperties.AutomationId="learn-repertoire-practice" />
+                    <TextBlock x:Name="RepertoireTrainingStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#BDCBBC"
+                               AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="repertoire-training-status" />
                     <Button x:Name="SavedPracticeButton" Classes="home-action" Content="Saved practice"
                             Click="SavedPractice_Click" AutomationProperties.AutomationId="learn-saved-practice" />
                 </StackPanel>
@@ -536,6 +540,8 @@
                                    AutomationProperties.AutomationId="lesson-promotion-choices" />
                         <TextBlock x:Name="LessonFeedback" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="lesson-feedback" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="RepertoireReviewStatus" TextWrapping="Wrap" IsVisible="False" Foreground="#BDCBBC"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="repertoire-review-status" />
                         <WrapPanel ItemSpacing="8" LineSpacing="6">
                             <Button x:Name="RevealLessonAnswer" Classes="tool" Content="Show answer" Click="RevealLessonAnswer_Click"
                                     AutomationProperties.AutomationId="lesson-reveal" />

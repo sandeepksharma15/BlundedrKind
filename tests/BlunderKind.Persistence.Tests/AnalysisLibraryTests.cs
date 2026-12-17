@@ -24,6 +24,7 @@ public sealed class AnalysisLibraryTests
             using (SqliteCommand command = connection.CreateCommand())
             {
                 command.CommandText = """
+                    DROP TABLE repertoire_reviews;
                     DROP TABLE analysis_studies;
                     DROP TABLE profile_avatars;
                     ALTER TABLE appearance_settings DROP COLUMN last_move_indicator;
