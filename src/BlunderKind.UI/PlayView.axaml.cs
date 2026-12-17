@@ -585,7 +585,7 @@ public sealed partial class PlayView : UserControl
             return;
         }
 
-        if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null))
+        if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null || Model.IsComputerMoveRequested))
         {
             Model.Cancel();
             e.Handled = true;

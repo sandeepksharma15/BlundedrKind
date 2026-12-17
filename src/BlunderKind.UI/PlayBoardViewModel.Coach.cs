@@ -18,6 +18,13 @@ internal sealed partial class PlayBoardViewModel
 
     public bool ShowLegalMarkers => IsPractice && _settings.LegalMarkersEnabled;
 
+    public bool IsComputerMoveRequested { get; private set; }
+
+    public bool IsChoosingComputerMove => IsComputerMoveRequested && IsComputerTurn;
+
+    public bool CanRequestComputerMove => IsPractice && _settings.ComputerOpponent && IsMatchActionAvailable
+        && PendingMatchDecision is null && !_engineFailed && TurnEngine is not null;
+
     public bool CanAskCoach => IsPractice && CanUseBoard && _coachSearch is null && _legalMoves.Count > 0;
 
     public bool CanAskAdvice => CanAskCoach && CanPlayComputer;
@@ -47,6 +54,37 @@ internal sealed partial class PlayBoardViewModel
         && PendingMatchDecision is null && _settings.TimeControl == ChessTimeControl.Untimed;
 
     private int TakeBackPlyCount => _settings.ComputerOpponent && !IsComputerTurn ? 2 : 1;
+
+    public void ToggleComputerMoveRequest()
+    {
+        if (!CanRequestComputerMove || CheckFlag())
+            return;
+
+        if (IsComputerMoveRequested)
+        {
+            ClearComputerMoveRequest();
+            RunCurrentTurn();
+        }
+        else
+        {
+            IsComputerMoveRequested = true;
+            if (IsChoosingComputerMove)
+                CancelComputerSearch();
+        }
+
+        Publish();
+    }
+
+    private void ClearComputerMoveRequest()
+    {
+        if (IsChoosingComputerMove)
+        {
+            SelectedSquare = null;
+            _promotionMoves = [];
+        }
+
+        IsComputerMoveRequested = false;
+    }
 
     public void SetLegalMarkers(bool enabled)
     {

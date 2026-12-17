@@ -132,6 +132,7 @@ internal sealed partial class PlayBoardViewModel
 
     public string Status => DescribeOutcome(_game.Outcome) ?? (_engineMatchPaused ? "Match paused"
         : _engineFailed ? "Computer play paused"
+        : IsChoosingComputerMove ? $"Choose a move for {TurnName}"
         : IsComputerTurn ? $"{Opponent?.Name ?? TurnEngine?.Name ?? "Engine"} is thinking"
         : _game.IsInCheck ? $"{TurnName} to move · in check" : $"{TurnName} to move");
 
@@ -160,6 +161,8 @@ internal sealed partial class PlayBoardViewModel
         ? "The opponent cannot checkmate from this position."
         : IsFinished ? "Start a new game to play again."
         : _settings.EngineMatch is not null ? $"{TurnName} to move."
+        : IsChoosingComputerMove ? "Select a piece and a legal destination for the computer."
+        : IsComputerMoveRequested ? "After your move, you can choose the computer’s reply."
         : IsComputerTurn ? $"You play {_settings.PlayerColor}."
         : SelectedSquare is null ? (ShowLegalMarkers ? "Select a piece to see its legal moves." : "Select a piece to move.")
         : $"Choose a destination for {SelectedSquare}.";
@@ -177,6 +180,9 @@ internal sealed partial class PlayBoardViewModel
     private string TurnName => IsWhiteTurn ? "White" : "Black";
 
     private bool CanUseBoard => IsMatchActionAvailable && !IsComputerTurn && PendingMatchDecision is null;
+
+    private bool CanMoveOnBoard => IsMatchActionAvailable && PendingMatchDecision is null
+        && (!IsComputerTurn || IsChoosingComputerMove);
 
     #endregion
 
@@ -359,7 +365,7 @@ internal sealed partial class PlayBoardViewModel
     public bool IsCheckedKing(char piece) => _game.IsInCheck && piece == (IsWhiteTurn ? 'K' : 'k');
 
     public bool CanStartDrag(string square)
-        => CanUseBoard && _legalMoves.Any(move => move.Uci.StartsWith(square, StringComparison.Ordinal));
+        => CanMoveOnBoard && _legalMoves.Any(move => move.Uci.StartsWith(square, StringComparison.Ordinal));
 
     public void BeginDrag(string square)
     {
@@ -374,13 +380,13 @@ internal sealed partial class PlayBoardViewModel
     }
 
     public bool IsDestination(string square)
-        => !IsComputerTurn && SelectedSquare is { } selected
+        => (!IsComputerTurn || IsChoosingComputerMove) && SelectedSquare is { } selected
             && _legalMoves.Any(move => move.Uci.StartsWith(selected, StringComparison.Ordinal)
                 && move.Uci.AsSpan(2, 2).SequenceEqual(square));
 
     public void SelectSquare(string square)
     {
-        if (!CanUseBoard || CheckFlag())
+        if (!CanMoveOnBoard || CheckFlag())
             return;
 
         if (SelectedSquare is { } selected)
@@ -436,6 +442,11 @@ internal sealed partial class PlayBoardViewModel
             IsProfilesOpen = false;
         else if (IsPromotionPending)
             _promotionMoves = [];
+        else if (IsComputerMoveRequested && SelectedSquare is null)
+        {
+            ToggleComputerMoveRequest();
+            return;
+        }
         else
         {
             ClearDestinationAnalysis();
@@ -699,6 +710,8 @@ internal sealed partial class PlayBoardViewModel
         CancelDrawOffer();
         if (humanMove)
             ClearBlunderAlert();
+        else
+            ClearComputerMoveRequest();
 
         _clock?.CompleteTurn();
         _played.Add(move.Uci);
@@ -751,7 +764,7 @@ internal sealed partial class PlayBoardViewModel
 
         _clock?.Start();
         RefreshPracticeAnalysis();
-        if (engine is not null && _search is null)
+        if (engine is not null && _search is null && !IsChoosingComputerMove)
             _engineJob = PlayComputerAsync(engine, _engineJob);
     }
 
@@ -838,6 +851,12 @@ internal sealed partial class PlayBoardViewModel
             ClearBlunderAlert();
 
         _clock?.Pause();
+        ClearComputerMoveRequest();
+        CancelComputerSearch();
+    }
+
+    private void CancelComputerSearch()
+    {
         CancellationTokenSource? previous = _search;
         _search = null;
         previous?.Cancel();

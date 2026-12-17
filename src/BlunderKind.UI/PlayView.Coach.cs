@@ -34,6 +34,9 @@ public sealed partial class PlayView
         TakeBackButton.IsEnabled = Model.CanTakeBack;
         SwapSidesButton.IsVisible = TakeBackButton.IsVisible && Model.Settings.ComputerOpponent;
         SwapSidesButton.IsEnabled = Model.CanSwapSides;
+        ChooseComputerMoveButton.IsVisible = practice && Model.Settings.ComputerOpponent && !Model.IsFinished;
+        ChooseComputerMoveButton.IsEnabled = Model.CanRequestComputerMove;
+        ChooseComputerMoveButton.Content = Model.IsComputerMoveRequested ? "Let computer choose" : "Choose computer move";
         ResignButton.IsVisible = Model.CanResign;
         OfferDrawButton.IsVisible = Model.CanResign;
         OfferDrawButton.IsEnabled = Model.CanOfferDraw;
@@ -43,6 +46,8 @@ public sealed partial class PlayView
         DestinationFeedbackText.Text = Model.DestinationStatus;
         DestinationFeedbackText.IsVisible = Model.DestinationStatus is not null;
     }
+
+    private void ChooseComputerMove_Click(object? sender, RoutedEventArgs e) => Model.ToggleComputerMoveRequest();
 
     private async void QuickHint_Click(object? sender, RoutedEventArgs e) => await Model.AskCoachAsync(showMove: false);
 

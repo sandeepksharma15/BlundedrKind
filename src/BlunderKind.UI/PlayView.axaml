@@ -220,6 +220,8 @@
                                         AutomationProperties.AutomationId="take-back" />
                                 <Button x:Name="SwapSidesButton" Classes="tool" Content="Swap sides" Click="SwapSides_Click"
                                         AutomationProperties.AutomationId="swap-sides" />
+                                <Button x:Name="ChooseComputerMoveButton" Classes="tool" Content="Choose computer move"
+                                        Click="ChooseComputerMove_Click" AutomationProperties.AutomationId="choose-computer-move" />
                                 <Button x:Name="AssessDestinationsButton" Classes="tool" Content="Assess moves"
                                         Click="AssessDestinations_Click" ToolTip.Tip="Compare the selected piece’s legal moves with Stockfish"
                                         AutomationProperties.AutomationId="assess-destinations" />
