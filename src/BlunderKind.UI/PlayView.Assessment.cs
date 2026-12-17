@@ -16,7 +16,7 @@ public sealed partial class PlayView
 {
     #region Fields
 
-    private readonly List<AssessmentSquare> _assessmentSquares = [];
+    private readonly List<TrainingSquare> _assessmentSquares = [];
     private SkillAssessment? _assessment;
     private string? _selectedAssessmentSquare;
 
@@ -28,12 +28,13 @@ public sealed partial class PlayView
     {
         _assessment = Model.CreateAssessment();
         if (_assessmentSquares.Count == 0)
-            CreateAssessmentSquares();
+            CreateTrainingSquares(AssessmentSquares, _assessmentSquares, AssessmentSquare_Click, "assessment");
 
         ShowAssessmentPosition();
     }
 
-    private void CreateAssessmentSquares()
+    private void CreateTrainingSquares(Panel board, List<TrainingSquare> squares,
+        EventHandler<RoutedEventArgs> onClick, string automationPrefix)
     {
         ControlTheme theme = (ControlTheme)Resources["ChessSquare"]!;
         for (int index = 0; index < 64; index++)
@@ -53,10 +54,10 @@ public sealed partial class PlayView
                 AddAssessmentCoordinate(content, name[..1], HorizontalAlignment.Right, VerticalAlignment.Bottom, light);
 
             Button button = new() { Theme = theme, Content = content, Tag = index };
-            AutomationProperties.SetAutomationId(button, $"assessment-{name}");
-            button.Click += AssessmentSquare_Click;
-            AssessmentSquares.Children.Add(button);
-            _assessmentSquares.Add(new(name, light, button, piece, highlight));
+            AutomationProperties.SetAutomationId(button, $"{automationPrefix}-{name}");
+            button.Click += onClick;
+            board.Children.Add(button);
+            squares.Add(new(name, light, button, piece, highlight));
         }
     }
 
@@ -93,7 +94,7 @@ public sealed partial class PlayView
         char[] pieces = assessment.Position.ReadPieces();
         for (int index = 0; index < _assessmentSquares.Count; index++)
         {
-            AssessmentSquare square = _assessmentSquares[index];
+            TrainingSquare square = _assessmentSquares[index];
             char piece = pieces[index];
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
             square.Button.IsEnabled = !assessment.Answer.HasValue;
@@ -160,9 +161,12 @@ public sealed partial class PlayView
         IntroductionNext.Focus();
     }
 
-    private void NavigateAssessmentBoard(KeyEventArgs e)
+    private void NavigateAssessmentBoard(KeyEventArgs e) => NavigateTrainingBoard(_assessmentSquares, e);
+
+    private void NavigateTrainingBoard(List<TrainingSquare> squares, KeyEventArgs e)
     {
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Button { Tag: int index })
+        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Button { Tag: int index } focused
+            || index < 0 || index >= squares.Count || squares[index].Button != focused)
             return;
 
         int destination = e.Key switch
@@ -176,12 +180,12 @@ public sealed partial class PlayView
 
         if (destination != index)
         {
-            _assessmentSquares[destination].Button.Focus();
+            squares[destination].Button.Focus();
             e.Handled = true;
         }
     }
 
-    private sealed record AssessmentSquare(string Name, bool Light, Button Button, Image Piece, Border Highlight);
+    private sealed record TrainingSquare(string Name, bool Light, Button Button, Image Piece, Border Highlight);
 
     #endregion
 }

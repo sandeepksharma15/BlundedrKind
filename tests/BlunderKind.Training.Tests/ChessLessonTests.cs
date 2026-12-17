@@ -1,0 +1,61 @@
+using BlunderKind.Domain;
+using BlunderKind.Rules;
+using Xunit;
+
+namespace BlunderKind.Training.Tests;
+
+public sealed class ChessLessonTests
+{
+    [Fact]
+    public void FirstChessLessons_EveryAuthoredAnswer_AdvancesThroughTheTrack()
+    {
+        foreach (ChessLesson lesson in FirstChessLessons.All)
+        {
+            ChessLessonSession session = new(lesson, ChessGame.FromFen);
+            for (int index = 0; index < lesson.Exercises.Count; index++)
+            {
+                bool correct = session.Exercise switch
+                {
+                    LessonSquare square => session.ChooseSquare(square.Square),
+                    LessonChoice choice => session.ChooseOption(choice.Answer),
+                    LessonMove move => session.TryMove(new ChessMove(move.Solution)),
+                    _ => throw new InvalidOperationException("Unrecognized lesson exercise.")
+                };
+
+                Assert.True(correct, $"{lesson.Title}: {session.Exercise.Prompt}");
+                Assert.True(session.Answered);
+                Assert.Equal(index + 1 < lesson.Exercises.Count, session.Advance());
+            }
+        }
+    }
+
+    [Fact]
+    public void TryMove_WrongLegalMove_LeavesTheBoardReadyForAnotherAttempt()
+    {
+        ChessLesson lesson = FirstChessLessons.All[1];
+        ChessLessonSession session = new(lesson, ChessGame.FromFen);
+        ChessPosition? start = session.Position;
+
+        Assert.False(session.TryMove(new ChessMove("a1a2")));
+        Assert.Equal(start, session.Position);
+        Assert.False(session.Advance());
+
+        Assert.True(session.TryMove(new ChessMove("a1a5")));
+        Assert.NotEqual(start, session.Position);
+        Assert.True(session.Advance());
+    }
+
+    [Fact]
+    public void Reveal_MateExercise_ShowsTheMatingPosition()
+    {
+        ChessLessonSession session = new(FirstChessLessons.All[^1], ChessGame.FromFen);
+        Assert.True(session.TryMove(new ChessMove("e1e2")));
+        Assert.True(session.Advance());
+
+        session.Reveal();
+
+        Assert.True(session.Answered);
+        ChessGame board = ChessGame.FromFen(session.Position!.Fen);
+        Assert.Equal(ChessEndReason.Checkmate, board.BoardOutcome?.Reason);
+    }
+}

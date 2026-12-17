@@ -150,6 +150,7 @@ public sealed partial class PlayView : UserControl
         LayoutNewGame(size.Width);
         AssessmentSquares.Width = AssessmentSquares.Height = Math.Clamp(size.Width - 86, 170, 296);
         SizeHome(size.Width);
+        SizeLesson(size.Width);
         SizeReview(size.Width);
         SizeStudy(size.Width);
         double portraitSize = Math.Clamp(Math.Min(size.Width - 48, size.Height - 152), 90, 280);
@@ -214,6 +215,7 @@ public sealed partial class PlayView : UserControl
         StartupOverlay.IsVisible = Model.IsStarting;
         ReviewPage.IsVisible = IsReviewOpen;
         AnalysisPage.IsVisible = _studyOpen;
+        LessonPage.IsVisible = _lessonSession is not null;
         Header.IsVisible = PlayScroll.IsVisible = !Model.IsHome && !Model.IsSettingsOpen
             && !Model.IsIntroductionOpen && !ReviewPage.IsVisible;
         ReviewCompletedButton.IsVisible = Model.CanReviewCompletedGame;
@@ -528,6 +530,19 @@ public sealed partial class PlayView : UserControl
 
     private void View_KeyDown(object? sender, KeyEventArgs e)
     {
+        if (_lessonSession is not null)
+        {
+            if (e.Key == Key.Escape && !LessonPicker.IsDropDownOpen)
+            {
+                CloseLesson();
+                e.Handled = true;
+            }
+            else
+                NavigateTrainingBoard(_lessonSquares, e);
+
+            return;
+        }
+
         if (Model.IsIntroductionOpen)
         {
             if (_introductionStep == IntroductionStep.Assessment)

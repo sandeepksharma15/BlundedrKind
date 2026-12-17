@@ -6,7 +6,6 @@ Add these tracks alongside the guided introduction, assessment, and practice fro
 
 | Track | Planned content |
 | --- | --- |
-| First chess lessons | Board orientation and coordinates, movement and captures for the king, queen, rook, bishop, knight, and pawn, a piece recap, and check and checkmate. Include short quizzes throughout. |
 | Rules and fundamentals | Castling, en passant, promotion, piece values, defense, pins, forks, discovered attacks, stalemate, opening basics, algebraic notation, and tournament play. Include topic quizzes and multiple examples for tactics such as forks. |
 | Beginning strategy | Making a plan, opening principles, pawn structure, developing rooks, bishops, knights, and the queen, and choosing plans based on the pawn structure. Pair lessons with short quizzes. |
 | Tactical drills | Capture an undefended piece, find a fork, give check, pin a piece, move to safety, and find mate in one. Offer drills by moving piece where applicable, including queen, rook, bishop, and knight. |
@@ -40,3 +39,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Unrated custom-position games. Set up a board or import FEN in the analysis board, then choose **Play this position** to start a Practice or Unassisted game. Saves, engine play, and review use the selected position.
 - Piece movement settings. Choose click, tap, and drag together, click or tap only, or drag only. Keyboard input remains available in all modes. Optional piece slides animate moves entered without dragging.
 - Profile avatars. Choose a built-in illustration or import and crop a PNG or JPEG. The local profile saves the selection and shows it in Profiles and beside the player's name and clock. In local two-player games the avatar appears on White's seat.
+- First chess lessons. Learn includes five lessons on board orientation, all six pieces, captures, check, and checkmate, with 13 short quizzes and explanations.

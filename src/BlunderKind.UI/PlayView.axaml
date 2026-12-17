@@ -425,6 +425,8 @@
                             AutomationProperties.AutomationId="learn-assessment" />
                     <Button Classes="home-action" Content="Choose a first game" Click="HomeFirstGame_Click"
                             AutomationProperties.AutomationId="home-first-game" />
+                    <Button x:Name="FirstChessLessonsButton" Classes="home-action" Content="First chess lessons"
+                            Click="FirstChessLessons_Click" AutomationProperties.AutomationId="learn-first-chess-lessons" />
                     <Button x:Name="CustomMateButton" Classes="home-action" Content="Custom mate puzzle" Click="OpenStudy_Click"
                             AutomationProperties.AutomationId="learn-custom-mate" />
                     <Button x:Name="SavedPracticeButton" Classes="home-action" Content="Saved practice"
@@ -460,6 +462,37 @@
                                    AutomationProperties.AutomationId="progress-summary" />
                     </StackPanel>
                 </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer x:Name="LessonPage" Grid.RowSpan="2" Background="#14241C" IsVisible="False"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="860" Margin="16" Spacing="12">
+                <Button x:Name="CloseLessonButton" Classes="tool" Content="Back to Learn" Click="CloseLesson_Click"
+                        AutomationProperties.AutomationId="lesson-back" />
+                <TextBlock x:Name="LessonTrackTitle" FontFamily="Georgia, serif" FontSize="30" TextWrapping="Wrap" />
+                <ComboBox x:Name="LessonPicker" MinHeight="42" SelectionChanged="LessonPicker_Changed"
+                          AutomationProperties.Name="Lesson" AutomationProperties.AutomationId="lesson-picker" />
+                <TextBlock x:Name="LessonInstruction" Foreground="#D6C6A5" TextWrapping="Wrap" />
+                <TextBlock x:Name="LessonPrompt" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"
+                           AutomationProperties.AutomationId="lesson-prompt" AutomationProperties.LiveSetting="Polite" />
+                <Grid x:Name="LessonLayout" ColumnSpacing="14" RowSpacing="10">
+                    <Border x:Name="LessonBoardFrame" BorderBrush="#967652" BorderThickness="1" CornerRadius="5"
+                            ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <UniformGrid x:Name="LessonSquares" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+                    </Border>
+                    <StackPanel x:Name="LessonActions" Spacing="8">
+                        <StackPanel x:Name="LessonChoices" Spacing="5" />
+                        <TextBlock x:Name="LessonFeedback" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="lesson-feedback" AutomationProperties.LiveSetting="Polite" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="6">
+                            <Button x:Name="RevealLessonAnswer" Classes="tool" Content="Show answer" Click="RevealLessonAnswer_Click"
+                                    AutomationProperties.AutomationId="lesson-reveal" />
+                            <Button x:Name="NextLessonExercise" Classes="tool primary" Content="Next question" Click="NextLessonExercise_Click"
+                                    AutomationProperties.AutomationId="lesson-next" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
             </StackPanel>
         </ScrollViewer>
 
