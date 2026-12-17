@@ -1,3 +1,4 @@
+using BlunderKind.Application;
 using BlunderKind.Domain;
 using BlunderKind.Rules;
 using Xunit;
@@ -7,16 +8,30 @@ namespace BlunderKind.Training.Tests;
 public sealed class ChessLessonTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Lessons_EveryAuthoredAnswer_AdvancesThroughTheTrack(bool rulesTrack)
+    [InlineData("First chess lessons")]
+    [InlineData("Rules and fundamentals")]
+    [InlineData("Beginning strategy")]
+    public void Lessons_EveryAuthoredAnswer_AdvancesThroughTheTrack(string title)
     {
-        IReadOnlyList<ChessLesson> track = rulesTrack ? RulesChessLessons.All : FirstChessLessons.All;
+        IReadOnlyList<ChessLesson> track = title switch
+        {
+            "First chess lessons" => FirstChessLessons.All,
+            "Rules and fundamentals" => RulesChessLessons.All,
+            "Beginning strategy" => BeginningStrategyLessons.All,
+            _ => throw new ArgumentOutOfRangeException(nameof(title))
+        };
         foreach (ChessLesson lesson in track)
         {
             ChessLessonSession session = new(lesson, ChessGame.FromFen);
             for (int index = 0; index < lesson.Exercises.Count; index++)
             {
+                if (session.Position is { } position)
+                {
+                    _ = new AnalysisStudy(ChessGame.FromFen, position.Fen).ReadSetup();
+                    if (session.Exercise is LessonMove)
+                        Assert.Null(ChessGame.FromFen(position.Fen).BoardOutcome);
+                }
+
                 bool correct = session.Exercise switch
                 {
                     LessonSquare square => session.ChooseSquare(square.Square),

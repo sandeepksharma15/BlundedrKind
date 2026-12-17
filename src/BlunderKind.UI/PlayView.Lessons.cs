@@ -22,6 +22,9 @@ public sealed partial class PlayView
     private void RulesChessLessons_Click(object? sender, RoutedEventArgs e)
         => OpenLessonTrack("Rules and fundamentals", RulesChessLessons.All, RulesChessLessonsButton);
 
+    private void BeginningStrategy_Click(object? sender, RoutedEventArgs e)
+        => OpenLessonTrack("Beginning strategy", BeginningStrategyLessons.All, BeginningStrategyButton);
+
     private void OpenLessonTrack(string title, IReadOnlyList<ChessLesson> lessons, Button returnButton)
     {
         if (_lessonSquares.Count == 0)

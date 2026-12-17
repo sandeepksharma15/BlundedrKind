@@ -6,7 +6,6 @@ Add these tracks alongside the guided introduction, assessment, and practice fro
 
 | Track | Planned content |
 | --- | --- |
-| Beginning strategy | Making a plan, opening principles, pawn structure, developing rooks, bishops, knights, and the queen, and choosing plans based on the pawn structure. Pair lessons with short quizzes. |
 | Tactical drills | Capture an undefended piece, find a fork, give check, pin a piece, move to safety, and find mate in one. Offer drills by moving piece where applicable, including queen, rook, bishop, and knight. |
 | Mating and visualization drills | Practice king-and-queen mate, king-and-rook mate, and mating positions with a king and two pawns. Add exercises to memorize a position with 4–6 pieces and follow a sequence of 3–5 moves. |
 
@@ -40,3 +39,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Profile avatars. Choose a built-in illustration or import and crop a PNG or JPEG. The local profile saves the selection and shows it in Profiles and beside the player's name and clock. In local two-player games the avatar appears on White's seat.
 - First chess lessons. Learn includes five lessons on board orientation, all six pieces, captures, check, and checkmate, with 13 short quizzes and explanations.
 - Rules and fundamentals. Learn includes six lessons with 17 questions on special moves, material and defense, pins, forks, discovered attacks, stalemate, notation, opening basics, and tournament play.
+- Beginning strategy. Learn includes five lessons and 13 questions on planning, the center, piece development, rook activity, pawn structure, and pawn breaks.
