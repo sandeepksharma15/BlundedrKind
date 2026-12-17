@@ -8,7 +8,6 @@
 | Force a computer move in Practice | Let the player choose one legal move for the computer to play on its next turn so they can steer into a variation. Return control to the selected engine after the forced move. Keep the action out of Unassisted play. |
 | Piece movement settings | Build on the existing input controls. Let players configure drag-and-drop and click or tap selection, with a piece-slide animation toggle. Review how the reference's Quick Entry option fits the current input behavior. |
 | Gameplay sounds | Use the WAV files in [`sounds/`](../sounds/) for live play on Windows and Android. Play `wmove.wav` or `bmove.wav` for an ordinary move and the matching `capture.wav`, `castle.wav`, `promo.wav`, `check.wav`, `mate.wav`, or `draw.wav` for special moves, check, and game outcomes. Play one cue when events coincide, with mate and draw taking precedence. Verify playback for player and engine moves, and let players mute gameplay sounds in Settings. |
-| Board coordinates and turn cue | Make file letters and rank numbers more prominent across themes and phone layouts. Add a small light or dark turn marker at the board corner nearest the side to move, with a contrasting outline for Black. Keep the existing turn text and update the marker and coordinates when the board flips. |
 
 ## Learn
 
@@ -42,3 +41,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 ## Completed
 
 - Last-move indicator. Settings offers colored origin and destination squares, a directional arrow, faded circles, or the original squares-and-arrow display.
+- Board coordinates and turn cue. The live board uses high-contrast rank and file labels and a light or dark corner marker for the side to move. Both follow the board orientation.

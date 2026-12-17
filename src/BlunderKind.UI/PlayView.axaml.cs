@@ -21,6 +21,7 @@ public sealed partial class PlayView : UserControl
     private static readonly IBrush _selectedTint = Brush.Parse("#B8F6CB73");
     private static readonly IBrush _coachTint = Brush.Parse("#B95CA79A");
     private static readonly IBrush _checkTint = Brush.Parse("#BFD45545");
+    private static readonly IBrush _coordinateBackground = Brush.Parse("#E5251E18");
     private static readonly IBrush _ink = Brush.Parse("#302016");
     private static readonly IBrush _parchment = Brush.Parse("#FBF0D4");
     private static readonly IBrush _accent = Brush.Parse("#C99652");
@@ -76,8 +77,8 @@ public sealed partial class PlayView : UserControl
                 VerticalAlignment = VerticalAlignment.Center,
                 IsHitTestVisible = false
             };
-            TextBlock rank = CreateCoordinate(HorizontalAlignment.Left, VerticalAlignment.Top);
-            TextBlock file = CreateCoordinate(HorizontalAlignment.Right, VerticalAlignment.Bottom);
+            TextBlock rank = CreateBoardCoordinate(HorizontalAlignment.Left, VerticalAlignment.Top);
+            TextBlock file = CreateBoardCoordinate(HorizontalAlignment.Right, VerticalAlignment.Bottom);
             Border marker = new()
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -125,6 +126,19 @@ public sealed partial class PlayView : UserControl
             Margin = new Thickness(3, 1),
             FontWeight = FontWeight.SemiBold,
             FontSize = 10
+        };
+
+    private static TextBlock CreateBoardCoordinate(HorizontalAlignment horizontal, VerticalAlignment vertical)
+        => new()
+        {
+            HorizontalAlignment = horizontal,
+            VerticalAlignment = vertical,
+            Background = _coordinateBackground,
+            Foreground = _parchment,
+            FontWeight = FontWeight.Bold,
+            FontSize = 11,
+            Margin = new Thickness(1),
+            Padding = new Thickness(2, 0)
         };
 
     private void View_SizeChanged(object? sender, SizeChangedEventArgs e) => SizeBoard(e.NewSize);
@@ -231,6 +245,12 @@ public sealed partial class PlayView : UserControl
 
     private void RefreshSquares()
     {
+        BoardTurnMarker.IsVisible = !Model.IsFinished;
+        BoardTurnMarker.VerticalAlignment = Model.IsWhiteTurn != Model.IsFlipped
+            ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        BoardTurnMarker.Background = Model.IsWhiteTurn ? _parchment : _ink;
+        BoardTurnMarker.BorderBrush = Model.IsWhiteTurn ? _ink : _parchment;
+
         string? last = Model.LastMove?.Uci;
         IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
         LastMoveIndicator indicator = CurrentLastMoveIndicator;
@@ -260,10 +280,9 @@ public sealed partial class PlayView : UserControl
                 _ => null
             };
             visual.Piece.Source = PieceImage(piece);
-            IBrush coordinateColor = light || selected && !inCheck ? _ink : _parchment;
-            visual.Rank.Foreground = coordinateColor;
+            visual.Rank.IsVisible = column == 0;
             visual.Rank.Text = column == 0 ? square[1..] : null;
-            visual.File.Foreground = coordinateColor;
+            visual.File.IsVisible = row == 7;
             visual.File.Text = row == 7 ? square[..1] : null;
 
             string advice = UpdateDestinationBadge(visual, Model.GetDestinationFeedback(square));

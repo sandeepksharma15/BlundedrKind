@@ -171,6 +171,10 @@
                         <Grid>
                             <UniformGrid x:Name="Squares" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
                             <local:BoardArrows x:Name="MoveArrows" IsHitTestVisible="False" ClipToBounds="True" />
+                            <Border x:Name="BoardTurnMarker" Width="12" Height="12" CornerRadius="6"
+                                    BorderThickness="1.5" HorizontalAlignment="Right" Margin="0,1,-6,1"
+                                    IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"
+                                    AutomationProperties.AutomationId="board-turn-marker" />
                             <Canvas IsHitTestVisible="False">
                                 <Image x:Name="DraggedPiece" IsVisible="False" Stretch="Uniform" Opacity="0.92" />
                             </Canvas>
