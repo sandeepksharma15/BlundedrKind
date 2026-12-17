@@ -1,6 +1,8 @@
 # Local engine packages
 
-The Windows x64 and Android engine packages can include Stockfish 19 and Berserk 14. Stockfish is the default when playing against the computer. In **New game → Computer vs computer**, either engine can play either color. **Settings → Check for updates** queries the official GitHub releases when requested and reports any newer stable release. On Windows, use **Settings → Chess engines → Add UCI engine** to register a trusted local executable. **Get Berserk for Windows** opens the upstream release when Berserk is missing. Select the downloaded executable, keep it in its original folder, and choose the registered engine in **New game → Computer vs computer**. The app checks the UCI handshake and remembers the executable location across restarts. Android receives Stockfish and Berserk through the engine-enabled BlunderKind APK.
+The Windows x64 and Android engine packages can include Stockfish 19 and Berserk 14. Stockfish remains the default computer opponent. **Settings → Check for updates** queries the official GitHub releases for these bundled engines. Android receives engines through the engine-enabled BlunderKind APK.
+
+On desktop, use **Settings → Chess engines → Add UCI engine** to register a trusted local executable. On Linux, enter its full path. On Windows and macOS, select the executable in the file picker. Keep the executable and its companion files together. The app checks the UCI handshake and remembers the location across restarts. Choose **New game → Play against a UCI engine** for a human-versus-engine game, or assign the engine either color in **Computer vs computer**. **Get Berserk for Windows** opens the upstream release when Berserk is missing.
 
 ## Recover Stockfish on an existing installation
 

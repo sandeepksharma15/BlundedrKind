@@ -887,6 +887,11 @@
                                     </Border>
                                 </StackPanel>
                                 <StackPanel x:Name="MatchRules" Spacing="8">
+                                    <StackPanel x:Name="LocalEngineOptions" IsVisible="False" Spacing="5">
+                                        <TextBlock Text="Opponent engine" />
+                                        <ComboBox x:Name="LocalEnginePicker" HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="Opponent engine" AutomationProperties.AutomationId="opponent-engine" />
+                                    </StackPanel>
                                     <StackPanel x:Name="EngineOptions" IsVisible="False" Spacing="6">
                                         <Grid ColumnDefinitions="*,8,*">
                                             <StackPanel Spacing="4">
@@ -1108,6 +1113,8 @@
                         <Button x:Name="DownloadStockfishButton" Classes="tool primary" Content="Download Stockfish"
                                 Click="DownloadStockfish_Click" IsVisible="False"
                                 AutomationProperties.AutomationId="download-stockfish" />
+                        <TextBox x:Name="EngineExecutablePath" PlaceholderText="Full path to the UCI executable" IsVisible="False"
+                                 AutomationProperties.Name="UCI executable path" AutomationProperties.AutomationId="uci-executable-path" />
                         <WrapPanel ItemSpacing="7" LineSpacing="7">
                             <Button x:Name="CheckEnginesButton" Classes="tool" Content="Check for updates"
                                     Click="CheckEngines_Click" AutomationProperties.AutomationId="check-engine-updates" />

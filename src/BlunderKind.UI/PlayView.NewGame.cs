@@ -15,7 +15,7 @@ public sealed partial class PlayView
     private int _preferredElo = StockfishEloSettings.DefaultTarget;
     private string? _pendingStartingFen;
 
-    private static readonly string[] _gameModes = ["Local two-player", "Play against Stockfish", "Computer vs computer"];
+    private static readonly string[] _gameModes = ["Local two-player", "Play against Stockfish", "Computer vs computer", "Play against a UCI engine"];
 
     private enum StartingPositionChoice
     {
@@ -29,7 +29,8 @@ public sealed partial class PlayView
     {
         Local,
         Stockfish,
-        EngineMatch
+        EngineMatch,
+        LocalEngine
     }
 
     private static readonly string[] _bonusTypes = ["None", "Fischer increment", "Delay"];
@@ -90,11 +91,16 @@ public sealed partial class PlayView
         WhiteEnginePicker.ItemsSource = engines;
         BlackEnginePicker.ItemsSource = engines;
         GameSettings settings = Model.Settings;
+        ComputerEngine[] opponents = [.. engines.Where(engine => engine.Id != ComputerEngine.StockfishId)];
+        LocalEnginePicker.ItemsSource = opponents;
+        LocalEnginePicker.SelectedItem = opponents.FirstOrDefault(engine => engine.Id == settings.ComputerEngineId)
+            ?? (opponents.Length > 0 ? opponents[0] : null);
         PlayRulesPicker.SelectedIndex = settings.EngineMatch is null && settings.Rules == PlayRules.Unassisted ? 1 : 0;
         RefreshPlayRulesHelp();
         TimeControlPicker.SelectedItem = _timeOptions.First(option => option.Control == settings.TimeControl);
         GameModeChoice mode = settings.EngineMatch is not null ? GameModeChoice.EngineMatch
-            : settings.ComputerOpponent ? GameModeChoice.Stockfish : GameModeChoice.Local;
+            : !settings.ComputerOpponent ? GameModeChoice.Local
+            : settings.ComputerEngineId is not null ? GameModeChoice.LocalEngine : GameModeChoice.Stockfish;
         ModePicker.SelectedIndex = (int)mode;
         OpponentPicker.SelectedItem = null;
         _preferredElo = settings.StockfishElo?.TargetElo ?? StockfishEloSettings.DefaultTarget;
@@ -158,12 +164,15 @@ public sealed partial class PlayView
         BonusAmount.IsVisible = BonusPicker.SelectedIndex > 0;
         GameModeChoice mode = (GameModeChoice)ModePicker.SelectedIndex;
         bool stockfishAvailable = mode == GameModeChoice.Stockfish && Model.CanPlayComputer;
+        bool localEngineAvailable = mode == GameModeChoice.LocalEngine && LocalEnginePicker.SelectedItem is ComputerEngine;
         PlayRulesOptions.IsVisible = mode != GameModeChoice.EngineMatch;
-        ColorOptions.IsVisible = stockfishAvailable;
+        LocalEngineOptions.IsVisible = localEngineAvailable;
+        ColorOptions.IsVisible = stockfishAvailable || localEngineAvailable;
         OpponentOptions.IsVisible = stockfishAvailable;
         EngineOptions.IsVisible = mode == GameModeChoice.EngineMatch && Model.Engines.Count > 0;
         ComputerUnavailable.IsVisible = (mode == GameModeChoice.Stockfish && !Model.CanPlayComputer)
-            || (mode == GameModeChoice.EngineMatch && Model.Engines.Count == 0);
+            || (mode == GameModeChoice.EngineMatch && Model.Engines.Count == 0)
+            || (mode == GameModeChoice.LocalEngine && !localEngineAvailable);
         EngineSettingsButton.IsVisible = ComputerUnavailable.IsVisible;
         LayoutNewGame(Bounds.Width);
     }
@@ -269,8 +278,25 @@ public sealed partial class PlayView
             return true;
         }
 
-        bool computer = mode == GameModeChoice.Stockfish;
-        if (computer && !Model.CanPlayComputer)
+        ComputerEngine? localEngine = null;
+        if (mode == GameModeChoice.LocalEngine)
+        {
+            localEngine = LocalEnginePicker.SelectedItem as ComputerEngine;
+            if (localEngine is null)
+            {
+                ShowNewGameError("Add a compatible UCI engine or select another play mode.");
+                return false;
+            }
+
+            if (startingFen is not null && localEngine.FromPosition is null)
+            {
+                ShowNewGameError("This engine cannot play from a custom position.");
+                return false;
+            }
+        }
+
+        bool stockfish = mode == GameModeChoice.Stockfish;
+        if (stockfish && !Model.CanPlayComputer)
         {
             ShowNewGameError("Stockfish is unavailable in this installation.");
             return false;
@@ -284,7 +310,7 @@ public sealed partial class PlayView
         };
 
         StockfishEloSettings? elo = null;
-        if (computer && OpponentPicker.SelectedItem is _customStrength)
+        if (stockfish && OpponentPicker.SelectedItem is _customStrength)
         {
             if (EloPicker.SelectedItem is not int target)
             {
@@ -295,13 +321,14 @@ public sealed partial class PlayView
             elo = new StockfishEloSettings(target);
         }
 
-        string? opponentId = computer && OpponentPicker.SelectedItem is StockfishOpponent opponent ? opponent.Id : null;
-        settings = GameSettings.ForNewGame(option.Control, computer, color, clock) with
+        string? opponentId = stockfish && OpponentPicker.SelectedItem is StockfishOpponent opponent ? opponent.Id : null;
+        settings = GameSettings.ForNewGame(option.Control, stockfish || localEngine is not null, color, clock) with
         {
             StartingFen = startingFen,
             Chess960Index = chess960Index,
             Odds = odds,
             OpeningId = opening?.Id,
+            ComputerEngineId = localEngine?.Id,
             OpponentId = opponentId,
             StockfishElo = elo,
             OpponentVersion = opponentId is null ? 0 : StockfishOpponent.CurrentVersion,

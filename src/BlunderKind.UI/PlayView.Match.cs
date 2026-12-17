@@ -115,7 +115,7 @@ public sealed partial class PlayView
             else
             {
                 opponent = Model.Opponent;
-                label = opponent?.Name ?? "Stockfish";
+                label = opponent?.Name ?? Model.DescribeComputerEngine(settings);
                 if (opponent is not null)
                     subtitle = $"{color} · {(settings.OpponentVersion == 0 ? opponent.Difficulty : opponent.Description)}";
                 else if (settings.StockfishElo is { } strength)

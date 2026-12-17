@@ -6,7 +6,7 @@
 | --- | --- |
 | Research | Ranked custom-position games. Define eligible starting positions and how to calibrate the effect of the starting position and side before allowing these games to count toward a rating. |
 | Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
-| Next | Additional compatible UCI engines and an iOS host |
+| Next | iOS host |
 | Release verification | Verify gameplay sound playback and mute on a Windows installation and an Android APK. Record the provenance and redistribution terms for the WAV clips before distributing them. |
 | Later | Opening explorer, repertoire building and spaced-repetition training |
 | Later | Larger licensed puzzle packs, expanded endgame content and additional visual themes and piece sets |
@@ -36,3 +36,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Opening-position games. New game offers eight named opening positions with a move preview and the side to move. Play continues from the chosen position as an unrated game, with the opening name preserved in saves.
 - FEN challenges. Learn accepts a pasted FEN for an interactive mate-in-one challenge. It checks that the position has a solution, accepts every legal mating move, and can reveal one answer. Two examples cover White and Black to move.
 - Chess960. New game accepts a random or numbered starting position from 0 to 959. Local games and compatible UCI engines use Chess960 castling. Saves preserve the position number, and Analysis can exchange games using rook-file castling rights in FEN and PGN. Games are unrated.
+- Additional compatible UCI engines. Desktop Settings registers local UCI executables. Choose an engine as your opponent or assign it either color in Computer vs computer. Saved games retain the engine selection.

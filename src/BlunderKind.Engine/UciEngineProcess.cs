@@ -70,7 +70,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
             CreateNoWindow = true,
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
-            WorkingDirectory = OperatingSystem.IsWindows() ? Path.GetDirectoryName(executablePath)! : string.Empty
+            WorkingDirectory = OperatingSystem.IsAndroid() ? string.Empty : Path.GetDirectoryName(executablePath)!
         };
         Process process = Process.Start(startInfo)
             ?? throw new InvalidOperationException("The UCI engine could not be started.");
@@ -167,6 +167,8 @@ public sealed class UciEngineProcess : IAsyncDisposable
         bool supportsMultiPv = false;
         bool supportsLimitStrength = false;
         bool supportsChess960 = false;
+        bool supportsThreads = false;
+        bool supportsHash = false;
         StockfishEloRange? advertisedElo = null;
         await SendAsync("uci").ConfigureAwait(false);
         await ReadUntilAsync("uciok", line =>
@@ -182,6 +184,10 @@ public sealed class UciEngineProcess : IAsyncDisposable
             else if (line.Equals("option name UCI_Chess960 type check", StringComparison.OrdinalIgnoreCase)
                 || line.StartsWith("option name UCI_Chess960 type check ", StringComparison.OrdinalIgnoreCase))
                 supportsChess960 = true;
+            else if (line.StartsWith("option name Threads type spin ", StringComparison.Ordinal))
+                supportsThreads = true;
+            else if (line.StartsWith("option name Hash type spin ", StringComparison.Ordinal))
+                supportsHash = true;
             else if (line.StartsWith("option name UCI_Elo type spin ", StringComparison.Ordinal))
                 advertisedElo = ReadEloRange(line);
         }).WaitAsync(_startupTimeout, cancellationToken).ConfigureAwait(false);
@@ -197,8 +203,10 @@ public sealed class UciEngineProcess : IAsyncDisposable
             await SendAsync("setoption name UCI_Chess960 value true").ConfigureAwait(false);
         }
 
-        await SendAsync("setoption name Threads value 1").ConfigureAwait(false);
-        await SendAsync("setoption name Hash value 16").ConfigureAwait(false);
+        if (supportsThreads)
+            await SendAsync("setoption name Threads value 1").ConfigureAwait(false);
+        if (supportsHash)
+            await SendAsync("setoption name Hash value 16").ConfigureAwait(false);
         if (skillLevel is { } level)
         {
             if (!supportsSkillLevel)

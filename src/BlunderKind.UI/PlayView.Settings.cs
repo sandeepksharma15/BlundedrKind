@@ -63,11 +63,15 @@ public sealed partial class PlayView
         CheckEnginesButton.IsEnabled = _checkingEngines is null && _downloadingStockfish is null && _addingEngine is null;
         AddEngineButton.IsVisible = Model.CanAddEngine;
         AddEngineButton.IsEnabled = CheckEnginesButton.IsEnabled;
-        GetBerserkLink.IsVisible = Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
+        EngineExecutablePath.IsVisible = Model.CanAddEngine && OperatingSystem.IsLinux();
+        EngineExecutablePath.IsEnabled = AddEngineButton.IsEnabled;
+        AddEngineButton.Content = EngineExecutablePath.IsVisible ? "Add UCI engine" : "Add UCI engine…";
+        GetBerserkLink.IsVisible = OperatingSystem.IsWindows() && Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
         EngineUpdateHelp.Text = OperatingSystem.IsAndroid()
             ? "Install or update the BlunderKind APK with engines to get Stockfish and Berserk."
             : Model.CanInstallStockfish ? "Download Stockfish 19 (about 81 MB) or add a trusted UCI executable."
-                : "Bundled engines update with the app. To add Berserk or another UCI engine, select its executable and keep it in that folder.";
+                : Model.CanAddEngine ? "Add a trusted UCI executable and keep it in its original folder."
+                : "Engine availability depends on your installation.";
     }
 
     private void ApplyAppearance()
@@ -270,7 +274,7 @@ public sealed partial class PlayView
 
     private async void AddEngine_Click(object? sender, RoutedEventArgs e)
     {
-        if (!AddEngineButton.IsEnabled || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
+        if (!AddEngineButton.IsEnabled)
             return;
 
         using CancellationTokenSource registration = new();
@@ -278,17 +282,37 @@ public sealed partial class PlayView
         RefreshEngineSettings();
         try
         {
-            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            string? path = EngineExecutablePath.IsVisible ? EngineExecutablePath.Text?.Trim() : null;
+            if (EngineExecutablePath.IsVisible)
             {
-                Title = "Choose a trusted UCI engine",
-                FileTypeFilter = [new FilePickerFileType("Windows engine") { Patterns = ["*.exe"] }]
-            });
-            if ((files.Count > 0 ? files[0].TryGetLocalPath() : null) is not { } path || registration.IsCancellationRequested)
+                if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path))
+                {
+                    EngineUpdateMessage.Text = "Enter the full path to the UCI executable.";
+                    return;
+                }
+            }
+            else
+            {
+                if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
+                    return;
+
+                IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+                {
+                    Title = "Choose a trusted UCI engine",
+                    FileTypeFilter = OperatingSystem.IsWindows()
+                        ? [new FilePickerFileType("Windows engine") { Patterns = ["*.exe"] }]
+                        : [FilePickerFileTypes.All]
+                });
+                path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+            }
+
+            if (path is null || registration.IsCancellationRequested)
                 return;
 
             EngineUpdateMessage.Text = "Checking the engine’s UCI support…";
             ComputerEngine engine = await Model.AddEngineAsync(path, registration.Token);
-            EngineUpdateMessage.Text = $"{engine.Name} is ready in Computer vs computer.";
+            EngineExecutablePath.Text = null;
+            EngineUpdateMessage.Text = $"{engine.Name} is ready to play.";
         }
         catch (OperationCanceledException) when (registration.IsCancellationRequested)
         {

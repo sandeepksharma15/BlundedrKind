@@ -181,7 +181,7 @@ internal sealed partial class PlayBoardViewModel
 
     private ComputerEngine? TurnEngine => FindMatchEngine(_settings.EngineMatch is { } match
         ? (IsWhiteTurn ? match.WhiteEngineId : match.BlackEngineId)
-        : ComputerEngine.StockfishId);
+        : _settings.ComputerEngineId ?? ComputerEngine.StockfishId);
 
     private string TurnName => IsWhiteTurn ? "White" : "Black";
 
@@ -703,9 +703,12 @@ internal sealed partial class PlayBoardViewModel
 
         string name = settings.StockfishElo is { } elo
             ? $"Stockfish · {elo.TargetElo} Elo"
-            : StockfishOpponent.Find(settings.OpponentId)?.Name ?? "Stockfish";
+            : StockfishOpponent.Find(settings.OpponentId)?.Name ?? DescribeComputerEngine(settings);
         return settings.ComputerOpponent ? $"{name} · You play {settings.PlayerColor}" : "Local two-player";
     }
+
+    public string DescribeComputerEngine(GameSettings settings) => settings.ComputerEngineId is { } id
+        ? FindEngine(id)?.Name ?? "Engine unavailable" : "Stockfish";
 
     private ComputerEngine? FindMatchEngine(string id) => FindEngineForPosition(id, _settings.StartingFen);
 
