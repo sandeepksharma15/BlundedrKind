@@ -13,7 +13,17 @@ Maintain an internal estimate per local player. Evaluate Glicko-2 as the initial
 
 Use match results across opponent versions and playing strengths to check ordering, expected score and uncertainty. Compare simulated data and human playtests. Validate implementation against the published Glicko-2 worked example and test boundaries, inactivity, versioning and retries. Decide priors, rating periods, provisional thresholds and inactivity parameters using measured data.
 
-An approximate FIDE-equivalent range is a future display gated on empirical calibration against relevant rated human players. Treat the engine's configured strength as an input to internal calibration.
+### External reference range
+
+Recruit consenting players with an established, recent FIDE rating in the discipline being modeled. Match their FIDE rating date and discipline to the playtest protocol. Collect unassisted BlunderKind results against fixed, versioned opponents. Keep player identities out of calibration artifacts and split the results by participant when fitting and validating the mapping.
+
+Compare the calibrated estimates with the declared reference ratings on held-out players. Report error and interval coverage by skill band, and establish in advance how accurate the mapping must be before it can appear in the app. Display a dated estimate only within the range supported by the data. Cached engine settings, engine ratings, and model Elo labels are inputs to calibration. A FIDE rating comes from the relevant FIDE-rated competition. [FIDE rating regulations](https://handbook.fide.com/chapter/B022024)
+
+### Time-control pools
+
+Start with one fixed clock and one documented opponent clock policy. Keep the exact initial time, increment or delay, opponent calibration version, and outcome reason in each game record used by the pilot. An app preset name does not establish a FIDE time-control category.
+
+To assess another pool, gather paired results from the same players under both clocks. Compare a shared estimate with separate estimates on held-out players and record missing data, time forfeits, and uncertainty. Add a pool when it materially improves calibration and enough games are available to provide a useful uncertainty range. Otherwise keep that control unrated and avoid splitting a small sample.
 
 [Mark Glickman's Glicko-2 worked example](https://glicko.net/glicko/glicko2.pdf)
 

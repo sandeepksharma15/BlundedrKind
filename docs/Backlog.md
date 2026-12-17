@@ -11,7 +11,8 @@
 | Later | Add more display languages as translations become available. |
 | Platform verification | Retest Orca after the Linux accessibility bridge reports focus for controls that have not been inspected and emits live-region announcements. Verify spoken square names, turn changes, and last moves with NVDA, TalkBack, and VoiceOver on installed builds. [Linux findings](UX.md#screen-reader-verification) |
 | Pilot proposed | Optional automatic cross-device sync. Validate a player-configured WebDAV collection and concurrent study and progress edits on two devices. File-based transfer is available under Settings. [Sync design](SyncDesign.md) |
-| Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
+| Depends on rating calibration | FIDE reference estimates and additional time-control pools. Gather held-out human results under matched conditions before adding either display. [Calibration criteria](RatingSystem.md#calibration-and-display) |
+| Benchmark proposed | Human-trained opponents. Compare a local Maia-3 UCI engine and a Maia-2 candidate with Stockfish before choosing an integration. [Benchmark design](EngineStrategy.md#human-trained-opponents) |
 | Under consideration | More variants and a 3D board |
 | Outside current plan | Online multiplayer, remote AI coaching, mandatory accounts and subscriptions |
 
