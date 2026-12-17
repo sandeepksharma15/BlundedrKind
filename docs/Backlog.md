@@ -5,7 +5,7 @@
 | Status | Work |
 | --- | --- |
 | Depends on rating calibration | Ranked custom-position games. The pilot criteria are documented. A calibrated standard-game rating and human results from both sides of the starting positions are required before custom results can count. [Rating design](RatingSystem.md#ranked-custom-positions) |
-| Research | Quick Entry. Identify the reference option's move-entry behavior and assess whether it adds a useful control beyond the existing click, tap, drag, and keyboard interactions. |
+| Reference needed | Quick Entry. The original backlog names the option but gives no move sequence or application edition. A manual entry or a short demonstration would establish whether it adds a control beyond the existing board input. [Current controls](UX.md#keyboard-board-controls) |
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local and computer gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Complete playback and mute checks on Windows, an Android device, and iOS. The Android emulator confirmed quiet moves, checkmate, and persistent mute. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
 | Later | Add more display languages as translations become available. |
