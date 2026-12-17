@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 using BlunderKind.Application;
 using BlunderKind.Domain;
@@ -57,6 +58,7 @@ public sealed partial class PlayView
             Model.ClockChanged -= Model_ClockChanged;
             _clockTimer.Stop();
             StopPieceSlide();
+            CloseAvatarEditor();
             Model.CancelGameReview();
             CancelStudyAnalysis();
             ClearMateSearch();
@@ -94,6 +96,7 @@ public sealed partial class PlayView
     {
         GameSettings settings = Model.Settings;
         StockfishOpponent? opponent = null;
+        LocalProfile? player = null;
         string? label = null;
         string subtitle = color.ToString();
         if (settings.EngineMatch is { } match)
@@ -105,7 +108,8 @@ public sealed partial class PlayView
         {
             if (settings.PlayerColor == color)
             {
-                label = Model.Profile?.Name;
+                player = Model.Profile;
+                label = player?.Name;
             }
             else
             {
@@ -118,9 +122,16 @@ public sealed partial class PlayView
             }
         }
 
-        portrait.Source = opponent is null ? PieceImage(color == ChessColor.White ? 'K' : 'k')
+        else if (color == ChessColor.White && Model.Profile is { Avatar.Kind: not ProfileAvatarKind.Default } active)
+        {
+            player = active;
+            label = active.Name;
+        }
+
+        IImage? avatar = player is null ? null : ProfileAvatarSource(player.Avatar);
+        portrait.Source = opponent is null ? avatar ?? PieceImage(color == ChessColor.White ? 'K' : 'k')
             : Artwork($"Opponents/{opponent.Id}.jpg");
-        portrait.Margin = opponent is null ? new Thickness(7) : default;
+        portrait.Margin = opponent is null && avatar is null ? new Thickness(7) : default;
         name.Text = label ?? subtitle;
         detail.Text = subtitle;
         detail.IsVisible = label is not null;

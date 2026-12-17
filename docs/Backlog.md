@@ -1,11 +1,5 @@
 # Backlog
 
-## Profiles and board preferences
-
-| Feature | Planned scope |
-| --- | --- |
-| Profile avatars | Let each local profile choose a built-in illustrated avatar or import its own image. Preview both choices and crop imported images. Persist the selection locally and show it in player information and beside the player's name and clock on the match board. |
-
 ## Learn
 
 Add these tracks alongside the guided introduction, assessment, and practice from saved mistakes. Use the screenshots as curriculum references for original BlunderKind lessons, quizzes, and positions.
@@ -45,3 +39,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Custom mate puzzles. Learn opens the shared board editor and can prove the shortest forced mate within six moves or a smaller selected limit. It shows a legal mating line and reports when the search budget expires before proof.
 - Unrated custom-position games. Set up a board or import FEN in the analysis board, then choose **Play this position** to start a Practice or Unassisted game. Saves, engine play, and review use the selected position.
 - Piece movement settings. Choose click, tap, and drag together, click or tap only, or drag only. Keyboard input remains available in all modes. Optional piece slides animate moves entered without dragging.
+- Profile avatars. Choose a built-in illustration or import and crop a PNG or JPEG. The local profile saves the selection and shows it in Profiles and beside the player's name and clock. In local two-player games the avatar appears on White's seat.

@@ -24,6 +24,7 @@ public sealed class AnalysisLibraryTests
             {
                 command.CommandText = """
                     DROP TABLE analysis_studies;
+                    DROP TABLE profile_avatars;
                     ALTER TABLE appearance_settings DROP COLUMN last_move_indicator;
                     ALTER TABLE appearance_settings DROP COLUMN gameplay_sounds_muted;
                     ALTER TABLE appearance_settings DROP COLUMN piece_input;

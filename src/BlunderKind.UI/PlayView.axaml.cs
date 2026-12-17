@@ -431,6 +431,7 @@ public sealed partial class PlayView : UserControl
 
         if (!visible)
         {
+            CloseAvatarEditor();
             _focusBeforeDecision?.Focus();
             _focusBeforeDecision = null;
             _pendingStartingFen = null;
@@ -598,6 +599,9 @@ public sealed partial class PlayView : UserControl
 
         if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null || Model.IsComputerMoveRequested))
         {
+            if (Model.IsProfilesOpen && AvatarChoice.IsDropDownOpen)
+                return;
+
             Model.Cancel();
             e.Handled = true;
             return;

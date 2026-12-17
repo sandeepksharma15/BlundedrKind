@@ -64,7 +64,24 @@ public sealed record GameSettings(
     }
 }
 
-public sealed record LocalProfile(Guid Id, string Name, bool IntroductionSeen = false);
+public sealed record LocalProfile(Guid Id, string Name, bool IntroductionSeen = false)
+{
+    public ProfileAvatar Avatar { get; init; } = new(ProfileAvatarKind.Default);
+}
+
+public enum ProfileAvatarKind
+{
+    Default = 0,
+    Wizard = 1,
+    Knight = 2,
+    Rook = 3,
+    Imported = 4
+}
+
+public sealed record ProfileAvatar(ProfileAvatarKind Kind, byte[]? Png = null)
+{
+    public const int MaximumPngSize = 128 * 1024;
+}
 
 public sealed record LocalProfileSelection(LocalProfile Active, IReadOnlyList<LocalProfile> Profiles);
 
@@ -118,6 +135,8 @@ public interface IChessGameStore
 
     Task SelectProfileAsync(Guid profileId, CancellationToken cancellationToken = default);
     Task MarkIntroductionSeenAsync(Guid profileId, CancellationToken cancellationToken = default);
+
+    Task SaveProfileAvatarAsync(Guid profileId, ProfileAvatar avatar, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default);
 

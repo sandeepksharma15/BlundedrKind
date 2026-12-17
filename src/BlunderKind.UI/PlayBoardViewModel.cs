@@ -570,6 +570,16 @@ internal sealed partial class PlayBoardViewModel
         Publish();
     }
 
+    public async Task SaveProfileAvatarAsync(Guid profileId, ProfileAvatar avatar)
+    {
+        await _store.SaveProfileAvatarAsync(profileId, avatar);
+        Profiles = [.. Profiles.Select(profile => profile.Id == profileId ? profile with { Avatar = avatar } : profile)];
+        if (Profile is { } active && active.Id == profileId)
+            Profile = active with { Avatar = avatar };
+
+        Publish();
+    }
+
     public Task CreateProfileAsync(string name) => SwitchProfileAsync(async () =>
     {
         LocalProfile profile = await _store.CreateProfileAsync(name);

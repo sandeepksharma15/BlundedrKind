@@ -17,6 +17,7 @@ public sealed partial class PlayView
         CancelDecisionButton.IsEnabled = !Model.IsLoading;
         ProfileError.Text = Model.ProfileError;
         ProfileError.IsVisible = Model.ProfileError is not null;
+        RefreshAvatarEditor();
 
         if (ReferenceEquals(_shownProfiles, Model.Profiles) && _shownActiveProfile == Model.Profile?.Id)
             return;

@@ -872,6 +872,37 @@
                             <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel x:Name="ProfileChoices" Spacing="6" />
                             </ScrollViewer>
+                            <StackPanel x:Name="AvatarOptions" Spacing="8">
+                                <TextBlock x:Name="AvatarProfileName" FontWeight="SemiBold" />
+                                <Grid ColumnDefinitions="72,*" ColumnSpacing="10">
+                                    <Border Width="72" Height="72" CornerRadius="8" ClipToBounds="True"
+                                            Background="#344A3A" VerticalAlignment="Top">
+                                        <Image x:Name="AvatarPreview" Stretch="UniformToFill"
+                                               AutomationProperties.AutomationId="profile-avatar-preview" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="6">
+                                        <ComboBox x:Name="AvatarChoice" HorizontalAlignment="Stretch" SelectionChanged="AvatarChoice_Changed"
+                                                  AutomationProperties.Name="Profile avatar" AutomationProperties.AutomationId="profile-avatar-choice" />
+                                        <Button x:Name="ImportAvatarButton" Classes="tool" Content="Import photo…"
+                                                Click="ImportAvatar_Click" AutomationProperties.AutomationId="import-avatar" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid x:Name="AvatarCropControls" IsVisible="False" ColumnDefinitions="Auto,*"
+                                      RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+                                    <TextBlock Text="Zoom" VerticalAlignment="Center" />
+                                    <Slider x:Name="AvatarZoom" Grid.Column="1" Minimum="1" Maximum="3" Value="1" ValueChanged="AvatarCrop_Changed"
+                                            AutomationProperties.Name="Crop zoom" AutomationProperties.AutomationId="avatar-zoom" />
+                                    <TextBlock Grid.Row="1" Text="Horizontal" VerticalAlignment="Center" />
+                                    <Slider x:Name="AvatarHorizontal" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1" Value="0.5" ValueChanged="AvatarCrop_Changed"
+                                            AutomationProperties.Name="Horizontal crop position" AutomationProperties.AutomationId="avatar-horizontal" />
+                                    <TextBlock Grid.Row="2" Text="Vertical" VerticalAlignment="Center" />
+                                    <Slider x:Name="AvatarVertical" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="1" Value="0.5" ValueChanged="AvatarCrop_Changed"
+                                            AutomationProperties.Name="Vertical crop position" AutomationProperties.AutomationId="avatar-vertical" />
+                                </Grid>
+                                <Button x:Name="SaveAvatarButton" Classes="tool" Content="Save avatar" Click="SaveAvatar_Click"
+                                        IsEnabled="False" AutomationProperties.AutomationId="save-avatar" />
+                                <TextBlock x:Name="AvatarStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBox x:Name="ProfileName" PlaceholderText="New profile name" MaxLength="40"
                                          AutomationProperties.Name="New profile name"
