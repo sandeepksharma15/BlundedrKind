@@ -1,21 +1,27 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
 public sealed partial class PlayView
 {
-    private const string _standardStockfish = "Stockfish (standard)";
-    private const string _customStrength = "Custom strength";
+    private static readonly StockfishStrengthOption _standardStockfish = new("StockfishStandard");
+    private static readonly StockfishStrengthOption _customStrength = new("CustomStrength");
     private CancellationTokenSource? _eloProbe;
     private int _preferredElo = StockfishEloSettings.DefaultTarget;
     private string? _pendingStartingFen;
 
-    private static readonly string[] _gameModes = ["Local two-player", "Play against Stockfish", "Computer vs computer", "Play against a UCI engine"];
+    private static readonly string[] _gameModes =
+    [
+        Translate("LocalTwoPlayer"), Translate("PlayAgainstStockfish"),
+        Translate("ComputerVsComputer"), Translate("PlayAgainstAUCIEngine")
+    ];
 
     private enum StartingPositionChoice
     {
@@ -33,19 +39,23 @@ public sealed partial class PlayView
         LocalEngine
     }
 
-    private static readonly string[] _bonusTypes = ["None", "Fischer increment", "Delay"];
+    private static readonly string[] _bonusTypes = [Translate("None"), Translate("FischerIncrement"), Translate("Delay")];
 
     private void ConfigureNewGameControls()
     {
-        StartingPositionPicker.ItemsSource = new[] { "Standard", "Material odds", "Opening position", "Chess960" };
+        StartingPositionPicker.ItemsSource = new[] { Translate("Standard"), Translate("MaterialOdds"), Translate("OpeningPosition"), "Chess960" };
         OpeningPositionPicker.ItemsSource = OpeningPosition.All;
         OpeningPositionPicker.SelectionChanged += (_, _) => RefreshStartingPosition();
         OddsPiecePicker.ItemsSource = Enum.GetValues<OddsPiece>();
         OddsSidePicker.ItemsSource = Enum.GetValues<ChessColor>();
+        OddsPiecePicker.ItemTemplate = new FuncDataTemplate<OddsPiece>((piece, _) =>
+            new TextBlock { Text = Translate(piece.ToString()) });
+        OddsSidePicker.ItemTemplate = new FuncDataTemplate<ChessColor>((color, _) =>
+            new TextBlock { Text = ColorName(color) });
         StartingPositionPicker.SelectionChanged += (_, _) => RefreshStartingPosition();
         OddsPiecePicker.SelectionChanged += (_, _) => RefreshStartingPosition();
         OddsSidePicker.SelectionChanged += (_, _) => RefreshStartingPosition();
-        PlayRulesPicker.ItemsSource = new[] { "Practice", "Unassisted" };
+        PlayRulesPicker.ItemsSource = new[] { Translate("Practice"), Translate("Unassisted") };
         PlayRulesPicker.SelectionChanged += (_, _) => RefreshPlayRulesHelp();
         BonusPicker.ItemsSource = _bonusTypes;
         TimeControlPicker.SelectionChanged += (_, _) => RefreshGameOptions();
@@ -152,9 +162,9 @@ public sealed partial class PlayView
         OpeningStart? opening = WantsOpeningPosition && OpeningPositionPicker.SelectedItem is OpeningPosition selected
             ? Model.ReadOpeningStart(selected) : null;
         OpeningPositionHelp.Text = opening is null ? null
-            : $"{opening.Notation} · {opening.Position.SideToMove} to move. Unrated.";
+            : Translate("OpeningStartHint", opening.Notation, SideName(opening.Position.SideToMove));
         MaterialOddsHelp.Text = ReadMaterialOdds() is { } odds
-            ? $"{odds.Label}. The piece on {odds.MissingSquare} is removed. White moves first. Unrated."
+            ? Translate("OddsStartHint", DescribeOdds(odds), odds.MissingSquare)
             : null;
     }
 
@@ -180,8 +190,8 @@ public sealed partial class PlayView
     private void RefreshPlayRulesHelp()
     {
         PlayRulesHelp.Text = PlayRulesPicker.SelectedIndex == 1
-            ? "Play without coaching or takebacks. The match is unrated."
-            : "Use Chess Coach while playing. Takebacks are available in untimed games.";
+            ? Translate("UnassistedHelp")
+            : Translate("PracticeHelp");
     }
 
     private bool TryReadGameOptions([NotNullWhen(true)] out GameSettings? settings)
@@ -194,14 +204,14 @@ public sealed partial class PlayView
         MaterialOdds? odds = ReadMaterialOdds();
         if (WantsMaterialOdds && odds is null)
         {
-            ShowNewGameError("Choose a piece and the side giving odds.");
+            ShowNewGameError(Translate("ChooseAPieceAndTheSideGivingOdds"));
             return false;
         }
 
         OpeningPosition? opening = WantsOpeningPosition ? OpeningPositionPicker.SelectedItem as OpeningPosition : null;
         if (WantsOpeningPosition && opening is null)
         {
-            ShowNewGameError("Choose an opening position.");
+            ShowNewGameError(Translate("ChooseAnOpeningPosition"));
             return false;
         }
 
@@ -211,7 +221,7 @@ public sealed partial class PlayView
             if (Chess960Index.Value is not decimal value || value < 0 || value >= Chess960Start.PositionCount
                 || value != decimal.Truncate(value))
             {
-                ShowNewGameError("Enter a Chess960 position number from 0 to 959.");
+                ShowNewGameError(Translate("EnterAChess960PositionNumberFrom0To959"));
                 return false;
             }
 
@@ -228,7 +238,7 @@ public sealed partial class PlayView
                 || !TryReadSeconds(CustomSeconds.Text, 59, out int seconds)
                 || minutes * 60 + seconds is < 1 or > CustomClockSettings.MaximumMinutes * 60)
             {
-                ShowNewGameError("Set a base time between 1 second and 180 minutes.");
+                ShowNewGameError(Translate("SetABaseTimeBetween1SecondAnd180Minutes"));
                 return false;
             }
 
@@ -236,7 +246,7 @@ public sealed partial class PlayView
             if (BonusPicker.SelectedIndex > 0
                 && !TryReadSeconds(BonusSeconds.Text, CustomClockSettings.MaximumBonusSeconds, out bonus))
             {
-                ShowNewGameError("Enter 0 to 120 seconds of extra time.");
+                ShowNewGameError(Translate("Enter0To120SecondsOfExtraTime"));
                 return false;
             }
 
@@ -249,7 +259,7 @@ public sealed partial class PlayView
         if (startingFen is not null && mode == GameModeChoice.Stockfish
             && Model.FindEngine(ComputerEngine.StockfishId) is { FromPosition: null })
         {
-            ShowNewGameError("This Stockfish build cannot play from a custom position.");
+            ShowNewGameError(Translate("ThisStockfishBuildCannotPlayFromACustomPosition"));
             return false;
         }
 
@@ -257,14 +267,14 @@ public sealed partial class PlayView
         {
             if (WhiteEnginePicker.SelectedItem is not ComputerEngine white || BlackEnginePicker.SelectedItem is not ComputerEngine black)
             {
-                ShowNewGameError(Model.Engines.Count == 0 ? "No chess engines are available in this installation."
-                    : "Choose an engine for White and Black.");
+                ShowNewGameError(Model.Engines.Count == 0 ? Translate("NoChessEnginesAreAvailableInThisInstallation")
+                    : Translate("ChooseAnEngineForWhiteAndBlack"));
                 return false;
             }
 
             if (startingFen is not null && (white.FromPosition is null || black.FromPosition is null))
             {
-                ShowNewGameError("Both engines must support custom starting positions.");
+                ShowNewGameError(Translate("BothEnginesMustSupportCustomStartingPositions"));
                 return false;
             }
 
@@ -284,13 +294,13 @@ public sealed partial class PlayView
             localEngine = LocalEnginePicker.SelectedItem as ComputerEngine;
             if (localEngine is null)
             {
-                ShowNewGameError("Add a compatible UCI engine or select another play mode.");
+                ShowNewGameError(Translate("AddACompatibleUCIEngineOrSelectAnotherPlayMode"));
                 return false;
             }
 
             if (startingFen is not null && localEngine.FromPosition is null)
             {
-                ShowNewGameError("This engine cannot play from a custom position.");
+                ShowNewGameError(Translate("ThisEngineCannotPlayFromACustomPosition"));
                 return false;
             }
         }
@@ -298,7 +308,7 @@ public sealed partial class PlayView
         bool stockfish = mode == GameModeChoice.Stockfish;
         if (stockfish && !Model.CanPlayComputer)
         {
-            ShowNewGameError("Stockfish is unavailable in this installation.");
+            ShowNewGameError(Translate("StockfishIsUnavailableInThisInstallation"));
             return false;
         }
 
@@ -310,11 +320,11 @@ public sealed partial class PlayView
         };
 
         StockfishEloSettings? elo = null;
-        if (stockfish && OpponentPicker.SelectedItem is _customStrength)
+        if (stockfish && ReferenceEquals(OpponentPicker.SelectedItem, _customStrength))
         {
             if (EloPicker.SelectedItem is not int target)
             {
-                ShowNewGameError("Select an available Elo target or choose another opponent.");
+                ShowNewGameError(Translate("SelectAnAvailableEloTargetOrChooseAnotherOpponent"));
                 return false;
             }
 
@@ -343,7 +353,7 @@ public sealed partial class PlayView
             _preferredElo = previous;
 
         _eloProbe?.Cancel();
-        CustomStrengthOptions.IsVisible = OpponentPicker.SelectedItem is _customStrength;
+        CustomStrengthOptions.IsVisible = ReferenceEquals(OpponentPicker.SelectedItem, _customStrength);
         EloPicker.ItemsSource = null;
         EloPicker.IsEnabled = false;
         if (!CustomStrengthOptions.IsVisible)
@@ -351,13 +361,13 @@ public sealed partial class PlayView
 
         if (Model.FindEngine(ComputerEngine.StockfishId)?.EloControl is not { } eloControl)
         {
-            EloHelp.Text = "This Stockfish build does not offer custom strength.";
+            EloHelp.Text = Translate("ThisStockfishBuildDoesNotOfferCustomStrength");
             return;
         }
 
         using CancellationTokenSource probe = new();
         _eloProbe = probe;
-        EloHelp.Text = "Checking the local Stockfish build…";
+        EloHelp.Text = Translate("CheckingTheLocalStockfishBuild");
         try
         {
             StockfishEloRange? range = await eloControl.ReadRange(probe.Token);
@@ -372,13 +382,13 @@ public sealed partial class PlayView
             EloPicker.ItemsSource = targets;
             if (targets.Length == 0)
             {
-                EloHelp.Text = "This Stockfish build does not offer a supported Elo target.";
+                EloHelp.Text = Translate("ThisStockfishBuildDoesNotOfferASupportedEloTarget");
                 return;
             }
 
             EloPicker.SelectedItem = targets.Contains(_preferredElo) ? _preferredElo : targets[0];
             EloPicker.IsEnabled = true;
-            EloHelp.Text = "Stockfish strength target · Unrated game";
+            EloHelp.Text = Translate("StockfishStrengthTargetUnratedGame");
         }
         catch (OperationCanceledException) when (probe.IsCancellationRequested)
         {
@@ -387,7 +397,7 @@ public sealed partial class PlayView
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
             if (!probe.IsCancellationRequested)
-                EloHelp.Text = "Could not check this Stockfish build. Select Custom strength again to retry.";
+                EloHelp.Text = Translate("StockfishStrengthCheckFailed");
         }
         finally
         {
@@ -451,13 +461,18 @@ public sealed partial class PlayView
         DecisionScroll.ScrollToEnd();
     }
 
+    private sealed record StockfishStrengthOption(string ResourceKey)
+    {
+        public override string ToString() => Translate(ResourceKey);
+    }
+
     private static bool TryReadSeconds(string? text, int maximum, out int value)
         => int.TryParse(text?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out value) && value <= maximum;
 
     private static string DescribeTimeControl(GameSettings settings)
     {
         if (settings.TimeControl != ChessTimeControl.Custom || settings.CustomClock is not { } clock)
-            return _timeOptions.FirstOrDefault(option => option.Control == settings.TimeControl)?.Label ?? "Time control";
+            return _timeOptions.FirstOrDefault(option => option.Control == settings.TimeControl)?.Label ?? Translate("TimeControl");
 
         string baseTime = $"{clock.InitialSeconds / 60}:{clock.InitialSeconds % 60:D2}";
         string bonus = clock.IncrementSeconds > 0 ? $" + {clock.IncrementSeconds} sec"

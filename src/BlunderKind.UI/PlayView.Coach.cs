@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -14,7 +15,7 @@ public sealed partial class PlayView
     private void RefreshMatchCommands()
     {
         bool practice = Model.IsPractice;
-        CoachModeText.Text = practice ? "Practice" : Model.Settings.EngineMatch is null ? "Unassisted" : "Engine match";
+        CoachModeText.Text = practice ? Translate("Practice") : Model.Settings.EngineMatch is null ? Translate("Unassisted") : Translate("EngineMatch");
         CoachOptions.IsVisible = practice;
         LegalMarkersButton.IsChecked = Model.ShowLegalMarkers;
         BlunderAlertsButton.IsChecked = Model.BlunderAlertsEnabled;
@@ -27,8 +28,8 @@ public sealed partial class PlayView
         QuickHintButton.IsEnabled = Model.CanAskCoach;
         AdviceButton.IsEnabled = Model.CanAskAdvice;
         CoachStatus.Text = Model.CoachMessage ?? (practice
-            ? "Get a nudge on your turn."
-            : "Coaching is off for this match.");
+            ? Translate("CoachPrompt")
+            : Translate("CoachingDisabled"));
 
         TakeBackButton.IsVisible = practice && Model.Settings.TimeControl == ChessTimeControl.Untimed;
         TakeBackButton.IsEnabled = Model.CanTakeBack;
@@ -36,7 +37,7 @@ public sealed partial class PlayView
         SwapSidesButton.IsEnabled = Model.CanSwapSides;
         ChooseComputerMoveButton.IsVisible = practice && Model.Settings.ComputerOpponent && !Model.IsFinished;
         ChooseComputerMoveButton.IsEnabled = Model.CanRequestComputerMove;
-        ChooseComputerMoveButton.Content = Model.IsComputerMoveRequested ? "Let computer choose" : "Choose computer move";
+        ChooseComputerMoveButton.Content = Model.IsComputerMoveRequested ? Translate("LetComputerChoose") : Translate("ChooseComputerMove");
         ResignButton.IsVisible = Model.CanResign;
         OfferDrawButton.IsVisible = Model.CanResign;
         OfferDrawButton.IsEnabled = Model.CanOfferDraw;

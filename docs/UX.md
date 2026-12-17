@@ -150,3 +150,7 @@ In **Settings → Backup and restore**, choose **Save backup…** to export your
 ## Keyboard board controls
 
 Use **Tab** to enter or leave a board and the arrow keys to move one square in the direction shown on screen. **Space** or **Enter** selects a square when the current board accepts moves. The same keys let you inspect read-only boards in review, lessons, and analysis previews. Square accessibility labels include coordinates and piece names. During a match, the status panel also exposes turn changes and the last move as live text.
+
+## Display language
+
+BlunderKind uses the device’s language preference when it launches. Spanish is available for Home, new-game setup, live match controls and status, and common Settings controls. English is the fallback and remains available in lesson content and other areas awaiting translation. You can resume the same saved games after switching the device language.

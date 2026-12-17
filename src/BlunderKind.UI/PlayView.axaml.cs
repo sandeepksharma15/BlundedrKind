@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using BlunderKind.Application;
 using BlunderKind.Domain;
 using BlunderKind.Intelligence;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -234,7 +235,7 @@ public sealed partial class PlayView : UserControl
         GameMode.Text = Model.DescribeGameMode(Model.Settings);
         RefreshMatchSeats();
         PauseEngineMatchButton.IsVisible = Model.CanPauseEngineMatch;
-        PauseEngineMatchButton.Content = Model.IsEngineMatchPaused ? "Resume match" : "Pause match";
+        PauseEngineMatchButton.Content = Model.IsEngineMatchPaused ? Translate("ResumeMatch") : Translate("PauseMatch");
         GameNotice.Text = Model.Notice;
         GameNotice.IsVisible = Model.Notice is not null;
         RetryEngineButton.IsVisible = Model.CanRetryComputer;
@@ -292,10 +293,11 @@ public sealed partial class PlayView : UserControl
 
             string advice = UpdateDestinationBadge(visual, Model.GetDestinationFeedback(square));
             UpdateMarker(visual.Marker, destination && advice.Length == 0, piece != '\0', light);
-            string suffix = selected ? ", selected" : destination ? ", legal destination" : string.Empty;
-            string check = inCheck ? ", in check" : string.Empty;
-            string suggestion = suggested ? ", coach suggestion" : string.Empty;
-            string lastMove = !previous ? string.Empty : last![..2] == square ? ", last move origin" : ", last move destination";
+            string suffix = selected ? Translate("SelectedSquare") : destination ? Translate("LegalDestination") : string.Empty;
+            string check = inCheck ? Translate("InCheck") : string.Empty;
+            string suggestion = suggested ? Translate("CoachSuggestion") : string.Empty;
+            string lastMove = !previous ? string.Empty : last![..2] == square
+                ? Translate("LastMoveOrigin") : Translate("LastMoveDestination");
             AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}{advice}{lastMove}");
             AutomationProperties.SetAutomationId(visual.Button, $"square-{square}");
         }
@@ -453,18 +455,18 @@ public sealed partial class PlayView : UserControl
 
         DecisionTitle.Text = decision switch
         {
-            MatchDecision.Draw => "Offer draw",
-            MatchDecision.Resign => "Resign",
-            _ => promotion ? "Promote pawn" : savedGames ? "Saved games" : profiles ? "Local profiles"
-                : _pendingStartingFen is null ? "New game" : "Play custom position"
+            MatchDecision.Draw => Translate("OfferDraw"),
+            MatchDecision.Resign => Translate("Resign"),
+            _ => promotion ? Translate("PromotePawn") : savedGames ? Translate("SavedGames") : profiles ? Translate("LocalProfiles")
+                : _pendingStartingFen is null ? Translate("NewGame") : Translate("PlayCustomPosition")
         };
         DecisionMessage.Text = decision == MatchDecision.Draw
-            ? (Model.Settings.ComputerOpponent ? "Ask your opponent to end the game as a draw." : "Both players must agree to end the game as a draw.")
-            : decision == MatchDecision.Resign ? "Resigning ends this match. Are you sure?"
-            : promotion ? "Choose the piece your pawn becomes."
-            : savedGames ? "Select a game to resume." : profiles ? "Each profile has its own saved games."
-            : _pendingStartingFen is null ? "Unfinished games can be resumed later."
-            : "The game starts from the board position you selected. Custom games are unrated.";
+            ? (Model.Settings.ComputerOpponent ? Translate("AskYourOpponentToEndTheGameAsADraw") : Translate("BothPlayersMustAgreeToEndTheGameInADraw"))
+            : decision == MatchDecision.Resign ? Translate("ResigningEndsThisMatchAreYouSure")
+            : promotion ? Translate("ChooseThePieceYourPawnBecomes")
+            : savedGames ? Translate("SelectAGameToResume") : profiles ? Translate("EachProfileHasItsOwnSavedGames")
+            : _pendingStartingFen is null ? Translate("UnfinishedGamesCanBeResumedLater")
+            : Translate("CustomGameHelp");
         PromotionChoices.IsVisible = promotion;
         ProfileOptions.IsVisible = profiles;
         CancelDecisionButton.IsEnabled = !profiles || !Model.IsLoading;
@@ -473,7 +475,7 @@ public sealed partial class PlayView : UserControl
         ConfirmNewGameButton.IsVisible = Model.IsNewGamePending;
         ConfirmMatchDecisionButton.IsVisible = decision is not null;
         ConfirmMatchDecisionButton.Content = decision == MatchDecision.Draw
-            ? (Model.Settings.ComputerOpponent ? "Send offer" : "Accept draw") : "Resign";
+            ? (Model.Settings.ComputerOpponent ? Translate("SendOffer") : Translate("AcceptDraw")) : Translate("Resign");
         GameOptions.IsVisible = Model.IsNewGamePending;
         SavedGamesScroll.IsVisible = savedGames;
         if (Model.IsNewGamePending)
@@ -498,7 +500,7 @@ public sealed partial class PlayView : UserControl
         if (Model.IsWhiteTurn)
             piece = char.ToUpperInvariant(piece);
 
-        string kind = PieceKind(piece);
+        string kind = PieceLabel(piece);
         button.Content = new StackPanel
         {
             Spacing = 3,
@@ -521,10 +523,15 @@ public sealed partial class PlayView : UserControl
     private static string PieceName(char piece)
     {
         if (piece == '\0')
-            return "empty";
+            return Translate("Empty");
 
-        string color = char.IsUpper(piece) ? "white" : "black";
-        return $"{color} {PieceKind(piece)}";
+        return Translate(char.IsUpper(piece) ? "WhitePiece" : "BlackPiece", PieceLabel(piece));
+    }
+
+    private static string PieceLabel(char piece)
+    {
+        string kind = PieceKind(piece);
+        return Translate(char.ToUpperInvariant(kind[0]) + kind[1..]);
     }
 
     private static string PieceKind(char piece) => char.ToLowerInvariant(piece) switch

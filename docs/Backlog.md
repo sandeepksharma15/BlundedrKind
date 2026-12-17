@@ -9,7 +9,7 @@
 | Platform verification | Build and run the iOS host on macOS with the pinned workload and Xcode. Verify launch, portrait and landscape layout, local gameplay, background clock behavior and SQLite save/resume in Simulator and on a device. |
 | Release verification | Verify audible gameplay cues and persistent mute on installed Windows and Android builds. Obtain the WAV source and redistribution terms. [Package and playback checks](GameplayAudio.md) |
 | Later | On-device iOS chess engine and gameplay audio |
-| Later | Further localization |
+| Later | Extend Spanish translation to lesson content, analysis and review details, and remaining settings messages. Add more locales as translations become available. |
 | Platform verification | Verify spoken square names, turn changes, and last-move announcements with Orca, NVDA, TalkBack, and VoiceOver on installed builds. Linux AT-SPI exposes the labels and change events. |
 | Research | Optional automatic cross-device sync. Choose a storage provider and define conflict handling for progress and studies edited independently on multiple devices. File-based transfer is available under Settings. |
 | Research | Approximate FIDE range after calibration, human-trained engine models and additional time-control rating pools |
@@ -47,3 +47,4 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 - Additional appearance options. Settings offers Parchment and Slate, Ivory and Plum, and the Workshop piece set. Boards and pieces can be previewed and saved independently. [Artwork sources](ThemeAssets.md)
 - Backup and cross-device transfer. Settings exports a portable snapshot of all local profiles, saved games, analysis studies, training progress, and game settings. A restore validates the file and requires confirmation before replacing local data.
 - Board accessibility. Tab enters and leaves the board as one stop. Arrow keys move focus through squares on the live, lesson, assessment, analysis, and review boards, including read-only positions. High-contrast focus outlines and plain-language last-move text support non-pointer play.
+- Initial localization. Spanish display text covers Home, match setup, live play, and common settings controls. Other system locales use the English resources.

@@ -134,14 +134,14 @@
                 </Border>
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
                     <TextBlock Text="BlunderKind" FontFamily="Georgia, serif" FontSize="22" />
-                    <TextBlock x:Name="GameMode" Text="Local two-player" FontSize="12" Foreground="#BDCBBC"
+                    <TextBlock x:Name="GameMode" Text="{local:Localized LocalTwoPlayer}" FontSize="12" Foreground="#BDCBBC"
                                TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="game-mode" />
                 </StackPanel>
                 <Button x:Name="NewGameButton" Grid.Column="2" Classes="tool primary"
-                        VerticalAlignment="Center" Content="New game" Click="NewGame_Click"
+                        VerticalAlignment="Center" Content="{local:Localized NewGame}" Click="NewGame_Click"
                         AutomationProperties.AutomationId="new-game" />
                 <Button x:Name="SettingsButton" Grid.Column="3" Classes="tool" Margin="6,0,0,0" Padding="8,8"
-                        VerticalAlignment="Center" Content="Home" Click="ReturnHome_Click"
+                        VerticalAlignment="Center" Content="{local:Localized Home}" Click="ReturnHome_Click"
                         AutomationProperties.AutomationId="return-home" />
             </Grid>
         </Border>
@@ -217,25 +217,25 @@
                                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="destination-feedback" />
                         <Border Classes="panel" Padding="8" Background="#21352B">
                             <WrapPanel x:Name="MatchCommands" ItemSpacing="6" LineSpacing="6">
-                                <Button x:Name="ReviewCompletedButton" Classes="tool primary" Content="Review game"
+                                <Button x:Name="ReviewCompletedButton" Classes="tool primary" Content="{local:Localized ReviewGame}"
                                         Click="ReviewCompleted_Click" IsVisible="False"
                                         AutomationProperties.AutomationId="review-completed" />
-                                <Button x:Name="FlipButton" Classes="tool" Content="Flip board" Click="Flip_Click"
+                                <Button x:Name="FlipButton" Classes="tool" Content="{local:Localized FlipBoard}" Click="Flip_Click"
                                         AutomationProperties.AutomationId="flip-board" />
-                                <Button x:Name="TakeBackButton" Classes="tool" Content="Take back" Click="TakeBack_Click"
+                                <Button x:Name="TakeBackButton" Classes="tool" Content="{local:Localized TakeBack}" Click="TakeBack_Click"
                                         AutomationProperties.AutomationId="take-back" />
-                                <Button x:Name="SwapSidesButton" Classes="tool" Content="Swap sides" Click="SwapSides_Click"
+                                <Button x:Name="SwapSidesButton" Classes="tool" Content="{local:Localized SwapSides}" Click="SwapSides_Click"
                                         AutomationProperties.AutomationId="swap-sides" />
-                                <Button x:Name="ChooseComputerMoveButton" Classes="tool" Content="Choose computer move"
+                                <Button x:Name="ChooseComputerMoveButton" Classes="tool" Content="{local:Localized ChooseComputerMove}"
                                         Click="ChooseComputerMove_Click" AutomationProperties.AutomationId="choose-computer-move" />
-                                <Button x:Name="AssessDestinationsButton" Classes="tool" Content="Assess moves"
-                                        Click="AssessDestinations_Click" ToolTip.Tip="Compare the selected piece’s legal moves with Stockfish"
+                                <Button x:Name="AssessDestinationsButton" Classes="tool" Content="{local:Localized AssessMoves}"
+                                        Click="AssessDestinations_Click" ToolTip.Tip="{local:Localized AssessMovesHelp}"
                                         AutomationProperties.AutomationId="assess-destinations" />
-                                <Button x:Name="OfferDrawButton" Classes="tool" Content="Offer draw" Click="OfferDraw_Click"
+                                <Button x:Name="OfferDrawButton" Classes="tool" Content="{local:Localized OfferDraw}" Click="OfferDraw_Click"
                                         AutomationProperties.AutomationId="offer-draw" />
-                                <Button x:Name="ClaimDrawButton" Classes="tool" Content="Claim draw" Click="ClaimDraw_Click"
+                                <Button x:Name="ClaimDrawButton" Classes="tool" Content="{local:Localized ClaimDraw}" Click="ClaimDraw_Click"
                                         AutomationProperties.AutomationId="claim-draw" />
-                                <Button x:Name="ResignButton" Classes="tool" Content="Resign" Foreground="#F2C4AB"
+                                <Button x:Name="ResignButton" Classes="tool" Content="{local:Localized Resign}" Foreground="#F2C4AB"
                                         Click="Resign_Click" AutomationProperties.AutomationId="resign" />
                             </WrapPanel>
                         </Border>
@@ -243,25 +243,25 @@
                 </Grid>
 
                 <Border x:Name="CoachPanel" Classes="panel" Padding="9" Background="#21352B" VerticalAlignment="Top">
-                    <Expander x:Name="CoachExpander" Header="Chess Coach" HorizontalAlignment="Stretch"
+                    <Expander x:Name="CoachExpander" Header="{local:Localized ChessCoach}" HorizontalAlignment="Stretch"
                               HorizontalContentAlignment="Stretch" Padding="8" Background="#1B2B23"
                               AutomationProperties.AutomationId="coach-panel">
                         <StackPanel Spacing="8">
                             <TextBlock x:Name="CoachModeText" Foreground="#E1B87C" FontSize="12" FontWeight="SemiBold"
                                        AutomationProperties.AutomationId="coach-mode" />
                             <StackPanel x:Name="CoachOptions" Spacing="7">
-                                <CheckBox x:Name="LegalMarkersButton" Classes="coach-option" Content="Legal moves"
+                                <CheckBox x:Name="LegalMarkersButton" Classes="coach-option" Content="{local:Localized LegalMoves}"
                                           Click="LegalMarkers_Click" AutomationProperties.AutomationId="legal-markers" />
-                                <CheckBox x:Name="BlunderAlertsButton" Classes="coach-option" Content="Blunder alerts"
+                                <CheckBox x:Name="BlunderAlertsButton" Classes="coach-option" Content="{local:Localized BlunderAlerts}"
                                           Click="BlunderAlerts_Click" AutomationProperties.AutomationId="blunder-alerts" />
-                                <CheckBox x:Name="PracticeAnalysisToggle" Classes="coach-option" Content="Stockfish analysis"
+                                <CheckBox x:Name="PracticeAnalysisToggle" Classes="coach-option" Content="{local:Localized StockfishAnalysis}"
                                           Click="PracticeAnalysis_Click" AutomationProperties.AutomationId="practice-analysis" />
-                                <Button x:Name="QuickHintButton" Classes="tool" Content="Quick hint"
+                                <Button x:Name="QuickHintButton" Classes="tool" Content="{local:Localized QuickHint}"
                                         HorizontalAlignment="Stretch" Click="QuickHint_Click"
                                         AutomationProperties.AutomationId="quick-hint" />
-                                <Button x:Name="AdviceButton" Classes="tool" Content="Advice"
+                                <Button x:Name="AdviceButton" Classes="tool" Content="{local:Localized Advice}"
                                         HorizontalAlignment="Stretch" Click="Advice_Click"
-                                        ToolTip.Tip="Show a move suggested by Stockfish"
+                                        ToolTip.Tip="{local:Localized ShowAMoveSuggestedByStockfish}"
                                         AutomationProperties.AutomationId="advice" />
                             </StackPanel>
                             <TextBlock x:Name="CoachStatus" TextWrapping="Wrap" Foreground="#F9E8C8" FontSize="13"
@@ -273,13 +273,13 @@
                 <StackPanel x:Name="Sidebar" Spacing="10">
                     <Border x:Name="PracticeAnalysisPanel" Classes="panel" Padding="13" IsVisible="False">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="Stockfish analysis" FontFamily="Georgia, serif" FontSize="18" Foreground="#E1B87C" />
+                            <TextBlock Text="{local:Localized StockfishAnalysis}" FontFamily="Georgia, serif" FontSize="18" Foreground="#E1B87C" />
                             <TextBlock x:Name="PracticeEvaluation" TextWrapping="Wrap" FontWeight="SemiBold"
                                        AutomationProperties.AutomationId="practice-evaluation" />
                             <StackPanel x:Name="VariationPicker" IsVisible="False" Orientation="Horizontal" Spacing="6">
-                                <Button x:Name="FirstVariationButton" Classes="tool" Content="Line 1" Tag="0"
+                                <Button x:Name="FirstVariationButton" Classes="tool" Content="{local:Localized Line1}" Tag="0"
                                         Click="Variation_Click" AutomationProperties.AutomationId="variation-select-1" />
-                                <Button x:Name="SecondVariationButton" Classes="tool" Content="Line 2" Tag="1"
+                                <Button x:Name="SecondVariationButton" Classes="tool" Content="{local:Localized Line2}" Tag="1"
                                         Click="Variation_Click" AutomationProperties.AutomationId="variation-select-2" />
                             </StackPanel>
                             <Grid x:Name="VariationBoards" ColumnSpacing="10" IsVisible="False" />
@@ -295,13 +295,13 @@
                                 <TextBlock x:Name="LastMoveStatus" FontSize="12" Foreground="#D6C6A5" TextWrapping="Wrap"
                                            AutomationProperties.AutomationId="last-move-status" AutomationProperties.LiveSetting="Polite" />
                             </StackPanel>
-                            <TextBlock Text="Move record" FontFamily="Georgia, serif" FontSize="17" Foreground="#E1B87C" />
+                            <TextBlock Text="{local:Localized MoveRecord}" FontFamily="Georgia, serif" FontSize="17" Foreground="#E1B87C" />
                             <Grid x:Name="HistoryHeading" ColumnDefinitions="34,*,*">
-                                <TextBlock Text="Move" Foreground="#D6C6A5" FontSize="11" />
-                                <TextBlock Grid.Column="1" Text="White" Foreground="#D6C6A5" FontSize="11" Margin="7,0" />
-                                <TextBlock Grid.Column="2" Text="Black" Foreground="#D6C6A5" FontSize="11" Margin="7,0" />
+                                <TextBlock Text="{local:Localized MoveNumberHeading}" Foreground="#D6C6A5" FontSize="11" />
+                                <TextBlock Grid.Column="1" Text="{local:Localized White}" Foreground="#D6C6A5" FontSize="11" Margin="7,0" />
+                                <TextBlock Grid.Column="2" Text="{local:Localized Black}" Foreground="#D6C6A5" FontSize="11" Margin="7,0" />
                             </Grid>
-                            <TextBlock x:Name="EmptyHistory" Text="Moves will appear here."
+                            <TextBlock x:Name="EmptyHistory" Text="{local:Localized MovesWillAppearHere}"
                                        Foreground="#BDCBBC" FontSize="13" />
                             <ScrollViewer x:Name="HistoryScroll" MaxHeight="244"
                                           HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -312,16 +312,16 @@
                     <Border Classes="panel" Padding="13">
                         <StackPanel Spacing="8">
                             <TextBlock x:Name="GameNotice" AutomationProperties.AutomationId="game-notice" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False" />
-                            <Button x:Name="RetryEngineButton" Classes="tool" Content="Retry engine"
+                            <Button x:Name="RetryEngineButton" Classes="tool" Content="{local:Localized RetryEngine}"
                                     HorizontalAlignment="Stretch" Click="RetryEngine_Click" IsVisible="False" />
-                            <Button x:Name="PauseEngineMatchButton" Classes="tool" Content="Pause match"
+                            <Button x:Name="PauseEngineMatchButton" Classes="tool" Content="{local:Localized PauseMatch}"
                                     HorizontalAlignment="Stretch" Click="PauseEngineMatch_Click" IsVisible="False"
                                     AutomationProperties.AutomationId="pause-engine-match" />
                             <UniformGrid Rows="1" Columns="2">
-                                <Button x:Name="ProfilesButton" Classes="tool" Content="Profiles" Margin="0,0,4,0"
+                                <Button x:Name="ProfilesButton" Classes="tool" Content="{local:Localized Profiles}" Margin="0,0,4,0"
                                         HorizontalAlignment="Stretch" Click="Profiles_Click"
                                         AutomationProperties.AutomationId="profiles" />
-                                <Button x:Name="SavedGamesButton" Classes="tool" Content="Saved games" Margin="4,0,0,0"
+                                <Button x:Name="SavedGamesButton" Classes="tool" Content="{local:Localized SavedGames}" Margin="4,0,0,0"
                                         HorizontalAlignment="Stretch" Click="SavedGames_Click"
                                         AutomationProperties.AutomationId="saved-games" />
                             </UniformGrid>
@@ -337,7 +337,7 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                     <Button x:Name="HomeProfileButton" Classes="tool" HorizontalAlignment="Left"
                             Click="Profiles_Click" AutomationProperties.AutomationId="home-profile" />
-                    <Button x:Name="HomeSettingsButton" Grid.Column="1" Classes="tool" Content="Settings"
+                    <Button x:Name="HomeSettingsButton" Grid.Column="1" Classes="tool" Content="{local:Localized Settings}"
                             Click="Settings_Click" AutomationProperties.AutomationId="home-settings" />
                 </Grid>
                 <Grid x:Name="HomeLayout" ColumnSpacing="18" RowSpacing="16">
@@ -365,43 +365,43 @@
                             <Button x:Name="HomeContinueButton" Classes="home-action primary" Click="HomeContinue_Click"
                                     MinHeight="62" AutomationProperties.AutomationId="home-continue">
                                 <StackPanel Spacing="3" IsHitTestVisible="False">
-                                    <TextBlock Text="Continue previous game" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{local:Localized ContinuePreviousGame}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                     <TextBlock x:Name="HomeContinueDetail" FontSize="12" TextWrapping="Wrap"
                                                AutomationProperties.AutomationId="home-continue-detail" />
                                 </StackPanel>
                             </Button>
-                            <Button x:Name="HomeNewGameButton" Classes="home-action" Content="Start a new game"
+                            <Button x:Name="HomeNewGameButton" Classes="home-action" Content="{local:Localized StartANewGame}"
                                     Click="NewGame_Click" AutomationProperties.AutomationId="home-new-game" />
                         </StackPanel>
                     </Border>
                 </Grid>
                 <UniformGrid x:Name="HomeDestinations" Columns="4" Margin="-5,0">
                     <Button Classes="home-action home-tile" Tag="Play" Click="HomeDestination_Click"
-                            AutomationProperties.Name="Play" AutomationProperties.AutomationId="home-play">
+                            AutomationProperties.Name="{local:Localized Play}" AutomationProperties.AutomationId="home-play">
                         <StackPanel Spacing="5">
-                            <TextBlock Classes="hub-title" Text="Play" />
-                            <TextBlock Classes="hub-detail" Text="New and saved games" />
+                            <TextBlock Classes="hub-title" Text="{local:Localized Play}" />
+                            <TextBlock Classes="hub-detail" Text="{local:Localized NewAndSavedGames}" />
                         </StackPanel>
                     </Button>
                     <Button Classes="home-action home-tile" Tag="Learn" Click="HomeDestination_Click"
-                            AutomationProperties.Name="Learn" AutomationProperties.AutomationId="home-learn">
+                            AutomationProperties.Name="{local:Localized Learn}" AutomationProperties.AutomationId="home-learn">
                         <StackPanel Spacing="5">
-                            <TextBlock Classes="hub-title" Text="Learn" />
-                            <TextBlock Classes="hub-detail" Text="Introduction and skill assessment" />
+                            <TextBlock Classes="hub-title" Text="{local:Localized Learn}" />
+                            <TextBlock Classes="hub-detail" Text="{local:Localized IntroductionAndSkillAssessment}" />
                         </StackPanel>
                     </Button>
                     <Button Classes="home-action home-tile" Tag="Analyze" Click="HomeDestination_Click"
-                            AutomationProperties.Name="Analyze" AutomationProperties.AutomationId="home-analyze">
+                            AutomationProperties.Name="{local:Localized Analyze}" AutomationProperties.AutomationId="home-analyze">
                         <StackPanel Spacing="5">
-                            <TextBlock Classes="hub-title" Text="Analyze" />
-                            <TextBlock Classes="hub-detail" Text="Game review and mistake practice" />
+                            <TextBlock Classes="hub-title" Text="{local:Localized Analyze}" />
+                            <TextBlock Classes="hub-detail" Text="{local:Localized GameReviewAndMistakePractice}" />
                         </StackPanel>
                     </Button>
                     <Button Classes="home-action home-tile" Tag="Progress" Click="HomeDestination_Click"
-                            AutomationProperties.Name="Progress" AutomationProperties.AutomationId="home-progress">
+                            AutomationProperties.Name="{local:Localized Progress}" AutomationProperties.AutomationId="home-progress">
                         <StackPanel Spacing="5">
-                            <TextBlock Classes="hub-title" Text="Progress" />
-                            <TextBlock Classes="hub-detail" Text="Games completed on this profile" />
+                            <TextBlock Classes="hub-title" Text="{local:Localized Progress}" />
+                            <TextBlock Classes="hub-detail" Text="{local:Localized GamesCompletedOnThisProfile}" />
                         </StackPanel>
                     </Button>
                 </UniformGrid>
@@ -413,16 +413,16 @@
         <ScrollViewer x:Name="HomeDestinationPage" Grid.RowSpan="2" IsVisible="False"
                       Background="#14241C" HorizontalScrollBarVisibility="Disabled">
             <StackPanel MaxWidth="650" Margin="24" Spacing="16">
-                <Button x:Name="CloseHomeDestinationButton" Classes="tool" Content="Back to Home"
+                <Button x:Name="CloseHomeDestinationButton" Classes="tool" Content="{local:Localized BackToHome}"
                         Click="CloseHomeDestination_Click" AutomationProperties.AutomationId="destination-home" />
                 <TextBlock x:Name="HomeDestinationTitle" FontFamily="Georgia, serif" FontSize="32"
                            AutomationProperties.AutomationId="destination-title" />
                 <StackPanel x:Name="HomePlayActions" Spacing="10" IsVisible="False">
-                    <Button Classes="home-action primary" Content="Start a new game" Click="NewGame_Click"
+                    <Button Classes="home-action primary" Content="{local:Localized StartANewGame}" Click="NewGame_Click"
                             AutomationProperties.AutomationId="play-new-game" />
-                    <Button Classes="home-action" Content="Saved games" Click="SavedGames_Click"
+                    <Button Classes="home-action" Content="{local:Localized SavedGames}" Click="SavedGames_Click"
                             AutomationProperties.AutomationId="home-saved-games" />
-                    <Button x:Name="CustomPositionGameButton" Classes="home-action" Content="Custom position"
+                    <Button x:Name="CustomPositionGameButton" Classes="home-action" Content="{local:Localized CustomPosition}"
                             Click="OpenStudy_Click" AutomationProperties.AutomationId="play-custom-position" />
                 </StackPanel>
                 <StackPanel x:Name="HomeLearnActions" Spacing="10" IsVisible="False">
@@ -576,7 +576,7 @@
                                 Click="OpenStudyMarks_Click" AutomationProperties.AutomationId="study-visual-annotations" />
                         <StackPanel x:Name="StudyMarksTools" Spacing="6" IsVisible="False">
                             <WrapPanel ItemSpacing="6" LineSpacing="6">
-                                <Button x:Name="StudyArrowTool" Classes="tool" Content="Arrow" Tag="arrow"
+                                <Button x:Name="StudyArrowTool" Classes="tool" Content="{local:Localized Arrow}" Tag="arrow"
                                         Click="StudyMarkTool_Click" AutomationProperties.AutomationId="study-arrow-tool" />
                                 <Button x:Name="StudyHighlightTool" Classes="tool" Content="Highlight" Tag="highlight"
                                         Click="StudyMarkTool_Click" AutomationProperties.AutomationId="study-highlight-tool" />
@@ -593,7 +593,7 @@
                                         AutomationProperties.AutomationId="study-apply-marks" />
                                 <Button Classes="tool" Content="Clear marks" Click="ClearStudyMarks_Click"
                                         AutomationProperties.AutomationId="study-clear-marks" />
-                                <Button Classes="tool" Content="Cancel" Click="CancelStudyMarks_Click"
+                                <Button Classes="tool" Content="{local:Localized Cancel}" Click="CancelStudyMarks_Click"
                                         AutomationProperties.AutomationId="study-cancel-marks" />
                             </WrapPanel>
                         </StackPanel>
@@ -710,7 +710,7 @@
                                 <TextBlock Text="Move symbol" />
                                 <ComboBox x:Name="StudyMoveMark" HorizontalAlignment="Stretch"
                                           AutomationProperties.AutomationId="study-move-mark">
-                                    <ComboBoxItem Content="None" />
+                                    <ComboBoxItem Content="{local:Localized None}" />
                                     <ComboBoxItem Content="! Good move" />
                                     <ComboBoxItem Content="? Mistake" />
                                     <ComboBoxItem Content="!! Brilliant move" />
@@ -729,7 +729,7 @@
                         </Border>
                         <Border x:Name="StudyEnginePanel" Classes="panel">
                             <StackPanel Spacing="8">
-                                <TextBlock Text="Stockfish analysis" FontFamily="Georgia, serif" FontSize="21" />
+                                <TextBlock Text="{local:Localized StockfishAnalysis}" FontFamily="Georgia, serif" FontSize="21" />
                                 <TextBlock x:Name="StudyEvaluation" Foreground="#E0B97F" TextWrapping="Wrap"
                                            AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-evaluation" />
                                 <StackPanel x:Name="StudyEngineLines" Spacing="6" />
@@ -777,7 +777,7 @@
         <ScrollViewer x:Name="ReviewPage" Grid.RowSpan="2" IsVisible="False" Background="#14241C"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel MaxWidth="1030" Margin="18" Spacing="12">
-                <Button x:Name="ReviewBackButton" Classes="tool" Content="Back" Click="CloseReview_Click"
+                <Button x:Name="ReviewBackButton" Classes="tool" Content="{local:Localized Back}" Click="CloseReview_Click"
                         AutomationProperties.AutomationId="review-back" />
                 <TextBlock x:Name="ReviewPageTitle" Text="Game review" FontFamily="Georgia, serif" FontSize="30"
                            AutomationProperties.AutomationId="review-page-title" />
@@ -862,50 +862,50 @@
                         <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
                         <StackPanel x:Name="GameOptions" Spacing="7" IsVisible="False">
                             <StackPanel x:Name="StartingPositionOptions" Spacing="5">
-                                <TextBlock Text="Starting position" />
+                                <TextBlock Text="{local:Localized StartingPosition}" />
                                 <ComboBox x:Name="StartingPositionPicker" HorizontalAlignment="Stretch"
-                                          AutomationProperties.Name="Starting position"
+                                          AutomationProperties.Name="{local:Localized StartingPosition}"
                                           AutomationProperties.AutomationId="starting-position" />
                                 <StackPanel x:Name="MaterialOddsOptions" IsVisible="False" Spacing="5">
-                                    <TextBlock Text="Piece to remove" />
+                                    <TextBlock Text="{local:Localized PieceToRemove}" />
                                     <ComboBox x:Name="OddsPiecePicker" HorizontalAlignment="Stretch"
-                                              AutomationProperties.Name="Piece to remove" AutomationProperties.AutomationId="odds-piece" />
-                                    <TextBlock Text="Side giving odds" />
+                                              AutomationProperties.Name="{local:Localized PieceToRemove}" AutomationProperties.AutomationId="odds-piece" />
+                                    <TextBlock Text="{local:Localized SideGivingOdds}" />
                                     <ComboBox x:Name="OddsSidePicker" HorizontalAlignment="Stretch"
-                                              AutomationProperties.Name="Side giving odds" AutomationProperties.AutomationId="odds-side" />
+                                              AutomationProperties.Name="{local:Localized SideGivingOdds}" AutomationProperties.AutomationId="odds-side" />
                                     <TextBlock x:Name="MaterialOddsHelp" Foreground="#BDCBBC" TextWrapping="Wrap"
                                                AutomationProperties.LiveSetting="Polite" />
                                 </StackPanel>
                                 <StackPanel x:Name="OpeningPositionOptions" IsVisible="False" Spacing="5">
-                                    <TextBlock Text="Opening" />
+                                    <TextBlock Text="{local:Localized Opening}" />
                                     <ComboBox x:Name="OpeningPositionPicker" HorizontalAlignment="Stretch"
-                                              AutomationProperties.Name="Opening" AutomationProperties.AutomationId="opening-position" />
+                                              AutomationProperties.Name="{local:Localized Opening}" AutomationProperties.AutomationId="opening-position" />
                                     <TextBlock x:Name="OpeningPositionHelp" Foreground="#BDCBBC" TextWrapping="Wrap"
                                                AutomationProperties.LiveSetting="Polite" />
                                 </StackPanel>
                                 <StackPanel x:Name="Chess960Options" IsVisible="False" Spacing="5">
-                                    <TextBlock Text="Chess960 position number" />
+                                    <TextBlock Text="{local:Localized Chess960PositionNumber}" />
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                         <NumericUpDown x:Name="Chess960Index" Minimum="0" Maximum="959" Increment="1"
-                                                       FormatString="0" AutomationProperties.Name="Chess960 position number" />
-                                        <Button Grid.Column="1" Content="Randomize" Click="RandomizeChess960_Click" />
+                                                       FormatString="0" AutomationProperties.Name="{local:Localized Chess960PositionNumber}" />
+                                        <Button Grid.Column="1" Content="{local:Localized Randomize}" Click="RandomizeChess960_Click" />
                                     </Grid>
-                                    <TextBlock Text="To castle, move the king onto its rook. Chess960 games are unrated."
+                                    <TextBlock Text="{local:Localized Chess960Help}"
                                                Foreground="#BDCBBC" TextWrapping="Wrap" />
                                 </StackPanel>
                             </StackPanel>
-                            <TextBlock Text="Play mode" />
+                            <TextBlock Text="{local:Localized PlayMode}" />
                             <ComboBox x:Name="ModePicker" HorizontalAlignment="Stretch"
-                                      AutomationProperties.Name="Play mode" AutomationProperties.AutomationId="play-mode" />
+                                      AutomationProperties.Name="{local:Localized PlayMode}" AutomationProperties.AutomationId="play-mode" />
                             <Grid x:Name="NewGameLayout" ColumnSpacing="18" RowSpacing="14" Margin="0,8,0,0">
                                 <StackPanel x:Name="OpponentOptions" IsVisible="False" Spacing="6">
-                                    <TextBlock Text="Opponent" />
+                                    <TextBlock Text="{local:Localized Opponent}" />
                                     <ComboBox x:Name="OpponentPicker" HorizontalAlignment="Stretch" MinHeight="42"
-                                              AutomationProperties.Name="Opponent" AutomationProperties.AutomationId="opponent-picker" />
+                                              AutomationProperties.Name="{local:Localized Opponent}" AutomationProperties.AutomationId="opponent-picker" />
                                     <StackPanel x:Name="CustomStrengthOptions" IsVisible="False" Spacing="6">
-                                        <TextBlock Text="Target Elo" />
+                                        <TextBlock Text="{local:Localized TargetElo}" />
                                         <ComboBox x:Name="EloPicker" HorizontalAlignment="Stretch" MinHeight="42" MaxDropDownHeight="280"
-                                                  AutomationProperties.Name="Target Elo" AutomationProperties.AutomationId="target-elo" />
+                                                  AutomationProperties.Name="{local:Localized TargetElo}" AutomationProperties.AutomationId="target-elo" />
                                         <TextBlock x:Name="EloHelp" Foreground="#BDCBBC" FontSize="13" TextWrapping="Wrap"
                                                    AutomationProperties.AutomationId="elo-help" AutomationProperties.LiveSetting="Polite" />
                                     </StackPanel>
@@ -929,94 +929,94 @@
                                                 </StackPanel>
                                             </Grid>
                                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                                <Button Classes="tool" Content="‹ Previous" HorizontalAlignment="Stretch"
+                                                <Button Classes="tool" Content="{local:Localized PreviousWithArrow}" HorizontalAlignment="Stretch"
                                                         Tag="-1" Click="BrowseOpponent_Click"
-                                                        AutomationProperties.Name="Previous opponent" AutomationProperties.AutomationId="opponent-previous" />
-                                                <Button Grid.Column="1" Classes="tool" Content="Next ›" HorizontalAlignment="Stretch"
+                                                        AutomationProperties.Name="{local:Localized PreviousOpponent}" AutomationProperties.AutomationId="opponent-previous" />
+                                                <Button Grid.Column="1" Classes="tool" Content="{local:Localized NextWithArrow}" HorizontalAlignment="Stretch"
                                                         Tag="1" Click="BrowseOpponent_Click"
-                                                        AutomationProperties.Name="Next opponent" AutomationProperties.AutomationId="opponent-next" />
+                                                        AutomationProperties.Name="{local:Localized NextOpponent}" AutomationProperties.AutomationId="opponent-next" />
                                             </Grid>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
                                 <StackPanel x:Name="MatchRules" Spacing="8">
                                     <StackPanel x:Name="LocalEngineOptions" IsVisible="False" Spacing="5">
-                                        <TextBlock Text="Opponent engine" />
+                                        <TextBlock Text="{local:Localized OpponentEngine}" />
                                         <ComboBox x:Name="LocalEnginePicker" HorizontalAlignment="Stretch"
-                                                  AutomationProperties.Name="Opponent engine" AutomationProperties.AutomationId="opponent-engine" />
+                                                  AutomationProperties.Name="{local:Localized OpponentEngine}" AutomationProperties.AutomationId="opponent-engine" />
                                     </StackPanel>
                                     <StackPanel x:Name="EngineOptions" IsVisible="False" Spacing="6">
                                         <Grid ColumnDefinitions="*,8,*">
                                             <StackPanel Spacing="4">
-                                                <TextBlock Text="White engine" />
+                                                <TextBlock Text="{local:Localized WhiteEngine}" />
                                                 <ComboBox x:Name="WhiteEnginePicker" HorizontalAlignment="Stretch"
-                                                          AutomationProperties.Name="White engine" AutomationProperties.AutomationId="white-engine" />
+                                                          AutomationProperties.Name="{local:Localized WhiteEngine}" AutomationProperties.AutomationId="white-engine" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Spacing="4">
-                                                <TextBlock Text="Black engine" />
+                                                <TextBlock Text="{local:Localized BlackEngine}" />
                                                 <ComboBox x:Name="BlackEnginePicker" HorizontalAlignment="Stretch"
-                                                          AutomationProperties.Name="Black engine" AutomationProperties.AutomationId="black-engine" />
+                                                          AutomationProperties.Name="{local:Localized BlackEngine}" AutomationProperties.AutomationId="black-engine" />
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
                                     <StackPanel x:Name="PlayRulesOptions" Spacing="5">
-                                        <TextBlock Text="Match rules" />
+                                        <TextBlock Text="{local:Localized MatchRules}" />
                                         <Border Classes="picker-frame">
                                             <ComboBox x:Name="PlayRulesPicker" HorizontalAlignment="Stretch"
-                                                      AutomationProperties.Name="Match rules"
+                                                      AutomationProperties.Name="{local:Localized MatchRules}"
                                                       AutomationProperties.AutomationId="match-rules" />
                                         </Border>
                                         <TextBlock x:Name="PlayRulesHelp" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <TextBlock Text="Time control" />
+                                    <TextBlock Text="{local:Localized TimeControl}" />
                                     <Border Classes="picker-frame">
                                         <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
-                                                  AutomationProperties.Name="Time control"
+                                                  AutomationProperties.Name="{local:Localized TimeControl}"
                                                   AutomationProperties.AutomationId="time-control" />
                                     </Border>
                                     <StackPanel x:Name="CustomClockOptions" IsVisible="False" Spacing="6">
                                         <Grid ColumnDefinitions="*,8,*">
                                             <StackPanel Spacing="4">
-                                                <TextBlock Text="Base minutes" />
-                                                <TextBox x:Name="CustomMinutes" MaxLength="3" AutomationProperties.Name="Base minutes"
+                                                <TextBlock Text="{local:Localized BaseMinutes}" />
+                                                <TextBox x:Name="CustomMinutes" MaxLength="3" AutomationProperties.Name="{local:Localized BaseMinutes}"
                                                          AutomationProperties.AutomationId="custom-minutes" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Spacing="4">
-                                                <TextBlock Text="Base seconds" />
-                                                <TextBox x:Name="CustomSeconds" MaxLength="2" AutomationProperties.Name="Base seconds"
+                                                <TextBlock Text="{local:Localized BaseSeconds}" />
+                                                <TextBox x:Name="CustomSeconds" MaxLength="2" AutomationProperties.Name="{local:Localized BaseSeconds}"
                                                          AutomationProperties.AutomationId="custom-seconds" />
                                             </StackPanel>
                                         </Grid>
                                         <Grid ColumnDefinitions="*,8,*">
                                             <StackPanel Spacing="4">
-                                                <TextBlock Text="Extra time" />
+                                                <TextBlock Text="{local:Localized ExtraTime}" />
                                                 <ComboBox x:Name="BonusPicker" HorizontalAlignment="Stretch"
-                                                          AutomationProperties.Name="Extra time type"
+                                                          AutomationProperties.Name="{local:Localized ExtraTimeType}"
                                                           AutomationProperties.AutomationId="bonus-type" />
                                             </StackPanel>
                                             <StackPanel x:Name="BonusAmount" Grid.Column="2" Spacing="4">
-                                                <TextBlock Text="Seconds per move" TextWrapping="Wrap" />
-                                                <TextBox x:Name="BonusSeconds" MaxLength="3" AutomationProperties.Name="Seconds per move"
+                                                <TextBlock Text="{local:Localized SecondsPerMove}" TextWrapping="Wrap" />
+                                                <TextBox x:Name="BonusSeconds" MaxLength="3" AutomationProperties.Name="{local:Localized SecondsPerMove}"
                                                          AutomationProperties.AutomationId="bonus-seconds" />
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
                                     <StackPanel x:Name="ColorOptions" IsVisible="False" Spacing="4">
-                                        <TextBlock Text="Your color" />
+                                        <TextBlock Text="{local:Localized YourColor}" />
                                         <UniformGrid Rows="1" Columns="3">
-                                            <RadioButton x:Name="PlayWhite" GroupName="PlayerColor" Content="White"
+                                            <RadioButton x:Name="PlayWhite" GroupName="PlayerColor" Content="{local:Localized White}"
                                                          AutomationProperties.AutomationId="color-white" />
-                                            <RadioButton x:Name="PlayBlack" GroupName="PlayerColor" Content="Black"
+                                            <RadioButton x:Name="PlayBlack" GroupName="PlayerColor" Content="{local:Localized Black}"
                                                          AutomationProperties.AutomationId="color-black" />
-                                            <RadioButton x:Name="PlayRandom" GroupName="PlayerColor" Content="Random"
+                                            <RadioButton x:Name="PlayRandom" GroupName="PlayerColor" Content="{local:Localized Random}"
                                                          AutomationProperties.AutomationId="color-random" />
                                         </UniformGrid>
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>
-                            <TextBlock x:Name="ComputerUnavailable" Text="This play mode needs a local engine."
+                            <TextBlock x:Name="ComputerUnavailable" Text="{local:Localized ThisPlayModeNeedsALocalEngine}"
                                        Foreground="#BDCBBC" TextWrapping="Wrap" IsVisible="False" />
-                            <Button x:Name="EngineSettingsButton" Classes="tool" Content="Open engine settings"
+                            <Button x:Name="EngineSettingsButton" Classes="tool" Content="{local:Localized OpenEngineSettings}"
                                     Click="OpenEngineSettings_Click" IsVisible="False"
                                     AutomationProperties.AutomationId="open-engine-settings" />
                             <TextBlock x:Name="NewGameError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
@@ -1040,32 +1040,32 @@
                                     </Border>
                                     <StackPanel Grid.Column="1" Spacing="6">
                                         <ComboBox x:Name="AvatarChoice" HorizontalAlignment="Stretch" SelectionChanged="AvatarChoice_Changed"
-                                                  AutomationProperties.Name="Profile avatar" AutomationProperties.AutomationId="profile-avatar-choice" />
-                                        <Button x:Name="ImportAvatarButton" Classes="tool" Content="Import photo…"
+                                                  AutomationProperties.Name="{local:Localized ProfileAvatar}" AutomationProperties.AutomationId="profile-avatar-choice" />
+                                        <Button x:Name="ImportAvatarButton" Classes="tool" Content="{local:Localized ImportPhoto}"
                                                 Click="ImportAvatar_Click" AutomationProperties.AutomationId="import-avatar" />
                                     </StackPanel>
                                 </Grid>
                                 <Grid x:Name="AvatarCropControls" IsVisible="False" ColumnDefinitions="Auto,*"
                                       RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
-                                    <TextBlock Text="Zoom" VerticalAlignment="Center" />
+                                    <TextBlock Text="{local:Localized Zoom}" VerticalAlignment="Center" />
                                     <Slider x:Name="AvatarZoom" Grid.Column="1" Minimum="1" Maximum="3" Value="1" ValueChanged="AvatarCrop_Changed"
-                                            AutomationProperties.Name="Crop zoom" AutomationProperties.AutomationId="avatar-zoom" />
-                                    <TextBlock Grid.Row="1" Text="Horizontal" VerticalAlignment="Center" />
+                                            AutomationProperties.Name="{local:Localized CropZoom}" AutomationProperties.AutomationId="avatar-zoom" />
+                                    <TextBlock Grid.Row="1" Text="{local:Localized Horizontal}" VerticalAlignment="Center" />
                                     <Slider x:Name="AvatarHorizontal" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1" Value="0.5" ValueChanged="AvatarCrop_Changed"
-                                            AutomationProperties.Name="Horizontal crop position" AutomationProperties.AutomationId="avatar-horizontal" />
-                                    <TextBlock Grid.Row="2" Text="Vertical" VerticalAlignment="Center" />
+                                            AutomationProperties.Name="{local:Localized HorizontalCropPosition}" AutomationProperties.AutomationId="avatar-horizontal" />
+                                    <TextBlock Grid.Row="2" Text="{local:Localized Vertical}" VerticalAlignment="Center" />
                                     <Slider x:Name="AvatarVertical" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="1" Value="0.5" ValueChanged="AvatarCrop_Changed"
-                                            AutomationProperties.Name="Vertical crop position" AutomationProperties.AutomationId="avatar-vertical" />
+                                            AutomationProperties.Name="{local:Localized VerticalCropPosition}" AutomationProperties.AutomationId="avatar-vertical" />
                                 </Grid>
-                                <Button x:Name="SaveAvatarButton" Classes="tool" Content="Save avatar" Click="SaveAvatar_Click"
+                                <Button x:Name="SaveAvatarButton" Classes="tool" Content="{local:Localized SaveAvatar}" Click="SaveAvatar_Click"
                                         IsEnabled="False" AutomationProperties.AutomationId="save-avatar" />
                                 <TextBlock x:Name="AvatarStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                             </StackPanel>
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBox x:Name="ProfileName" PlaceholderText="New profile name" MaxLength="40"
-                                         AutomationProperties.Name="New profile name"
+                                <TextBox x:Name="ProfileName" PlaceholderText="{local:Localized NewProfileName}" MaxLength="40"
+                                         AutomationProperties.Name="{local:Localized NewProfileName}"
                                          AutomationProperties.AutomationId="profile-name" Height="42" />
-                                <Button Grid.Column="1" Classes="tool primary" Content="Add" Margin="8,0,0,0"
+                                <Button Grid.Column="1" Classes="tool primary" Content="{local:Localized Add}" Margin="8,0,0,0"
                                         Click="CreateProfile_Click" AutomationProperties.AutomationId="create-profile" />
                             </Grid>
                             <TextBlock x:Name="ProfileError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
@@ -1074,21 +1074,21 @@
                         <UniformGrid x:Name="PromotionChoices" Rows="1" Columns="4">
                             <Button x:Name="QueenButton" Classes="tool" Tag="q" Click="Promote_Click"
                                     Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
-                                    AutomationProperties.Name="Promote to queen" AutomationProperties.AutomationId="promote-q" />
+                                    AutomationProperties.Name="{local:Localized PromoteToQueen}" AutomationProperties.AutomationId="promote-q" />
                             <Button x:Name="RookButton" Classes="tool" Tag="r" Click="Promote_Click"
                                     Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
-                                    AutomationProperties.Name="Promote to rook" AutomationProperties.AutomationId="promote-r" />
+                                    AutomationProperties.Name="{local:Localized PromoteToRook}" AutomationProperties.AutomationId="promote-r" />
                             <Button x:Name="BishopButton" Classes="tool" Tag="b" Click="Promote_Click"
                                     Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
-                                    AutomationProperties.Name="Promote to bishop" AutomationProperties.AutomationId="promote-b" />
+                                    AutomationProperties.Name="{local:Localized PromoteToBishop}" AutomationProperties.AutomationId="promote-b" />
                             <Button x:Name="KnightButton" Classes="tool" Tag="n" Click="Promote_Click"
                                     Padding="6" HorizontalAlignment="Stretch"
-                                    AutomationProperties.Name="Promote to knight" AutomationProperties.AutomationId="promote-n" />
+                                    AutomationProperties.Name="{local:Localized PromoteToKnight}" AutomationProperties.AutomationId="promote-n" />
                         </UniformGrid>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                            <Button x:Name="CancelDecisionButton" Classes="tool" Content="Cancel" Click="CancelDecision_Click"
+                            <Button x:Name="CancelDecisionButton" Classes="tool" Content="{local:Localized Cancel}" Click="CancelDecision_Click"
                                     AutomationProperties.AutomationId="cancel-decision" />
-                            <Button x:Name="ConfirmNewGameButton" Classes="tool primary" Content="Start new game"
+                            <Button x:Name="ConfirmNewGameButton" Classes="tool primary" Content="{local:Localized StartNewGame}"
                                     Click="ConfirmNewGame_Click" AutomationProperties.AutomationId="confirm-new-game" />
                             <Button x:Name="ConfirmMatchDecisionButton" Classes="tool primary" IsVisible="False"
                                     Click="ConfirmMatchDecision_Click" AutomationProperties.AutomationId="confirm-match-decision" />
@@ -1103,25 +1103,25 @@
             <StackPanel MaxWidth="540" Margin="18,20,18,28" Spacing="16">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                     <Button x:Name="CloseSettingsButton" Classes="tool" Content="‹" MinWidth="42" Padding="10,4" FontSize="24"
-                            Click="CloseSettings_Click" ToolTip.Tip="Back" AutomationProperties.Name="Back"
+                            Click="CloseSettings_Click" ToolTip.Tip="{local:Localized Back}" AutomationProperties.Name="{local:Localized Back}"
                             AutomationProperties.AutomationId="close-settings" />
-                    <TextBlock Grid.Column="1" Text="Settings" FontFamily="Georgia, serif" FontSize="28" VerticalAlignment="Center" />
-                    <Button x:Name="SettingsHomeButton" Grid.Column="2" Classes="tool" Content="⌂  Home"
-                            Click="SettingsHome_Click" AutomationProperties.Name="Home" AutomationProperties.AutomationId="settings-home" />
+                    <TextBlock Grid.Column="1" Text="{local:Localized Settings}" FontFamily="Georgia, serif" FontSize="28" VerticalAlignment="Center" />
+                    <Button x:Name="SettingsHomeButton" Grid.Column="2" Classes="tool" Content="{local:Localized HomeWithIcon}"
+                            Click="SettingsHome_Click" AutomationProperties.Name="{local:Localized Home}" AutomationProperties.AutomationId="settings-home" />
                 </Grid>
                 <Border Classes="panel">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Appearance" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Text="{local:Localized Appearance}" FontSize="19" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-                            <TextBlock Text="Board" />
+                            <TextBlock Text="{local:Localized Board}" />
                             <ComboBox x:Name="BoardThemeChoice" Grid.Row="1" Margin="0,0,10,0"
                                       HorizontalAlignment="Stretch" MinHeight="44"
-                                      AutomationProperties.Name="Board"
+                                      AutomationProperties.Name="{local:Localized Board}"
                                       AutomationProperties.AutomationId="board-theme" />
-                            <TextBlock Grid.Row="2" Text="Piece set" />
+                            <TextBlock Grid.Row="2" Text="{local:Localized PieceSet}" />
                             <ComboBox x:Name="PieceThemeChoice" Grid.Row="3" Margin="0,0,10,0"
                                       HorizontalAlignment="Stretch" MinHeight="44"
-                                      AutomationProperties.Name="Piece set"
+                                      AutomationProperties.Name="{local:Localized PieceSet}"
                                       AutomationProperties.AutomationId="piece-theme" />
                             <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" VerticalAlignment="Center"
                                     BorderBrush="#967652" BorderThickness="1" IsHitTestVisible="False">
@@ -1138,22 +1138,22 @@
                             </Border>
                         </Grid>
                         <StackPanel Spacing="6">
-                            <TextBlock Text="Last-move indicator" />
+                            <TextBlock Text="{local:Localized LastMoveIndicator}" />
                             <ComboBox x:Name="LastMoveIndicatorChoice" HorizontalAlignment="Stretch" MinHeight="44"
-                                      AutomationProperties.Name="Last-move indicator"
+                                      AutomationProperties.Name="{local:Localized LastMoveIndicator}"
                                       AutomationProperties.AutomationId="last-move-indicator" />
                         </StackPanel>
                         <StackPanel Spacing="6">
-                            <TextBlock Text="Piece movement" />
+                            <TextBlock Text="{local:Localized PieceMovement}" />
                             <ComboBox x:Name="PieceInputChoice" HorizontalAlignment="Stretch" MinHeight="44"
-                                      AutomationProperties.Name="Piece movement"
+                                      AutomationProperties.Name="{local:Localized PieceMovement}"
                                       AutomationProperties.AutomationId="piece-input" />
-                            <CheckBox x:Name="AnimatePieceMoves" Content="Animate piece slides"
+                            <CheckBox x:Name="AnimatePieceMoves" Content="{local:Localized AnimatePieceSlides}"
                                       AutomationProperties.AutomationId="animate-piece-moves" />
                         </StackPanel>
-                        <CheckBox x:Name="MuteGameplaySounds" Content="Mute gameplay sounds"
+                        <CheckBox x:Name="MuteGameplaySounds" Content="{local:Localized MuteGameplaySounds}"
                                   AutomationProperties.AutomationId="mute-gameplay-sounds" />
-                        <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="Save appearance" IsEnabled="False"
+                        <Button x:Name="SaveAppearanceButton" Classes="tool primary" Content="{local:Localized SaveAppearance}" IsEnabled="False"
                                 Click="SaveAppearance_Click" AutomationProperties.AutomationId="save-appearance" />
                         <TextBlock x:Name="AppearanceMessage" TextWrapping="Wrap" IsVisible="False"
                                    AutomationProperties.AutomationId="appearance-status" AutomationProperties.LiveSetting="Polite" />
@@ -1161,20 +1161,20 @@
                 </Border>
                 <Border Classes="panel">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="Chess engines" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Text="{local:Localized ChessEngines}" FontSize="19" FontWeight="SemiBold" />
                         <TextBlock x:Name="EngineAvailability" TextWrapping="Wrap" AutomationProperties.AutomationId="engine-availability" />
-                        <Button x:Name="DownloadStockfishButton" Classes="tool primary" Content="Download Stockfish"
+                        <Button x:Name="DownloadStockfishButton" Classes="tool primary" Content="{local:Localized DownloadStockfish}"
                                 Click="DownloadStockfish_Click" IsVisible="False"
                                 AutomationProperties.AutomationId="download-stockfish" />
-                        <TextBox x:Name="EngineExecutablePath" PlaceholderText="Full path to the UCI executable" IsVisible="False"
-                                 AutomationProperties.Name="UCI executable path" AutomationProperties.AutomationId="uci-executable-path" />
+                        <TextBox x:Name="EngineExecutablePath" PlaceholderText="{local:Localized FullPathToTheUCIExecutable}" IsVisible="False"
+                                 AutomationProperties.Name="{local:Localized UCIExecutablePath}" AutomationProperties.AutomationId="uci-executable-path" />
                         <WrapPanel ItemSpacing="7" LineSpacing="7">
-                            <Button x:Name="CheckEnginesButton" Classes="tool" Content="Check for updates"
+                            <Button x:Name="CheckEnginesButton" Classes="tool" Content="{local:Localized CheckForUpdates}"
                                     Click="CheckEngines_Click" AutomationProperties.AutomationId="check-engine-updates" />
-                            <Button x:Name="AddEngineButton" Classes="tool" Content="Add UCI engine…"
+                            <Button x:Name="AddEngineButton" Classes="tool" Content="{local:Localized BrowseForUciEngine}"
                                     Click="AddEngine_Click" IsVisible="False" AutomationProperties.AutomationId="add-uci-engine" />
                         </WrapPanel>
-                        <HyperlinkButton x:Name="GetBerserkLink" Content="Get Berserk for Windows" FontSize="13"
+                        <HyperlinkButton x:Name="GetBerserkLink" Content="{local:Localized GetBerserkForWindows}" FontSize="13"
                                          NavigateUri="https://github.com/jhonnold/berserk/releases/tag/14" IsVisible="False"
                                          AutomationProperties.AutomationId="get-berserk" />
                         <TextBlock x:Name="EngineUpdateMessage" TextWrapping="Wrap"
@@ -1184,30 +1184,30 @@
                 </Border>
                 <Border x:Name="BackupSettings" Classes="panel" IsVisible="False">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Backup and restore" FontSize="19" FontWeight="SemiBold" />
-                        <TextBlock Text="Save your BlunderKind data or transfer it to another device."
+                        <TextBlock Text="{local:Localized BackupAndRestore}" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Text="{local:Localized BackupHelp}"
                                    FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
                         <WrapPanel ItemSpacing="7" LineSpacing="7">
-                            <Button x:Name="ExportBackupButton" Classes="tool" Content="Save backup…"
+                            <Button x:Name="ExportBackupButton" Classes="tool" Content="{local:Localized SaveBackup}"
                                     Click="ExportBackup_Click" AutomationProperties.AutomationId="save-backup" />
-                            <Button x:Name="ChooseBackupButton" Classes="tool" Content="Open backup…"
+                            <Button x:Name="ChooseBackupButton" Classes="tool" Content="{local:Localized OpenBackup}"
                                     Click="ChooseBackup_Click" AutomationProperties.AutomationId="open-backup" />
                         </WrapPanel>
                         <TextBlock x:Name="BackupStatus" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="backup-status" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel x:Name="BackupConfirmation" ItemSpacing="7" LineSpacing="7" IsVisible="False">
-                            <Button x:Name="CancelBackupButton" Classes="tool" Content="Cancel"
+                            <Button x:Name="CancelBackupButton" Classes="tool" Content="{local:Localized Cancel}"
                                     Click="CancelBackup_Click" AutomationProperties.AutomationId="cancel-backup" />
-                            <Button x:Name="ApplyBackupButton" Classes="tool primary" Content="Replace device data"
+                            <Button x:Name="ApplyBackupButton" Classes="tool primary" Content="{local:Localized ReplaceDeviceData}"
                                     Click="ApplyBackup_Click" AutomationProperties.AutomationId="restore-backup" />
                         </WrapPanel>
                     </StackPanel>
                 </Border>
                 <Border Classes="panel">
                     <StackPanel Spacing="7">
-                        <Button Classes="tool" Content="Replay introduction" Click="ReplayIntroduction_Click"
+                        <Button Classes="tool" Content="{local:Localized ReplayIntroduction}" Click="ReplayIntroduction_Click"
                                 AutomationProperties.AutomationId="replay-introduction" />
-                        <TextBlock Text="Revisit the guided tour and try the first practice position again."
+                        <TextBlock Text="{local:Localized ReplayIntroductionHelp}"
                                    FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
@@ -1282,7 +1282,7 @@
                     <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
                         <Button x:Name="IntroductionSkip" Classes="tool" Content="Skip introduction"
                                 Click="IntroductionSkip_Click" AutomationProperties.AutomationId="intro-skip" />
-                        <Button x:Name="IntroductionBack" Classes="tool" Content="Back"
+                        <Button x:Name="IntroductionBack" Classes="tool" Content="{local:Localized Back}"
                                 Click="IntroductionBack_Click" AutomationProperties.AutomationId="intro-back" />
                         <Button x:Name="IntroductionNext" Classes="tool primary" Content="Next"
                                 Click="IntroductionNext_Click" AutomationProperties.AutomationId="intro-next" />
@@ -1307,7 +1307,7 @@
                 <TextBlock Text="BlunderKind" FontFamily="Georgia, Noto Serif, serif" FontSize="31"
                            Foreground="#F2E7D0" HorizontalAlignment="Center" />
                 <StackPanel Spacing="9">
-                    <TextBlock Text="Opening your chessboard…" Foreground="#C8D0BF" FontSize="13"
+                    <TextBlock Text="{local:Localized OpeningChessboard}" Foreground="#C8D0BF" FontSize="13"
                                HorizontalAlignment="Center" AutomationProperties.AutomationId="startup-status"
                                AutomationProperties.LiveSetting="Polite" />
                     <ProgressBar Width="96" Height="3" IsIndeterminate="True" Foreground="#D9B37D"

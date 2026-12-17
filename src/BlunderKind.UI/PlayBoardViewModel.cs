@@ -3,6 +3,7 @@ using BlunderKind.Application;
 using BlunderKind.Domain;
 using BlunderKind.Intelligence;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -136,42 +137,42 @@ internal sealed partial class PlayBoardViewModel
 
     public IReadOnlyList<string> Moves => _moves;
 
-    public string Status => DescribeOutcome(_game.Outcome) ?? (_engineMatchPaused ? "Match paused"
-        : _engineFailed ? "Computer play paused"
-        : IsChoosingComputerMove ? $"Choose a move for {TurnName}"
-        : IsComputerTurn ? $"{Opponent?.Name ?? TurnEngine?.Name ?? "Engine"} is thinking"
-        : _game.IsInCheck ? $"{TurnName} to move · in check" : $"{TurnName} to move");
+    public string Status => DescribeOutcome(_game.Outcome) ?? (_engineMatchPaused ? Translate("MatchPaused")
+        : _engineFailed ? Translate("ComputerPlayPaused")
+        : IsChoosingComputerMove ? Translate("ChooseMoveFor", TurnName)
+        : IsComputerTurn ? Translate("EngineThinking", Opponent?.Name ?? TurnEngine?.Name ?? Translate("Engine"))
+        : _game.IsInCheck ? Translate("ToMoveInCheck", TurnName) : Translate("ToMove", TurnName));
 
     public static string? DescribeOutcome(ChessOutcome? outcome) => outcome switch
     {
-        { Reason: ChessEndReason.Checkmate, Winner: ChessColor.White } => "White wins by checkmate",
-        { Reason: ChessEndReason.Checkmate, Winner: ChessColor.Black } => "Black wins by checkmate",
-        { Reason: ChessEndReason.Stalemate } => "Draw by stalemate",
-        { Reason: ChessEndReason.DeadPosition } => "Draw by dead position",
-        { Reason: ChessEndReason.ThreefoldRepetition } => "Draw by threefold repetition",
-        { Reason: ChessEndReason.FivefoldRepetition } => "Draw by fivefold repetition",
-        { Reason: ChessEndReason.FiftyMoveRule } => "Draw by the 50-move rule",
-        { Reason: ChessEndReason.SeventyFiveMoveRule } => "Draw by the 75-move rule",
-        { Reason: ChessEndReason.Timeout, Winner: ChessColor.White } => "White wins on time",
-        { Reason: ChessEndReason.Timeout, Winner: ChessColor.Black } => "Black wins on time",
-        { Reason: ChessEndReason.Timeout } => "Draw on time",
-        { Reason: ChessEndReason.Resignation, Winner: ChessColor.White } => "White wins by resignation",
-        { Reason: ChessEndReason.Resignation, Winner: ChessColor.Black } => "Black wins by resignation",
-        { Reason: ChessEndReason.Resignation } => "Draw on resignation",
-        { Reason: ChessEndReason.DrawAgreement } => "Draw by agreement",
-        { } => "Game over",
+        { Reason: ChessEndReason.Checkmate, Winner: ChessColor.White } => Translate("WhiteWinsByCheckmate"),
+        { Reason: ChessEndReason.Checkmate, Winner: ChessColor.Black } => Translate("BlackWinsByCheckmate"),
+        { Reason: ChessEndReason.Stalemate } => Translate("DrawByStalemate"),
+        { Reason: ChessEndReason.DeadPosition } => Translate("DrawByDeadPosition"),
+        { Reason: ChessEndReason.ThreefoldRepetition } => Translate("DrawByThreefoldRepetition"),
+        { Reason: ChessEndReason.FivefoldRepetition } => Translate("DrawByFivefoldRepetition"),
+        { Reason: ChessEndReason.FiftyMoveRule } => Translate("DrawByThe50MoveRule"),
+        { Reason: ChessEndReason.SeventyFiveMoveRule } => Translate("DrawByThe75MoveRule"),
+        { Reason: ChessEndReason.Timeout, Winner: ChessColor.White } => Translate("WhiteWinsOnTime"),
+        { Reason: ChessEndReason.Timeout, Winner: ChessColor.Black } => Translate("BlackWinsOnTime"),
+        { Reason: ChessEndReason.Timeout } => Translate("DrawOnTime"),
+        { Reason: ChessEndReason.Resignation, Winner: ChessColor.White } => Translate("WhiteWinsByResignation"),
+        { Reason: ChessEndReason.Resignation, Winner: ChessColor.Black } => Translate("BlackWinsByResignation"),
+        { Reason: ChessEndReason.Resignation } => Translate("DrawOnResignation"),
+        { Reason: ChessEndReason.DrawAgreement } => Translate("DrawByAgreement"),
+        { } => Translate("GameOver"),
         _ => null
     };
 
     public string Hint => _game.Outcome is { Reason: ChessEndReason.Timeout, Winner: null }
-        ? "The opponent cannot checkmate from this position."
-        : IsFinished ? "Start a new game to play again."
-        : _settings.EngineMatch is not null ? $"{TurnName} to move."
-        : IsChoosingComputerMove ? "Select a piece and a legal destination for the computer."
-        : IsComputerMoveRequested ? "After your move, you can choose the computer’s reply."
-        : IsComputerTurn ? $"You play {_settings.PlayerColor}."
-        : SelectedSquare is null ? (ShowLegalMarkers ? "Select a piece to see its legal moves." : "Select a piece to move.")
-        : $"Choose a destination for {SelectedSquare}.";
+        ? Translate("TheOpponentCannotCheckmateFromThisPosition")
+        : IsFinished ? Translate("StartANewGameToPlayAgain")
+        : _settings.EngineMatch is not null ? Translate("ToMove", TurnName)
+        : IsChoosingComputerMove ? Translate("ComputerMoveHelp")
+        : IsComputerMoveRequested ? Translate("ComputerReplyHelp")
+        : IsComputerTurn ? Translate("YouPlay", SideName(_settings.PlayerColor))
+        : SelectedSquare is null ? (ShowLegalMarkers ? Translate("SelectAPieceToSeeItsLegalMoves") : Translate("SelectAPieceToMove"))
+        : Translate("ChooseDestination", SelectedSquare);
 
     public bool IsStarting { get; private set; } = true;
 
@@ -183,7 +184,7 @@ internal sealed partial class PlayBoardViewModel
         ? (IsWhiteTurn ? match.WhiteEngineId : match.BlackEngineId)
         : _settings.ComputerEngineId ?? ComputerEngine.StockfishId);
 
-    private string TurnName => IsWhiteTurn ? "White" : "Black";
+    private string TurnName => SideName(_turn);
 
     private bool CanUseBoard => IsMatchActionAvailable && !IsComputerTurn && PendingMatchDecision is null;
 
@@ -692,8 +693,8 @@ internal sealed partial class PlayBoardViewModel
         string description = DescribeOpponent(settings);
         string? startName = settings.Chess960Index is int index ? $"Chess960 #{index}"
             : ChessPosition.HasChess960CastlingRights(settings.StartingFen) ? "Chess960"
-            : settings.Odds?.Label ?? OpeningPosition.Find(settings.OpeningId)?.Name;
-        return settings.StartingFen is null ? description : $"{startName ?? "Custom position"} · {description}";
+            : settings.Odds is { } odds ? DescribeOdds(odds) : OpeningPosition.Find(settings.OpeningId)?.Name;
+        return settings.StartingFen is null ? description : $"{startName ?? Translate("CustomPosition")} · {description}";
     }
 
     private string DescribeOpponent(GameSettings settings)
@@ -704,11 +705,11 @@ internal sealed partial class PlayBoardViewModel
         string name = settings.StockfishElo is { } elo
             ? $"Stockfish · {elo.TargetElo} Elo"
             : StockfishOpponent.Find(settings.OpponentId)?.Name ?? DescribeComputerEngine(settings);
-        return settings.ComputerOpponent ? $"{name} · You play {settings.PlayerColor}" : "Local two-player";
+        return settings.ComputerOpponent ? Translate("OpponentAndColor", name, SideName(settings.PlayerColor)) : Translate("LocalTwoPlayer");
     }
 
     public string DescribeComputerEngine(GameSettings settings) => settings.ComputerEngineId is { } id
-        ? FindEngine(id)?.Name ?? "Engine unavailable" : "Stockfish";
+        ? FindEngine(id)?.Name ?? Translate("EngineUnavailable") : "Stockfish";
 
     private ComputerEngine? FindMatchEngine(string id) => FindEngineForPosition(id, _settings.StartingFen);
 

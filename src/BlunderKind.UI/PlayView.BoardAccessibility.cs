@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -37,13 +38,13 @@ public sealed partial class PlayView
         {
             string notation = Model.Moves[^1];
             string uci = move.Uci;
-            description = notation.StartsWith("O-O-O", StringComparison.Ordinal) ? "Castled queenside"
-                : notation.StartsWith("O-O", StringComparison.Ordinal) ? "Castled kingside"
-                : uci.Length == 5 ? $"{uci[..2]} to {uci[2..4]}, promoted to {PieceKind(uci[4])}"
-                : $"{uci[..2]} to {uci[2..4]}";
+            description = notation.StartsWith("O-O-O", StringComparison.Ordinal) ? Translate("CastledQueenside")
+                : notation.StartsWith("O-O", StringComparison.Ordinal) ? Translate("CastledKingside")
+                : uci.Length == 5 ? Translate("PromotionBetweenSquares", uci[..2], uci[2..4], PieceLabel(uci[4]))
+                : Translate("MoveBetweenSquares", uci[..2], uci[2..4]);
         }
 
         LastMoveStatus.IsVisible = description is not null;
-        LastMoveStatus.Text = description is null ? null : $"Last move. {description}.";
+        LastMoveStatus.Text = description is null ? null : Translate("LastMoveDescription", description);
     }
 }

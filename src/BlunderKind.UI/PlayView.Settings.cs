@@ -6,6 +6,7 @@ using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -13,17 +14,17 @@ public sealed partial class PlayView
 {
     private static readonly LastMoveIndicatorOption[] _lastMoveIndicatorOptions =
     [
-        new(LastMoveIndicator.SquaresAndArrow, "Squares and arrow"),
-        new(LastMoveIndicator.Squares, "Colored squares"),
-        new(LastMoveIndicator.Arrow, "Arrow"),
-        new(LastMoveIndicator.Circles, "Faded circles")
+        new(LastMoveIndicator.SquaresAndArrow, Translate("SquaresAndArrow")),
+        new(LastMoveIndicator.Squares, Translate("ColoredSquares")),
+        new(LastMoveIndicator.Arrow, Translate("Arrow")),
+        new(LastMoveIndicator.Circles, Translate("FadedCircles"))
     ];
 
     private static readonly PieceInputOption[] _pieceInputOptions =
     [
-        new(PieceInputMode.ClickAndDrag, "Click, tap, or drag"),
-        new(PieceInputMode.ClickOrTap, "Click or tap only"),
-        new(PieceInputMode.DragOnly, "Drag only")
+        new(PieceInputMode.ClickAndDrag, Translate("ClickTapOrDrag")),
+        new(PieceInputMode.ClickOrTap, Translate("ClickOrTapOnly")),
+        new(PieceInputMode.DragOnly, Translate("DragOnly"))
     ];
 
     private readonly Dictionary<string, Bitmap> _artwork = [];
@@ -55,17 +56,17 @@ public sealed partial class PlayView
 
     private void RefreshEngineSettings()
     {
-        EngineAvailability.Text = Model.Engines.Count == 0 ? "No engines are installed."
+        EngineAvailability.Text = Model.Engines.Count == 0 ? Translate("NoEnginesAreInstalled")
             : $"Available: {string.Join(", ", Model.Engines.Select(engine => engine.Name))}";
         DownloadStockfishButton.IsVisible = Model.CanInstallStockfish || _downloadingStockfish is not null;
-        DownloadStockfishButton.Content = _downloadingStockfish is null ? "Download Stockfish" : "Cancel download";
+        DownloadStockfishButton.Content = _downloadingStockfish is null ? Translate("DownloadStockfish") : Translate("CancelDownload");
         DownloadStockfishButton.IsEnabled = _checkingEngines is null && _addingEngine is null;
         CheckEnginesButton.IsEnabled = _checkingEngines is null && _downloadingStockfish is null && _addingEngine is null;
         AddEngineButton.IsVisible = Model.CanAddEngine;
         AddEngineButton.IsEnabled = CheckEnginesButton.IsEnabled;
         EngineExecutablePath.IsVisible = Model.CanAddEngine && OperatingSystem.IsLinux();
         EngineExecutablePath.IsEnabled = AddEngineButton.IsEnabled;
-        AddEngineButton.Content = EngineExecutablePath.IsVisible ? "Add UCI engine" : "Add UCI engine…";
+        AddEngineButton.Content = EngineExecutablePath.IsVisible ? Translate("AddUCIEngine") : Translate("BrowseForUciEngine");
         GetBerserkLink.IsVisible = OperatingSystem.IsWindows() && Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
         EngineUpdateHelp.Text = OperatingSystem.IsAndroid()
             ? "Install or update the BlunderKind APK with engines to get Stockfish and Berserk."
@@ -261,7 +262,7 @@ public sealed partial class PlayView
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            AppearanceMessage.Text = "Appearance could not be saved. Try again.";
+            AppearanceMessage.Text = Translate("AppearanceSaveError");
             AppearanceMessage.IsVisible = true;
         }
         finally

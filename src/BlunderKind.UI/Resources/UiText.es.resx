@@ -1,0 +1,759 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data xml:space="preserve" name="AcceptDraw">
+    <value>Aceptar tablas</value>
+  </data>
+  <data xml:space="preserve" name="Add">
+    <value>Añadir</value>
+  </data>
+  <data xml:space="preserve" name="AddACompatibleUCIEngineOrSelectAnotherPlayMode">
+    <value>Añade un motor UCI compatible o elige otro modo de juego.</value>
+  </data>
+  <data xml:space="preserve" name="AddUCIEngine">
+    <value>Añadir motor UCI</value>
+  </data>
+  <data xml:space="preserve" name="Advice">
+    <value>Consejo</value>
+  </data>
+  <data xml:space="preserve" name="Analyze">
+    <value>Analizar</value>
+  </data>
+  <data xml:space="preserve" name="AnimatePieceSlides">
+    <value>Animar el movimiento de las piezas</value>
+  </data>
+  <data xml:space="preserve" name="Appearance">
+    <value>Apariencia</value>
+  </data>
+  <data xml:space="preserve" name="AppearanceSaveError">
+    <value>No se pudo guardar la apariencia. Inténtalo de nuevo.</value>
+  </data>
+  <data xml:space="preserve" name="Arrow">
+    <value>Flecha</value>
+  </data>
+  <data xml:space="preserve" name="AskYourOpponentToEndTheGameAsADraw">
+    <value>Pide a tu rival que acepte las tablas.</value>
+  </data>
+  <data xml:space="preserve" name="AssessMoves">
+    <value>Evaluar jugadas</value>
+  </data>
+  <data xml:space="preserve" name="AssessMovesHelp">
+    <value>Comparar con Stockfish las jugadas legales de la pieza seleccionada</value>
+  </data>
+  <data xml:space="preserve" name="Back">
+    <value>Volver</value>
+  </data>
+  <data xml:space="preserve" name="BackToHome">
+    <value>Volver a Inicio</value>
+  </data>
+  <data xml:space="preserve" name="BackupAndRestore">
+    <value>Copias de seguridad</value>
+  </data>
+  <data xml:space="preserve" name="BackupHelp">
+    <value>Guarda tus datos de BlunderKind o transfiérelos a otro dispositivo.</value>
+  </data>
+  <data xml:space="preserve" name="BaseMinutes">
+    <value>Minutos iniciales</value>
+  </data>
+  <data xml:space="preserve" name="BaseSeconds">
+    <value>Segundos iniciales</value>
+  </data>
+  <data xml:space="preserve" name="Bishop">
+    <value>alfil</value>
+  </data>
+  <data xml:space="preserve" name="Black">
+    <value>Negras</value>
+  </data>
+  <data xml:space="preserve" name="BlackEngine">
+    <value>Motor de las negras</value>
+  </data>
+  <data xml:space="preserve" name="BlackPiece">
+    <value>{0} de las negras</value>
+  </data>
+  <data xml:space="preserve" name="BlackSide">
+    <value>negras</value>
+  </data>
+  <data xml:space="preserve" name="BlackWinsByCheckmate">
+    <value>Las negras ganan por jaque mate</value>
+  </data>
+  <data xml:space="preserve" name="BlackWinsByResignation">
+    <value>Las negras ganan por abandono</value>
+  </data>
+  <data xml:space="preserve" name="BlackWinsOnTime">
+    <value>Las negras ganan por tiempo</value>
+  </data>
+  <data xml:space="preserve" name="Blitz5Min3Sec">
+    <value>Relámpago · 5 min + 3 s</value>
+  </data>
+  <data xml:space="preserve" name="BlunderAlerts">
+    <value>Avisos de errores graves</value>
+  </data>
+  <data xml:space="preserve" name="Board">
+    <value>Tablero</value>
+  </data>
+  <data xml:space="preserve" name="BothEnginesMustSupportCustomStartingPositions">
+    <value>Ambos motores deben admitir posiciones iniciales personalizadas.</value>
+  </data>
+  <data xml:space="preserve" name="BothPlayersMustAgreeToEndTheGameInADraw">
+    <value>Ambos jugadores deben aceptar las tablas.</value>
+  </data>
+  <data xml:space="preserve" name="BrowseForUciEngine">
+    <value>Añadir motor UCI…</value>
+  </data>
+  <data xml:space="preserve" name="Bullet1Min">
+    <value>Bala · 1 min</value>
+  </data>
+  <data xml:space="preserve" name="Cancel">
+    <value>Cancelar</value>
+  </data>
+  <data xml:space="preserve" name="CancelDownload">
+    <value>Cancelar descarga</value>
+  </data>
+  <data xml:space="preserve" name="CastledKingside">
+    <value>Enroque corto</value>
+  </data>
+  <data xml:space="preserve" name="CastledQueenside">
+    <value>Enroque largo</value>
+  </data>
+  <data xml:space="preserve" name="CheckForUpdates">
+    <value>Buscar actualizaciones</value>
+  </data>
+  <data xml:space="preserve" name="CheckingTheLocalStockfishBuild">
+    <value>Comprobando la versión local de Stockfish…</value>
+  </data>
+  <data xml:space="preserve" name="Chess960Help">
+    <value>Para enrocar, mueve el rey a la casilla de su torre. Las partidas de Chess960 no puntúan.</value>
+  </data>
+  <data xml:space="preserve" name="Chess960PositionNumber">
+    <value>Número de posición de Chess960</value>
+  </data>
+  <data xml:space="preserve" name="ChessCoach">
+    <value>Entrenador</value>
+  </data>
+  <data xml:space="preserve" name="ChessEngines">
+    <value>Motores de ajedrez</value>
+  </data>
+  <data xml:space="preserve" name="ChooseAPieceAndTheSideGivingOdds">
+    <value>Elige una pieza y el bando que concede la ventaja.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseAnEngineForWhiteAndBlack">
+    <value>Elige un motor para las blancas y otro para las negras.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseAnOpeningPosition">
+    <value>Elige una posición de apertura.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseComputerMove">
+    <value>Elegir jugada de la máquina</value>
+  </data>
+  <data xml:space="preserve" name="ChooseDestination">
+    <value>Elige una casilla de destino para {0}.</value>
+  </data>
+  <data xml:space="preserve" name="ChooseMoveFor">
+    <value>Elige una jugada para las {0}</value>
+  </data>
+  <data xml:space="preserve" name="ChooseThePieceYourPawnBecomes">
+    <value>Elige la pieza en la que se convertirá el peón.</value>
+  </data>
+  <data xml:space="preserve" name="ClaimDraw">
+    <value>Reclamar tablas</value>
+  </data>
+  <data xml:space="preserve" name="Classical30Min">
+    <value>Clásica · 30 min</value>
+  </data>
+  <data xml:space="preserve" name="ClickOrTapOnly">
+    <value>Solo clic o toque</value>
+  </data>
+  <data xml:space="preserve" name="ClickTapOrDrag">
+    <value>Clic, toque o arrastre</value>
+  </data>
+  <data xml:space="preserve" name="CoachPrompt">
+    <value>Pide una pista cuando sea tu turno.</value>
+  </data>
+  <data xml:space="preserve" name="CoachSuggestion">
+    <value>, sugerencia del entrenador</value>
+  </data>
+  <data xml:space="preserve" name="CoachingDisabled">
+    <value>El entrenador está desactivado en esta partida.</value>
+  </data>
+  <data xml:space="preserve" name="ColoredSquares">
+    <value>Casillas coloreadas</value>
+  </data>
+  <data xml:space="preserve" name="CompletedGameCount">
+    <value>{0} partidas terminadas</value>
+  </data>
+  <data xml:space="preserve" name="CompletedGamesCouldNotBeCounted">
+    <value>No se pudieron contar las partidas terminadas.</value>
+  </data>
+  <data xml:space="preserve" name="ComputerMoveHelp">
+    <value>Elige una pieza y una casilla legal para la máquina.</value>
+  </data>
+  <data xml:space="preserve" name="ComputerPlayPaused">
+    <value>Juego contra la máquina en pausa</value>
+  </data>
+  <data xml:space="preserve" name="ComputerReplyHelp">
+    <value>Después de tu jugada, puedes elegir la respuesta de la máquina.</value>
+  </data>
+  <data xml:space="preserve" name="ComputerVsComputer">
+    <value>Máquina contra máquina</value>
+  </data>
+  <data xml:space="preserve" name="ContinuePreviousGame">
+    <value>Continuar partida anterior</value>
+  </data>
+  <data xml:space="preserve" name="CropZoom">
+    <value>Ampliación del recorte</value>
+  </data>
+  <data xml:space="preserve" name="Custom">
+    <value>Personalizado</value>
+  </data>
+  <data xml:space="preserve" name="CustomGameHelp">
+    <value>La partida empieza en la posición que elegiste. Las partidas personalizadas no puntúan.</value>
+  </data>
+  <data xml:space="preserve" name="CustomPosition">
+    <value>Posición personalizada</value>
+  </data>
+  <data xml:space="preserve" name="CustomStrength">
+    <value>Nivel personalizado</value>
+  </data>
+  <data xml:space="preserve" name="Delay">
+    <value>Demora</value>
+  </data>
+  <data xml:space="preserve" name="DownloadStockfish">
+    <value>Descargar Stockfish</value>
+  </data>
+  <data xml:space="preserve" name="DragOnly">
+    <value>Solo arrastre</value>
+  </data>
+  <data xml:space="preserve" name="DrawByAgreement">
+    <value>Tablas por acuerdo</value>
+  </data>
+  <data xml:space="preserve" name="DrawByDeadPosition">
+    <value>Tablas por posición muerta</value>
+  </data>
+  <data xml:space="preserve" name="DrawByFivefoldRepetition">
+    <value>Tablas por quíntuple repetición</value>
+  </data>
+  <data xml:space="preserve" name="DrawByStalemate">
+    <value>Tablas por ahogado</value>
+  </data>
+  <data xml:space="preserve" name="DrawByThe50MoveRule">
+    <value>Tablas por la regla de las 50 jugadas</value>
+  </data>
+  <data xml:space="preserve" name="DrawByThe75MoveRule">
+    <value>Tablas por la regla de las 75 jugadas</value>
+  </data>
+  <data xml:space="preserve" name="DrawByThreefoldRepetition">
+    <value>Tablas por triple repetición</value>
+  </data>
+  <data xml:space="preserve" name="DrawOnResignation">
+    <value>Tablas tras el abandono</value>
+  </data>
+  <data xml:space="preserve" name="DrawOnTime">
+    <value>Tablas por tiempo</value>
+  </data>
+  <data xml:space="preserve" name="EachProfileHasItsOwnSavedGames">
+    <value>Cada perfil tiene sus propias partidas guardadas.</value>
+  </data>
+  <data xml:space="preserve" name="Empty">
+    <value>vacía</value>
+  </data>
+  <data xml:space="preserve" name="Engine">
+    <value>Motor</value>
+  </data>
+  <data xml:space="preserve" name="EngineMatch">
+    <value>Partida entre motores</value>
+  </data>
+  <data xml:space="preserve" name="EngineThinking">
+    <value>{0} está pensando</value>
+  </data>
+  <data xml:space="preserve" name="EngineUnavailable">
+    <value>Motor no disponible</value>
+  </data>
+  <data xml:space="preserve" name="Enter0To120SecondsOfExtraTime">
+    <value>Introduce entre 0 y 120 segundos de tiempo adicional.</value>
+  </data>
+  <data xml:space="preserve" name="EnterAChess960PositionNumberFrom0To959">
+    <value>Introduce un número de posición de Chess960 entre 0 y 959.</value>
+  </data>
+  <data xml:space="preserve" name="ExtraTime">
+    <value>Tiempo adicional</value>
+  </data>
+  <data xml:space="preserve" name="ExtraTimeType">
+    <value>Tipo de tiempo adicional</value>
+  </data>
+  <data xml:space="preserve" name="FadedCircles">
+    <value>Círculos tenues</value>
+  </data>
+  <data xml:space="preserve" name="FischerIncrement">
+    <value>Incremento Fischer</value>
+  </data>
+  <data xml:space="preserve" name="FlipBoard">
+    <value>Girar tablero</value>
+  </data>
+  <data xml:space="preserve" name="FullPathToTheUCIExecutable">
+    <value>Ruta completa al ejecutable UCI</value>
+  </data>
+  <data xml:space="preserve" name="GameOver">
+    <value>Fin de la partida</value>
+  </data>
+  <data xml:space="preserve" name="GameReviewAndMistakePractice">
+    <value>Revisión de partidas y práctica de errores</value>
+  </data>
+  <data xml:space="preserve" name="GamesCompletedOnThisProfile">
+    <value>Partidas terminadas en este perfil</value>
+  </data>
+  <data xml:space="preserve" name="GetBerserkForWindows">
+    <value>Obtener Berserk para Windows</value>
+  </data>
+  <data xml:space="preserve" name="HalfMoveCount">
+    <value>{0} medias jugadas</value>
+  </data>
+  <data xml:space="preserve" name="Home">
+    <value>Inicio</value>
+  </data>
+  <data xml:space="preserve" name="HomeWithIcon">
+    <value>⌂  Inicio</value>
+  </data>
+  <data xml:space="preserve" name="Horizontal">
+    <value>Horizontal</value>
+  </data>
+  <data xml:space="preserve" name="HorizontalCropPosition">
+    <value>Posición horizontal del recorte</value>
+  </data>
+  <data xml:space="preserve" name="ImportPhoto">
+    <value>Importar foto…</value>
+  </data>
+  <data xml:space="preserve" name="InCheck">
+    <value>, en jaque</value>
+  </data>
+  <data xml:space="preserve" name="IntroductionAndSkillAssessment">
+    <value>Introducción y evaluación de nivel</value>
+  </data>
+  <data xml:space="preserve" name="King">
+    <value>rey</value>
+  </data>
+  <data xml:space="preserve" name="Knight">
+    <value>caballo</value>
+  </data>
+  <data xml:space="preserve" name="LastMoveDescription">
+    <value>Última jugada. {0}.</value>
+  </data>
+  <data xml:space="preserve" name="LastMoveDestination">
+    <value>, destino de la última jugada</value>
+  </data>
+  <data xml:space="preserve" name="LastMoveIndicator">
+    <value>Indicador de última jugada</value>
+  </data>
+  <data xml:space="preserve" name="LastMoveOrigin">
+    <value>, origen de la última jugada</value>
+  </data>
+  <data xml:space="preserve" name="Learn">
+    <value>Aprender</value>
+  </data>
+  <data xml:space="preserve" name="LegalDestination">
+    <value>, destino legal</value>
+  </data>
+  <data xml:space="preserve" name="LegalMoves">
+    <value>Jugadas legales</value>
+  </data>
+  <data xml:space="preserve" name="LetComputerChoose">
+    <value>Dejar que elija la máquina</value>
+  </data>
+  <data xml:space="preserve" name="Line1">
+    <value>Línea 1</value>
+  </data>
+  <data xml:space="preserve" name="Line2">
+    <value>Línea 2</value>
+  </data>
+  <data xml:space="preserve" name="LoadingCompletedGames">
+    <value>Cargando partidas terminadas…</value>
+  </data>
+  <data xml:space="preserve" name="LocalProfiles">
+    <value>Perfiles locales</value>
+  </data>
+  <data xml:space="preserve" name="LocalTwoPlayer">
+    <value>Dos jugadores en este dispositivo</value>
+  </data>
+  <data xml:space="preserve" name="MatchPaused">
+    <value>Partida en pausa</value>
+  </data>
+  <data xml:space="preserve" name="MatchRules">
+    <value>Reglas de la partida</value>
+  </data>
+  <data xml:space="preserve" name="MaterialOdds">
+    <value>Ventaja de material</value>
+  </data>
+  <data xml:space="preserve" name="MoveBetweenSquares">
+    <value>de {0} a {1}</value>
+  </data>
+  <data xml:space="preserve" name="MoveNumberHeading">
+    <value>N.º</value>
+  </data>
+  <data xml:space="preserve" name="MoveRecord">
+    <value>Registro de jugadas</value>
+  </data>
+  <data xml:space="preserve" name="MovesWillAppearHere">
+    <value>Las jugadas aparecerán aquí.</value>
+  </data>
+  <data xml:space="preserve" name="MuteGameplaySounds">
+    <value>Silenciar sonidos de la partida</value>
+  </data>
+  <data xml:space="preserve" name="NewAndSavedGames">
+    <value>Partidas nuevas y guardadas</value>
+  </data>
+  <data xml:space="preserve" name="NewGame">
+    <value>Nueva partida</value>
+  </data>
+  <data xml:space="preserve" name="NewProfileName">
+    <value>Nombre del nuevo perfil</value>
+  </data>
+  <data xml:space="preserve" name="NextOpponent">
+    <value>Rival siguiente</value>
+  </data>
+  <data xml:space="preserve" name="NextWithArrow">
+    <value>Siguiente ›</value>
+  </data>
+  <data xml:space="preserve" name="NoChessEnginesAreAvailableInThisInstallation">
+    <value>No hay motores de ajedrez disponibles en esta instalación.</value>
+  </data>
+  <data xml:space="preserve" name="NoCompletedGamesYet">
+    <value>Todavía no hay partidas terminadas.</value>
+  </data>
+  <data xml:space="preserve" name="NoEnginesAreInstalled">
+    <value>No hay motores instalados.</value>
+  </data>
+  <data xml:space="preserve" name="NoGameToResume">
+    <value>No hay ninguna partida para continuar</value>
+  </data>
+  <data xml:space="preserve" name="NoUnfinishedGames">
+    <value>No hay partidas sin terminar.</value>
+  </data>
+  <data xml:space="preserve" name="None">
+    <value>Ninguno</value>
+  </data>
+  <data xml:space="preserve" name="OddsDescription">
+    <value>Las {0} conceden ventaja de {1}</value>
+  </data>
+  <data xml:space="preserve" name="OddsStartHint">
+    <value>{0}. Se retira la pieza de {1}. Las blancas mueven primero. La partida no puntúa.</value>
+  </data>
+  <data xml:space="preserve" name="OfferDraw">
+    <value>Ofrecer tablas</value>
+  </data>
+  <data xml:space="preserve" name="OneCompletedGame">
+    <value>1 partida terminada</value>
+  </data>
+  <data xml:space="preserve" name="OpenBackup">
+    <value>Abrir copia…</value>
+  </data>
+  <data xml:space="preserve" name="OpenEngineSettings">
+    <value>Abrir ajustes de motores</value>
+  </data>
+  <data xml:space="preserve" name="Opening">
+    <value>Apertura</value>
+  </data>
+  <data name="OpeningChessboard" xml:space="preserve">
+    <value>Abriendo el tablero…</value>
+  </data>
+  <data xml:space="preserve" name="OpeningPosition">
+    <value>Posición de apertura</value>
+  </data>
+  <data xml:space="preserve" name="OpeningStartHint">
+    <value>{0} · Turno de las {1}. Partida sin puntuación.</value>
+  </data>
+  <data xml:space="preserve" name="Opponent">
+    <value>Rival</value>
+  </data>
+  <data xml:space="preserve" name="OpponentAndColor">
+    <value>{0} · Juegas con las {1}</value>
+  </data>
+  <data xml:space="preserve" name="OpponentEngine">
+    <value>Motor rival</value>
+  </data>
+  <data xml:space="preserve" name="PauseMatch">
+    <value>Pausar partida</value>
+  </data>
+  <data xml:space="preserve" name="Pawn">
+    <value>peón</value>
+  </data>
+  <data xml:space="preserve" name="PieceMovement">
+    <value>Movimiento de piezas</value>
+  </data>
+  <data xml:space="preserve" name="PieceSet">
+    <value>Juego de piezas</value>
+  </data>
+  <data xml:space="preserve" name="PieceToRemove">
+    <value>Pieza que se retira</value>
+  </data>
+  <data xml:space="preserve" name="Play">
+    <value>Jugar</value>
+  </data>
+  <data xml:space="preserve" name="PlayAgainstAUCIEngine">
+    <value>Jugar contra un motor UCI</value>
+  </data>
+  <data xml:space="preserve" name="PlayAgainstStockfish">
+    <value>Jugar contra Stockfish</value>
+  </data>
+  <data xml:space="preserve" name="PlayCustomPosition">
+    <value>Jugar posición personalizada</value>
+  </data>
+  <data xml:space="preserve" name="PlayMode">
+    <value>Modo de juego</value>
+  </data>
+  <data xml:space="preserve" name="Practice">
+    <value>Práctica</value>
+  </data>
+  <data xml:space="preserve" name="PracticeHelp">
+    <value>Usa el entrenador mientras juegas. En partidas sin reloj puedes deshacer jugadas.</value>
+  </data>
+  <data xml:space="preserve" name="PreviousOpponent">
+    <value>Rival anterior</value>
+  </data>
+  <data xml:space="preserve" name="PreviousWithArrow">
+    <value>‹ Anterior</value>
+  </data>
+  <data xml:space="preserve" name="Profile">
+    <value>Perfil</value>
+  </data>
+  <data xml:space="preserve" name="ProfileAvatar">
+    <value>Avatar del perfil</value>
+  </data>
+  <data xml:space="preserve" name="Profiles">
+    <value>Perfiles</value>
+  </data>
+  <data xml:space="preserve" name="Progress">
+    <value>Progreso</value>
+  </data>
+  <data xml:space="preserve" name="PromotePawn">
+    <value>Coronar peón</value>
+  </data>
+  <data xml:space="preserve" name="PromoteToBishop">
+    <value>Coronar en alfil</value>
+  </data>
+  <data xml:space="preserve" name="PromoteToKnight">
+    <value>Coronar en caballo</value>
+  </data>
+  <data xml:space="preserve" name="PromoteToQueen">
+    <value>Coronar en dama</value>
+  </data>
+  <data xml:space="preserve" name="PromoteToRook">
+    <value>Coronar en torre</value>
+  </data>
+  <data xml:space="preserve" name="PromotionBetweenSquares">
+    <value>de {0} a {1}, coronación en {2}</value>
+  </data>
+  <data xml:space="preserve" name="Queen">
+    <value>dama</value>
+  </data>
+  <data xml:space="preserve" name="QuickHint">
+    <value>Pista rápida</value>
+  </data>
+  <data xml:space="preserve" name="Random">
+    <value>Al azar</value>
+  </data>
+  <data xml:space="preserve" name="Randomize">
+    <value>Elegir al azar</value>
+  </data>
+  <data xml:space="preserve" name="Rapid10Min">
+    <value>Rápida · 10 min</value>
+  </data>
+  <data xml:space="preserve" name="Rapid15Min5SecDelay">
+    <value>Rápida · 15 min + 5 s de demora</value>
+  </data>
+  <data xml:space="preserve" name="ReplaceDeviceData">
+    <value>Reemplazar datos del dispositivo</value>
+  </data>
+  <data xml:space="preserve" name="ReplayIntroduction">
+    <value>Volver a ver la introducción</value>
+  </data>
+  <data xml:space="preserve" name="ReplayIntroductionHelp">
+    <value>Vuelve a ver la visita guiada y a probar la primera posición de práctica.</value>
+  </data>
+  <data xml:space="preserve" name="Resign">
+    <value>Rendirse</value>
+  </data>
+  <data xml:space="preserve" name="ResigningEndsThisMatchAreYouSure">
+    <value>Si te rindes, la partida termina. ¿Quieres rendirte?</value>
+  </data>
+  <data xml:space="preserve" name="ResumeMatch">
+    <value>Reanudar partida</value>
+  </data>
+  <data xml:space="preserve" name="RetryEngine">
+    <value>Volver a intentar</value>
+  </data>
+  <data xml:space="preserve" name="ReviewGame">
+    <value>Revisar partida</value>
+  </data>
+  <data xml:space="preserve" name="Rook">
+    <value>torre</value>
+  </data>
+  <data xml:space="preserve" name="SaveAppearance">
+    <value>Guardar apariencia</value>
+  </data>
+  <data xml:space="preserve" name="SaveAvatar">
+    <value>Guardar avatar</value>
+  </data>
+  <data xml:space="preserve" name="SaveBackup">
+    <value>Guardar copia…</value>
+  </data>
+  <data xml:space="preserve" name="SavedGames">
+    <value>Partidas guardadas</value>
+  </data>
+  <data xml:space="preserve" name="SecondsPerMove">
+    <value>Segundos por jugada</value>
+  </data>
+  <data xml:space="preserve" name="SelectAGameToResume">
+    <value>Elige la partida que quieres reanudar.</value>
+  </data>
+  <data xml:space="preserve" name="SelectAPieceToMove">
+    <value>Elige la pieza que quieres mover.</value>
+  </data>
+  <data xml:space="preserve" name="SelectAPieceToSeeItsLegalMoves">
+    <value>Elige una pieza para ver sus jugadas legales.</value>
+  </data>
+  <data xml:space="preserve" name="SelectAnAvailableEloTargetOrChooseAnotherOpponent">
+    <value>Elige un Elo disponible u otro rival.</value>
+  </data>
+  <data xml:space="preserve" name="SelectedSquare">
+    <value>, seleccionada</value>
+  </data>
+  <data xml:space="preserve" name="SendOffer">
+    <value>Enviar oferta</value>
+  </data>
+  <data xml:space="preserve" name="SetABaseTimeBetween1SecondAnd180Minutes">
+    <value>Fija un tiempo inicial entre 1 segundo y 180 minutos.</value>
+  </data>
+  <data xml:space="preserve" name="Settings">
+    <value>Ajustes</value>
+  </data>
+  <data xml:space="preserve" name="ShowAMoveSuggestedByStockfish">
+    <value>Mostrar una jugada sugerida por Stockfish</value>
+  </data>
+  <data xml:space="preserve" name="SideGivingOdds">
+    <value>Bando que concede la ventaja</value>
+  </data>
+  <data xml:space="preserve" name="SquaresAndArrow">
+    <value>Casillas y flecha</value>
+  </data>
+  <data xml:space="preserve" name="Standard">
+    <value>Estándar</value>
+  </data>
+  <data xml:space="preserve" name="StartANewGame">
+    <value>Iniciar una nueva partida</value>
+  </data>
+  <data xml:space="preserve" name="StartANewGameToPlayAgain">
+    <value>Inicia una nueva partida para volver a jugar.</value>
+  </data>
+  <data xml:space="preserve" name="StartNewGame">
+    <value>Iniciar partida</value>
+  </data>
+  <data xml:space="preserve" name="StartingPosition">
+    <value>Posición inicial</value>
+  </data>
+  <data xml:space="preserve" name="StockfishAnalysis">
+    <value>Análisis de Stockfish</value>
+  </data>
+  <data xml:space="preserve" name="StockfishIsUnavailableInThisInstallation">
+    <value>Stockfish no está disponible en esta instalación.</value>
+  </data>
+  <data xml:space="preserve" name="StockfishStandard">
+    <value>Stockfish (estándar)</value>
+  </data>
+  <data xml:space="preserve" name="StockfishStrengthCheckFailed">
+    <value>No se pudo comprobar esta versión de Stockfish. Vuelve a elegir Nivel personalizado para intentarlo de nuevo.</value>
+  </data>
+  <data xml:space="preserve" name="StockfishStrengthTargetUnratedGame">
+    <value>Nivel objetivo de Stockfish · Partida sin puntuación</value>
+  </data>
+  <data xml:space="preserve" name="SwapSides">
+    <value>Cambiar de bando</value>
+  </data>
+  <data xml:space="preserve" name="TakeBack">
+    <value>Deshacer jugada</value>
+  </data>
+  <data xml:space="preserve" name="TargetElo">
+    <value>Elo objetivo</value>
+  </data>
+  <data xml:space="preserve" name="TheOpponentCannotCheckmateFromThisPosition">
+    <value>El rival no puede dar jaque mate desde esta posición.</value>
+  </data>
+  <data xml:space="preserve" name="ThisEngineCannotPlayFromACustomPosition">
+    <value>Este motor no puede jugar desde una posición personalizada.</value>
+  </data>
+  <data xml:space="preserve" name="ThisPlayModeNeedsALocalEngine">
+    <value>Este modo necesita un motor local.</value>
+  </data>
+  <data xml:space="preserve" name="ThisStockfishBuildCannotPlayFromACustomPosition">
+    <value>Esta versión de Stockfish no puede jugar desde una posición personalizada.</value>
+  </data>
+  <data xml:space="preserve" name="ThisStockfishBuildDoesNotOfferASupportedEloTarget">
+    <value>Esta versión de Stockfish no ofrece un Elo compatible.</value>
+  </data>
+  <data xml:space="preserve" name="ThisStockfishBuildDoesNotOfferCustomStrength">
+    <value>Esta versión de Stockfish no permite ajustar el nivel.</value>
+  </data>
+  <data xml:space="preserve" name="TimeControl">
+    <value>Control de tiempo</value>
+  </data>
+  <data xml:space="preserve" name="ToMove">
+    <value>Turno de las {0}</value>
+  </data>
+  <data xml:space="preserve" name="ToMoveInCheck">
+    <value>Turno de las {0} · en jaque</value>
+  </data>
+  <data xml:space="preserve" name="UCIExecutablePath">
+    <value>Ruta del ejecutable UCI</value>
+  </data>
+  <data xml:space="preserve" name="Unassisted">
+    <value>Sin ayuda</value>
+  </data>
+  <data xml:space="preserve" name="UnassistedHelp">
+    <value>Juega sin consejos y sin deshacer jugadas. La partida no puntúa.</value>
+  </data>
+  <data xml:space="preserve" name="UnfinishedGamesCanBeResumedLater">
+    <value>Las partidas sin terminar se pueden reanudar más tarde.</value>
+  </data>
+  <data xml:space="preserve" name="Untimed">
+    <value>Sin reloj</value>
+  </data>
+  <data xml:space="preserve" name="Vertical">
+    <value>Vertical</value>
+  </data>
+  <data xml:space="preserve" name="VerticalCropPosition">
+    <value>Posición vertical del recorte</value>
+  </data>
+  <data xml:space="preserve" name="White">
+    <value>Blancas</value>
+  </data>
+  <data xml:space="preserve" name="WhiteEngine">
+    <value>Motor de las blancas</value>
+  </data>
+  <data xml:space="preserve" name="WhitePiece">
+    <value>{0} de las blancas</value>
+  </data>
+  <data xml:space="preserve" name="WhiteSide">
+    <value>blancas</value>
+  </data>
+  <data xml:space="preserve" name="WhiteWinsByCheckmate">
+    <value>Las blancas ganan por jaque mate</value>
+  </data>
+  <data xml:space="preserve" name="WhiteWinsByResignation">
+    <value>Las blancas ganan por abandono</value>
+  </data>
+  <data xml:space="preserve" name="WhiteWinsOnTime">
+    <value>Las blancas ganan por tiempo</value>
+  </data>
+  <data xml:space="preserve" name="YouPlay">
+    <value>Juegas con las {0}.</value>
+  </data>
+  <data xml:space="preserve" name="YourColor">
+    <value>Tu color</value>
+  </data>
+  <data xml:space="preserve" name="Zoom">
+    <value>Zoom</value>
+  </data>
+</root>

@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -17,13 +18,13 @@ public sealed partial class PlayView
 
     private static readonly TimeOption[] _timeOptions =
     [
-        new(ChessTimeControl.Untimed, "Untimed"),
-        new(ChessTimeControl.Rapid, "Rapid · 10 min"),
-        new(ChessTimeControl.Blitz, "Blitz · 5 min + 3 sec"),
-        new(ChessTimeControl.Classical, "Classical · 30 min"),
-        new(ChessTimeControl.RapidWithDelay, "Rapid · 15 min + 5 sec delay"),
-        new(ChessTimeControl.Bullet, "Bullet · 1 min"),
-        new(ChessTimeControl.Custom, "Custom")
+        new(ChessTimeControl.Untimed, Translate("Untimed")),
+        new(ChessTimeControl.Rapid, Translate("Rapid10Min")),
+        new(ChessTimeControl.Blitz, Translate("Blitz5Min3Sec")),
+        new(ChessTimeControl.Classical, Translate("Classical30Min")),
+        new(ChessTimeControl.RapidWithDelay, Translate("Rapid15Min5SecDelay")),
+        new(ChessTimeControl.Bullet, Translate("Bullet1Min")),
+        new(ChessTimeControl.Custom, Translate("Custom"))
     ];
 
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
@@ -100,7 +101,7 @@ public sealed partial class PlayView
         StockfishOpponent? opponent = null;
         LocalProfile? player = null;
         string? label = null;
-        string subtitle = color.ToString();
+        string subtitle = ColorName(color);
         if (settings.EngineMatch is { } match)
         {
             string id = color == ChessColor.White ? match.WhiteEngineId : match.BlackEngineId;
@@ -118,9 +119,9 @@ public sealed partial class PlayView
                 opponent = Model.Opponent;
                 label = opponent?.Name ?? Model.DescribeComputerEngine(settings);
                 if (opponent is not null)
-                    subtitle = $"{color} · {(settings.OpponentVersion == 0 ? opponent.Difficulty : opponent.Description)}";
+                    subtitle = $"{ColorName(color)} · {(settings.OpponentVersion == 0 ? opponent.Difficulty : opponent.Description)}";
                 else if (settings.StockfishElo is { } strength)
-                    subtitle = $"{color} · {strength.TargetElo} Elo";
+                    subtitle = $"{ColorName(color)} · {strength.TargetElo} Elo";
             }
         }
 
@@ -169,7 +170,7 @@ public sealed partial class PlayView
         SavedGameChoices.Children.Clear();
         if (_shownSaves.Count == 0)
         {
-            SavedGameChoices.Children.Add(new TextBlock { Text = "No unfinished games.", Foreground = _parchment });
+            SavedGameChoices.Children.Add(new TextBlock { Text = Translate("NoUnfinishedGames"), Foreground = _parchment });
             return;
         }
 
@@ -181,7 +182,7 @@ public sealed partial class PlayView
             {
                 Content = new TextBlock
                 {
-                    Text = $"{mode} · {control}\n{save.Moves.Length} plies · {save.UpdatedAt.LocalDateTime:g}",
+                    Text = $"{mode} · {control}\n{Translate("HalfMoveCount", save.Moves.Length)} · {save.UpdatedAt.LocalDateTime:g}",
                     TextWrapping = Avalonia.Media.TextWrapping.Wrap
                 },
                 HorizontalAlignment = HorizontalAlignment.Stretch,
