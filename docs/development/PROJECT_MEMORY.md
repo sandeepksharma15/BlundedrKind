@@ -43,3 +43,7 @@ Blunder Guard is optional and saves with the practice game. In computer practice
 ## Board visualization
 
 Appearance stores independent heatmap and hanging-piece toggles, both off by default. Automatic overlays render only in practice. The map counts geometric attacks and defense, including the first occupied square on a sliding ray. It leaves king check to the ordinary check marker. Right-drag arrows are manual, work in every play mode, and clear on the next board position or on right-click.
+
+## Stockfish personalities
+
+The bundled JSON roster retains the existing opponent IDs, portrait mappings, Elo labels and search settings. Practice personalities that favor tactics or aggression can prefer a verified checking move inside their existing score tolerance. Rated games and the explicit Stockfish Elo setting retain their existing selection behavior.

@@ -939,11 +939,19 @@ internal sealed partial class PlayBoardViewModel
 
         char[] pieces = _pieces;
         IReadOnlyList<ChessMove> legalMoves = _legalMoves;
+        string? practiceFen = IsPractice ? _game.Position.Fen : null;
         ComputerMoveCandidates search = _settings.ComputerThinkSeconds is int personalitySeconds
             ? await SearchTimedAsync(engine, moves, new(personalitySeconds, opponent.Depth, opponent.CandidateCount), cancellationToken)
             : await findCandidates(moves, opponent.Depth, opponent.CandidateCount, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        return PersonalityMoveSelector.Choose(opponent, search, pieces, legalMoves, Random.Shared);
+        return PersonalityMoveSelector.Choose(opponent, search, pieces, legalMoves, Random.Shared,
+            practiceFen is null ? null : GivesCheck);
+
+        bool GivesCheck(string move)
+        {
+            IChessGame board = _loadPosition(practiceFen!);
+            return board.TryPlay(new(move)) && board.IsInCheck;
+        }
     }
 
     private static Task<ComputerMoveCandidates> SearchTimedAsync(ComputerEngine engine, string[] moves,
