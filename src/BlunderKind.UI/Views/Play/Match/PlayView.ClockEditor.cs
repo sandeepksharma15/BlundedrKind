@@ -124,6 +124,11 @@ public sealed partial class PlayView
     private void CloseClockEditor()
     {
         ResetClockEditor();
+        ReturnFromNewGameEditor();
+    }
+
+    private void ReturnFromNewGameEditor()
+    {
         GameOptions.IsVisible = true;
         DecisionOverlay.ConfirmNewGameButton.IsVisible = true;
         DecisionOverlay.DecisionTitle.Text = Translate(_pendingStartingFen is null ? "NewGame" : "PlayCustomPosition");
@@ -131,7 +136,7 @@ public sealed partial class PlayView
         RefreshGameOptions();
         Dispatcher.UIThread.Post(() =>
         {
-            if (Model.IsNewGamePending && !_editingClock)
+            if (Model.IsNewGamePending && !_editingClock && _personalityDraft is null)
             {
                 DecisionOverlay.DecisionScroll.Offset = _newGameScrollOffset;
                 DecisionOverlay.ConfirmNewGameButton.Focus();

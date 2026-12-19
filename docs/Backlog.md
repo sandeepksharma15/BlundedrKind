@@ -14,7 +14,7 @@
 | Depends on rating calibration | FIDE reference estimates and additional time-control pools. Gather held-out human results under matched conditions before adding either display. [Calibration criteria](RatingSystem.md#calibration-and-display) |
 | Benchmark proposed | Human-trained opponents. Compare a local Maia-3 UCI engine and a Maia-2 candidate with Stockfish before choosing an integration. [Benchmark design](EngineStrategy.md#human-trained-opponents) |
 | Depends on rating calibration | Recommend a next opponent from the illustrated roster once the active profile has an established local rating. Prefer a nearby difficulty and suggest a step up when recent results support it. Keep the whole roster available. |
-| Planned | Custom personality editor. Save a name, suggested Elo, and avatar with editable tendencies for attack, risk, positional play, open versus closed positions, and exchanges. Keep custom opponents in the local profile, retain the chosen configuration in saved games, and use them in unrated play initially. |
+| Later | Expand the custom personality editor with individual tendencies for attack, risk, positional play, open versus closed positions, and exchanges. The current editor selects an established playing style. |
 | Calibration | Measure the 500–2200 roster against reference opponents and human play. Adjust its suggested Elo and move selection based on results. |
 | Under consideration | More variants and a 3D board |
 | Outside current plan | Online multiplayer, remote AI coaching, mandatory accounts and subscriptions |

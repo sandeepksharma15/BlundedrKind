@@ -127,7 +127,8 @@ internal sealed partial class PlayBoardViewModel
 
     public GameSettings Settings => _settings;
 
-    public StockfishOpponent? Opponent => StockfishOpponent.Find(_settings.OpponentId);
+    public StockfishOpponent? Opponent => _settings.ResolveOpponent();
+    public IReadOnlyList<StockfishOpponent> CustomOpponents { get; private set; } = [];
 
     public Guid GameId => _id;
 
@@ -210,6 +211,7 @@ internal sealed partial class PlayBoardViewModel
             Profiles = selection.Profiles;
             Profile = selection.Active;
             SavedGames = await _store.ReadUnfinishedAsync(Profile.Id);
+            CustomOpponents = await _store.ReadCustomOpponentsAsync(Profile.Id);
             if ((SavedGames.Count > 0 ? SavedGames[0] : null) is { } latest)
                 Restore(latest);
             Appearance = await _store.ReadAppearanceAsync();
@@ -591,6 +593,19 @@ internal sealed partial class PlayBoardViewModel
         Publish();
     }
 
+    public async Task SaveCustomOpponentAsync(StockfishOpponent opponent)
+    {
+        if (Profile is not { } profile)
+            throw new InvalidOperationException("The active profile is missing.");
+
+        await _store.SaveCustomOpponentAsync(profile.Id, opponent);
+        if (Profile?.Id == profile.Id)
+        {
+            CustomOpponents = [.. CustomOpponents.Where(item => item.Id != opponent.Id).Append(opponent)
+                .OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)];
+        }
+    }
+
     public Task CreateProfileAsync(string name) => SwitchProfileAsync(async () =>
     {
         LocalProfile profile = await _store.CreateProfileAsync(name);
@@ -626,10 +641,12 @@ internal sealed partial class PlayBoardViewModel
 
             LocalProfile selected = await select();
             IReadOnlyList<ChessGameSave> saves = await _store.ReadUnfinishedAsync(selected.Id);
+            IReadOnlyList<StockfishOpponent> opponents = await _store.ReadCustomOpponentsAsync(selected.Id);
             await _store.SelectProfileAsync(selected.Id);
 
             Profile = selected;
             SavedGames = saves;
+            CustomOpponents = opponents;
             ResetSessionForProfile();
             IsHome = true;
             if ((saves.Count > 0 ? saves[0] : null) is { } latest)
@@ -709,7 +726,7 @@ internal sealed partial class PlayBoardViewModel
 
         string name = settings.StockfishElo is { } elo
             ? $"Stockfish · {elo.TargetElo} Elo"
-            : StockfishOpponent.Find(settings.OpponentId)?.Name ?? DescribeComputerEngine(settings);
+            : settings.ResolveOpponent()?.Name ?? DescribeComputerEngine(settings);
         return settings.ComputerOpponent ? Translate("OpponentAndColor", name, SideName(settings.PlayerColor)) : Translate("LocalTwoPlayer");
     }
 

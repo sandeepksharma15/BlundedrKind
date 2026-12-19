@@ -1984,4 +1984,46 @@ El motor no está disponible.</value>
   <data name="NewGameOpponentRating" xml:space="preserve">
     <value>Elo sugerido {0}</value>
   </data>
+  <data name="PersonalityAvatar" xml:space="preserve">
+    <value>Avatar</value>
+  </data>
+  <data name="PersonalityName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="PersonalityDuplicate" xml:space="preserve">
+    <value>Duplicar personalidad</value>
+  </data>
+  <data name="PersonalityEdit" xml:space="preserve">
+    <value>Editar personalidad</value>
+  </data>
+  <data name="PersonalityCopyName" xml:space="preserve">
+    <value>Copia de {0}</value>
+  </data>
+  <data name="PersonalitySave" xml:space="preserve">
+    <value>Guardar personalidad</value>
+  </data>
+  <data name="PersonalitySuggestedElo" xml:space="preserve">
+    <value>Elo sugerido (opcional)</value>
+  </data>
+  <data name="PersonalityPlayingStyle" xml:space="preserve">
+    <value>Estilo de juego</value>
+  </data>
+  <data name="PersonalityEditorHelp" xml:space="preserve">
+    <value>Los oponentes personalizados no afectan la clasificación. El Elo sugerido sirve de referencia. El oponente conserva los ajustes de búsqueda originales y usa el estilo que elijas.</value>
+  </data>
+  <data name="PersonalityNameError" xml:space="preserve">
+    <value>Escribe un nombre de entre 1 y 40 caracteres.</value>
+  </data>
+  <data name="PersonalityEloError" xml:space="preserve">
+    <value>Escribe un Elo de 1 a 4000 o deja el campo vacío.</value>
+  </data>
+  <data name="PersonalitySaveError" xml:space="preserve">
+    <value>No se pudo guardar la personalidad. Inténtalo de nuevo.</value>
+  </data>
+  <data name="PersonalityUnrated" xml:space="preserve">
+    <value>Sin clasificación</value>
+  </data>
+  <data name="PersonalitySuggestedAndUnrated" xml:space="preserve">
+    <value>Elo sugerido {0} · Sin clasificación</value>
+  </data>
 </root>

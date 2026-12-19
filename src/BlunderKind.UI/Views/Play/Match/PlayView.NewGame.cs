@@ -85,6 +85,7 @@ public sealed partial class PlayView
         }
 
         ConfigureOpponentRoster();
+        ConfigurePersonalityEditor();
     }
 
     private RadioButton AddSetupTile(Panel panel, string group, string icon, string name, Action selected, bool available = true)
@@ -335,6 +336,7 @@ public sealed partial class PlayView
             OpeningId = opening?.Id,
             ComputerEngineId = computer && SelectedEngine?.Id != ComputerEngine.StockfishId ? SelectedEngine?.Id : null,
             OpponentId = opponentId,
+            CustomOpponent = opponentId is not null && _selectedOpponent.PortraitId is not null ? _selectedOpponent : null,
             StockfishElo = elo,
             OpponentVersion = opponentId is null ? 0 : StockfishOpponent.CurrentVersion,
             EngineMatch = match,
@@ -351,7 +353,8 @@ public sealed partial class PlayView
             return;
 
         bool wide = Model.IsNewGamePending && width >= 820;
-        DecisionOverlay.DecisionPanel.MaxWidth = _editingClock ? 700 : wide ? 1160 : Model.IsNewGamePending ? 680 : 380;
+        DecisionOverlay.DecisionPanel.MaxWidth = _personalityDraft is not null ? 540 : _editingClock ? 700
+            : wide ? 1160 : Model.IsNewGamePending ? 680 : 380;
         DecisionOverlay.DecisionPanel.Width = Math.Min(width - 32, DecisionOverlay.DecisionPanel.MaxWidth);
         GameOptions.GameTypeChoices.Columns = GameOptions.ModeChoices.Columns = wide ? 4 : 2;
         GameOptions.NewGameLayout.ColumnDefinitions = [with(wide && GameOptions.OpponentCard.IsVisible ? "*,*" : "*")];

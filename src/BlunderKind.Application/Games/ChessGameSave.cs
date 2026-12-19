@@ -57,6 +57,9 @@ public sealed record GameSettings(
     public string? ComputerEngineId { get; init; }
     public CustomClockSettings? ComputerClock { get; init; }
     public int? ComputerThinkSeconds { get; init; }
+    public StockfishOpponent? CustomOpponent { get; init; }
+
+    public StockfishOpponent? ResolveOpponent() => CustomOpponent ?? StockfishOpponent.Find(OpponentId);
 
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
@@ -153,6 +156,8 @@ public interface IChessGameStore
     Task MarkIntroductionSeenAsync(Guid profileId, CancellationToken cancellationToken = default);
 
     Task SaveProfileAvatarAsync(Guid profileId, ProfileAvatar avatar, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<StockfishOpponent>> ReadCustomOpponentsAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task SaveCustomOpponentAsync(Guid profileId, StockfishOpponent opponent, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default);
 

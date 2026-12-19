@@ -1984,4 +1984,46 @@ The engine is unavailable.</value>
   <data name="NewGameOpponentRating" xml:space="preserve">
     <value>Suggested Elo {0}</value>
   </data>
+  <data name="PersonalityAvatar" xml:space="preserve">
+    <value>Avatar</value>
+  </data>
+  <data name="PersonalityName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="PersonalityDuplicate" xml:space="preserve">
+    <value>Duplicate personality</value>
+  </data>
+  <data name="PersonalityEdit" xml:space="preserve">
+    <value>Edit personality</value>
+  </data>
+  <data name="PersonalityCopyName" xml:space="preserve">
+    <value>{0} copy</value>
+  </data>
+  <data name="PersonalitySave" xml:space="preserve">
+    <value>Save personality</value>
+  </data>
+  <data name="PersonalitySuggestedElo" xml:space="preserve">
+    <value>Suggested Elo (optional)</value>
+  </data>
+  <data name="PersonalityPlayingStyle" xml:space="preserve">
+    <value>Playing style</value>
+  </data>
+  <data name="PersonalityEditorHelp" xml:space="preserve">
+    <value>Custom opponents are unrated. Suggested Elo is displayed as a guide. The opponent keeps the original search settings and uses your chosen style.</value>
+  </data>
+  <data name="PersonalityNameError" xml:space="preserve">
+    <value>Enter a name with 1 to 40 characters.</value>
+  </data>
+  <data name="PersonalityEloError" xml:space="preserve">
+    <value>Enter an Elo from 1 to 4000, or leave it blank.</value>
+  </data>
+  <data name="PersonalitySaveError" xml:space="preserve">
+    <value>The personality could not be saved. Try again.</value>
+  </data>
+  <data name="PersonalityUnrated" xml:space="preserve">
+    <value>Unrated</value>
+  </data>
+  <data name="PersonalitySuggestedAndUnrated" xml:space="preserve">
+    <value>Suggested Elo {0} · Unrated</value>
+  </data>
 </root>

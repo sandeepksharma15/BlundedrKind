@@ -136,6 +136,12 @@
                             <TextBlock x:Name="OpponentPreviewStyle" Foreground="#EDE0C7" FontSize="13" TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
+                    <WrapPanel x:Name="PersonalityActions" ItemSpacing="6" LineSpacing="5">
+                        <Button x:Name="DuplicatePersonalityButton" Classes="tool" Content="{local:Localized PersonalityDuplicate}"
+                                AutomationProperties.AutomationId="duplicate-personality" />
+                        <Button x:Name="EditPersonalityButton" Classes="tool" Content="{local:Localized PersonalityEdit}" IsVisible="False"
+                                AutomationProperties.AutomationId="edit-personality" />
+                    </WrapPanel>
                     <StackPanel x:Name="OpponentRoster" Spacing="7" IsVisible="False">
                         <TextBox x:Name="OpponentSearch" PlaceholderText="{local:Localized NewGameSearchOpponents}"
                                  PlaceholderForeground="#BDCBBC" MinHeight="42"

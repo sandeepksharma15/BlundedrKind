@@ -11,6 +11,34 @@
                     <TextBlock x:Name="DecisionTitle" FontFamily="Georgia, serif" FontSize="26" />
                     <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
                     <local:NewGameOptionsView x:Name="GameOptions" />
+                    <StackPanel x:Name="PersonalityEditor" IsVisible="False" Spacing="10" Margin="0,0,12,0">
+                        <Grid ColumnDefinitions="96,*" ColumnSpacing="12">
+                            <Border CornerRadius="9" ClipToBounds="True" Width="96" Height="96" VerticalAlignment="Top">
+                                <Image x:Name="PersonalityPortrait" Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="5">
+                                <TextBlock Text="{local:Localized PersonalityAvatar}" />
+                                <ComboBox x:Name="PersonalityAvatar" HorizontalAlignment="Stretch" MaxDropDownHeight="260"
+                                          AutomationProperties.Name="{local:Localized PersonalityAvatar}" AutomationProperties.AutomationId="personality-avatar" />
+                                <TextBlock Text="{local:Localized PersonalityName}" />
+                                <TextBox x:Name="PersonalityName" MaxLength="40" AutomationProperties.Name="{local:Localized PersonalityName}"
+                                         AutomationProperties.AutomationId="personality-name" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{local:Localized PersonalitySuggestedElo}" />
+                            <TextBox x:Name="PersonalityElo" TextInputOptions.ContentType="Digits" MaxLength="4"
+                                     AutomationProperties.Name="{local:Localized PersonalitySuggestedElo}" AutomationProperties.AutomationId="personality-elo" />
+                        </StackPanel>
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{local:Localized PersonalityPlayingStyle}" />
+                            <ComboBox x:Name="PersonalityStyle" HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="{local:Localized PersonalityPlayingStyle}" AutomationProperties.AutomationId="personality-style" />
+                            <TextBlock x:Name="PersonalityStyleHelp" Foreground="#DAC6AB" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBlock x:Name="PersonalityError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
+                                   AutomationProperties.AutomationId="personality-error" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
                     <StackPanel x:Name="ClockEditor" Margin="0,0,12,0" Spacing="12" IsVisible="False">
                         <StackPanel.Styles>
                             <Style Selector="ComboBox /template/ Border#PopupBorder">
@@ -74,6 +102,8 @@
                 <Button x:Name="ConfirmNewGameButton" Classes="tool primary" Content="{local:Localized StartNewGame}" AutomationProperties.AutomationId="confirm-new-game" />
                 <Button x:Name="ApplyClockButton" Classes="tool primary" Content="{local:Localized NewGameApplyClock}" IsVisible="False"
                         AutomationProperties.AutomationId="apply-clock" />
+                <Button x:Name="SavePersonalityButton" Classes="tool primary" Content="{local:Localized PersonalitySave}" IsVisible="False"
+                        AutomationProperties.AutomationId="save-personality" />
                 <Button x:Name="ConfirmMatchDecisionButton" Classes="tool primary" IsVisible="False" AutomationProperties.AutomationId="confirm-match-decision" />
             </StackPanel>
         </Grid>

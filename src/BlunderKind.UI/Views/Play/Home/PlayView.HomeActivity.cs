@@ -123,7 +123,7 @@ public sealed partial class PlayView
 
     private string OpponentName(GameSettings settings) => settings.EngineMatch is not null || !settings.ComputerOpponent
         ? Model.DescribeGameMode(settings)
-        : StockfishOpponent.Find(settings.OpponentId)?.Name
+        : settings.ResolveOpponent()?.Name
             ?? (settings.StockfishElo is { } elo ? $"Stockfish · {elo.TargetElo} Elo" : Model.DescribeComputerEngine(settings));
 
     private static string CompletedGameSummary(int count) => count switch

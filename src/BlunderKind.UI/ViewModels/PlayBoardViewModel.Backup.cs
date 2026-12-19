@@ -32,6 +32,7 @@ internal sealed partial class PlayBoardViewModel
             Profile = null;
             Profiles = [];
             SavedGames = [];
+            CustomOpponents = [];
             Appearance = null;
 
             try
@@ -41,6 +42,7 @@ internal sealed partial class PlayBoardViewModel
                 Profile = selection.Active;
                 Appearance = await _store.ReadAppearanceAsync();
                 SavedGames = await _store.ReadUnfinishedAsync(selection.Active.Id);
+                CustomOpponents = await _store.ReadCustomOpponentsAsync(selection.Active.Id);
                 if (SavedGames.Count > 0)
                     Restore(SavedGames[0]);
             }

@@ -72,7 +72,8 @@ public sealed partial class PlayView
         GameOptions.WhiteEnginePicker.SelectedItem = settings.EngineMatch is { } match ? Model.FindEngine(match.WhiteEngineId) : engines.FirstOrDefault();
         GameOptions.BlackEnginePicker.SelectedItem = settings.EngineMatch is { } other ? Model.FindEngine(other.BlackEngineId)
             : engines.Skip(1).FirstOrDefault() ?? engines.FirstOrDefault();
-        _selectedOpponent = StockfishOpponent.Find(settings.OpponentId) ?? StockfishOpponent.All[0];
+        _selectedOpponent = Model.CustomOpponents.FirstOrDefault(item => item.Id == settings.OpponentId)
+            ?? settings.ResolveOpponent() ?? StockfishOpponent.All[0];
         _preferredElo = settings.StockfishElo?.TargetElo ?? StockfishEloSettings.DefaultTarget;
         GameOptions.CustomEloChoice.IsChecked = settings.StockfishElo is not null && SelectedEngine?.EloControl is not null;
         GameOptions.PersonalityChoice.IsChecked = GameOptions.CustomEloChoice.IsChecked != true;
@@ -88,16 +89,18 @@ public sealed partial class PlayView
 
     private void StepOpponent(int direction)
     {
-        IReadOnlyList<StockfishOpponent> opponents = StockfishOpponent.All;
-        for (int index = 0; index < opponents.Count; index++)
+        StockfishOpponent[] opponents = [.. StockfishOpponent.All, .. Model.CustomOpponents];
+        for (int index = 0; index < opponents.Length; index++)
         {
-            if (opponents[index] != _selectedOpponent)
+            if (opponents[index].Id != _selectedOpponent.Id)
                 continue;
 
-            int next = (index + direction + opponents.Count) % opponents.Count;
+            int next = (index + direction + opponents.Length) % opponents.Length;
             SelectNewGameOpponent(opponents[next]);
             return;
         }
+
+        SelectNewGameOpponent(direction > 0 ? opponents[0] : opponents[^1]);
     }
 
     private void FilterOpponents()
@@ -108,19 +111,19 @@ public sealed partial class PlayView
 
         string query = GameOptions.OpponentSearch.Text?.Trim() ?? string.Empty;
         bool searchByElo = int.TryParse(query, out int requestedElo);
-        foreach (StockfishOpponent opponent in StockfishOpponent.All)
+        foreach (StockfishOpponent opponent in StockfishOpponent.All.Concat(Model.CustomOpponents))
         {
-            string strength = Translate("NewGameOpponentRating", opponent.EstimatedElo);
+            string strength = OpponentRating(opponent);
             string style = LessonText.Translate(opponent.Style.ToString());
             string label = $"{opponent.Name} · {strength} · {style}";
-            if (searchByElo ? opponent.EstimatedElo != requestedElo : !label.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+            if (searchByElo ? requestedElo <= 0 || opponent.EstimatedElo != requestedElo : !label.Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 continue;
 
             Grid content = new() { ColumnDefinitions = new("38,*"), ColumnSpacing = 9, IsHitTestVisible = false };
             content.Children.Add(new Border
             {
                 Width = 38, Height = 38, CornerRadius = new CornerRadius(5), ClipToBounds = true,
-                Child = new Image { Source = Artwork($"Opponents/{opponent.Id}.jpg"), Stretch = Stretch.UniformToFill }
+                Child = new Image { Source = OpponentPortrait(opponent), Stretch = Stretch.UniformToFill }
             });
             StackPanel details = new() { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
             details.Children.Add(new TextBlock { Text = opponent.Name, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
@@ -132,7 +135,7 @@ public sealed partial class PlayView
                 Content = content, Classes = { "tool" }, HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch, MinHeight = 46
             };
-            entry.Classes.Set("primary", opponent == _selectedOpponent);
+            entry.Classes.Set("primary", opponent.Id == _selectedOpponent.Id);
             AutomationProperties.SetName(entry, label);
             AutomationProperties.SetAutomationId(entry, $"opponent-{opponent.Id}");
             entry.Click += (_, _) =>
@@ -155,15 +158,16 @@ public sealed partial class PlayView
         GameOptions.CustomStrengthOptions.IsVisible = custom;
         GameOptions.OpponentBrowseControls.IsVisible = !custom;
         GameOptions.OpponentPreview.IsVisible = !custom && !_showOpponentRoster;
+        GameOptions.PersonalityActions.IsVisible = GameOptions.OpponentPreview.IsVisible;
         GameOptions.OpponentArrows.IsVisible = !_showOpponentRoster;
         GameOptions.OpponentRoster.IsVisible = !custom && _showOpponentRoster;
         GameOptions.BrowseOpponentsButton.Content = Translate(_showOpponentRoster ? "NewGameCloseRoster" : "NewGameBrowseOpponents");
         StockfishOpponent opponent = _selectedOpponent;
-        GameOptions.OpponentPreviewPortrait.Source = Artwork($"Opponents/{opponent.Id}.jpg");
+        GameOptions.OpponentPreviewPortrait.Source = OpponentPortrait(opponent);
         GameOptions.OpponentPreviewName.Text = opponent.Name;
-        GameOptions.OpponentPreviewDifficulty.Text = Translate("NewGameOpponentEstimate", opponent.EstimatedElo,
-            LessonText.Translate(opponent.Style.ToString()));
+        GameOptions.OpponentPreviewDifficulty.Text = $"{OpponentRating(opponent)} · {LessonText.Translate(opponent.Style.ToString())}";
         GameOptions.OpponentPreviewStyle.Text = DescribeOpponentStyle(opponent.Style);
+        GameOptions.EditPersonalityButton.IsVisible = opponent.PortraitId is not null;
     }
 
     private async Task RefreshEloOptionsAsync()

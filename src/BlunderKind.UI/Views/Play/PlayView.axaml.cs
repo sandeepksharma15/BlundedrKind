@@ -439,6 +439,7 @@ public sealed partial class PlayView : UserControl
         {
             CloseAvatarEditor();
             ResetClockEditor();
+            ResetPersonalityEditor();
             _eloProbe?.Cancel();
             IInputElement? focus = _focusBeforeDecision;
             _focusBeforeDecision = null;
@@ -641,6 +642,7 @@ public sealed partial class PlayView : UserControl
                 || GameOptions.OpeningPositionPicker.IsDropDownOpen || GameOptions.OpponentEnginePicker.IsDropDownOpen
                 || GameOptions.WhiteEnginePicker.IsDropDownOpen || GameOptions.BlackEnginePicker.IsDropDownOpen
                 || DecisionOverlay.TimeControlPicker.IsDropDownOpen || GameOptions.EloPicker.IsDropDownOpen
+                || DecisionOverlay.PersonalityAvatar.IsDropDownOpen || DecisionOverlay.PersonalityStyle.IsDropDownOpen
                 || DecisionOverlay.PlayerClock.IsDropDownOpen || DecisionOverlay.ComputerClock.IsDropDownOpen))
             {
                 return;
@@ -679,7 +681,12 @@ public sealed partial class PlayView : UserControl
 
     private void CancelDecision_Click(object? sender, RoutedEventArgs e)
     {
-        if (_editingClock)
+        if (_savingPersonality)
+            return;
+
+        if (_personalityDraft is not null)
+            ClosePersonalityEditor();
+        else if (_editingClock)
             CloseClockEditor();
         else
             Model.Cancel();

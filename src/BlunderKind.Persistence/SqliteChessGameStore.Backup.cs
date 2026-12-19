@@ -43,9 +43,10 @@ public sealed partial class SqliteChessGameStore
         using SqliteCommand command = snapshot.CreateCommand();
         command.CommandText = "PRAGMA user_version";
         long version = (long)command.ExecuteScalar()!;
-        if (version == 12)
+        if (version is 12 or 13)
         {
-            if (!ReadSchema(snapshot).SequenceEqual(ReadSchema(destination).Where(entry => entry.Name != "lesson_progress")))
+            if (!ReadSchema(snapshot).SequenceEqual(ReadSchema(destination).Where(entry => entry.Name != "custom_opponents"
+                && (version != 12 || entry.Name != "lesson_progress"))))
                 throw new InvalidDataException("Choose a backup created by BlunderKind.");
 
             Migrate(snapshot);

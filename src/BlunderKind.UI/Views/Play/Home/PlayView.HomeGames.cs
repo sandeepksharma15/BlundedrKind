@@ -47,8 +47,8 @@ public sealed partial class PlayView
         HomePage.HomeBottomSeatName.Text = topWhite ? black : white;
         HomePage.HomeTopSeatSide.Text = SideName(topWhite ? ChessColor.White : ChessColor.Black);
         HomePage.HomeBottomSeatSide.Text = SideName(topWhite ? ChessColor.Black : ChessColor.White);
-        StockfishOpponent? opponent = StockfishOpponent.Find(save.Settings.OpponentId);
-        IImage opponentAvatar = opponent is null ? HomeAvatar(null) : Artwork($"Opponents/{opponent.Id}.jpg");
+        StockfishOpponent? opponent = save.Settings.ResolveOpponent();
+        IImage opponentAvatar = opponent is null ? HomeAvatar(null) : OpponentPortrait(opponent);
         bool human = save.Settings.ComputerOpponent && save.Settings.EngineMatch is null;
         bool humanOnTop = (save.Settings.PlayerColor == ChessColor.White) == topWhite;
         HomePage.HomeTopSeatAvatar.Source = !human ? HomeAvatar(null) : humanOnTop ? HomeAvatar(profile) : opponentAvatar;

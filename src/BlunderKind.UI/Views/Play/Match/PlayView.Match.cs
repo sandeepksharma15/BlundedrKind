@@ -122,8 +122,8 @@ public sealed partial class PlayView
                 label = opponent?.Name ?? Model.DescribeComputerEngine(settings);
                 if (opponent is not null)
                 {
-                    string difficulty = settings.OpponentVersion == 0
-                        ? LessonText.Translate(opponent.Difficulty) : LessonText.DescribeOpponent(opponent);
+                    string difficulty = opponent.PortraitId is not null ? OpponentRating(opponent)
+                        : settings.OpponentVersion == 0 ? LessonText.Translate(opponent.Difficulty) : LessonText.DescribeOpponent(opponent);
                     subtitle = $"{ColorName(color)} · {difficulty}";
                 }
                 else if (settings.StockfishElo is { } strength)
@@ -139,11 +139,13 @@ public sealed partial class PlayView
 
         IImage? avatar = player is null ? null : ProfileAvatarSource(player.Avatar);
         portrait.Source = opponent is null ? avatar ?? PieceImage(color == ChessColor.White ? 'K' : 'k')
-            : Artwork($"Opponents/{opponent.Id}.jpg");
+            : OpponentPortrait(opponent);
         portrait.Margin = opponent is null && avatar is null ? new Thickness(7) : default;
         name.Text = label ?? subtitle;
         detail.Text = subtitle;
         detail.IsVisible = label is not null;
+        AutomationProperties.SetAutomationId(detail, opponent is not null ? "active-opponent-details"
+            : color == ChessColor.White ? "white-seat-details" : "black-seat-details");
         AutomationProperties.SetAutomationId(name, opponent is not null ? "active-opponent"
             : color == ChessColor.White ? "white-seat-name" : "black-seat-name");
     }

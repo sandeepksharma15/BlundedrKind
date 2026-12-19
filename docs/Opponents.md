@@ -37,6 +37,10 @@ The six profiles each returned legal moves from three opening positions with the
 Windows x64 showed all six previews and restored Rafe Ember after a restart. Rafe played the next reply while the test process could not reach the network over HTTPS. The Android API 36 emulator restored Pippin Thimble and played the next reply in airplane mode with no active default network. The solution built and all 61 tests passed.
 
 
+## Custom personalities
+
+Select a personality and choose **Duplicate personality**. Give the copy a name, select a portrait from the built-in roster, and choose one of the playing styles. An optional suggested Elo appears alongside **Unrated**. It is a display label. The duplicate uses the original search settings with the chosen style. **Edit personality** updates the copy in the active local profile, and games already saved retain the configuration and portrait they started with. Local backups include the custom roster.
+
 ## Custom strength
 
 In **New game → Against computer**, choose Stockfish, select **Custom Elo** and pick a **Target Elo**. BlunderKind offers 1400–3100 in 50-point steps where the local engine supports them. Stockfish applies the target using its built-in strength limit. BlunderKind uses a depth-12 search for this mode. The number is an engine setting, and these games are unrated. [Stockfish skill and Elo documentation](https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html)

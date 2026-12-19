@@ -16,6 +16,7 @@ public sealed record StockfishOpponent(string Id, string Name, string Difficulty
     public const int CurrentVersion = 1;
 
     public int EstimatedElo { get; init; }
+    public string? PortraitId { get; init; }
 
     public string Description => $"{Difficulty} · {Style}";
 
