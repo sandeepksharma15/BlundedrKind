@@ -197,6 +197,32 @@ public sealed partial class AnalysisStudy
         Current = node;
     }
 
+    public static AnalysisStudy FromCompletedGame(Func<string, IChessGame> load, ChessGameSave game,
+        IReadOnlyDictionary<int, string> notes)
+    {
+        ChessOutcome outcome = game.Outcome ?? throw new InvalidOperationException("Choose a completed game.");
+        AnalysisStudy study = new(load, game.Settings.StartingFen ?? InitialFen);
+        study._tags["Result"] = outcome.Winner switch
+        {
+            ChessColor.White => "1-0",
+            ChessColor.Black => "0-1",
+            _ => "1/2-1/2"
+        };
+        if (game.Settings.Chess960Index.HasValue)
+            study._tags["Variant"] = "Chess960";
+
+        for (int index = 0; index < game.Moves.Length; index++)
+        {
+            if (!study.TryPlay(new(game.Moves[index])))
+                throw new InvalidDataException("The saved game contains an illegal move.");
+
+            if (notes.TryGetValue(index + 1, out string? note))
+                study.AnnotateCurrentMove(note, 0);
+        }
+
+        return study;
+    }
+
     public static AnalysisStudy FromPgn(Func<string, IChessGame> load, string pgn)
     {
         if (string.IsNullOrWhiteSpace(pgn) || pgn.Length > MaximumPgnLength)

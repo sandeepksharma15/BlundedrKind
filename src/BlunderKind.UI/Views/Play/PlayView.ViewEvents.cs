@@ -124,6 +124,9 @@ public sealed partial class PlayView
 
         ReviewPage.ReviewBackButton.Click += CloseReview_Click;
         ReviewPage.ReviewRetryButton.Click += RetryReview_Click;
+        ReviewPage.ReflectFirstCheckBox.Click += ReflectFirst_Click;
+        ReviewPage.SaveReviewNoteButton.Click += async (_, _) => await SaveCurrentReviewNoteAsync(showStatus: true);
+        ReviewPage.ExportReviewPgnButton.Click += ExportReviewPgn_Click;
         ReviewPage.ReviewDepthChoice.ValueChanged += (_, _) => RefreshReviewSearchButton();
         ReviewPage.ReviewShowEvaluation.IsCheckedChanged += (_, _) =>
         {

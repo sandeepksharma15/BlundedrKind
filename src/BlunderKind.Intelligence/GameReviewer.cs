@@ -5,13 +5,12 @@ namespace BlunderKind.Intelligence;
 
 public static class GameReviewer
 {
-    public static async Task<GameReview> ReviewAsync(ChessGameSave game, Func<IChessGame> createGame,
-        Func<string, IChessGame> loadPosition, AnalyzeGamePositions analyze, int depth,
-        IProgress<(int Done, int Total)> progress, CancellationToken cancellationToken)
+    private static IChessGame Replay(ChessGameSave game, Func<IChessGame> createGame,
+        Func<string, IChessGame> loadPosition, CancellationToken cancellationToken, out ChessPosition[] positions, out string[] notation)
     {
         IChessGame board = game.Settings.StartingFen is { } fen ? loadPosition(fen) : createGame();
-        ChessPosition[] positions = new ChessPosition[game.Moves.Length + 1];
-        string[] notation = new string[game.Moves.Length];
+        positions = new ChessPosition[game.Moves.Length + 1];
+        notation = new string[game.Moves.Length];
         positions[0] = board.Position;
         for (int index = 0; index < game.Moves.Length; index++)
         {
@@ -23,6 +22,22 @@ public static class GameReviewer
             positions[index + 1] = board.Position;
         }
 
+        return board;
+    }
+
+    public static GameReview Reflect(ChessGameSave game, Func<IChessGame> createGame, Func<string, IChessGame> loadPosition,
+        CancellationToken cancellationToken = default)
+    {
+        Replay(game, createGame, loadPosition, cancellationToken, out ChessPosition[] positions, out string[] notation);
+        return new(1, game.Moves, notation, positions, []);
+    }
+
+    public static async Task<GameReview> ReviewAsync(ChessGameSave game, Func<IChessGame> createGame,
+        Func<string, IChessGame> loadPosition, AnalyzeGamePositions analyze, int depth,
+        IProgress<(int Done, int Total)> progress, CancellationToken cancellationToken)
+    {
+        IChessGame board = Replay(game, createGame, loadPosition, cancellationToken,
+            out ChessPosition[] positions, out string[] notation);
         ChessOutcome? terminalOutcome = board.GetLegalMoves().Count == 0 ? board.BoardOutcome : null;
         int count = terminalOutcome is null ? positions.Length : game.Moves.Length;
         IReadOnlyList<ComputerMoveCandidates?> scores = await analyze(game.Moves, count, depth, progress, cancellationToken)

@@ -115,6 +115,9 @@ public sealed partial class PlayView
 
     private void SelectTimelinePly(int ply)
     {
+        if (_reviewNotePly != ply)
+            _ = SaveCurrentReviewNoteAsync();
+        ShowReviewNote(ply);
         _selectedTimelineMove?.Classes.Set("primary", false);
         _selectedTimelineMove = _finishedReview is not null ? _timelineMoves[ply - 1] : null;
         _selectedTimelineMove?.Classes.Set("primary", true);

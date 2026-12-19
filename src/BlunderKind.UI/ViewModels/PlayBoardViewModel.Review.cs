@@ -25,6 +25,17 @@ internal sealed partial class PlayBoardViewModel
     public Task<IReadOnlyList<ReviewWeakness>> ReadReviewWeaknessesAsync(Guid profile, CancellationToken cancellationToken)
         => _store.ReadReviewWeaknessesAsync(profile, cancellationToken);
 
+    public GameReview ReflectOnGame(ChessGameSave game) => GameReviewer.Reflect(game, _createBoard, _loadPosition);
+
+    public Task<IReadOnlyDictionary<int, string>> ReadReviewNotesAsync(Guid profileId, Guid gameId, CancellationToken cancellationToken)
+        => _store.ReadReviewNotesAsync(profileId, gameId, cancellationToken);
+
+    public Task<bool> SaveReviewNoteAsync(Guid profileId, Guid gameId, int ply, string? note)
+        => _store.SaveReviewNoteAsync(profileId, gameId, ply, note);
+
+    public string ExportReviewedGame(ChessGameSave game, IReadOnlyDictionary<int, string> notes)
+        => AnalysisStudy.FromCompletedGame(_loadPosition, game, notes).ToPgn();
+
     public async Task<(GameReview Review, bool FromCache)> ReviewCompletedGameAsync(ChessGameSave game, int depth,
         IProgress<(int Done, int Total)> progress)
     {

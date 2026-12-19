@@ -8,6 +8,19 @@ namespace BlunderKind.Intelligence.Tests;
 public sealed class GameReviewerTests
 {
     [Fact]
+    public void Reflect_ReplaysMovesWithoutEngineEvidence()
+    {
+        ChessGameSave game = new(Guid.NewGuid(), DateTimeOffset.UtcNow, new(ChessTimeControl.Untimed, false),
+            ["f2f3", "e7e5", "g2g4", "d8h4"], null, new(ChessEndReason.Checkmate, ChessColor.Black), false);
+        GameReview replay = GameReviewer.Reflect(game, () => new ChessGame(), ChessGame.LoadPosition, TestContext.Current.CancellationToken);
+
+        Assert.True(replay.Matches(game));
+        Assert.Equal(["f3", "e5", "g4", "Qh4#"], replay.Notation);
+        Assert.Empty(replay.Analysis);
+        Assert.Empty(replay.Mistakes);
+    }
+
+    [Fact]
     public async Task ReviewAsync_ForcedMateAllowed_ProvidesThePlayedAndBetterBoards()
     {
         ChessGameSave game = new(Guid.NewGuid(), DateTimeOffset.UtcNow,

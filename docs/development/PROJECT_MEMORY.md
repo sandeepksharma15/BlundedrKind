@@ -23,3 +23,7 @@ Learn's My Mistakes queue is local to the active profile. A completed review see
 ## Review weaknesses
 
 Progress calculates weaknesses from completed, compatible reviews for the active profile on entry. It uses the player's moves graded inaccuracy or worse. Positions with at most ten non-pawn pieces including kings are endgames. Otherwise, moves 1–12 are opening and later moves are middlegame. A move can contribute to a phase and to an engine-supported motif. Numeric loss determines rank and averages use positions with centipawn scores. Drill This filters My Mistakes and shares its schedule. Endgames, hanging pieces and missed mates can use the corresponding authored lessons when there is no matching personal card.
+
+## Review reflection
+
+Reviewing a game directly from the finished board opens Reflect First. The Analyze library also lets players choose this route before opening a saved game. Reflection replays the game locally without engine analysis or a cached grade. Notes belong to a completed game's individual plies and can be saved before running or exporting a review. Game PGN export uses the existing study writer and preserves the recorded result and notes.

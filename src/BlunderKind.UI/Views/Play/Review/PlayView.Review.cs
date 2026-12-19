@@ -44,11 +44,15 @@ public sealed partial class PlayView
     private void SizeReview(double width)
     {
         bool wide = width >= 760;
-        ReviewPage.ReviewLayout.ColumnDefinitions = [with(wide ? "*,*" : "*")];
-        ReviewPage.ReviewLayout.RowDefinitions = [with(wide ? "Auto" : "Auto,Auto")];
+        bool compareNotes = ReviewPage.ReviewNotesPanel.IsVisible && width >= 1000;
+        ReviewPage.ReviewLayout.ColumnDefinitions = [with(compareNotes ? "1.2*,1*,0.9*" : wide ? "*,*" : "*")];
+        ReviewPage.ReviewLayout.RowDefinitions = [with(compareNotes ? "Auto" : wide ? "Auto,Auto" : "Auto,Auto,Auto")];
         Grid.SetColumn(ReviewPage.ReviewDetail, wide ? 1 : 0);
         Grid.SetRow(ReviewPage.ReviewDetail, wide ? 0 : 1);
-        double size = Math.Clamp(wide ? (width - 56) / 2 : width - 38, 0, 460);
+        Grid.SetColumn(ReviewPage.ReviewNotesPanel, compareNotes ? 2 : wide ? 1 : 0);
+        Grid.SetRow(ReviewPage.ReviewNotesPanel, compareNotes ? 0 : wide ? 1 : 2);
+        double size = compareNotes ? (Math.Min(width - 36, 1030) - 28) * 1.2 / 3.1
+            : Math.Clamp(wide ? (width - 56) / 2 : width - 38, 0, 460);
         ReviewPage.ReviewBoardFrame.Width = ReviewPage.ReviewBoardFrame.Height = size;
     }
 
@@ -74,7 +78,9 @@ public sealed partial class PlayView
                 };
                 review.Classes.Add("home-action");
                 AutomationProperties.SetAutomationId(review, $"review-game-{game.Id:N}");
-                review.Click += async (_, _) => await OpenReviewAsync(game, findBetterMoves: HomeDestinationPage.OpenReviewInPractice.IsChecked == true);
+                review.Click += async (_, _) => await OpenReviewAsync(game,
+                    findBetterMoves: HomeDestinationPage.OpenReviewInPractice.IsChecked == true,
+                    reflectFirst: HomeDestinationPage.OpenReviewWithReflection.IsChecked == true);
                 HomeDestinationPage.ReviewLibraryGames.Children.Add(review);
             }
 
@@ -103,13 +109,17 @@ public sealed partial class PlayView
     private async void ReviewCompleted_Click(object? sender, RoutedEventArgs e)
     {
         if (Model.CurrentCompletedGame is { } game)
-            await OpenReviewAsync(game);
+            await OpenReviewAsync(game, reflectFirst: true);
     }
 
-    private async Task OpenReviewAsync(ChessGameSave game, int? practicePly = null, bool findBetterMoves = false)
+    private async Task OpenReviewAsync(ChessGameSave game, int? practicePly = null, bool findBetterMoves = false, bool reflectFirst = false)
     {
         _reviewGame = game;
         _savedPracticeItem = null;
+        ResetReviewReflection();
+        ReviewPage.ReflectionActions.IsVisible = true;
+        ReviewPage.ReflectFirstCheckBox.IsChecked = reflectFirst;
+        ReviewPage.ReviewNoteEditor.MaxLength = GameReview.MaximumNoteLength;
         ReviewPage.ReviewPageTitle.Text = Translate("GameReview");
         ReviewPage.ReviewGameDetail.Text = DescribeReviewGame(game);
         ReviewPage.ReviewDepthChoice.Minimum = GameReview.MinimumDepth;
@@ -118,16 +128,32 @@ public sealed partial class PlayView
         ReviewPage.Offset = default;
         Refresh();
         ReviewPage.ReviewBackButton.Focus();
-        await RunReviewAsync(game, practicePly, findBetterMoves);
+        Task notes = LoadReviewNotesAsync(game);
+        if (reflectFirst)
+            ShowReflection(game);
+        else
+            await RunReviewAsync(game, practicePly, findBetterMoves);
+
+        await notes;
     }
 
     private async void RetryReview_Click(object? sender, RoutedEventArgs e)
     {
-        if (_reviewGame is { } game)
-            await RunReviewAsync(game);
+        if (_reviewGame is not { } game)
+            return;
+
+        int? selectedPly = _selectedTimelineMove?.Tag as int?;
+        int run = _reviewRun;
+        ReviewPage.ReviewRetryButton.IsEnabled = false;
+        await SaveCurrentReviewNoteAsync();
+        if (_reviewRun != run || _reviewGame?.Id != game.Id)
+            return;
+
+        ReviewPage.ReflectFirstCheckBox.IsChecked = false;
+        await RunReviewAsync(game, selectedPly: selectedPly);
     }
 
-    private async Task RunReviewAsync(ChessGameSave game, int? practicePly = null, bool findBetterMoves = false)
+    private async Task RunReviewAsync(ChessGameSave game, int? practicePly = null, bool findBetterMoves = false, int? selectedPly = null)
     {
         int run = ++_reviewRun;
         _reviewMistakes = [];
@@ -137,6 +163,7 @@ public sealed partial class PlayView
         ResetReviewPractice();
         ReviewPage.ReviewLayout.IsVisible = ReviewPage.ReviewSearchOptions.IsVisible = ReviewPage.ReviewProgress.IsVisible = false;
         ReviewPage.FindBetterMovesButton.IsVisible = false;
+        ReviewPage.ReviewNotesPanel.IsVisible = false;
         ReviewPage.ReviewStatus.Text = Translate("OpeningReview");
         ReviewPage.ReviewProgress.Value = 0;
         Progress<(int Done, int Total)> progress = new(value =>
@@ -171,6 +198,10 @@ public sealed partial class PlayView
                 {
                     StartTurningPoint(turningPoint);
                 }
+                else if (selectedPly is int ply)
+                {
+                    ShowTimelinePly(ply);
+                }
                 else
                 {
                     ShowMistake(Math.Max(index, 0));
@@ -182,7 +213,7 @@ public sealed partial class PlayView
             }
             else
             {
-                ShowTimelinePly(1);
+                ShowTimelinePly(selectedPly ?? 1);
             }
         }
         catch (OperationCanceledException)
@@ -195,6 +226,12 @@ public sealed partial class PlayView
             Debug.WriteLine(error);
             if (_reviewRun == run)
             {
+                if (selectedPly is int ply)
+                {
+                    ReviewPage.ReflectFirstCheckBox.IsChecked = true;
+                    ShowReflection(game, ply);
+                }
+
                 ReviewPage.ReviewStatus.Text = Model.HasReviewEngine ? Translate("ReviewCouldNotFinish")
                     : Translate("InstallStockfishForReview");
             }
@@ -222,6 +259,8 @@ public sealed partial class PlayView
 
     private void CloseReview()
     {
+        _ = SaveCurrentReviewNoteAsync();
+        ResetReviewReflection();
         _reviewRun++;
         Model.CancelGameReview();
         _reviewGame = null;

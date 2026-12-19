@@ -11,6 +11,7 @@ public sealed record GameReview(int Version, string[] Moves, string[] Notation, 
     public const int DefaultDepth = 11;
     public const int MinimumDepth = 8;
     public const int MaximumDepth = 16;
+    public const int MaximumNoteLength = 2000;
 
     public int Depth { get; init; }
 

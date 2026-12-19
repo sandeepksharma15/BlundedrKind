@@ -2311,4 +2311,34 @@ El motor no está disponible.</value>
   <data name="ReviewWeaknessMoveCount" xml:space="preserve">
     <value>{0:N0} jugadas</value>
   </data>
+  <data name="ReviewReflectFirst" xml:space="preserve">
+    <value>Reflexionar primero</value>
+  </data>
+  <data name="ReviewReflectStatus" xml:space="preserve">
+    <value>Revisa las jugadas y escribe tus notas. El análisis del motor está en pausa.</value>
+  </data>
+  <data name="ReviewRunEngine" xml:space="preserve">
+    <value>Analizar con el motor</value>
+  </data>
+  <data name="ReviewExportPgn" xml:space="preserve">
+    <value>Exportar PGN</value>
+  </data>
+  <data name="ReviewYourNote" xml:space="preserve">
+    <value>Tu nota para esta jugada</value>
+  </data>
+  <data name="ReviewSaveNote" xml:space="preserve">
+    <value>Guardar nota</value>
+  </data>
+  <data name="ReviewNoteSaved" xml:space="preserve">
+    <value>Nota guardada.</value>
+  </data>
+  <data name="ReviewNoteSaveFailed" xml:space="preserve">
+    <value>No se pudo guardar la nota.</value>
+  </data>
+  <data name="ReviewNotesLoadFailed" xml:space="preserve">
+    <value>No se pudieron cargar las notas guardadas.</value>
+  </data>
+  <data name="ReviewEngineReady" xml:space="preserve">
+    <value>Inicia el análisis con el motor cuando quieras comparar tus notas.</value>
+  </data>
 </root>

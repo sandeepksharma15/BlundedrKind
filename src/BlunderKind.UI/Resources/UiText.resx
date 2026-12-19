@@ -2311,4 +2311,34 @@ The engine is unavailable.</value>
   <data name="ReviewWeaknessMoveCount" xml:space="preserve">
     <value>{0:N0} moves</value>
   </data>
+  <data name="ReviewReflectFirst" xml:space="preserve">
+    <value>Reflect first</value>
+  </data>
+  <data name="ReviewReflectStatus" xml:space="preserve">
+    <value>Browse the moves and write your own notes. Engine review is paused.</value>
+  </data>
+  <data name="ReviewRunEngine" xml:space="preserve">
+    <value>Run engine review</value>
+  </data>
+  <data name="ReviewExportPgn" xml:space="preserve">
+    <value>Export PGN</value>
+  </data>
+  <data name="ReviewYourNote" xml:space="preserve">
+    <value>Your note for this move</value>
+  </data>
+  <data name="ReviewSaveNote" xml:space="preserve">
+    <value>Save note</value>
+  </data>
+  <data name="ReviewNoteSaved" xml:space="preserve">
+    <value>Note saved.</value>
+  </data>
+  <data name="ReviewNoteSaveFailed" xml:space="preserve">
+    <value>The note could not be saved.</value>
+  </data>
+  <data name="ReviewNotesLoadFailed" xml:space="preserve">
+    <value>Saved notes could not be loaded.</value>
+  </data>
+  <data name="ReviewEngineReady" xml:space="preserve">
+    <value>Run engine review when you’re ready to compare your notes.</value>
+  </data>
 </root>

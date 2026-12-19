@@ -7,6 +7,45 @@ namespace BlunderKind.Persistence.Tests;
 public sealed class ReviewStorageTests
 {
     [Fact]
+    public async Task SaveReviewNote_OverwritesOrRemovesOnlyTheOwnersCompletedMove()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"blunderkind-reflect-{Guid.NewGuid():N}.db");
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(path);
+        Guid owner = (await store.ReadProfilesAsync(cancellation)).Active.Id;
+        Guid other = (await store.CreateProfileAsync("Other reviewer", cancellation)).Id;
+        ChessGameSave game = new(Guid.NewGuid(), DateTimeOffset.UtcNow, new(ChessTimeControl.Untimed, false),
+            ["e2e4", "e7e5"], null, new(ChessEndReason.Resignation, ChessColor.White), false);
+        try
+        {
+            await store.SaveAsync(owner, game with { Outcome = null }, cancellation);
+            Assert.False(await store.SaveReviewNoteAsync(owner, game.Id, 1, "In progress", cancellation));
+            await store.SaveAsync(owner, game, cancellation);
+            Assert.False(await store.SaveReviewNoteAsync(owner, game.Id, 3, "Outside the game", cancellation));
+            Assert.True(await store.SaveReviewNoteAsync(owner, game.Id, 1, "First idea", cancellation));
+            Assert.True(await store.SaveReviewNoteAsync(owner, game.Id, 1, " Revised idea ", cancellation));
+            Assert.True(await store.SaveReviewNoteAsync(owner, game.Id, 2, "Second move", cancellation));
+            Assert.False(await store.SaveReviewNoteAsync(other, game.Id, 1, null, cancellation));
+            Assert.False(await store.SaveReviewNoteAsync(other, game.Id, 2, "Wrong profile", cancellation));
+            Assert.Empty(await store.ReadReviewNotesAsync(other, game.Id, cancellation));
+
+            SqliteChessGameStore reopened = new(path);
+            IReadOnlyDictionary<int, string> notes = await reopened.ReadReviewNotesAsync(owner, game.Id, cancellation);
+            Assert.Equal("Revised idea", notes[1]);
+            Assert.Equal("Second move", notes[2]);
+            Assert.True(await reopened.SaveReviewNoteAsync(owner, game.Id, 1, "  ", cancellation));
+            Assert.Equal("Second move", Assert.Single(await reopened.ReadReviewNotesAsync(owner, game.Id, cancellation)).Value);
+        }
+        finally
+        {
+            using Microsoft.Data.Sqlite.SqliteConnection pooled = new(
+                new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, ForeignKeys = true }.ToString());
+            Microsoft.Data.Sqlite.SqliteConnection.ClearPool(pooled);
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task SaveReviewAndPractice_CompletedGame_RoundTripsAndRespectsProfileOwnership()
     {
         string path = Path.Combine(Path.GetTempPath(), $"blunderkind-review-{Guid.NewGuid():N}.db");
