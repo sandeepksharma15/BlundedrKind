@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="BlunderKind.UI.GameWindow" Title="BlunderKind"
-        Width="1120" Height="790" MinWidth="360" MinHeight="480"
+        Width="1920" Height="1080" MinWidth="360" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
         ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly"
         Background="#0F1C16">
     <Window.Styles>
