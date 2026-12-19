@@ -15,3 +15,7 @@ Chess960 wraps the standard board for ordinary moves and applies its own castlin
 The shared UI reads the device’s UI culture through .NET resources. Add display strings to the neutral `UiText.resx` catalog and use their keys from `{local:Localized Key}` in XAML or `UiText.Translate` in code. Regional Spanish locales inherit `UiText.es.resx`. Use complete resource formats for sentences with data, and keep routes, automation IDs, artwork keys, chess notation and saved values invariant.
 
 The authored lesson catalog keeps its English text in the training project. Update the corresponding entry in `LessonText.es.resx` whenever you change a lesson title, instruction, question, answer option, or explanation. The presentation layer falls back to the English source when a translation is missing.
+
+## Personal puzzle scheduling
+
+Learn's My Mistakes queue is local to the active profile. A completed review seeds a card when the player's move lost at least 1.80 pawns and the best numerically scored alternative led the next candidate by at least 1.20 pawns. Practice uses the recorded best line for one or three plies. Re-reviewing a game preserves the existing card and its schedule. A clean solve advances the SM-2 interval. The first incorrect attempt or a reveal makes the card due again in ten minutes. Manually saved practice remains available through its existing workflow.

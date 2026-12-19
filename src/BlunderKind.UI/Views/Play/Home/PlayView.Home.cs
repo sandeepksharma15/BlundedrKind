@@ -146,6 +146,7 @@ public sealed partial class PlayView
         _loadingReviewLibrary?.Cancel();
         _loadingStudyLibrary?.Cancel();
         CancelRepertoireTrainingLoad();
+        CancelPersonalPuzzleLoad();
         _loadingHomeProgress?.Cancel();
         _homeDestination = null;
         RefreshHome();

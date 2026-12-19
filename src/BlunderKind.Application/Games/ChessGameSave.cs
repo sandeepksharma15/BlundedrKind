@@ -176,6 +176,11 @@ public interface IChessGameStore
 
     Task SaveReviewAsync(Guid profileId, Guid gameId, GameReview review, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<PersonalPuzzleReview>> ReadPersonalPuzzlesAsync(Guid profileId, CancellationToken cancellationToken = default);
+
+    Task<bool> UpdatePersonalPuzzleAsync(Guid profileId, PersonalPuzzleReview previous, PersonalPuzzleSchedule schedule,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<SavedPractice>> ReadSavedPracticeAsync(Guid profileId, Guid? gameId = null,
         CancellationToken cancellationToken = default);
 

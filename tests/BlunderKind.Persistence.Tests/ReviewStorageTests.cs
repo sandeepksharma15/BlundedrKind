@@ -60,6 +60,44 @@ public sealed class ReviewStorageTests
             await Assert.ThrowsAsync<InvalidOperationException>(() => reopened.SaveReviewAsync(other, game.Id, review, cancellation));
             await Assert.ThrowsAsync<InvalidOperationException>(() => reopened.SetSavedPracticeAsync(other, item, true, cancellation));
 
+            Assert.Empty(await reopened.ReadPersonalPuzzlesAsync(owner, cancellation));
+            GameReview scored = review with
+            {
+                Analysis = [analysis with
+                {
+                    Best = new("g2g3", 200, null, ["g2g3", "e8e7", "e1e2"]),
+                    Alternative = new("g2g4", 80, null, ["g2g4"]),
+                    PlayedCentipawns = 20,
+                    PlayedMateIn = null,
+                    CentipawnLoss = 179
+                }]
+            };
+            Assert.Empty(PersonalPuzzle.FromReview(game, scored));
+            scored = scored with { Analysis = [scored.Analysis[0]! with { CentipawnLoss = 180 }] };
+            Assert.Empty(PersonalPuzzle.FromReview(game with { Outcome = null }, scored));
+            Assert.Empty(PersonalPuzzle.FromReview(game with { Settings = game.Settings with { PlayerColor = ChessColor.Black } }, scored));
+            Assert.Empty(PersonalPuzzle.FromReview(game, scored with
+            {
+                Analysis = [scored.Analysis[0]! with { Alternative = new("g2g4", 81, null, ["g2g4"]) }]
+            }));
+
+            await reopened.SaveReviewAsync(owner, game.Id, scored, cancellation);
+            PersonalPuzzleReview due = Assert.Single(await reopened.ReadPersonalPuzzlesAsync(owner, cancellation));
+            Assert.Equal(["g2g3", "e8e7", "e1e2"], due.Puzzle.Solution);
+            Assert.Equal(PersonalPuzzleSchedule.New(due.Schedule.DueAt), due.Schedule);
+            Assert.True(due.Schedule.DueAt <= DateTimeOffset.UtcNow);
+            Assert.Empty(await reopened.ReadPersonalPuzzlesAsync(other, cancellation));
+
+            PersonalPuzzleSchedule tomorrow = due.Schedule with { Repetitions = 1, IntervalDays = 1, DueAt = due.Schedule.DueAt.AddDays(1) };
+            Assert.False(await reopened.UpdatePersonalPuzzleAsync(other, due, tomorrow, cancellation));
+            Assert.True(await reopened.UpdatePersonalPuzzleAsync(owner, due, tomorrow, cancellation));
+            Assert.False(await reopened.UpdatePersonalPuzzleAsync(owner, due, tomorrow, cancellation));
+            await reopened.SaveReviewAsync(owner, game.Id, scored, cancellation);
+            PersonalPuzzleReview scheduled = Assert.Single(await new SqliteChessGameStore(path).ReadPersonalPuzzlesAsync(owner, cancellation));
+            Assert.Equal(due.Puzzle.Id, scheduled.Puzzle.Id);
+            Assert.Equal(tomorrow, scheduled.Schedule);
+            Assert.Equal(due.Revision + 1, scheduled.Revision);
+
             await reopened.SetSavedPracticeAsync(owner, item, false, cancellation);
 
             Assert.Empty(await reopened.ReadSavedPracticeAsync(owner, cancellationToken: cancellation));

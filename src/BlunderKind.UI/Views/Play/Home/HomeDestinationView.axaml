@@ -36,6 +36,10 @@
             <Button x:Name="RepertoireTrainingButton" Classes="home-action" Content="{local:Localized RepertoirePractice}" AutomationProperties.AutomationId="learn-repertoire-practice" />
             <TextBlock x:Name="RepertoireTrainingStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#BDCBBC"
                        AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="repertoire-training-status" />
+            <Button x:Name="PersonalPuzzlesButton" Classes="home-action" Content="{local:Localized PersonalPuzzles}"
+                    AutomationProperties.AutomationId="learn-personal-puzzles" />
+            <TextBlock x:Name="PersonalPuzzleStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#BDCBBC"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="personal-puzzle-status" />
             <Button x:Name="SavedPracticeButton" Classes="home-action" Content="{local:Localized SavedPractice}" AutomationProperties.AutomationId="learn-saved-practice" />
         </StackPanel>
         <StackPanel x:Name="SavedPracticeLibrary" IsVisible="False" Spacing="8">

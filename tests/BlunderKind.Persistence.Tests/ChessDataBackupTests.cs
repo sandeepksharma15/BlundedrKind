@@ -59,9 +59,10 @@ public sealed class ChessDataBackupTests : IDisposable
     }
 
     [Theory]
-    [InlineData("DROP TABLE local_rating_results; DROP TABLE lesson_progress; DROP TABLE custom_opponents; PRAGMA user_version = 12;")]
-    [InlineData("DROP TABLE local_rating_results; DROP TABLE custom_opponents; PRAGMA user_version = 13;")]
-    [InlineData("DROP TABLE local_rating_results; PRAGMA user_version = 14;")]
+    [InlineData("DROP TABLE personal_puzzles; DROP TABLE local_rating_results; DROP TABLE lesson_progress; DROP TABLE custom_opponents; PRAGMA user_version = 12;")]
+    [InlineData("DROP TABLE personal_puzzles; DROP TABLE local_rating_results; DROP TABLE custom_opponents; PRAGMA user_version = 13;")]
+    [InlineData("DROP TABLE personal_puzzles; DROP TABLE local_rating_results; PRAGMA user_version = 14;")]
+    [InlineData("DROP TABLE personal_puzzles; PRAGMA user_version = 16;")]
     public async Task RestoreBackupAsync_PrePersonalitiesSnapshot_UpgradesAndPreservesProfiles(string downgrade)
     {
         CancellationToken cancellation = TestContext.Current.CancellationToken;
@@ -119,6 +120,7 @@ public sealed class ChessDataBackupTests : IDisposable
                 INSERT INTO local_rating_results SELECT sequence, game_id, opponent_elo, half_points, version FROM migrated_local_rating_results;
                 DROP TABLE migrated_local_rating_results;
                 UPDATE chess_saves SET data = json_remove(data, '$.Settings.RatedMatch.Pool');
+                DROP TABLE personal_puzzles;
                 PRAGMA user_version = 15;
                 """;
             command.ExecuteNonQuery();

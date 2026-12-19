@@ -2227,4 +2227,31 @@ El motor no está disponible.</value>
   <data name="RefutationAfterMove" xml:space="preserve">
     <value>Tras {0} en esta línea</value>
   </data>
+  <data name="PersonalPuzzles" xml:space="preserve">
+    <value>Mis errores</value>
+  </data>
+  <data name="PersonalPuzzlesLoading" xml:space="preserve">
+    <value>Cargando tus posiciones de práctica…</value>
+  </data>
+  <data name="PersonalPuzzlesEmpty" xml:space="preserve">
+    <value>Revisa una partida terminada para encontrar posiciones de práctica. Debe haber una jugada claramente superior.</value>
+  </data>
+  <data name="PersonalPuzzleNextReview" xml:space="preserve">
+    <value>Próxima revisión: {0:g}.</value>
+  </data>
+  <data name="PersonalPuzzleFindMove" xml:space="preserve">
+    <value>Encuentra la mejor jugada y completa la línea.</value>
+  </data>
+  <data name="PersonalPuzzleLineFinished" xml:space="preserve">
+    <value>Has llegado al final de la línea.</value>
+  </data>
+  <data name="PersonalPuzzlesLoadFailed" xml:space="preserve">
+    <value>No se pudo cargar Mis errores.</value>
+  </data>
+  <data name="PersonalPuzzleSaveFailed" xml:space="preserve">
+    <value>No se pudo guardar la fecha de revisión.</value>
+  </data>
+  <data name="PersonalPuzzleAlreadyScheduled" xml:space="preserve">
+    <value>Esta posición ya tiene una fecha de revisión actualizada.</value>
+  </data>
 </root>

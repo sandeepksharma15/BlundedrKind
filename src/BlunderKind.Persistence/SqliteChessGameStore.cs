@@ -9,7 +9,7 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
 {
     #region Fields
 
-    private const int _databaseVersion = 16;
+    private const int _databaseVersion = 17;
     private const string _defaultProfileId = "00000000-0000-0000-0000-000000000001";
     private readonly string _path = Path.GetFullPath(path);
     private readonly SemaphoreSlim _operations = new(1);
@@ -395,6 +395,12 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
             version = 16;
         }
 
+        if (version == 16)
+        {
+            MigratePersonalPuzzles(command);
+            version = 17;
+        }
+
         if (version != _databaseVersion)
             throw new InvalidDataException($"Unsupported game database version {version}.");
 
@@ -439,6 +445,7 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
 [JsonSerializable(typeof(ChessGameSave))]
 [JsonSerializable(typeof(GameReview))]
 [JsonSerializable(typeof(SavedPractice))]
+[JsonSerializable(typeof(PersonalPuzzle))]
 [JsonSerializable(typeof(StockfishOpponent))]
 internal sealed partial class GameSaveJsonContext : JsonSerializerContext
 {

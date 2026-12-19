@@ -19,6 +19,7 @@ public sealed partial class PlayView
     private async void SavedPractice_Click(object? sender, RoutedEventArgs e)
     {
         CancelRepertoireTrainingLoad();
+        CancelPersonalPuzzleLoad();
         _homeDestination = "Saved practice";
         HomeDestinationPage.HomeDestinationTitle.Text = Translate("SavedPractice");
         HomeDestinationPage.HomeLearnActions.IsVisible = false;

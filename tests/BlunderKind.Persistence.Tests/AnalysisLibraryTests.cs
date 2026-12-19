@@ -34,6 +34,7 @@ public sealed class AnalysisLibraryTests
                     ALTER TABLE appearance_settings DROP COLUMN gameplay_sounds_muted;
                     ALTER TABLE appearance_settings DROP COLUMN piece_input;
                     ALTER TABLE appearance_settings DROP COLUMN animate_piece_moves;
+                    DROP TABLE personal_puzzles;
                     PRAGMA user_version = 5;
                     """;
                 await command.ExecuteNonQueryAsync(cancellation);

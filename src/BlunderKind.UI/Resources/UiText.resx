@@ -2227,4 +2227,31 @@ The engine is unavailable.</value>
   <data name="RefutationAfterMove" xml:space="preserve">
     <value>After {0} in this line</value>
   </data>
+  <data name="PersonalPuzzles" xml:space="preserve">
+    <value>My mistakes</value>
+  </data>
+  <data name="PersonalPuzzlesLoading" xml:space="preserve">
+    <value>Loading your practice positions…</value>
+  </data>
+  <data name="PersonalPuzzlesEmpty" xml:space="preserve">
+    <value>Review a completed game to find practice positions. A position needs one clearly stronger move.</value>
+  </data>
+  <data name="PersonalPuzzleNextReview" xml:space="preserve">
+    <value>Next review: {0:g}.</value>
+  </data>
+  <data name="PersonalPuzzleFindMove" xml:space="preserve">
+    <value>Find the strongest move and finish the line.</value>
+  </data>
+  <data name="PersonalPuzzleLineFinished" xml:space="preserve">
+    <value>You reached the end of the line.</value>
+  </data>
+  <data name="PersonalPuzzlesLoadFailed" xml:space="preserve">
+    <value>Could not load My mistakes.</value>
+  </data>
+  <data name="PersonalPuzzleSaveFailed" xml:space="preserve">
+    <value>Could not save this review date.</value>
+  </data>
+  <data name="PersonalPuzzleAlreadyScheduled" xml:space="preserve">
+    <value>This position already has an updated review date.</value>
+  </data>
 </root>

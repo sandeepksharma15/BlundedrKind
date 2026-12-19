@@ -75,6 +75,7 @@ public sealed partial class PlayView
         HomeDestinationPage.FenChallengesButton.Click += FenChallenges_Click;
         HomeDestinationPage.CustomMateButton.Click += OpenStudy_Click;
         HomeDestinationPage.RepertoireTrainingButton.Click += RepertoireTraining_Click;
+        HomeDestinationPage.PersonalPuzzlesButton.Click += PersonalPuzzles_Click;
         HomeDestinationPage.SavedPracticeButton.Click += SavedPractice_Click;
         HomeDestinationPage.OpenStudyButton.Click += OpenStudy_Click;
         HomeDestinationPage.StudyNewButton.Click += NewStudy_Click;

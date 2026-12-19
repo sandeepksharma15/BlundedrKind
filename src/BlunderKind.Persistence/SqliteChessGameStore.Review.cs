@@ -34,18 +34,29 @@ public sealed partial class SqliteChessGameStore
         => RunAsync(() =>
         {
             using SqliteConnection connection = Open();
+            using SqliteTransaction transaction = connection.BeginTransaction();
             using SqliteCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
             command.CommandText = """
-                INSERT INTO game_reviews (game_id, data)
-                SELECT id, $data FROM chess_saves WHERE id = $game AND profile_id = $profile AND finished = 1
-                ON CONFLICT(game_id) DO UPDATE SET data = excluded.data
+                SELECT data FROM chess_saves WHERE id = $game AND profile_id = $profile AND finished = 1
                 """;
             command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
             command.Parameters.AddWithValue("$game", gameId.ToString("D"));
-            command.Parameters.AddWithValue("$data", JsonSerializer.Serialize(review, GameSaveJsonContext.Default.GameReview));
-            if (command.ExecuteNonQuery() != 1)
+            if (command.ExecuteScalar() is not string data
+                || JsonSerializer.Deserialize(data, GameSaveJsonContext.Default.ChessGameSave) is not { } game)
                 throw new InvalidOperationException("The completed game is unavailable on this profile.");
 
+            command.CommandText = """
+                INSERT INTO game_reviews (game_id, data) VALUES ($game, $data)
+                ON CONFLICT(game_id) DO UPDATE SET data = excluded.data
+                """;
+            command.Parameters.Clear();
+            command.Parameters.AddWithValue("$game", gameId.ToString("D"));
+            command.Parameters.AddWithValue("$data", JsonSerializer.Serialize(review, GameSaveJsonContext.Default.GameReview));
+            command.ExecuteNonQuery();
+
+            SeedPersonalPuzzles(connection, transaction, profileId, game with { Id = gameId }, review, cancellationToken);
+            transaction.Commit();
             return true;
         }, cancellationToken);
 
