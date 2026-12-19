@@ -39,6 +39,19 @@
                         <Image x:Name="SlidingPiece" IsVisible="False" Stretch="Uniform" />
                         <Image x:Name="DraggedPiece" IsVisible="False" Stretch="Uniform" Opacity="0.92" />
                     </Canvas>
+                    <Border x:Name="BlunderGuardPanel" Classes="panel" Padding="12" Margin="9"
+                            Background="#32281E" BorderBrush="#BF8257" VerticalAlignment="Bottom" IsVisible="False">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="BlunderGuardStatus" TextWrapping="Wrap" Foreground="#FFE0B8"
+                                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="blunder-guard-status" />
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="DeclineGuardMoveButton" Classes="tool primary" Content="{local:Localized GuardTryAnother}"
+                                        AutomationProperties.AutomationId="blunder-guard-try-another" />
+                                <Button x:Name="AcceptGuardMoveButton" Classes="tool" Content="{local:Localized GuardPlayAnyway}"
+                                        AutomationProperties.AutomationId="blunder-guard-play-anyway" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Border>
             <Border x:Name="WhiteClockPanel" Grid.Row="4" Classes="panel" Background="#21372B"
@@ -111,6 +124,8 @@
                                AutomationProperties.AutomationId="coach-mode" />
                     <StackPanel x:Name="CoachOptions" Spacing="7">
                         <CheckBox x:Name="LegalMarkersButton" Classes="coach-option" Content="{local:Localized LegalMoves}" AutomationProperties.AutomationId="legal-markers" />
+                        <CheckBox x:Name="BlunderGuardToggle" Classes="coach-option" Content="{local:Localized BlunderGuard}"
+                                  AutomationProperties.AutomationId="blunder-guard" />
                         <CheckBox x:Name="BlunderAlertsButton" Classes="coach-option" Content="{local:Localized BlunderAlerts}" AutomationProperties.AutomationId="blunder-alerts" />
                         <CheckBox x:Name="PracticeAnalysisToggle" Classes="coach-option" Content="{local:Localized StockfishAnalysis}" AutomationProperties.AutomationId="practice-analysis" />
                         <Button x:Name="QuickHintButton" Classes="tool" Content="{local:Localized QuickHint}"

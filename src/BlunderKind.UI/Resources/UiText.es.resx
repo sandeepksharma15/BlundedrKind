@@ -2458,4 +2458,19 @@ El motor no está disponible.</value>
   <data name="LibraryPgnImportFailed" xml:space="preserve">
     <value>No se pudo importar el archivo PGN.</value>
   </data>
+  <data name="BlunderGuard" xml:space="preserve">
+    <value>Protección contra errores</value>
+  </data>
+  <data name="GuardWarning" xml:space="preserve">
+    <value>Espera. Esa jugada pierde material o permite una respuesta fuerte.</value>
+  </data>
+  <data name="GuardChecking" xml:space="preserve">
+    <value>Comprobando tu jugada…</value>
+  </data>
+  <data name="GuardTryAnother" xml:space="preserve">
+    <value>Probar otra jugada</value>
+  </data>
+  <data name="GuardPlayAnyway" xml:space="preserve">
+    <value>Jugarla de todos modos</value>
+  </data>
 </root>

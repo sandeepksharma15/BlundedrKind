@@ -413,7 +413,7 @@ internal sealed partial class PlayBoardViewModel
 
             if (candidates.Length == 1)
             {
-                Play(candidates[0]);
+                SubmitPlayerMove(candidates[0]);
                 return;
             }
 
@@ -438,7 +438,7 @@ internal sealed partial class PlayBoardViewModel
         {
             if (move.Uci[^1] == piece)
             {
-                Play(move);
+                SubmitPlayerMove(move);
                 return;
             }
         }
@@ -448,6 +448,12 @@ internal sealed partial class PlayBoardViewModel
     {
         if (IsLoading && IsProfilesOpen)
             return;
+
+        if (_guardMove is not null)
+        {
+            DeclineGuardMove();
+            return;
+        }
 
         if (PendingMatchDecision is not null)
             PendingMatchDecision = null;
@@ -481,6 +487,7 @@ internal sealed partial class PlayBoardViewModel
 
         ClearCoach();
         ClearBlunderAlert();
+        ClearBlunderGuard();
         ClearPracticeAnalysis();
         CancelDrawOffer();
         IsNewGamePending = true;
@@ -520,6 +527,7 @@ internal sealed partial class PlayBoardViewModel
         if (IsLoading || Profile is not { } profile)
             return;
 
+        ClearBlunderGuard();
         IsSavedGamesOpen = true;
         SavedGames = [];
         Publish();
@@ -579,6 +587,7 @@ internal sealed partial class PlayBoardViewModel
             return;
 
         ProfileError = null;
+        ClearBlunderGuard();
         IsProfilesOpen = true;
         Publish();
     }
@@ -956,6 +965,7 @@ internal sealed partial class PlayBoardViewModel
         ClearCoach();
         ClearPracticeAnalysis();
         CancelDrawOffer();
+        ClearBlunderGuard();
         if (!keepBlunderAlert)
             ClearBlunderAlert();
 

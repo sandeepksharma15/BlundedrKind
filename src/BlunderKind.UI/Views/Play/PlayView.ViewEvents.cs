@@ -26,6 +26,9 @@ public sealed partial class PlayView
         PlayScroll.FlipButton.Click += Flip_Click;
         PlayScroll.TakeBackButton.Click += TakeBack_Click;
         PlayScroll.SwapSidesButton.Click += SwapSides_Click;
+        PlayScroll.DeclineGuardMoveButton.Click += DeclineGuardMove_Click;
+        PlayScroll.AcceptGuardMoveButton.Click += (_, _) => Model.AcceptGuardMove();
+        PlayScroll.BlunderGuardToggle.Click += (_, _) => Model.SetBlunderGuard(PlayScroll.BlunderGuardToggle.IsChecked == true);
         PlayScroll.SparringOpponentPicker.ItemsSource = StockfishOpponent.All;
         PlayScroll.SparringOpponentPicker.SelectionChanged += (_, _) => RefreshApplySparringOpponent();
         PlayScroll.ApplySparringOpponentButton.Click += ApplySparringOpponent_Click;

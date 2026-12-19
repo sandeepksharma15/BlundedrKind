@@ -639,6 +639,13 @@ public sealed partial class PlayView : UserControl
             return;
         }
 
+        if (e.Key == Key.Escape && Model.HasPendingGuardMove)
+        {
+            DeclineGuardMove_Click(this, e);
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null || Model.IsComputerMoveRequested))
         {
             if (Model.IsNewGamePending && (GameOptions.OddsPiecePicker.IsDropDownOpen || GameOptions.OddsSidePicker.IsDropDownOpen

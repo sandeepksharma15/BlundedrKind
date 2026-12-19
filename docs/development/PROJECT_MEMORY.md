@@ -35,3 +35,7 @@ Play's Custom Position screen accepts FEN, endgame presets, or edits to the boar
 ## PGN library
 
 Analyze imports a single PGN game or a file with several games into the existing profile's study collection. Import validates the whole batch before writing it in one transaction. The parser respects top-level PGN results and keeps comments, NAGs and variations with their games. Search covers saved-game opponents or openings and imported PGN headers. Dates and results apply to both lists, and analysis status reflects completed local reviews. Repertoire entries remain available in their existing collections.
+
+## Pre-move Blunder Guard
+
+Blunder Guard is optional and saves with the practice game. In computer practice, it holds the selected move before changing the board or recording a ply. A loss greater than 200 centipawns or a newly allowed forced mate offers a retry or override without showing the engine's reply. If the engine cannot finish the check, the move proceeds. Timed games keep their clock running. The existing post-move alerts and unlimited untimed practice takebacks remain available.

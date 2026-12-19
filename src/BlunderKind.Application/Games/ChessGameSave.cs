@@ -48,6 +48,8 @@ public sealed record GameSettings(
     bool PracticeAnalysisEnabled = false,
     bool LegalMarkersEnabled = true)
 {
+    public bool BlunderGuardEnabled { get; init; }
+
     public string? StartingFen { get; init; }
 
     public MaterialOdds? Odds { get; init; }

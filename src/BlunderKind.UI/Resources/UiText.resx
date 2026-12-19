@@ -2458,4 +2458,19 @@ The engine is unavailable.</value>
   <data name="LibraryPgnImportFailed" xml:space="preserve">
     <value>The PGN file could not be imported.</value>
   </data>
+  <data name="BlunderGuard" xml:space="preserve">
+    <value>Blunder Guard</value>
+  </data>
+  <data name="GuardWarning" xml:space="preserve">
+    <value>Hold on. That move drops material or allows a strong reply.</value>
+  </data>
+  <data name="GuardChecking" xml:space="preserve">
+    <value>Checking your move…</value>
+  </data>
+  <data name="GuardTryAnother" xml:space="preserve">
+    <value>Try another move</value>
+  </data>
+  <data name="GuardPlayAnyway" xml:space="preserve">
+    <value>Play it anyway</value>
+  </data>
 </root>
