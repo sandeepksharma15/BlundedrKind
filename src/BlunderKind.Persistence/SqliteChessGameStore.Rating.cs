@@ -9,20 +9,46 @@ public sealed partial class SqliteChessGameStore
         => RunAsync<LocalEloRating?>(() =>
         {
             using SqliteConnection connection = Open();
-            using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = """
-                SELECT r.opponent_elo, r.half_points FROM local_rating_results AS r
-                JOIN chess_saves AS s ON s.id = r.game_id
-                WHERE s.profile_id = $profile ORDER BY r.sequence
-                """;
-            command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
-            using SqliteDataReader reader = command.ExecuteReader();
-            LocalEloRating? rating = null;
-            while (reader.Read())
-                rating = LocalRating.Apply(rating, reader.GetInt32(0), reader.GetInt32(1));
-
-            return rating;
+            return ReplayRating(connection, profileId).LastOrDefault().Change?.After;
         }, cancellationToken);
+
+    public Task<IReadOnlyDictionary<Guid, LocalRatingChange>> ReadLocalRatingChangesAsync(Guid profileId, Guid? gameId = null,
+        CancellationToken cancellationToken = default)
+        => RunAsync<IReadOnlyDictionary<Guid, LocalRatingChange>>(() =>
+        {
+            using SqliteConnection connection = Open();
+            Dictionary<Guid, LocalRatingChange> changes = [];
+            foreach ((Guid id, LocalRatingChange change) in ReplayRating(connection, profileId))
+            {
+                if (gameId is null || id == gameId)
+                {
+                    changes.Add(id, change);
+                    if (gameId is not null)
+                        break;
+                }
+            }
+
+            return changes;
+        }, cancellationToken);
+
+    private static IEnumerable<(Guid GameId, LocalRatingChange Change)> ReplayRating(SqliteConnection connection, Guid profileId)
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT r.game_id, r.opponent_elo, r.half_points FROM local_rating_results AS r
+            JOIN chess_saves AS s ON s.id = r.game_id
+            WHERE s.profile_id = $profile ORDER BY r.sequence
+            """;
+        command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
+        using SqliteDataReader reader = command.ExecuteReader();
+        LocalEloRating? rating = null;
+        while (reader.Read())
+        {
+            LocalRatingChange change = LocalRating.CalculateChange(rating, reader.GetInt32(1), reader.GetInt32(2));
+            rating = change.After;
+            yield return (Guid.Parse(reader.GetString(0)), change);
+        }
+    }
 
     private static void SaveRatingResult(SqliteCommand command, ChessGameSave game, int halfPoints)
     {

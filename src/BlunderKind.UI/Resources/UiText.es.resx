@@ -2041,4 +2041,34 @@ El motor no está disponible.</value>
   <data name="HomeProvisionalRating" xml:space="preserve">
     <value>{0} (provisional)</value>
   </data>
+  <data name="RatingProjectionTitle" xml:space="preserve">
+    <value>Cambio de Elo previsto</value>
+  </data>
+  <data name="RatingProjectionLoading" xml:space="preserve">
+    <value>Cargando el Elo local…</value>
+  </data>
+  <data name="RatingProjectionUnavailable" xml:space="preserve">
+    <value>La previsión de Elo no está disponible.</value>
+  </data>
+  <data name="RatingProjectionStarting" xml:space="preserve">
+    <value>Elo inicial {0}</value>
+  </data>
+  <data name="RatingProjectionBasedOn" xml:space="preserve">
+    <value>Según tu Elo actual de {0}</value>
+  </data>
+  <data name="RatingWin" xml:space="preserve">
+    <value>Victoria</value>
+  </data>
+  <data name="RatingDraw" xml:space="preserve">
+    <value>Tablas</value>
+  </data>
+  <data name="RatingLoss" xml:space="preserve">
+    <value>Derrota</value>
+  </data>
+  <data name="RatingRecordedChange" xml:space="preserve">
+    <value>Elo local {0} → {1} ({2})</value>
+  </data>
+  <data name="RatingEndedEarly" xml:space="preserve">
+    <value>Sin cambio de Elo. Ambos jugadores deben hacer una jugada.</value>
+  </data>
 </root>

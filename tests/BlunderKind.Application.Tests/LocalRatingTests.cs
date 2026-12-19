@@ -19,6 +19,19 @@ public sealed class LocalRatingTests
     }
 
     [Theory]
+    [InlineData(2, 18, 1218)]
+    [InlineData(1, 2, 1202)]
+    [InlineData(0, -14, 1186)]
+    public void CalculateChange_SlightlyStrongerOpponent_UsesRoundedDisplayDifference(int halfPoints, int delta, int after)
+    {
+        LocalRatingChange change = LocalRating.CalculateChange(new(1200.1, 1), 1250, halfPoints);
+
+        Assert.Equal(1200, change.Before);
+        Assert.Equal(after, change.After.DisplayElo);
+        Assert.Equal(delta, change.Delta);
+    }
+
+    [Theory]
     [InlineData(1184, 1250)]
     [InlineData(2150, 2200)]
     [InlineData(2185, 2200)]

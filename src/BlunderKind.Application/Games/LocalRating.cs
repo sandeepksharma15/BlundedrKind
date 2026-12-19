@@ -8,6 +8,11 @@ public sealed record LocalEloRating(double Elo, int Games)
     public bool IsProvisional => Games < 10;
 }
 
+public sealed record LocalRatingChange(int Before, LocalEloRating After)
+{
+    public int Delta => After.DisplayElo - Before;
+}
+
 public static class LocalRating
 {
     public const int Version = 1;
@@ -45,6 +50,9 @@ public static class LocalRating
         double expected = 1 / (1 + Math.Pow(10, (opponentElo - playerElo) / 400));
         return new(playerElo + _step * (halfPoints / 2d - expected), (current?.Games ?? 0) + 1);
     }
+
+    public static LocalRatingChange CalculateChange(LocalEloRating? current, int opponentElo, int halfPoints)
+        => new(current?.DisplayElo ?? _startingElo, Apply(current, opponentElo, halfPoints));
 
     public static int? Score(ChessGameSave game)
     {

@@ -74,6 +74,7 @@ public sealed partial class PlayView
             _loadingHomeProgress?.Cancel();
             _checkingEngines?.Cancel();
             _eloProbe?.Cancel();
+            _loadingSetupRating?.Cancel();
             _downloadingStockfish?.Cancel();
             _addingEngine?.Cancel();
         }

@@ -196,6 +196,27 @@
                     <WrapPanel x:Name="TimePresets" AutomationProperties.AutomationId="time-presets" />
                     <TextBlock x:Name="ClockHelp" FontSize="13" Foreground="#BDCBBC" TextWrapping="Wrap" />
                 </StackPanel>
+                <Border x:Name="RatingProjection" IsVisible="False" Background="#253B30" CornerRadius="8" Padding="10">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{local:Localized RatingProjectionTitle}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="RatingProjectionStatus" Foreground="#BDCBBC" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="rating-projection-status" />
+                        <UniformGrid x:Name="RatingProjections" Columns="3">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{local:Localized RatingWin}" Foreground="#BDCBBC" />
+                                <TextBlock x:Name="RatingWin" FontWeight="SemiBold" AutomationProperties.AutomationId="projected-elo-win" />
+                            </StackPanel>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{local:Localized RatingDraw}" Foreground="#BDCBBC" />
+                                <TextBlock x:Name="RatingDraw" FontWeight="SemiBold" AutomationProperties.AutomationId="projected-elo-draw" />
+                            </StackPanel>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{local:Localized RatingLoss}" Foreground="#BDCBBC" />
+                                <TextBlock x:Name="RatingLoss" FontWeight="SemiBold" AutomationProperties.AutomationId="projected-elo-loss" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </Border>
     </Grid>

@@ -165,6 +165,8 @@ public interface IChessGameStore
 
     Task<IReadOnlyList<ChessGameSave>> ReadCompletedAsync(Guid profileId, CancellationToken cancellationToken = default);
     Task<LocalEloRating?> ReadLocalRatingAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<Guid, LocalRatingChange>> ReadLocalRatingChangesAsync(Guid profileId, Guid? gameId = null,
+        CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<LessonProgress>> ReadLessonProgressAsync(Guid profileId, CancellationToken cancellationToken = default);
     Task SaveLessonProgressAsync(Guid profileId, LessonProgress progress, CancellationToken cancellationToken = default);

@@ -8,6 +8,8 @@ Choose **Rated** in New Game for standard chess against a built-in Stockfish per
 
 Home recommends the lowest roster entry at least 50 Elo above the displayed rating. When the top entry is closer, Home suggests it if it is still stronger. The card opens a rated setup with that opponent selected and the whole roster available. The recommendation is hidden if there is no player rating or no stronger opponent.
 
+New Game shows projected Elo changes for a win, draw, and loss against the selected opponent. The projections use the current rating, or the 1200 starting value for a new profile. The result and Performance History show the rating before the game, the rating after it, and the difference between the displayed figures. The app reads these values in the order the results were recorded, so later games and saves leave earlier changes intact.
+
 Evaluate Glicko-2 after calibration to represent rating deviation and volatility. An optional position assessment can inform the prior and opponent recommendation. Calibrated thresholds may support a rounded uncertainty range.
 
 ## Eligibility and inputs

@@ -32,6 +32,18 @@ public sealed class LocalRatingStoreTests
 
             Assert.Equal(new(1184, 1), await reopened.ReadLocalRatingAsync(owner, cancellation));
             Assert.Null(await reopened.ReadLocalRatingAsync(guest, cancellation));
+            LocalRatingChange first = new(1200, new(1184, 1));
+            Assert.Equal(first, (await reopened.ReadLocalRatingChangesAsync(owner, game.Id, cancellation))[game.Id]);
+            Assert.Empty(await reopened.ReadLocalRatingChangesAsync(guest, game.Id, cancellation));
+
+            ChessGameSave second = game with { Id = Guid.NewGuid(), Outcome = new(ChessEndReason.Checkmate, ChessColor.White) };
+            await reopened.SaveAsync(owner, second, cancellation);
+            await reopened.SaveAsync(owner, completed with { UpdatedAt = completed.UpdatedAt.AddDays(1) }, cancellation);
+            IReadOnlyDictionary<Guid, LocalRatingChange> changes = await reopened.ReadLocalRatingChangesAsync(owner, cancellationToken: cancellation);
+
+            Assert.Equal(2, changes.Count);
+            Assert.Equal(first, changes[game.Id]);
+            Assert.Equal(LocalRating.CalculateChange(first.After, 1200, 2), changes[second.Id]);
         }
         finally
         {

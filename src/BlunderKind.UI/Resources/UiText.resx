@@ -2041,4 +2041,34 @@ The engine is unavailable.</value>
   <data name="HomeProvisionalRating" xml:space="preserve">
     <value>{0} (provisional)</value>
   </data>
+  <data name="RatingProjectionTitle" xml:space="preserve">
+    <value>Projected Elo change</value>
+  </data>
+  <data name="RatingProjectionLoading" xml:space="preserve">
+    <value>Reading local Elo…</value>
+  </data>
+  <data name="RatingProjectionUnavailable" xml:space="preserve">
+    <value>Elo projection unavailable.</value>
+  </data>
+  <data name="RatingProjectionStarting" xml:space="preserve">
+    <value>Starting Elo {0}</value>
+  </data>
+  <data name="RatingProjectionBasedOn" xml:space="preserve">
+    <value>Based on your current Elo of {0}</value>
+  </data>
+  <data name="RatingWin" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="RatingDraw" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="RatingLoss" xml:space="preserve">
+    <value>Loss</value>
+  </data>
+  <data name="RatingRecordedChange" xml:space="preserve">
+    <value>Local Elo {0} → {1} ({2})</value>
+  </data>
+  <data name="RatingEndedEarly" xml:space="preserve">
+    <value>No Elo change. Both players must make a move.</value>
+  </data>
 </root>

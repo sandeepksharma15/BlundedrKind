@@ -137,6 +137,8 @@
                     <StackPanel Spacing="3">
                         <TextBlock x:Name="GameStatus" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="game-status" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="GameRatingResult" Foreground="#E1B87C" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="False"
+                                   AutomationProperties.AutomationId="game-rating-result" AutomationProperties.LiveSetting="Polite" />
                         <TextBlock x:Name="GameHint" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
                         <TextBlock x:Name="LastMoveStatus" FontSize="12" Foreground="#D6C6A5" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="last-move-status" AutomationProperties.LiveSetting="Polite" />

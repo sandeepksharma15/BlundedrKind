@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using BlunderKind.Application;
@@ -160,25 +161,46 @@ public sealed partial class PlayView
 
     private async Task LoadHomeProgressAsync()
     {
+        if (Model.Profile is not { } profile)
+            return;
+
         _loadingHomeProgress?.Cancel();
         using CancellationTokenSource loading = new();
         _loadingHomeProgress = loading;
-        HomeDestinationPage.HomeProgressProfile.Text = Model.Profile?.Name;
+        HomeDestinationPage.HomeProgressProfile.Text = profile.Name;
         HomeDestinationPage.HomeProgressSummary.Text = Translate("LoadingCompletedGames");
         HomeDestinationPage.HomeProgressHistory.Children.Clear();
         try
         {
-            IReadOnlyList<ChessGameSave> games = await Model.ReadCompletedGamesAsync(loading.Token);
-            if (!loading.IsCancellationRequested)
+            Task<IReadOnlyList<ChessGameSave>> gamesTask = Model.ReadCompletedGamesAsync(loading.Token);
+            Task<IReadOnlyDictionary<Guid, LocalRatingChange>> ratingsTask = Model.ReadLocalRatingChangesAsync(profile.Id, loading.Token);
+            await Task.WhenAll(gamesTask, ratingsTask);
+            IReadOnlyList<ChessGameSave> games = await gamesTask;
+            IReadOnlyDictionary<Guid, LocalRatingChange> ratings = await ratingsTask;
+            if (!loading.IsCancellationRequested && Model.Profile?.Id == profile.Id)
             {
                 HomeDestinationPage.HomeProgressSummary.Text = CompletedGameSummary(games.Count);
                 foreach (ChessGameSave game in games.Take(12))
                 {
-                    HomeDestinationPage.HomeProgressHistory.Children.Add(new TextBlock
+                    StackPanel row = new() { Spacing = 3 };
+                    row.Children.Add(new TextBlock
                     {
                         Text = DescribeReviewGame(game),
                         TextWrapping = Avalonia.Media.TextWrapping.Wrap
                     });
+                    if (ratings.TryGetValue(game.Id, out LocalRatingChange? change))
+                    {
+                        TextBlock rating = new() { Text = DescribeRatingChange(change), Foreground = Avalonia.Media.Brushes.Wheat,
+                            TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+                        AutomationProperties.SetAutomationId(rating, $"history-rating-change-{game.Id:N}");
+                        row.Children.Add(rating);
+                    }
+                    else if (game.Settings.Rules == PlayRules.Rated && game.Moves.Length < 2)
+                    {
+                        row.Children.Add(new TextBlock { Text = Translate("RatingEndedEarly"), TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+                    }
+
+                    HomeDestinationPage.HomeProgressHistory.Children.Add(row);
                 }
             }
         }

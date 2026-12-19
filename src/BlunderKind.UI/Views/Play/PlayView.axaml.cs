@@ -227,6 +227,7 @@ public sealed partial class PlayView : UserControl
         RefreshSettings();
         RefreshIntroduction();
         PlayScroll.GameStatus.Text = Model.Status;
+        RefreshGameRatingResult();
         PlayScroll.GameHint.Text = Model.Hint;
 
         RefreshMatchCommands();
@@ -441,6 +442,7 @@ public sealed partial class PlayView : UserControl
             ResetClockEditor();
             ResetPersonalityEditor();
             _eloProbe?.Cancel();
+            _loadingSetupRating?.Cancel();
             IInputElement? focus = _focusBeforeDecision;
             _focusBeforeDecision = null;
             if (focus is not null)

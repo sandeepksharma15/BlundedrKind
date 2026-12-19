@@ -1013,6 +1013,7 @@ internal sealed partial class PlayBoardViewModel
 
     private void ResetBoardUi()
     {
+        CompletedRatingChange = null;
         PendingMatchDecision = null;
         IsSavedGamesOpen = false;
         IsNewGamePending = false;
@@ -1053,6 +1054,7 @@ internal sealed partial class PlayBoardViewModel
         try
         {
             await _store.SaveAsync(profile.Id, save);
+            await RefreshCompletedRatingAsync(profile.Id, save);
             return true;
         }
         catch (Exception error)

@@ -194,6 +194,7 @@ public sealed partial class PlayView
         }
 
         RefreshStartingPosition();
+        _ = LoadSetupRatingAsync();
         RefreshGameOptions();
         _ = RefreshEloOptionsAsync();
     }
@@ -263,6 +264,7 @@ public sealed partial class PlayView
         GameOptions.TimePresets.IsVisible = SelectedRules != PlayRules.Rated;
 
         RefreshOpponentPreview();
+        RefreshRatingProjection();
         RefreshClockSummary();
         LayoutNewGame(Bounds.Width);
     }
