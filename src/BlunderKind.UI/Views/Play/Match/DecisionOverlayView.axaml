@@ -11,6 +11,43 @@
                     <TextBlock x:Name="DecisionTitle" FontFamily="Georgia, serif" FontSize="26" />
                     <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
                     <local:NewGameOptionsView x:Name="GameOptions" />
+                    <StackPanel x:Name="ClockEditor" Margin="0,0,12,0" Spacing="12" IsVisible="False">
+                        <StackPanel.Styles>
+                            <Style Selector="ComboBox /template/ Border#PopupBorder">
+                                <Setter Property="MinWidth" Value="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </Style>
+                        </StackPanel.Styles>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{local:Localized TimeControl}" />
+                            <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
+                                      AutomationProperties.Name="{local:Localized TimeControl}" AutomationProperties.AutomationId="time-control" />
+                        </StackPanel>
+                        <StackPanel x:Name="CustomClockOptions" Spacing="8">
+                            <CheckBox x:Name="SeparateClocks" Content="{local:Localized NewGameSeparateClocks}"
+                                      AutomationProperties.AutomationId="separate-clocks" />
+                            <UniformGrid x:Name="ClockColumns" Columns="2">
+                                <StackPanel Spacing="6" Margin="0,0,6,0">
+                                    <TextBlock x:Name="PrimaryClockLabel" Text="{local:Localized TimeControl}" />
+                                    <local:NewGameClockView x:Name="PlayerClock" />
+                                </StackPanel>
+                                <StackPanel x:Name="ComputerClockOptions" Spacing="6" Margin="6,0,0,0">
+                                    <TextBlock Text="{local:Localized NewGameComputerClock}" />
+                                    <local:NewGameClockView x:Name="ComputerClock" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                        <StackPanel x:Name="ThinkTimeOptions" Spacing="4">
+                            <CheckBox x:Name="LimitThinkTime" Content="{local:Localized NewGameLimitThinkTime}"
+                                      AutomationProperties.AutomationId="limit-think-time" />
+                            <StackPanel x:Name="ThinkTimeValue" Spacing="4">
+                                <TextBlock Text="{local:Localized NewGameThinkSeconds}" />
+                                <TextBox x:Name="ThinkSeconds" MaxLength="2" Width="100" HorizontalAlignment="Left" TextInputOptions.ContentType="Digits"
+                                         AutomationProperties.Name="{local:Localized NewGameThinkSeconds}" AutomationProperties.AutomationId="think-seconds" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock x:Name="ClockEditorError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
+                                   AutomationProperties.AutomationId="clock-editor-error" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
                     <ScrollViewer x:Name="SavedGamesScroll" IsVisible="False" MaxHeight="260">
                         <StackPanel x:Name="SavedGameChoices" Spacing="6" />
                     </ScrollViewer>
@@ -35,6 +72,8 @@
                 <Button x:Name="CancelDecisionButton" Classes="tool" Content="{local:Localized Cancel}"
                         AutomationProperties.AutomationId="cancel-decision" />
                 <Button x:Name="ConfirmNewGameButton" Classes="tool primary" Content="{local:Localized StartNewGame}" AutomationProperties.AutomationId="confirm-new-game" />
+                <Button x:Name="ApplyClockButton" Classes="tool primary" Content="{local:Localized NewGameApplyClock}" IsVisible="False"
+                        AutomationProperties.AutomationId="apply-clock" />
                 <Button x:Name="ConfirmMatchDecisionButton" Classes="tool primary" IsVisible="False" AutomationProperties.AutomationId="confirm-match-decision" />
             </StackPanel>
         </Grid>

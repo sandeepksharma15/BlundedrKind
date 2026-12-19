@@ -19,14 +19,14 @@ public sealed partial class PlayView
     private static readonly TimeOption[] _timeOptions =
     [
         new(ChessTimeControl.Untimed, Translate("Untimed")),
-        new(ChessTimeControl.Rapid, Translate("Rapid10Min")),
-        new(ChessTimeControl.Blitz, Translate("Blitz5Min3Sec")),
-        new(ChessTimeControl.Classical, Translate("Classical30Min")),
-        new(ChessTimeControl.RapidWithDelay, Translate("Rapid15Min5SecDelay")),
         new(ChessTimeControl.Bullet, Translate("Bullet1Min")),
         new(ChessTimeControl.BlitzWithIncrement, Translate("NewGameBlitz32")),
+        new(ChessTimeControl.Blitz, Translate("Blitz5Min3Sec")),
+        new(ChessTimeControl.Rapid, Translate("Rapid10Min")),
         new(ChessTimeControl.RapidWithIncrement, Translate("NewGameRapid105")),
         new(ChessTimeControl.LongRapidWithIncrement, Translate("NewGameRapid1510")),
+        new(ChessTimeControl.RapidWithDelay, Translate("Rapid15Min5SecDelay")),
+        new(ChessTimeControl.Classical, Translate("Classical30Min")),
         new(ChessTimeControl.Custom, Translate("Custom"))
     ];
 
@@ -83,7 +83,6 @@ public sealed partial class PlayView
 
     private void ConfigureMatchControls()
     {
-        DecisionOverlay.GameOptions.TimeControlPicker.ItemsSource = _timeOptions;
         ConfigureNewGameControls();
         _clockTimer.Tick += (_, _) => Model.Tick();
     }

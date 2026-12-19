@@ -107,12 +107,13 @@ public sealed partial class PlayView
             return;
 
         string query = GameOptions.OpponentSearch.Text?.Trim() ?? string.Empty;
+        bool searchByElo = int.TryParse(query, out int requestedElo);
         foreach (StockfishOpponent opponent in StockfishOpponent.All)
         {
-            string strength = LessonText.Translate(opponent.SuggestedElo);
+            string strength = Translate("NewGameOpponentRating", opponent.EstimatedElo);
             string style = LessonText.Translate(opponent.Style.ToString());
             string label = $"{opponent.Name} · {strength} · {style}";
-            if (!label.Contains(query, StringComparison.CurrentCultureIgnoreCase) && !MatchesStrength(query, opponent.SuggestedElo))
+            if (searchByElo ? opponent.EstimatedElo != requestedElo : !label.Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 continue;
 
             Grid content = new() { ColumnDefinitions = new("38,*"), ColumnSpacing = 9, IsHitTestVisible = false };
@@ -147,22 +148,6 @@ public sealed partial class PlayView
         GameOptions.OpponentResultsScroll.ScrollToHome();
     }
 
-    private static bool MatchesStrength(string query, string band)
-    {
-        if (!int.TryParse(query, out int requested))
-            return false;
-
-        string[] boundaries = band.Split([' ', '–', '+'], StringSplitOptions.RemoveEmptyEntries);
-        return boundaries switch
-        {
-            ["Under", var high] when int.TryParse(high, out int upper) => requested < upper,
-            [var low, var high] when int.TryParse(low, out int lower) && int.TryParse(high, out int upper)
-                => requested >= lower && requested <= upper,
-            [var low] when int.TryParse(low, out int lower) && band.EndsWith('+') => requested >= lower,
-            _ => false
-        };
-    }
-
     private void RefreshOpponentPreview()
     {
         bool custom = UsesPersonalities && GameOptions.CustomEloChoice.IsChecked == true;
@@ -176,7 +161,7 @@ public sealed partial class PlayView
         StockfishOpponent opponent = _selectedOpponent;
         GameOptions.OpponentPreviewPortrait.Source = Artwork($"Opponents/{opponent.Id}.jpg");
         GameOptions.OpponentPreviewName.Text = opponent.Name;
-        GameOptions.OpponentPreviewDifficulty.Text = Translate("NewGameOpponentEstimate", LessonText.Translate(opponent.SuggestedElo),
+        GameOptions.OpponentPreviewDifficulty.Text = Translate("NewGameOpponentEstimate", opponent.EstimatedElo,
             LessonText.Translate(opponent.Style.ToString()));
         GameOptions.OpponentPreviewStyle.Text = DescribeOpponentStyle(opponent.Style);
     }

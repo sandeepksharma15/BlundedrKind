@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -30,7 +29,7 @@ public sealed partial class PlayView
     [
         (ChessTimeControl.Untimed, Translate("Untimed")), (ChessTimeControl.BlitzWithIncrement, "3+2"),
         (ChessTimeControl.Blitz, "5+3"), (ChessTimeControl.RapidWithIncrement, "10+5"),
-        (ChessTimeControl.LongRapidWithIncrement, "15+10")
+        (ChessTimeControl.LongRapidWithIncrement, "15+10"), (ChessTimeControl.Custom, Translate("Custom"))
     ];
 
     private void ConfigureNewGameControls()
@@ -65,19 +64,23 @@ public sealed partial class PlayView
         GameOptions.PlayWhite.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.PlayBlack.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.PlayRandom.IsCheckedChanged += (_, _) => RefreshGameOptions();
-        GameOptions.TimeControlPicker.SelectionChanged += (_, _) => RefreshGameOptions();
-        GameOptions.SeparateClocks.IsCheckedChanged += (_, _) => RefreshGameOptions();
-        GameOptions.AdvancedClocks.IsCheckedChanged += (_, _) => RefreshGameOptions();
-        GameOptions.LimitThinkTime.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.WhiteEnginePicker.SelectionChanged += (_, _) => RefreshGameOptions();
         GameOptions.BlackEnginePicker.SelectionChanged += (_, _) => RefreshGameOptions();
-        GameOptions.PlayerClock.SetAutomationIds(string.Empty);
-        GameOptions.ComputerClock.SetAutomationIds("computer-");
+        ConfigureClockEditor();
         foreach ((ChessTimeControl control, string label) in _clockPresets)
         {
             Button preset = new() { Content = label, Tag = control, Margin = new Thickness(0, 0, 7, 6), Classes = { "tool" } };
             AutomationProperties.SetAutomationId(preset, $"time-preset-{control}");
-            preset.Click += (_, _) => SetTimeControl(control);
+            preset.Click += (_, _) =>
+            {
+                if (control == ChessTimeControl.Custom)
+                    OpenClockEditor();
+                else
+                {
+                    _newGameClock = _newGameClock with { TimeControl = control };
+                    RefreshGameOptions();
+                }
+            };
             GameOptions.TimePresets.Children.Add(preset);
         }
 
@@ -130,9 +133,6 @@ public sealed partial class PlayView
             _ = RefreshEloOptionsAsync();
     }
 
-    private void SetTimeControl(ChessTimeControl control)
-        => GameOptions.TimeControlPicker.SelectedItem = _timeOptions.First(option => option.Control == control);
-
     private void PlayStudyPosition_Click(object? sender, RoutedEventArgs e)
     {
         if (_study is not { } study)
@@ -177,13 +177,7 @@ public sealed partial class PlayView
             GameOptions.PracticeChoice.IsChecked = GameOptions.UnassistedChoice.IsChecked != true;
             (settings.PlayerColor == ChessColor.Black ? GameOptions.PlayBlack : GameOptions.PlayWhite).IsChecked = true;
 
-            SetTimeControl(settings.TimeControl);
-            GameOptions.PlayerClock.Load(settings.CustomClock ?? new(600));
-            GameOptions.ComputerClock.Load(settings.ComputerClock ?? new(300));
-            GameOptions.SeparateClocks.IsChecked = settings.ComputerClock is not null;
-            GameOptions.ThinkSeconds.Text = (settings.ComputerThinkSeconds ?? 3).ToString(CultureInfo.InvariantCulture);
-            GameOptions.LimitThinkTime.IsChecked = settings.ComputerThinkSeconds is not null;
-            GameOptions.AdvancedClocks.IsChecked = settings.TimeControl == ChessTimeControl.Custom || settings.ComputerThinkSeconds is not null;
+            _newGameClock = new(settings.TimeControl, settings.CustomClock, settings.ComputerClock, settings.ComputerThinkSeconds);
             GameOptions.NewGameError.IsVisible = false;
         }
         finally
@@ -231,7 +225,6 @@ public sealed partial class PlayView
 
         bool computer = _gameModeChoice == GameModeChoice.Computer;
         bool engineMatch = _gameModeChoice == GameModeChoice.EngineMatch;
-        bool custom = GameOptions.TimeControlPicker.SelectedItem is TimeOption { Control: ChessTimeControl.Custom };
         GameOptions.OpponentCard.IsVisible = computer || engineMatch;
         GameOptions.ComputerOptions.IsVisible = computer;
         GameOptions.OpponentOptions.IsVisible = UsesPersonalities;
@@ -243,38 +236,21 @@ public sealed partial class PlayView
         GameOptions.PlayRulesOptions.IsVisible = !engineMatch;
         GameOptions.PlayRulesHelp.Text = Translate(GameOptions.UnassistedChoice.IsChecked == true ? "UnassistedHelp" : "PracticeHelp");
 
-        GameOptions.AdvancedClockOptions.IsVisible = GameOptions.AdvancedClocks.IsChecked == true;
-        GameOptions.CustomClockOptions.IsVisible = custom;
-        GameOptions.SeparateClocks.IsVisible = computer;
-        bool separate = custom && computer && GameOptions.SeparateClocks.IsChecked == true;
-        GameOptions.PrimaryClockLabel.Text = Translate(separate ? "NewGameYourClock" : "TimeControl");
-        GameOptions.ComputerClockOptions.IsVisible = separate;
-        GameOptions.ThinkTimeOptions.IsVisible = computer && SelectedEngine?.FindTimedMove is not null
-            || engineMatch && GameOptions.WhiteEnginePicker.SelectedItem is ComputerEngine { FindTimedMove: not null }
-                && GameOptions.BlackEnginePicker.SelectedItem is ComputerEngine { FindTimedMove: not null };
-        GameOptions.ThinkTimeValue.IsVisible = GameOptions.LimitThinkTime.IsChecked == true;
         RefreshOpponentPreview();
-        RefreshClockSummary(separate);
+        RefreshClockSummary();
         LayoutNewGame(Bounds.Width);
     }
 
     private ComputerColorChoice SelectedColor => GameOptions.PlayBlack.IsChecked == true ? ComputerColorChoice.Black
         : GameOptions.PlayRandom.IsChecked == true ? ComputerColorChoice.Random : ComputerColorChoice.White;
 
-    private void RefreshClockSummary(bool separate)
+    private void RefreshClockSummary()
     {
-        if (GameOptions.TimeControlPicker.SelectedItem is not TimeOption time)
-            return;
-
         foreach (Button preset in GameOptions.TimePresets.Children.OfType<Button>())
-            preset.Classes.Set("primary", preset.Tag is ChessTimeControl control && control == time.Control);
+            preset.Classes.Set("primary", preset.Tag is ChessTimeControl control && control == _newGameClock.TimeControl);
 
-        GameOptions.ClockHelp.Text = time.Control switch
-        {
-            ChessTimeControl.Custom when separate => Translate("NewGameSeparateClockHint"),
-            ChessTimeControl.Custom => Translate("NewGameCustomClockHint"),
-            _ => time.Label
-        };
+        string clock = DescribeTimeControl(EffectiveNewGameClock());
+        GameOptions.ClockHelp.Text = clock;
         string color = SelectedColor == ComputerColorChoice.Random ? Translate("Random") : Translate(SelectedColor.ToString());
         string rules = Translate(GameOptions.UnassistedChoice.IsChecked == true || _gameModeChoice == GameModeChoice.EngineMatch
             ? "Unassisted" : "Practice");
@@ -284,7 +260,7 @@ public sealed partial class PlayView
             _gameModeChoice == GameModeChoice.Computer
                 ? UsesPersonalities && GameOptions.CustomEloChoice.IsChecked != true ? _selectedOpponent.Name : SelectedEngine?.Name : null,
             _gameModeChoice == GameModeChoice.Computer ? color : null,
-            separate ? Translate("NewGameSeparateClocks") : time.Label,
+            clock,
             rules
         }.Where(value => !string.IsNullOrEmpty(value)));
     }
@@ -293,7 +269,7 @@ public sealed partial class PlayView
     {
         settings = null;
         GameOptions.NewGameError.IsVisible = false;
-        if (GameOptions.TimeControlPicker.SelectedItem is not TimeOption time || _gameModeChoice == GameModeChoice.Friend)
+        if (_gameModeChoice == GameModeChoice.Friend)
             return false;
 
         MaterialOdds? odds = ReadMaterialOdds();
@@ -335,24 +311,7 @@ public sealed partial class PlayView
             match = new(white.Id, black.Id);
         }
 
-        CustomClockSettings? clock = null, computerClock = null;
-        if (time.Control == ChessTimeControl.Custom)
-        {
-            if (!GameOptions.PlayerClock.TryRead(out clock, out string? error))
-                return RejectGame(error!);
-            if (computer && GameOptions.SeparateClocks.IsChecked == true && !GameOptions.ComputerClock.TryRead(out computerClock, out error))
-                return RejectGame(Translate("NewGameComputerClockError", error!));
-        }
-
-        int? thinkSeconds = null;
-        if (GameOptions.ThinkTimeOptions.IsVisible && GameOptions.LimitThinkTime.IsChecked == true)
-        {
-            if (!NewGameClockView.TryReadNumber(GameOptions.ThinkSeconds.Text, ComputerSearchLimit.MaximumSeconds, out int limit) || limit == 0)
-                return RejectGame(Translate("NewGameThinkSecondsError", ComputerSearchLimit.MaximumSeconds));
-
-            thinkSeconds = limit;
-        }
-
+        NewGameClockChoice clock = EffectiveNewGameClock();
         StockfishEloSettings? elo = null;
         string? opponentId = null;
         if (UsesPersonalities)
@@ -368,7 +327,7 @@ public sealed partial class PlayView
                 opponentId = _selectedOpponent.Id;
         }
 
-        settings = GameSettings.ForNewGame(time.Control, computer, SelectedColor, clock) with
+        settings = GameSettings.ForNewGame(clock.TimeControl, computer, SelectedColor, clock.CustomClock) with
         {
             StartingFen = fen,
             Chess960Index = chess960Index,
@@ -379,8 +338,8 @@ public sealed partial class PlayView
             StockfishElo = elo,
             OpponentVersion = opponentId is null ? 0 : StockfishOpponent.CurrentVersion,
             EngineMatch = match,
-            ComputerClock = computerClock,
-            ComputerThinkSeconds = thinkSeconds,
+            ComputerClock = clock.ComputerClock,
+            ComputerThinkSeconds = clock.ComputerThinkSeconds,
             Rules = GameOptions.UnassistedChoice.IsChecked == true || match is not null ? PlayRules.Unassisted : PlayRules.Practice
         };
         return true;
@@ -392,7 +351,7 @@ public sealed partial class PlayView
             return;
 
         bool wide = Model.IsNewGamePending && width >= 820;
-        DecisionOverlay.DecisionPanel.MaxWidth = wide ? 1160 : Model.IsNewGamePending ? 680 : 380;
+        DecisionOverlay.DecisionPanel.MaxWidth = _editingClock ? 700 : wide ? 1160 : Model.IsNewGamePending ? 680 : 380;
         DecisionOverlay.DecisionPanel.Width = Math.Min(width - 32, DecisionOverlay.DecisionPanel.MaxWidth);
         GameOptions.GameTypeChoices.Columns = GameOptions.ModeChoices.Columns = wide ? 4 : 2;
         GameOptions.NewGameLayout.ColumnDefinitions = [with(wide && GameOptions.OpponentCard.IsVisible ? "*,*" : "*")];
@@ -401,6 +360,8 @@ public sealed partial class PlayView
         Grid.SetRow(GameOptions.MatchCard, wide ? 0 : 1);
         GameOptions.OpponentPortraitFrame.Width = GameOptions.OpponentPortraitFrame.Height = wide ? 146 : 96;
         GameOptions.OpponentResultsScroll.MaxHeight = wide ? 174 : 250;
+        if (_editingClock)
+            RefreshClockEditor();
     }
 
     private bool RejectGame(string message)
@@ -412,6 +373,9 @@ public sealed partial class PlayView
     }
 
     private static string DescribeTimeControl(GameSettings settings)
+        => DescribeTimeControl(new NewGameClockChoice(settings.TimeControl, settings.CustomClock, settings.ComputerClock, settings.ComputerThinkSeconds));
+
+    private static string DescribeTimeControl(NewGameClockChoice settings)
     {
         string time = settings.TimeControl != ChessTimeControl.Custom || settings.CustomClock is not { } clock
             ? _timeOptions.FirstOrDefault(option => option.Control == settings.TimeControl)?.Label ?? Translate("TimeControl")

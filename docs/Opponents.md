@@ -1,5 +1,7 @@
 # Illustrated opponents
 
+The roster contains 35 original personalities with suggested Elo values from 500 to 2200 in steps of 50. The table describes the six original opponents. Their IDs and move settings are unchanged. The new entries use settings between those profiles and add distinct style preferences at nearby levels. The values are difficulty estimates pending calibration.
+
 | Opponent | Difficulty | Style | Move preferences |
 | --- | --- | --- | --- |
 | Mira Moss | Gentle | Blunderer | A shallow search with a wide choice of moves and a small preference for captures. |
@@ -24,6 +26,10 @@ The six original square portraits were generated with the built-in image tool an
 - Rafe Ember is a daring cardsharp in an auburn velvet coat with a brass flame pin, against an ember-red background.
 - Iona Flint is an analytical watchmaker with braided auburn hair and a teal leather apron, against a dusky teal background.
 
+The 29 additional portraits were generated as one atlas with the built-in image tool and extracted as local JPEG assets in the same directory. The prompt was:
+
+> Create a game portrait atlas for BlunderKind, an original candlelit fantasy chess game. Exactly 6 equal columns by 5 equal rows (30 tiles), square individual tiles, an overall landscape 6:5 composition, absolutely edge-to-edge with no gutters, no frames, no labels or letters. Each tile is a separate entirely original stylized oil-painted head-and-shoulders portrait of a fictional adult chess opponent. Center each face fully within its individual tile with room above the head, keep all features comfortably inside the central 75% of each tile. Clear and rather realistic painted faces, a warm workshop/candle-lit library ambiance, refined painterly detail, deep greens, walnuts, russet, blue and plum fabric with varied soft-colored backgrounds. Thirty distinct faces, a balance of women and men, varied skin tones, ages, hair, eyewear, expressions and medieval-fantasy clothing. Include inventors, librarians, adventurers, courtiers, quiet scholars, and a couple of subtle wizards. No named characters from other games. This is a precisely tiled working texture atlas for a game; give priority to five rows and six columns of uniform face placement over decorative detail.
+
 ## Verification
 
 The six profiles each returned legal moves from three opening positions with the bundled Stockfish. With a fixed test seed, Mira chose a move other than the top engine move in all three positions, while Vesper followed the top move in all three. Tests also exercise castling versus forward play, capture risk, forced mates and saved configuration versions. These checks exercise the playing styles and relative settings. Human strength estimates require calibration.
@@ -33,7 +39,7 @@ Windows x64 showed all six previews and restored Rafe Ember after a restart. Raf
 
 ## Custom strength
 
-In **New game → Play against Stockfish**, choose **Custom strength** in the opponent picker and select a **Target Elo**. The bundled Stockfish 19 offers 1400–3100 in steps of 100. BlunderKind checks the local engine and offers the targets it supports within that range. Stockfish applies the target using its built-in strength limit. BlunderKind uses a depth-12 search for this mode. The number is an engine setting, and these games are unrated. [Stockfish skill and Elo documentation](https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html)
+In **New game → Against computer**, choose Stockfish, select **Custom Elo** and pick a **Target Elo**. BlunderKind offers 1400–3100 in 50-point steps where the local engine supports them. Stockfish applies the target using its built-in strength limit. BlunderKind uses a depth-12 search for this mode. The number is an engine setting, and these games are unrated. [Stockfish skill and Elo documentation](https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html)
 
 An unfinished game stores the target and the strength configuration version. The saved target appears in the game header and is selected when opening New Game from that session.
 

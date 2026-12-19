@@ -34,7 +34,7 @@ Feature branches merge into `master` after checks when collaboration is set up. 
 
 ## M2 status · 2026-12-08
 
-- New Game offers six illustrated personalities with style-based move selection, from Mira Moss the Blunderer to Lady Vesper the Strategist. Unfinished games retain the selected opponent and configuration through restart. [Illustrated opponents and verification](Opponents.md)
+- New Game offers 35 illustrated personalities with style-based move selection and suggested Elo from 500 to 2200. Unfinished games retain the selected opponent and configuration through restart. [Illustrated opponents and verification](Opponents.md)
 - Custom strength offers Stockfish Elo targets from 1400–3100 in steps of 100 and saves the target with the game.
 
 - The skippable introduction provides a pawn practice move and an experience-based opponent recommendation. Local profiles remember dismissal and can replay it from Settings.

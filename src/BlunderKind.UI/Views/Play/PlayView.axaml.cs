@@ -438,6 +438,7 @@ public sealed partial class PlayView : UserControl
         if (!visible)
         {
             CloseAvatarEditor();
+            ResetClockEditor();
             _eloProbe?.Cancel();
             IInputElement? focus = _focusBeforeDecision;
             _focusBeforeDecision = null;
@@ -639,8 +640,8 @@ public sealed partial class PlayView : UserControl
             if (Model.IsNewGamePending && (GameOptions.OddsPiecePicker.IsDropDownOpen || GameOptions.OddsSidePicker.IsDropDownOpen
                 || GameOptions.OpeningPositionPicker.IsDropDownOpen || GameOptions.OpponentEnginePicker.IsDropDownOpen
                 || GameOptions.WhiteEnginePicker.IsDropDownOpen || GameOptions.BlackEnginePicker.IsDropDownOpen
-                || GameOptions.TimeControlPicker.IsDropDownOpen || GameOptions.EloPicker.IsDropDownOpen
-                || GameOptions.PlayerClock.IsDropDownOpen || GameOptions.ComputerClock.IsDropDownOpen))
+                || DecisionOverlay.TimeControlPicker.IsDropDownOpen || GameOptions.EloPicker.IsDropDownOpen
+                || DecisionOverlay.PlayerClock.IsDropDownOpen || DecisionOverlay.ComputerClock.IsDropDownOpen))
             {
                 return;
             }
@@ -648,7 +649,7 @@ public sealed partial class PlayView : UserControl
             if (Model.IsProfilesOpen && DecisionOverlay.ProfileOptions.AvatarChoice.IsDropDownOpen)
                 return;
 
-            Model.Cancel();
+            CancelDecision_Click(this, e);
             e.Handled = true;
             return;
         }
@@ -676,7 +677,13 @@ public sealed partial class PlayView : UserControl
             Model.StartNewGame(settings);
     }
 
-    private void CancelDecision_Click(object? sender, RoutedEventArgs e) => Model.Cancel();
+    private void CancelDecision_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_editingClock)
+            CloseClockEditor();
+        else
+            Model.Cancel();
+    }
 
     private void Flip_Click(object? sender, RoutedEventArgs e) => Model.Flip();
 

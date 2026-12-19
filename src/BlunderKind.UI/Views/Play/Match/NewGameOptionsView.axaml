@@ -189,33 +189,6 @@
                     <TextBlock Text="{local:Localized TimeControl}" FontWeight="SemiBold" />
                     <WrapPanel x:Name="TimePresets" AutomationProperties.AutomationId="time-presets" />
                     <TextBlock x:Name="ClockHelp" FontSize="13" Foreground="#BDCBBC" TextWrapping="Wrap" />
-                    <ToggleButton x:Name="AdvancedClocks" Classes="tool" Content="{local:Localized NewGameAdvancedClocks}"
-                                  AutomationProperties.AutomationId="advanced-clocks" />
-                    <StackPanel x:Name="AdvancedClockOptions" Spacing="8" IsVisible="False">
-                        <TextBlock Text="{local:Localized NewGameOtherTimeControls}" />
-                        <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
-                                  AutomationProperties.Name="{local:Localized TimeControl}" AutomationProperties.AutomationId="time-control" />
-                        <StackPanel x:Name="CustomClockOptions" Spacing="8" IsVisible="False">
-                            <CheckBox x:Name="SeparateClocks" Content="{local:Localized NewGameSeparateClocks}"
-                                      AutomationProperties.AutomationId="separate-clocks" />
-                            <TextBlock x:Name="PrimaryClockLabel" Text="{local:Localized NewGameYourClock}" />
-                            <local:NewGameClockView x:Name="PlayerClock" />
-                            <StackPanel x:Name="ComputerClockOptions" Spacing="5" IsVisible="False">
-                                <TextBlock Text="{local:Localized NewGameComputerClock}" />
-                                <local:NewGameClockView x:Name="ComputerClock" />
-                            </StackPanel>
-                        </StackPanel>
-                        <StackPanel x:Name="ThinkTimeOptions" Spacing="4" IsVisible="False">
-                            <CheckBox x:Name="LimitThinkTime" Content="{local:Localized NewGameLimitThinkTime}"
-                                      AutomationProperties.AutomationId="limit-think-time" />
-                            <StackPanel x:Name="ThinkTimeValue" IsVisible="False" Spacing="4">
-                                <TextBlock Text="{local:Localized NewGameThinkSeconds}" />
-                                <TextBox x:Name="ThinkSeconds" MaxLength="2" TextInputOptions.ContentType="Digits"
-                                         AutomationProperties.Name="{local:Localized NewGameThinkSeconds}"
-                                         AutomationProperties.AutomationId="think-seconds" />
-                            </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
                 </StackPanel>
             </StackPanel>
         </Border>

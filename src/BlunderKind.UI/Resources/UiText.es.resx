@@ -175,7 +175,7 @@
     <value>Las negras ganan por tiempo</value>
   </data>
   <data xml:space="preserve" name="Blitz5Min3Sec">
-    <value>Relámpago · 5 min + 3 s</value>
+    <value>Blitz · 5+3</value>
   </data>
   <data xml:space="preserve" name="Blue">
     <value>Azul</value>
@@ -202,7 +202,7 @@
     <value>Añadir motor UCI…</value>
   </data>
   <data xml:space="preserve" name="Bullet1Min">
-    <value>Bala · 1 min</value>
+    <value>Bullet · 1+0</value>
   </data>
   <data xml:space="preserve" name="Cancel">
     <value>Cancelar</value>
@@ -286,7 +286,7 @@
     <value>Reclamar tablas</value>
   </data>
   <data xml:space="preserve" name="Classical30Min">
-    <value>Clásica · 30 min</value>
+    <value>Clásica · 30+0</value>
   </data>
   <data xml:space="preserve" name="ClearBoard">
     <value>Vaciar tablero</value>
@@ -1114,10 +1114,10 @@
     <value>Elegir al azar</value>
   </data>
   <data xml:space="preserve" name="Rapid10Min">
-    <value>Rápida · 10 min</value>
+    <value>Rápida · 10+0</value>
   </data>
   <data xml:space="preserve" name="Rapid15Min5SecDelay">
-    <value>Rápida · 15 min + 5 s de demora</value>
+    <value>Rápida · 15+0 (5 s de demora)</value>
   </data>
   <data xml:space="preserve" name="RecallSavedMoves">
     <value>Recuerda las jugadas que guardaste.</value>
@@ -1907,10 +1907,10 @@ El motor no está disponible.</value>
     <value>Esta partida usa la fuerza predeterminada del motor seleccionado.</value>
   </data>
   <data name="NewGameAdvancedClocks" xml:space="preserve">
-    <value>Relojes avanzados</value>
+    <value>Control de tiempo personalizado</value>
   </data>
   <data name="NewGameOtherTimeControls" xml:space="preserve">
-    <value>Ritmo predefinido o personalizado</value>
+    <value>Elige un preajuste o configura el tiempo inicial, el incremento y la demora.</value>
   </data>
   <data name="NewGameSeparateClocks" xml:space="preserve">
     <value>Relojes separados</value>
@@ -1977,5 +1977,11 @@ El motor no está disponible.</value>
   </data>
   <data name="ChooseAnOpponent" xml:space="preserve">
     <value>Elige un rival</value>
+  </data>
+  <data name="NewGameApplyClock" xml:space="preserve">
+    <value>Aplicar reloj</value>
+  </data>
+  <data name="NewGameOpponentRating" xml:space="preserve">
+    <value>Elo sugerido {0}</value>
   </data>
 </root>

@@ -140,7 +140,7 @@ The New Game screen offers quick time presets and advanced clocks. Against an in
 
 New Game puts illustrated Game type and Play mode choices above the match details. On desktop, the opponent card sits beside color, rules and clocks. On phones the same controls stack in one scrollable view. Against computer lists installed UCI engines, and Computer vs computer lists an engine for each color. Against a friend and Rated are visible as unavailable choices.
 
-Advanced clocks provide independent starting time and increment or delay for the human and computer. The per-move thinking limit can also be enabled with equal clocks or in an untimed game. It limits UCI search time. Engine startup and delivery of the move can add overhead. These settings stay with the saved game.
+Choose **Custom** beside the quick clock presets to open a separate editor. The editor lists all presets in minutes-plus-increment notation and labels delay separately. Custom clocks support independent starting time and increment or delay for the human and computer. **Apply clock** returns to the match setup with the chosen settings. **Cancel** returns with the previous clock choice. The per-move thinking limit can also be enabled with equal clocks or in an untimed game. It limits UCI search time. Engine startup and delivery of the move can add overhead. These settings stay with the saved game.
 
 Each side has a panel directly above or below the board with its name, portrait or king symbol, and clock for timed games. The highlighted border follows the side to move. Flipping the board moves both panels with their respective colors. The move record sits beside the board on wide screens and directly below it on phones. It labels each color and highlights the latest move.
 
@@ -148,7 +148,7 @@ The Windows and Android phone checks exercised portrait browsing, style descript
 
 ## Illustrated opponents
 
-Choose **Against computer** and select Stockfish to browse six illustrated opponents by name, playing style or estimated Elo. Use the arrows to step through their portraits, or open the searchable roster in the opponent card. The selected opponent also appears on the play screen and in saved games. **Custom Elo** uses targets supported by the installed Stockfish build in 50-point steps starting at 1400 when available. Personalities use Stockfish to generate candidate moves at different search depths, then BlunderKind chooses among them based on playing style and difficulty. Their Elo bands are difficulty estimates. Older standard Stockfish games resume with their original settings.
+Choose **Against computer** and select Stockfish to browse 35 illustrated opponents by name, playing style or suggested Elo. Use the arrows to step through the 500–2200 roster in 50-point steps, or search for a specific opponent in the roster. The selected opponent also appears on the play screen and in saved games. **Custom Elo** uses targets supported by the installed Stockfish build in 50-point steps starting at 1400 when available. Personalities use Stockfish to generate candidate moves at different search depths, then BlunderKind chooses among them based on playing style and difficulty. Their Elo values are uncalibrated difficulty estimates. The six original personalities keep their move settings, and older standard Stockfish games resume with their original settings.
 
 ## Backup and restore
 
