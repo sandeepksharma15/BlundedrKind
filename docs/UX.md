@@ -102,6 +102,12 @@ Open **Learn → Pawn endgames** for board exercises on opposition, key squares,
 
 Open **Learn → Puzzle packs** and choose a pack from the list. Play a move on the board. In a multi-move puzzle, the recorded reply appears automatically so you can find the next move. **Show answer** plays out the remaining line. [Puzzle sources and selection](PuzzlePacks.md)
 
+## Game review move grades
+
+Open a completed game in **Analyze → Game review**. The timeline shows a grade wherever Stockfish supplies a usable score. Review compares the move with Stockfish’s preferred move from the mover’s perspective. The strongest engine move is **Best**. Other moves are graded by estimated loss in centipawns, with separate handling for giving up or allowing forced mate. For inaccuracies and worse, select the move to read the reason and see an available legal reply line. **Show evaluation** enables the numerical score and bar. Change **Search depth** and choose **Run review** to redo the analysis.
+
+Practice from the same review keeps the answer, grade and evaluation off the board until you leave the attempt or explicitly reveal the move. Existing saved practice positions still open without Stockfish. Old cached reviews can still be read when the engine is unavailable.
+
 ## Standalone Analysis Board
 
 Open **Home → Analyze → Analysis board** to study a position independently of an active match. Select a piece and a legal destination to play a move. Use **Start**, **Previous**, and **Next** to step through the study. At any position, choose a continuation or play a different move to create a branch.

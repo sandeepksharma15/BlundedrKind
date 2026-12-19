@@ -2092,4 +2092,52 @@ El motor no está disponible.</value>
   <data name="ClassicalTournamentDetails" xml:space="preserve">
     <value>90 min para 40 jugadas y luego se añaden 30 min. El incremento de 30 segundos empieza en la jugada 41.</value>
   </data>
+  <data name="ReviewSearchDepth" xml:space="preserve">
+    <value>Profundidad de búsqueda</value>
+  </data>
+  <data name="ReviewShowEvaluation" xml:space="preserve">
+    <value>Mostrar evaluación</value>
+  </data>
+  <data name="ReviewGradeBest" xml:space="preserve">
+    <value>Óptima</value>
+  </data>
+  <data name="ReviewGradeExcellent" xml:space="preserve">
+    <value>Excelente</value>
+  </data>
+  <data name="ReviewGradeGood" xml:space="preserve">
+    <value>Buena</value>
+  </data>
+  <data name="ReviewGradeInaccuracy" xml:space="preserve">
+    <value>Imprecisión</value>
+  </data>
+  <data name="ReviewGradeMistake" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ReviewGradeBlunder" xml:space="preserve">
+    <value>Error grave</value>
+  </data>
+  <data name="ReviewAllowsMate" xml:space="preserve">
+    <value>Esta jugada permite un mate forzado.</value>
+  </data>
+  <data name="ReviewMissedMate" xml:space="preserve">
+    <value>{0} habría iniciado un mate forzado.</value>
+  </data>
+  <data name="ReviewHangingPiece" xml:space="preserve">
+    <value>El rival puede capturar la pieza ({0}) en {1} sin una recaptura inmediata.</value>
+  </data>
+  <data name="ReviewReasonWithLine" xml:space="preserve">
+    <value>{0} Tras la jugada de la partida, Stockfish sugiere {1}.</value>
+  </data>
+  <data name="ReviewShortensMate" xml:space="preserve">
+    <value>El rival puede forzar mate antes. Stockfish prefiere {0}.</value>
+  </data>
+  <data name="ReviewGivesUpAdvantage" xml:space="preserve">
+    <value>Esta jugada pierde una ventaja. Stockfish prefiere {0}.</value>
+  </data>
+  <data name="ReviewOpposingAdvantage" xml:space="preserve">
+    <value>Esta jugada da ventaja al rival. Stockfish prefiere {0}.</value>
+  </data>
+  <data name="ReviewWorsensPosition" xml:space="preserve">
+    <value>Esta jugada empeora la posición. Stockfish prefiere {0}.</value>
+  </data>
 </root>

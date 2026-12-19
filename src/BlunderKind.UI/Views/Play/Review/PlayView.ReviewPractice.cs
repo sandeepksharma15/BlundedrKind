@@ -126,6 +126,7 @@ public sealed partial class PlayView
     private void RefreshReviewPractice()
     {
         bool practicing = _mistakePractice is not null;
+        ReviewPage.ReviewSearchOptions.IsVisible = !practicing && _reviewGame is not null && Model.HasReviewEngine;
         ReviewPage.ReviewBackButton.Content = _savedPracticeItem is not null ? Translate("BackToSavedPractice") : practicing ? Translate("BackToReview") : Translate("Back");
         ReviewPage.ReviewTimelinePanel.IsVisible = _finishedReview is not null && !practicing;
         RefreshSavePracticeButton();

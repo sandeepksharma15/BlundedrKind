@@ -123,6 +123,12 @@ public sealed partial class PlayView
 
         ReviewPage.ReviewBackButton.Click += CloseReview_Click;
         ReviewPage.ReviewRetryButton.Click += RetryReview_Click;
+        ReviewPage.ReviewDepthChoice.ValueChanged += (_, _) => RefreshReviewSearchButton();
+        ReviewPage.ReviewShowEvaluation.IsCheckedChanged += (_, _) =>
+        {
+            if (_selectedTimelineMove?.Tag is int ply)
+                RefreshMoveAnalysis(ply);
+        };
         ReviewPage.ReviewBeforeButton.Click += ReviewPosition_Click;
         ReviewPage.ReviewPlayedButton.Click += ReviewPosition_Click;
         ReviewPage.ReviewBetterButton.Click += ReviewPosition_Click;

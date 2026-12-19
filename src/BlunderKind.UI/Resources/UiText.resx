@@ -2092,4 +2092,52 @@ The engine is unavailable.</value>
   <data name="ClassicalTournamentDetails" xml:space="preserve">
     <value>90 min for 40 moves, then add 30 min. A 30-second increment starts on move 41.</value>
   </data>
+  <data name="ReviewSearchDepth" xml:space="preserve">
+    <value>Search depth</value>
+  </data>
+  <data name="ReviewShowEvaluation" xml:space="preserve">
+    <value>Show evaluation</value>
+  </data>
+  <data name="ReviewGradeBest" xml:space="preserve">
+    <value>Best</value>
+  </data>
+  <data name="ReviewGradeExcellent" xml:space="preserve">
+    <value>Excellent</value>
+  </data>
+  <data name="ReviewGradeGood" xml:space="preserve">
+    <value>Good</value>
+  </data>
+  <data name="ReviewGradeInaccuracy" xml:space="preserve">
+    <value>Inaccuracy</value>
+  </data>
+  <data name="ReviewGradeMistake" xml:space="preserve">
+    <value>Mistake</value>
+  </data>
+  <data name="ReviewGradeBlunder" xml:space="preserve">
+    <value>Blunder</value>
+  </data>
+  <data name="ReviewAllowsMate" xml:space="preserve">
+    <value>This move allows a forced mate.</value>
+  </data>
+  <data name="ReviewMissedMate" xml:space="preserve">
+    <value>{0} would have started a forced mate.</value>
+  </data>
+  <data name="ReviewHangingPiece" xml:space="preserve">
+    <value>The opponent can take the {0} on {1} without an immediate recapture.</value>
+  </data>
+  <data name="ReviewReasonWithLine" xml:space="preserve">
+    <value>{0} After the played move, Stockfish suggests {1}.</value>
+  </data>
+  <data name="ReviewShortensMate" xml:space="preserve">
+    <value>The opponent can force mate sooner. Stockfish prefers {0}.</value>
+  </data>
+  <data name="ReviewGivesUpAdvantage" xml:space="preserve">
+    <value>The move gives up an advantage. Stockfish prefers {0}.</value>
+  </data>
+  <data name="ReviewOpposingAdvantage" xml:space="preserve">
+    <value>This move gives the opponent an advantage. Stockfish prefers {0}.</value>
+  </data>
+  <data name="ReviewWorsensPosition" xml:space="preserve">
+    <value>This move worsens the position. Stockfish prefers {0}.</value>
+  </data>
 </root>

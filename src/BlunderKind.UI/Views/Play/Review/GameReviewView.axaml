@@ -12,8 +12,13 @@
         <TextBlock x:Name="ReviewStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-status" />
         <ProgressBar x:Name="ReviewProgress" Minimum="0" Maximum="100" IsVisible="False" />
-        <Button x:Name="ReviewRetryButton" Classes="tool" Content="{local:Localized RunReview}"
-                IsVisible="False" AutomationProperties.AutomationId="run-review" />
+        <WrapPanel x:Name="ReviewSearchOptions" ItemSpacing="8" LineSpacing="6" IsVisible="False">
+            <TextBlock Text="{local:Localized ReviewSearchDepth}" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="ReviewDepthChoice" Width="104" FormatString="0" ClipValueToMinMax="True"
+                           AutomationProperties.Name="{local:Localized ReviewSearchDepth}" AutomationProperties.AutomationId="review-depth" />
+            <Button x:Name="ReviewRetryButton" Classes="tool" Content="{local:Localized RunReview}"
+                    AutomationProperties.AutomationId="run-review" />
+        </WrapPanel>
         <Grid x:Name="ReviewLayout" IsVisible="False" ColumnSpacing="14" RowSpacing="12">
             <Border x:Name="ReviewBoardFrame" Classes="panel" Padding="7" Background="#35251A"
                     HorizontalAlignment="Center" VerticalAlignment="Top">
@@ -24,6 +29,17 @@
                     <StackPanel Spacing="10">
                         <TextBlock x:Name="ReviewCount" Foreground="#E1B87C" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="review-count" />
+                        <Border x:Name="ReviewGradeBadge" IsVisible="False" HorizontalAlignment="Left" Background="#32473B"
+                                CornerRadius="4" Padding="8,4">
+                            <TextBlock x:Name="ReviewGradeText" FontWeight="SemiBold" AutomationProperties.AutomationId="review-grade" />
+                        </Border>
+                        <CheckBox x:Name="ReviewShowEvaluation" Content="{local:Localized ReviewShowEvaluation}"
+                                  IsVisible="False" AutomationProperties.AutomationId="review-show-evaluation" />
+                        <StackPanel x:Name="ReviewEvaluationPanel" IsVisible="False" Spacing="3">
+                            <TextBlock x:Name="ReviewEvaluationText" TextWrapping="Wrap" AutomationProperties.AutomationId="review-evaluation" />
+                            <ProgressBar x:Name="ReviewEvaluationBar" Minimum="0" Maximum="100" Height="8"
+                                         IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                        </StackPanel>
                         <TextBlock x:Name="ReviewReason" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="review-reason" />
                         <TextBlock x:Name="ReviewPlayedMove" Foreground="#F2C4AB" TextWrapping="Wrap"

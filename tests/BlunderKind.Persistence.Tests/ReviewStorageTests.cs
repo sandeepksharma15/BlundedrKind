@@ -20,20 +20,38 @@ public sealed class ReviewStorageTests
         ChessPosition played = new("4k3/8/8/8/6P1/8/8/4K3 b - - 0 1", ChessColor.Black, 0, "played");
         ChessPosition better = new("4k3/8/8/8/8/6P1/8/4K3 b - - 0 1", ChessColor.Black, 0, "better");
         ReviewMistake mistake = new(1, before, played, better, "g2g4", "g2g3", "g4", "g3", "Allowed forced mate");
-        GameReview review = new(GameReview.CurrentVersion, game.Moves, ["g4"], [before, played], [mistake]);
+        GameReview legacy = new(1, game.Moves, ["g4"], [before, played], [mistake]);
+        GameReview review = legacy with
+        {
+            Version = GameReview.CurrentVersion,
+            Depth = 13,
+            Analysis = [new(ReviewMoveGrade.Blunder, new("g2g3", 12, null, ["g2g3"]), null, null, -1, null,
+                "g3", ["e8e7"], ["Ke7"], ReviewMotif.AllowedMate)]
+        };
         SavedPractice item = new(game.Id, DateTimeOffset.UtcNow, mistake);
 
         try
         {
             await store.SaveAsync(owner, game, cancellation);
+            await store.SaveReviewAsync(owner, game.Id, legacy, cancellation);
+            GameReview restoredLegacy = Assert.IsType<GameReview>(await store.ReadReviewAsync(owner, game.Id, cancellation));
+            Assert.True(restoredLegacy.Matches(game));
+            Assert.Empty(restoredLegacy.Analysis);
+            await store.SetSavedPracticeAsync(owner, item, true, cancellation);
+            await store.SetSavedPracticeAsync(owner, item, true, cancellation);
+
             await store.SaveReviewAsync(owner, game.Id, review, cancellation);
-            await store.SetSavedPracticeAsync(owner, item, true, cancellation);
-            await store.SetSavedPracticeAsync(owner, item, true, cancellation);
 
             SqliteChessGameStore reopened = new(path);
             GameReview restored = Assert.IsType<GameReview>(await reopened.ReadReviewAsync(owner, game.Id, cancellation));
             Assert.True(restored.Matches(game));
             Assert.Equal(review.Positions, restored.Positions);
+            Assert.Equal(13, restored.Depth);
+            ReviewMoveAnalysis analysis = Assert.IsType<ReviewMoveAnalysis>(Assert.Single(restored.Analysis));
+            Assert.Equal(ReviewMoveGrade.Blunder, analysis.Grade);
+            Assert.Equal(["g2g3"], analysis.Best.Continuation);
+            Assert.Equal(["e8e7"], analysis.Refutation);
+            Assert.Equal(ReviewMotif.AllowedMate, analysis.Motif);
             Assert.Equal(mistake, Assert.Single(restored.Mistakes));
             Assert.False(restored.Matches(game with { Moves = ["g2g3"] }));
             Assert.Equal(item, Assert.Single(await reopened.ReadSavedPracticeAsync(owner, game.Id, cancellation)));
