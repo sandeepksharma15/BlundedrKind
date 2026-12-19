@@ -72,8 +72,20 @@
                         </WrapPanel>
                         <WrapPanel ItemSpacing="6" LineSpacing="6">
                             <Button x:Name="ReviewPracticeButton" Classes="tool primary" Content="{local:Localized PracticeMistake}" AutomationProperties.AutomationId="review-practice" />
+                            <Button x:Name="PlayRefutationButton" Classes="tool" Content="{local:Localized PlayRefutation}"
+                                    IsVisible="False" AutomationProperties.AutomationId="play-refutation" />
                             <Button x:Name="ReviewRevealButton" Classes="tool" Content="{local:Localized RevealStockfishMove}" AutomationProperties.AutomationId="review-reveal" />
                         </WrapPanel>
+                        <StackPanel x:Name="RefutationOptions" IsVisible="False" Spacing="8">
+                            <TextBlock x:Name="RefutationEvaluation" IsVisible="False" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="refutation-evaluation" AutomationProperties.LiveSetting="Polite" />
+                            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                <Button x:Name="ResetRefutationButton" Classes="tool" Content="{local:Localized ResetRefutation}"
+                                        AutomationProperties.AutomationId="reset-refutation" />
+                                <Button x:Name="RetryRefutationButton" Classes="tool" Content="{local:Localized RetryRefutation}"
+                                        IsVisible="False" AutomationProperties.AutomationId="retry-refutation" />
+                            </WrapPanel>
+                        </StackPanel>
                         <Button x:Name="SavePracticeButton" Classes="tool" Content="{local:Localized SaveForLater}"
                                 AutomationProperties.AutomationId="save-review-practice" />
                         <TextBlock x:Name="SavePracticeStatus" IsVisible="False" Foreground="#F2C4AB"

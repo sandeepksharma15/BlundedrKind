@@ -214,7 +214,7 @@ public sealed partial class PlayView
 
     private void BackFromReview()
     {
-        if (_mistakePractice is not null && _savedPracticeItem is null)
+        if ((_mistakePractice is not null || _refutation is not null) && _savedPracticeItem is null)
             ShowMistake(_reviewIndex);
         else
             CloseReview();
@@ -299,6 +299,14 @@ public sealed partial class PlayView
 
     private void PaintReviewBoard(ReviewMistake mistake)
     {
+        if (_refutation is { } refutation)
+        {
+            PaintReviewPosition(refutation.Position, refutation.LastMove,
+                Translate("RefutationAfterMove", refutation.LastMoveNotation ?? mistake.PlayedNotation));
+            RefreshMoveAnalysis(mistake.Ply);
+            return;
+        }
+
         (ChessPosition position, string? move, string caption) = _mistakePractice is { } practice
             ? (practice.Position, practice.Attempt?.Uci, practice.AttemptNotation is { } attempt
                 ? Translate("ReviewAfterYourMove", attempt) : Translate("ToMove", SideName(practice.Position.SideToMove)))
@@ -330,8 +338,8 @@ public sealed partial class PlayView
         for (int index = 0; index < _reviewSquares.Count; index++)
         {
             ReviewSquare square = _reviewSquares[index];
-            square.Button.IsHitTestVisible = CanSubmitReviewMove;
-            square.Button.IsEnabled = _practicePromotions.Length == 0 && _betterMoveSearch is null;
+            square.Button.IsHitTestVisible = CanSubmitReviewMove || CanSubmitRefutationMove;
+            square.Button.IsEnabled = _practicePromotions.Length == 0 && _betterMoveSearch is null && _refutationSearch is null;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
             square.Piece.Source = PieceImage(pieces[index]);
             bool selected = square.Name == _practiceSource;

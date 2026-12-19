@@ -125,7 +125,7 @@ public sealed partial class PlayView
 
     private void RefreshSavePracticeButton()
     {
-        ReviewPage.SavePracticeButton.IsVisible = IsReviewOpen && _reviewIndex >= 0 && _mistakePractice is null;
+        ReviewPage.SavePracticeButton.IsVisible = IsReviewOpen && _reviewIndex >= 0 && _mistakePractice is null && _refutation is null;
         ReviewPage.SavePracticeStatus.IsVisible = false;
         if (!ReviewPage.SavePracticeButton.IsVisible)
             return;

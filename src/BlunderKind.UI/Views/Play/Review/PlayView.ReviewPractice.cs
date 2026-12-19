@@ -18,6 +18,7 @@ public sealed partial class PlayView
     private void ResetReviewPractice()
     {
         ResetBetterMoveSession();
+        ClearRefutation();
         _mistakePractice = null;
         _practiceSource = null;
         _practicePromotions = [];
@@ -66,20 +67,20 @@ public sealed partial class PlayView
 
     private async void ReviewSquare_Click(object? sender, RoutedEventArgs e)
     {
-        if (!CanSubmitReviewMove || _mistakePractice is not { } practice
-            || sender is not Button { Tag: int index })
+        if ((!CanSubmitReviewMove && !CanSubmitRefutationMove) || sender is not Button { Tag: int index })
         {
             return;
         }
 
+        IReadOnlyList<ChessMove> legal = _refutation?.LegalMoves ?? _mistakePractice!.LegalMoves;
         string target = _reviewSquares[index].Name;
         if (_practiceSource is { } source)
         {
             string coordinates = source + target;
-            ChessMove[] moves = [.. practice.LegalMoves.Where(move => move.Uci.StartsWith(coordinates, StringComparison.Ordinal))];
+            ChessMove[] moves = [.. legal.Where(move => move.Uci.StartsWith(coordinates, StringComparison.Ordinal))];
             if (moves.Length == 1)
             {
-                await SubmitReviewMoveAsync(practice, moves[0]);
+                await SubmitReviewBoardMoveAsync(moves[0]);
                 return;
             }
 
@@ -93,7 +94,7 @@ public sealed partial class PlayView
             }
         }
 
-        _practiceSource = _practiceSource != target && practice.LegalMoves.Any(move => move.Uci.StartsWith(target, StringComparison.Ordinal))
+        _practiceSource = _practiceSource != target && legal.Any(move => move.Uci.StartsWith(target, StringComparison.Ordinal))
             ? target : null;
         ReviewPage.ReviewPracticeStatus.Text = _practiceSource is null ? Translate("ChoosePieceThatCanMove") : Translate("ChooseDestination", target);
         PaintReviewBoard(_reviewMistakes[_reviewIndex]);
@@ -101,22 +102,34 @@ public sealed partial class PlayView
 
     private async void ReviewPromote_Click(object? sender, RoutedEventArgs e)
     {
-        if (_mistakePractice is not { Attempt: null } practice || sender is not Button { Tag: string piece })
+        if (sender is not Button { Tag: string piece })
             return;
 
         foreach (ChessMove move in _practicePromotions)
         {
             if (move.Uci[^1] == piece[0])
             {
-                await SubmitReviewMoveAsync(practice, move);
+                await SubmitReviewBoardMoveAsync(move);
                 return;
             }
         }
     }
 
-    private async Task SubmitReviewMoveAsync(MistakePractice practice, ChessMove move)
+    private async Task SubmitReviewBoardMoveAsync(ChessMove move)
     {
-        if (!practice.TrySubmit(move))
+        if (_refutation is { } refutation)
+        {
+            if (_refutationSearch is null && !refutation.IsOpponentTurn && refutation.TryPlay(move.Uci))
+            {
+                _practiceSource = null;
+                _practicePromotions = [];
+                await ContinueRefutationAsync(refutation);
+            }
+
+            return;
+        }
+
+        if (_mistakePractice is not { } practice || !practice.TrySubmit(move))
             return;
 
         _practiceSource = null;
@@ -138,7 +151,8 @@ public sealed partial class PlayView
 
     private void RefreshReviewPractice()
     {
-        bool practicing = _mistakePractice is not null;
+        bool refuting = _refutation is not null;
+        bool practicing = refuting || _mistakePractice is not null;
         ReviewPage.ReviewSearchOptions.IsVisible = !practicing && _reviewGame is not null && Model.HasReviewEngine;
         ReviewPage.ReviewBackButton.Content = _savedPracticeItem is not null ? Translate("BackToSavedPractice") : practicing ? Translate("BackToReview") : Translate("Back");
         ReviewPage.ReviewTimelinePanel.IsVisible = _finishedReview is not null && !practicing;
@@ -148,11 +162,12 @@ public sealed partial class PlayView
         ReviewPage.ReviewPracticeStatus.IsVisible = practicing;
         ReviewPage.ReviewPromotionChoices.IsVisible = _practicePromotions.Length > 0;
         ReviewPage.ReviewBetterButton.IsVisible = ReviewPage.ReviewBetterMove.IsVisible = _reviewRevealed && !practicing;
-        ReviewPage.ReviewRevealButton.IsVisible = !_reviewRevealed;
+        ReviewPage.ReviewRevealButton.IsVisible = !refuting && !_reviewRevealed;
         ReviewPage.ReviewRevealButton.Content = Translate(_betterMoveSession ? "BetterMoveShowSolution" : "RevealStockfishMove");
-        ReviewPage.ReviewPracticeButton.IsVisible = !_betterMoveSession && (!practicing || _mistakePractice?.Attempt is not null);
+        ReviewPage.ReviewPracticeButton.IsVisible = !refuting && !_betterMoveSession && (!practicing || _mistakePractice?.Attempt is not null);
         ReviewPage.ReviewPracticeButton.Content = practicing ? Translate("RetryMistake") : Translate("PracticeMistake");
         RefreshBetterMoveButtons();
+        RefreshRefutationButtons();
         PaintReviewBoard(_reviewMistakes[_reviewIndex]);
     }
 }

@@ -108,6 +108,8 @@ Open a completed game in **Analyze → Game review**. The timeline shows a grade
 
 Choose **Find better moves** inside a review, or enable **Start completed games in Find better moves** in the Analyze library to start without seeing the review first. The mode steps through mistakes and blunders with the evaluation and timeline hidden. Moves within 40 centipawns of the recommendation count as solved. Forced mates use mate scores. On the first miss, look for the motif or strongest reply. The second miss highlights a piece and the third offers to reveal the answer. Solving or choosing **Show solution** shows the engine line and arrow. Continue to the next position when ready.
 
+Choose **Play refutation** on a reviewed mistake to play from the position after the mistake. Stockfish follows the recorded reply while your moves match its line, then searches again if you choose a different move. The panel shows the evaluation when it is your turn. Choose **Reset to move** to replay the position or **Back to review** to leave the sandbox. These branches leave the original game and rating history intact.
+
 Existing saved practice positions still open without Stockfish. Old cached reviews can still be read when the engine is unavailable.
 
 ## Standalone Analysis Board

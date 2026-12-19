@@ -2197,4 +2197,34 @@ El motor no está disponible.</value>
   <data name="OpenReviewInPractice" xml:space="preserve">
     <value>Abrir las partidas terminadas en Encuentra mejores jugadas</value>
   </data>
+  <data name="PlayRefutation" xml:space="preserve">
+    <value>Jugar la refutación</value>
+  </data>
+  <data name="ResetRefutation" xml:space="preserve">
+    <value>Volver a la jugada</value>
+  </data>
+  <data name="RetryRefutation" xml:space="preserve">
+    <value>Reintentar la respuesta del motor</value>
+  </data>
+  <data name="RefutationPosition" xml:space="preserve">
+    <value>Explorar tras la jugada {0} · {1}</value>
+  </data>
+  <data name="RefutationOpponentThinking" xml:space="preserve">
+    <value>Stockfish está preparando su respuesta…</value>
+  </data>
+  <data name="RefutationEvaluating" xml:space="preserve">
+    <value>Evaluando esta posición…</value>
+  </data>
+  <data name="RefutationUnavailable" xml:space="preserve">
+    <value>La respuesta del motor no está disponible. Puedes volver a la jugada o a la revisión.</value>
+  </data>
+  <data name="RefutationYourTurn" xml:space="preserve">
+    <value>Tu turno. Prueba una respuesta legal.</value>
+  </data>
+  <data name="RefutationNoEvaluation" xml:space="preserve">
+    <value>No hay una evaluación disponible para esta posición.</value>
+  </data>
+  <data name="RefutationAfterMove" xml:space="preserve">
+    <value>Tras {0} en esta línea</value>
+  </data>
 </root>

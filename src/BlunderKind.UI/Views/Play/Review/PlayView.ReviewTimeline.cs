@@ -99,6 +99,7 @@ public sealed partial class PlayView
         ResetReviewPractice();
         RefreshBetterMoveButtons();
         _reviewIndex = -1;
+        RefreshRefutationButtons();
         SelectTimelinePly(ply);
         ReviewPage.ReviewBackButton.Content = Translate("Back");
         ChessPosition before = review.Positions[ply - 1];

@@ -140,6 +140,9 @@ public sealed partial class PlayView
         ReviewPage.FindBetterMovesButton.Click += FindBetterMoves_Click;
         ReviewPage.BetterMoveContinueButton.Click += BetterMoveContinue_Click;
         ReviewPage.ReviewRevealButton.Click += RevealReviewMove_Click;
+        ReviewPage.PlayRefutationButton.Click += PlayRefutation_Click;
+        ReviewPage.ResetRefutationButton.Click += PlayRefutation_Click;
+        ReviewPage.RetryRefutationButton.Click += RetryRefutation_Click;
         ReviewPage.SavePracticeButton.Click += SavePractice_Click;
         ReviewPage.ReviewPreviousButton.Click += PreviousMistake_Click;
         ReviewPage.ReviewNextButton.Click += NextMistake_Click;

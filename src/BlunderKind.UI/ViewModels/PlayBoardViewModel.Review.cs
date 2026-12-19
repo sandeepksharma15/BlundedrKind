@@ -106,6 +106,32 @@ internal sealed partial class PlayBoardViewModel
         return notation.Count == 0 ? mistake.BetterNotation : string.Join(' ', notation);
     }
 
+    public RefutationPractice CreateRefutationPractice(ChessGameSave game, ReviewMistake mistake, ReviewMoveAnalysis? analysis)
+    {
+        LocalChessGame board = OpenGame(game.Settings.StartingFen);
+        string[] history = game.Moves[..mistake.Ply];
+        foreach (string uci in history)
+        {
+            if (!board.TryPlay(new(uci)))
+                throw new InvalidDataException("The saved game contains an illegal move.");
+        }
+
+        return new(board, history, analysis?.Refutation ?? []);
+    }
+
+    public async Task<ComputerMoveCandidates?> AnalyzeRefutationAsync(ChessGameSave game, RefutationPractice practice,
+        int depth, CancellationToken cancellationToken)
+    {
+        if (FindEngineForPosition(ComputerEngine.StockfishId, game.Settings.StartingFen) is not { } engine)
+            return null;
+
+        string[] moves = [.. practice.Moves];
+        if (engine.FindTimedMove is { } timed)
+            return await timed(moves, new(1, depth), cancellationToken);
+
+        return engine.FindCandidates is { } find ? await find(moves, depth, 1, cancellationToken) : null;
+    }
+
     public Task<IReadOnlyList<SavedPractice>> ReadSavedPracticeAsync(Guid? gameId = null, CancellationToken cancellationToken = default)
         => Profile is { } profile ? _store.ReadSavedPracticeAsync(profile.Id, gameId, cancellationToken)
             : Task.FromResult<IReadOnlyList<SavedPractice>>([]);

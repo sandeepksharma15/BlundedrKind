@@ -142,7 +142,7 @@ public sealed partial class PlayView
 
     private void RefreshBetterMoveButtons()
     {
-        ReviewPage.FindBetterMovesButton.IsVisible = _mistakePractice is null && FindTurningPoint(0) >= 0;
+        ReviewPage.FindBetterMovesButton.IsVisible = _mistakePractice is null && _refutation is null && FindTurningPoint(0) >= 0;
         ReviewPage.BetterMoveContinueButton.IsVisible = _betterMoveSession && _reviewRevealed;
         ReviewPage.BetterMoveHint.IsVisible = _betterMoveSession && (_reviewRevealed || _betterMoveFailures > 0);
         if (!_betterMoveSession)

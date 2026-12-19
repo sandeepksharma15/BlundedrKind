@@ -36,7 +36,7 @@ public sealed partial class PlayView
 
     private void RefreshMoveAnalysis(int ply)
     {
-        ReviewMoveAnalysis? analysis = _mistakePractice is null ? AnalysisAt(ply) : null;
+        ReviewMoveAnalysis? analysis = _mistakePractice is null && _refutation is null ? AnalysisAt(ply) : null;
         ReviewPage.ReviewGradeBadge.IsVisible = ReviewPage.ReviewShowEvaluation.IsVisible = analysis is not null;
         ReviewPage.ReviewEvaluationPanel.IsVisible = analysis is not null && ReviewPage.ReviewShowEvaluation.IsChecked == true;
         if (analysis is null)

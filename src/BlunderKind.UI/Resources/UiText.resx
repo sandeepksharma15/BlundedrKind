@@ -2197,4 +2197,34 @@ The engine is unavailable.</value>
   <data name="OpenReviewInPractice" xml:space="preserve">
     <value>Start completed games in Find better moves</value>
   </data>
+  <data name="PlayRefutation" xml:space="preserve">
+    <value>Play refutation</value>
+  </data>
+  <data name="ResetRefutation" xml:space="preserve">
+    <value>Reset to move</value>
+  </data>
+  <data name="RetryRefutation" xml:space="preserve">
+    <value>Retry engine reply</value>
+  </data>
+  <data name="RefutationPosition" xml:space="preserve">
+    <value>Explore after move {0} · {1}</value>
+  </data>
+  <data name="RefutationOpponentThinking" xml:space="preserve">
+    <value>Stockfish is replying…</value>
+  </data>
+  <data name="RefutationEvaluating" xml:space="preserve">
+    <value>Evaluating this position…</value>
+  </data>
+  <data name="RefutationUnavailable" xml:space="preserve">
+    <value>The engine reply is unavailable. You can reset or return to review.</value>
+  </data>
+  <data name="RefutationYourTurn" xml:space="preserve">
+    <value>Your turn. Try a legal reply.</value>
+  </data>
+  <data name="RefutationNoEvaluation" xml:space="preserve">
+    <value>Evaluation unavailable for this position.</value>
+  </data>
+  <data name="RefutationAfterMove" xml:space="preserve">
+    <value>After {0} in this line</value>
+  </data>
 </root>
