@@ -30,22 +30,16 @@ public sealed partial class PlayView
             RefreshGameOptions();
             await RefreshEloOptionsAsync();
         };
-        GameOptions.PersonalityChoice.IsCheckedChanged += (_, _) =>
-        {
-            if (GameOptions.PersonalityChoice.IsChecked == true && !_settingUpNewGame)
-            {
-                _eloProbe?.Cancel();
-                RefreshGameOptions();
-            }
-        };
         GameOptions.CustomEloChoice.IsCheckedChanged += async (_, _) =>
         {
-            if (GameOptions.CustomEloChoice.IsChecked == true && !_settingUpNewGame)
-            {
+            if (_settingUpNewGame)
+                return;
+
+            if (GameOptions.CustomEloChoice.IsChecked == true)
                 _showOpponentRoster = false;
-                RefreshGameOptions();
-                await RefreshEloOptionsAsync();
-            }
+
+            RefreshGameOptions();
+            await RefreshEloOptionsAsync();
         };
         GameOptions.EloPicker.SelectionChanged += (_, _) =>
         {

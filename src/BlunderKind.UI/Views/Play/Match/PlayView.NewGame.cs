@@ -282,7 +282,7 @@ public sealed partial class PlayView
         {
             _pendingStartingFen is null ? AutomationProperties.GetName(_startChoices[(int)_startingPositionChoice]) : Translate("CustomPosition"),
             _gameModeChoice == GameModeChoice.Computer
-                ? UsesPersonalities && GameOptions.PersonalityChoice.IsChecked == true ? _selectedOpponent.Name : SelectedEngine?.Name : null,
+                ? UsesPersonalities && GameOptions.CustomEloChoice.IsChecked != true ? _selectedOpponent.Name : SelectedEngine?.Name : null,
             _gameModeChoice == GameModeChoice.Computer ? color : null,
             separate ? Translate("NewGameSeparateClocks") : time.Label,
             rules
