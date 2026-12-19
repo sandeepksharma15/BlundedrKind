@@ -148,7 +148,7 @@ The Windows and Android phone checks exercised portrait browsing, style descript
 
 ## Illustrated opponents
 
-Choose **Against computer** and select Stockfish to browse six illustrated opponents by name, playing style or estimated Elo. The selected opponent also appears on the play screen and in saved games. **Custom Elo** uses targets advertised by the installed Stockfish build in 50-point steps. Older standard Stockfish games resume with their original settings.
+Choose **Against computer** and select Stockfish to browse six illustrated opponents by name, playing style or estimated Elo. Use the arrows to step through their portraits, or open the searchable roster in the opponent card. The selected opponent also appears on the play screen and in saved games. **Custom Elo** uses targets supported by the installed Stockfish build in 50-point steps starting at 1400 when available. Personalities use Stockfish to generate candidate moves at different search depths, then BlunderKind chooses among them based on playing style and difficulty. Their Elo bands are difficulty estimates. Older standard Stockfish games resume with their original settings.
 
 ## Backup and restore
 

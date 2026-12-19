@@ -51,11 +51,10 @@ public sealed partial class PlayView
             _showOpponentRoster = !_showOpponentRoster;
             RefreshOpponentPreview();
             if (_showOpponentRoster)
-            {
                 FilterOpponents();
-                GameOptions.OpponentSearch.Focus();
-            }
         };
+        GameOptions.PreviousOpponentButton.Click += (_, _) => StepOpponent(-1);
+        GameOptions.NextOpponentButton.Click += (_, _) => StepOpponent(1);
         GameOptions.OpponentSearch.TextChanged += (_, _) => FilterOpponents();
     }
 
@@ -87,6 +86,20 @@ public sealed partial class PlayView
         RefreshGameOptions();
     }
 
+    private void StepOpponent(int direction)
+    {
+        IReadOnlyList<StockfishOpponent> opponents = StockfishOpponent.All;
+        for (int index = 0; index < opponents.Count; index++)
+        {
+            if (opponents[index] != _selectedOpponent)
+                continue;
+
+            int next = (index + direction + opponents.Count) % opponents.Count;
+            SelectNewGameOpponent(opponents[next]);
+            return;
+        }
+    }
+
     private void FilterOpponents()
     {
         GameOptions.OpponentResults.Children.Clear();
@@ -108,9 +121,11 @@ public sealed partial class PlayView
                 Width = 38, Height = 38, CornerRadius = new CornerRadius(5), ClipToBounds = true,
                 Child = new Image { Source = Artwork($"Opponents/{opponent.Id}.jpg"), Stretch = Stretch.UniformToFill }
             });
-            TextBlock text = new() { Text = label, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetColumn(text, 1);
-            content.Children.Add(text);
+            StackPanel details = new() { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+            details.Children.Add(new TextBlock { Text = opponent.Name, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+            details.Children.Add(new TextBlock { Text = $"{strength} · {style}", FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            Grid.SetColumn(details, 1);
+            content.Children.Add(details);
             Button entry = new()
             {
                 Content = content, Classes = { "tool" }, HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -128,6 +143,8 @@ public sealed partial class PlayView
         }
 
         GameOptions.OpponentSearchEmpty.IsVisible = GameOptions.OpponentResults.Children.Count == 0;
+        GameOptions.OpponentResultsScroll.IsVisible = !GameOptions.OpponentSearchEmpty.IsVisible;
+        GameOptions.OpponentResultsScroll.ScrollToHome();
     }
 
     private static bool MatchesStrength(string query, string band)
@@ -151,7 +168,9 @@ public sealed partial class PlayView
         bool custom = UsesPersonalities && GameOptions.CustomEloChoice.IsChecked == true;
         GameOptions.CustomEloChoice.IsEnabled = SelectedEngine?.EloControl is not null;
         GameOptions.CustomStrengthOptions.IsVisible = custom;
-        GameOptions.OpponentPreview.IsVisible = !custom;
+        GameOptions.OpponentBrowseControls.IsVisible = !custom;
+        GameOptions.OpponentPreview.IsVisible = !custom && !_showOpponentRoster;
+        GameOptions.OpponentArrows.IsVisible = !_showOpponentRoster;
         GameOptions.OpponentRoster.IsVisible = !custom && _showOpponentRoster;
         GameOptions.BrowseOpponentsButton.Content = Translate(_showOpponentRoster ? "NewGameCloseRoster" : "NewGameBrowseOpponents");
         StockfishOpponent opponent = _selectedOpponent;

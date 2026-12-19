@@ -1,7 +1,7 @@
 <StackPanel xmlns="https://github.com/avaloniaui"
             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             xmlns:local="using:BlunderKind.UI"
-            x:Class="BlunderKind.UI.NewGameOptionsView" Spacing="12" IsVisible="False">
+            x:Class="BlunderKind.UI.NewGameOptionsView" Margin="0,0,12,0" Spacing="12" IsVisible="False">
     <StackPanel.Styles>
         <Style Selector="RadioButton.setup-choice">
             <Setter Property="Margin" Value="0,0,7,7" />
@@ -109,31 +109,44 @@
                         <TextBlock x:Name="EloHelp" Foreground="#DAC6AB" FontSize="13" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="elo-help" AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
-                    <StackPanel x:Name="OpponentPreview" Spacing="10">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
-                            <Grid x:Name="OpponentPortraitFrame" Width="112" Height="112" VerticalAlignment="Center">
-                                <Border CornerRadius="9" ClipToBounds="True">
-                                    <Image x:Name="OpponentPreviewPortrait" Stretch="UniformToFill" />
-                                </Border>
-                                <Border CornerRadius="9" BorderBrush="#B48B5D" BorderThickness="1.5" IsHitTestVisible="False" />
-                            </Grid>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
-                                <TextBlock x:Name="OpponentPreviewName" FontFamily="Georgia, serif" FontSize="24"
-                                           TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-preview-name" />
-                                <TextBlock x:Name="OpponentPreviewDifficulty" Foreground="#E1B87C" FontSize="13"
-                                           TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-difficulty" />
-                                <TextBlock x:Name="OpponentPreviewStyle" Foreground="#EDE0C7" FontSize="13" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Grid>
+                    <Grid x:Name="OpponentBrowseControls" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Button x:Name="BrowseOpponentsButton" Classes="tool" Content="{local:Localized NewGameBrowseOpponents}"
                                 AutomationProperties.AutomationId="browse-opponents" />
-                    </StackPanel>
-                    <StackPanel x:Name="OpponentRoster" Spacing="5" IsVisible="False">
+                        <StackPanel x:Name="OpponentArrows" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button x:Name="PreviousOpponentButton" Classes="tool" MinWidth="42" Padding="8,4" FontSize="21"
+                                    HorizontalContentAlignment="Center" Content="‹" ToolTip.Tip="{local:Localized PreviousOpponent}"
+                                    AutomationProperties.Name="{local:Localized PreviousOpponent}" AutomationProperties.AutomationId="previous-opponent" />
+                            <Button x:Name="NextOpponentButton" Classes="tool" MinWidth="42" Padding="8,4" FontSize="21"
+                                    HorizontalContentAlignment="Center" Content="›" ToolTip.Tip="{local:Localized NextOpponent}"
+                                    AutomationProperties.Name="{local:Localized NextOpponent}" AutomationProperties.AutomationId="next-opponent" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid x:Name="OpponentPreview" ColumnDefinitions="Auto,*" ColumnSpacing="13">
+                        <Grid x:Name="OpponentPortraitFrame" Width="112" Height="112" VerticalAlignment="Center">
+                            <Border CornerRadius="9" ClipToBounds="True">
+                                <Image x:Name="OpponentPreviewPortrait" Stretch="UniformToFill" />
+                            </Border>
+                            <Border CornerRadius="9" BorderBrush="#B48B5D" BorderThickness="1.5" IsHitTestVisible="False" />
+                        </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
+                            <TextBlock x:Name="OpponentPreviewName" FontFamily="Georgia, serif" FontSize="24"
+                                       TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-preview-name" />
+                            <TextBlock x:Name="OpponentPreviewDifficulty" Foreground="#E1B87C" FontSize="13"
+                                       TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-difficulty" />
+                            <TextBlock x:Name="OpponentPreviewStyle" Foreground="#EDE0C7" FontSize="13" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel x:Name="OpponentRoster" Spacing="7" IsVisible="False">
                         <TextBox x:Name="OpponentSearch" PlaceholderText="{local:Localized NewGameSearchOpponents}"
+                                 PlaceholderForeground="#BDCBBC" MinHeight="42"
                                  AutomationProperties.Name="{local:Localized NewGameSearchOpponents}" AutomationProperties.AutomationId="opponent-search" />
                         <TextBlock x:Name="OpponentSearchEmpty" Foreground="#DAC6AB" TextWrapping="Wrap"
                                    Text="{local:Localized NewGameNoOpponentsFound}" IsVisible="False" />
-                        <StackPanel x:Name="OpponentResults" Spacing="4" />
+                        <ScrollViewer x:Name="OpponentResultsScroll" MaxHeight="250" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled" IsScrollChainingEnabled="False"
+                                      AutomationProperties.AutomationId="opponent-results-scroll">
+                            <StackPanel x:Name="OpponentResults" Margin="0,0,13,0" Spacing="5" />
+                        </ScrollViewer>
                     </StackPanel>
                 </StackPanel>
                 <TextBlock x:Name="EngineStrengthHelp" Text="{local:Localized NewGameEngineStrength}"

@@ -400,6 +400,7 @@ public sealed partial class PlayView
         Grid.SetColumn(GameOptions.MatchCard, wide && GameOptions.OpponentCard.IsVisible ? 1 : 0);
         Grid.SetRow(GameOptions.MatchCard, wide ? 0 : 1);
         GameOptions.OpponentPortraitFrame.Width = GameOptions.OpponentPortraitFrame.Height = wide ? 146 : 96;
+        GameOptions.OpponentResultsScroll.MaxHeight = wide ? 174 : 250;
     }
 
     private bool RejectGame(string message)
