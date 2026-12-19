@@ -5,8 +5,8 @@ public sealed partial class PlayView
     private void ConnectFeatureViews()
     {
         DecisionOverlay.GameOptions.RandomizeChess960Button.Click += RandomizeChess960_Click;
-        DecisionOverlay.GameOptions.OpponentPreviousButton.Click += BrowseOpponent_Click;
-        DecisionOverlay.GameOptions.OpponentNextButton.Click += BrowseOpponent_Click;
+
+
         DecisionOverlay.GameOptions.EngineSettingsButton.Click += OpenEngineSettings_Click;
 
         DecisionOverlay.ProfileOptions.AvatarChoice.SelectionChanged += AvatarChoice_Changed;

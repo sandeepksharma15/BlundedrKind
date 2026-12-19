@@ -10,7 +10,10 @@ public enum ChessTimeControl
     Rapid,
     Classical,
     RapidWithDelay,
-    Custom
+    Custom,
+    BlitzWithIncrement,
+    RapidWithIncrement,
+    LongRapidWithIncrement
 }
 
 public sealed record ClockReading(TimeSpan White, TimeSpan Black, TimeSpan DelayLeft);
@@ -48,8 +51,8 @@ public sealed class ChessClock
     #region Fields
 
     private readonly TimeProvider _time;
-    private readonly TimeSpan _increment;
-    private readonly TimeSpan _delay;
+    private readonly CustomClockSettings _white;
+    private readonly CustomClockSettings _black;
     private ClockReading _remaining;
     private long? _startedAt;
     private ChessColor _turn;
@@ -59,26 +62,30 @@ public sealed class ChessClock
     #region Constructors
 
     public ChessClock(ChessTimeControl control, ChessColor turn, ClockReading? reading = null,
-        TimeProvider? time = null, CustomClockSettings? custom = null)
+        TimeProvider? time = null, CustomClockSettings? custom = null, CustomClockSettings? other = null,
+        ChessColor primaryColor = ChessColor.White)
     {
-        (int seconds, int increment, int delay) = control switch
+        CustomClockSettings primary = control switch
         {
-            ChessTimeControl.Bullet => (60, 0, 0),
-            ChessTimeControl.Blitz => (300, 3, 0),
-            ChessTimeControl.Rapid => (600, 0, 0),
-            ChessTimeControl.Classical => (1800, 0, 0),
-            ChessTimeControl.RapidWithDelay => (900, 0, 5),
-            ChessTimeControl.Custom when custom is not null => (custom.InitialSeconds, custom.IncrementSeconds, custom.DelaySeconds),
-            ChessTimeControl.Custom => throw new ArgumentNullException(nameof(custom)),
+            ChessTimeControl.Bullet => new(60),
+            ChessTimeControl.Blitz => new(300, 3),
+            ChessTimeControl.Rapid => new(600),
+            ChessTimeControl.Classical => new(1800),
+            ChessTimeControl.RapidWithDelay => new(900, delaySeconds: 5),
+            ChessTimeControl.BlitzWithIncrement => new(180, 2),
+            ChessTimeControl.RapidWithIncrement => new(600, 5),
+            ChessTimeControl.LongRapidWithIncrement => new(900, 10),
+            ChessTimeControl.Custom => custom ?? throw new ArgumentNullException(nameof(custom)),
             _ => throw new ArgumentOutOfRangeException(nameof(control))
         };
 
         _time = time ?? TimeProvider.System;
-        _increment = TimeSpan.FromSeconds(increment);
-        _delay = TimeSpan.FromSeconds(delay);
+        other = control == ChessTimeControl.Custom ? other ?? primary : primary;
+        _white = primaryColor == ChessColor.White ? primary : other;
+        _black = primaryColor == ChessColor.Black ? primary : other;
         _turn = turn;
-        TimeSpan start = TimeSpan.FromSeconds(seconds);
-        _remaining = reading ?? new ClockReading(start, start, _delay);
+        _remaining = reading ?? new ClockReading(TimeSpan.FromSeconds(_white.InitialSeconds), TimeSpan.FromSeconds(_black.InitialSeconds),
+            TimeSpan.FromSeconds((turn == ChessColor.White ? _white : _black).DelaySeconds));
     }
 
     #endregion
@@ -125,8 +132,10 @@ public sealed class ChessClock
         Pause();
 
         _remaining = _turn == ChessColor.White
-            ? _remaining with { White = _remaining.White + _increment, DelayLeft = _delay }
-            : _remaining with { Black = _remaining.Black + _increment, DelayLeft = _delay };
+            ? _remaining with { White = _remaining.White + TimeSpan.FromSeconds(_white.IncrementSeconds),
+                DelayLeft = TimeSpan.FromSeconds(_black.DelaySeconds) }
+            : _remaining with { Black = _remaining.Black + TimeSpan.FromSeconds(_black.IncrementSeconds),
+                DelayLeft = TimeSpan.FromSeconds(_white.DelaySeconds) };
         _turn = _turn == ChessColor.White ? ChessColor.Black : ChessColor.White;
 
         if (running)

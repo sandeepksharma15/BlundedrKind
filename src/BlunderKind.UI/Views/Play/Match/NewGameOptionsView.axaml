@@ -1,12 +1,45 @@
 <StackPanel xmlns="https://github.com/avaloniaui"
             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             xmlns:local="using:BlunderKind.UI"
-            x:Class="BlunderKind.UI.NewGameOptionsView" Spacing="7" IsVisible="False">
+            x:Class="BlunderKind.UI.NewGameOptionsView" Spacing="12" IsVisible="False">
+    <StackPanel.Styles>
+        <Style Selector="RadioButton.setup-choice">
+            <Setter Property="Margin" Value="0,0,7,7" />
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="ChoiceSurface" Background="#23352C" BorderBrush="#647566" BorderThickness="1"
+                            CornerRadius="9" Padding="8,6">
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.setup-choice:pointerover /template/ Border#ChoiceSurface">
+            <Setter Property="BorderBrush" Value="#BBA175" />
+        </Style>
+        <Style Selector="RadioButton.setup-choice:checked /template/ Border#ChoiceSurface">
+            <Setter Property="Background" Value="#42422E" />
+            <Setter Property="BorderBrush" Value="#E0B67B" />
+        </Style>
+        <Style Selector="RadioButton.setup-choice:focus-visible /template/ Border#ChoiceSurface">
+            <Setter Property="BorderBrush" Value="#FFDE9C" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="RadioButton.setup-choice:disabled /template/ Border#ChoiceSurface">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="ComboBox /template/ Border#PopupBorder">
+            <Setter Property="MinWidth" Value="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}" />
+        </Style>
+    </StackPanel.Styles>
+
     <StackPanel x:Name="StartingPositionOptions" Spacing="5">
-        <TextBlock Text="{local:Localized StartingPosition}" />
-        <ComboBox x:Name="StartingPositionPicker" HorizontalAlignment="Stretch"
-                  AutomationProperties.Name="{local:Localized StartingPosition}"
-                  AutomationProperties.AutomationId="starting-position" />
+        <TextBlock Text="{local:Localized NewGameType}" FontWeight="SemiBold" />
+        <UniformGrid x:Name="GameTypeChoices" Columns="4" Margin="0,0,-7,0" AutomationProperties.AutomationId="starting-position" />
         <StackPanel x:Name="MaterialOddsOptions" IsVisible="False" Spacing="5">
             <TextBlock Text="{local:Localized PieceToRemove}" />
             <ComboBox x:Name="OddsPiecePicker" HorizontalAlignment="Stretch"
@@ -35,131 +68,147 @@
                        Foreground="#BDCBBC" TextWrapping="Wrap" />
         </StackPanel>
     </StackPanel>
-    <TextBlock Text="{local:Localized PlayMode}" />
-    <ComboBox x:Name="ModePicker" HorizontalAlignment="Stretch"
-              AutomationProperties.Name="{local:Localized PlayMode}" AutomationProperties.AutomationId="play-mode" />
-    <Grid x:Name="NewGameLayout" ColumnSpacing="18" RowSpacing="14" Margin="0,8,0,0">
-        <StackPanel x:Name="OpponentOptions" IsVisible="False" Spacing="6">
-            <TextBlock Text="{local:Localized Opponent}" />
-            <ComboBox x:Name="OpponentPicker" HorizontalAlignment="Stretch" MinHeight="42"
-                      AutomationProperties.Name="{local:Localized Opponent}" AutomationProperties.AutomationId="opponent-picker" />
-            <StackPanel x:Name="CustomStrengthOptions" IsVisible="False" Spacing="6">
-                <TextBlock Text="{local:Localized TargetElo}" />
-                <ComboBox x:Name="EloPicker" HorizontalAlignment="Stretch" MinHeight="42" MaxDropDownHeight="280"
-                          AutomationProperties.Name="{local:Localized TargetElo}" AutomationProperties.AutomationId="target-elo" />
-                <TextBlock x:Name="EloHelp" Foreground="#BDCBBC" FontSize="13" TextWrapping="Wrap"
-                           AutomationProperties.AutomationId="elo-help" AutomationProperties.LiveSetting="Polite" />
-            </StackPanel>
-            <Border x:Name="OpponentPreview" Classes="panel" Background="#263B2E" Padding="10">
-                <StackPanel Spacing="10">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
-                        <Grid x:Name="OpponentPortraitFrame" Width="112" Height="112" VerticalAlignment="Center">
-                            <Border CornerRadius="7" ClipToBounds="True" Margin="1">
-                                <Image x:Name="OpponentPreviewPortrait" Stretch="UniformToFill" />
-                            </Border>
-                            <Border CornerRadius="7" BorderBrush="#B48B5D" BorderThickness="1.5"
-                                    IsHitTestVisible="False" />
-                        </Grid>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
-                            <TextBlock x:Name="OpponentPreviewName" FontFamily="Georgia, serif" FontSize="22"
-                                       TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-preview-name" />
-                            <TextBlock x:Name="OpponentPreviewDifficulty" Foreground="#E1B87C" FontSize="13"
-                                       TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-difficulty" />
-                            <TextBlock x:Name="OpponentPreviewStyle" Foreground="#EDE0C7" FontSize="13" TextWrapping="Wrap"
-                                       AutomationProperties.AutomationId="opponent-style" />
-                        </StackPanel>
-                    </Grid>
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Button x:Name="OpponentPreviousButton" Classes="tool" Content="{local:Localized PreviousWithArrow}" HorizontalAlignment="Stretch"
-                                Tag="-1"
-                                AutomationProperties.Name="{local:Localized PreviousOpponent}" AutomationProperties.AutomationId="opponent-previous" />
-                        <Button x:Name="OpponentNextButton" Grid.Column="1" Classes="tool" Content="{local:Localized NextWithArrow}" HorizontalAlignment="Stretch"
-                                Tag="1"
-                                AutomationProperties.Name="{local:Localized NextOpponent}" AutomationProperties.AutomationId="opponent-next" />
-                    </Grid>
+
+
+    <StackPanel Spacing="5">
+        <TextBlock Text="{local:Localized PlayMode}" FontWeight="SemiBold" />
+        <UniformGrid x:Name="ModeChoices" Columns="4" Margin="0,0,-7,0" AutomationProperties.AutomationId="play-mode" />
+    </StackPanel>
+
+    <Grid x:Name="NewGameLayout" ColumnSpacing="14" RowSpacing="12">
+        <Border x:Name="OpponentCard" Classes="panel" Background="#382A21" BorderBrush="#8D6849" Padding="13">
+            <StackPanel Spacing="8">
+                <TextBlock Text="{local:Localized ChooseAnOpponent}" FontFamily="Georgia, serif" FontSize="23" />
+                <StackPanel x:Name="ComputerOptions" IsVisible="False" Spacing="5">
+                    <TextBlock Text="{local:Localized NewGameInstalledEngine}" />
+                    <ComboBox x:Name="OpponentEnginePicker" HorizontalAlignment="Stretch" MinHeight="42"
+                              AutomationProperties.Name="{local:Localized NewGameInstalledEngine}"
+                              AutomationProperties.AutomationId="opponent-engine" />
                 </StackPanel>
-            </Border>
-        </StackPanel>
-        <StackPanel x:Name="MatchRules" Spacing="8">
-            <StackPanel x:Name="LocalEngineOptions" IsVisible="False" Spacing="5">
-                <TextBlock Text="{local:Localized OpponentEngine}" />
-                <ComboBox x:Name="LocalEnginePicker" HorizontalAlignment="Stretch"
-                          AutomationProperties.Name="{local:Localized OpponentEngine}" AutomationProperties.AutomationId="opponent-engine" />
+                <StackPanel x:Name="EngineOptions" IsVisible="False" Spacing="8">
+                    <TextBlock Text="{local:Localized WhiteEngine}" />
+                    <ComboBox x:Name="WhiteEnginePicker" HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="{local:Localized WhiteEngine}" AutomationProperties.AutomationId="white-engine" />
+                    <TextBlock Text="{local:Localized BlackEngine}" />
+                    <ComboBox x:Name="BlackEnginePicker" HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="{local:Localized BlackEngine}" AutomationProperties.AutomationId="black-engine" />
+                </StackPanel>
+                <StackPanel x:Name="OpponentOptions" IsVisible="False" Spacing="8">
+                    <UniformGrid Columns="2" Margin="0,0,-7,0">
+                        <RadioButton x:Name="PersonalityChoice" Classes="setup-choice" GroupName="OpponentStrength"
+                                     HorizontalContentAlignment="Center" Content="{local:Localized NewGamePersonality}"
+                                     AutomationProperties.AutomationId="personality-choice" />
+                        <RadioButton x:Name="CustomEloChoice" Classes="setup-choice" GroupName="OpponentStrength"
+                                     HorizontalContentAlignment="Center" Content="{local:Localized NewGameCustomElo}"
+                                     AutomationProperties.AutomationId="custom-elo-choice" />
+                    </UniformGrid>
+                    <StackPanel x:Name="CustomStrengthOptions" IsVisible="False" Spacing="6">
+                        <TextBlock Text="{local:Localized TargetElo}" />
+                        <ComboBox x:Name="EloPicker" HorizontalAlignment="Stretch" MinHeight="42" MaxDropDownHeight="280"
+                                  AutomationProperties.Name="{local:Localized TargetElo}" AutomationProperties.AutomationId="target-elo" />
+                        <TextBlock x:Name="EloHelp" Foreground="#DAC6AB" FontSize="13" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="elo-help" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <StackPanel x:Name="OpponentPreview" Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
+                            <Grid x:Name="OpponentPortraitFrame" Width="112" Height="112" VerticalAlignment="Center">
+                                <Border CornerRadius="9" ClipToBounds="True">
+                                    <Image x:Name="OpponentPreviewPortrait" Stretch="UniformToFill" />
+                                </Border>
+                                <Border CornerRadius="9" BorderBrush="#B48B5D" BorderThickness="1.5" IsHitTestVisible="False" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
+                                <TextBlock x:Name="OpponentPreviewName" FontFamily="Georgia, serif" FontSize="24"
+                                           TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-preview-name" />
+                                <TextBlock x:Name="OpponentPreviewDifficulty" Foreground="#E1B87C" FontSize="13"
+                                           TextWrapping="Wrap" AutomationProperties.AutomationId="opponent-difficulty" />
+                                <TextBlock x:Name="OpponentPreviewStyle" Foreground="#EDE0C7" FontSize="13" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                        <Button x:Name="BrowseOpponentsButton" Classes="tool" Content="{local:Localized NewGameBrowseOpponents}"
+                                AutomationProperties.AutomationId="browse-opponents" />
+                    </StackPanel>
+                    <StackPanel x:Name="OpponentRoster" Spacing="5" IsVisible="False">
+                        <TextBox x:Name="OpponentSearch" PlaceholderText="{local:Localized NewGameSearchOpponents}"
+                                 AutomationProperties.Name="{local:Localized NewGameSearchOpponents}" AutomationProperties.AutomationId="opponent-search" />
+                        <TextBlock x:Name="OpponentSearchEmpty" Foreground="#DAC6AB" TextWrapping="Wrap"
+                                   Text="{local:Localized NewGameNoOpponentsFound}" IsVisible="False" />
+                        <StackPanel x:Name="OpponentResults" Spacing="4" />
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock x:Name="EngineStrengthHelp" Text="{local:Localized NewGameEngineStrength}"
+                           Foreground="#DAC6AB" TextWrapping="Wrap" IsVisible="False" />
+                <TextBlock x:Name="ComputerUnavailable" Text="{local:Localized ThisPlayModeNeedsALocalEngine}"
+                           Foreground="#BDCBBC" TextWrapping="Wrap" IsVisible="False" />
+                <Button x:Name="EngineSettingsButton" Classes="tool" Content="{local:Localized OpenEngineSettings}" IsVisible="False"
+                        AutomationProperties.AutomationId="open-engine-settings" />
             </StackPanel>
-            <StackPanel x:Name="EngineOptions" IsVisible="False" Spacing="6">
-                <Grid ColumnDefinitions="*,8,*">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="{local:Localized WhiteEngine}" />
-                        <ComboBox x:Name="WhiteEnginePicker" HorizontalAlignment="Stretch"
-                                  AutomationProperties.Name="{local:Localized WhiteEngine}" AutomationProperties.AutomationId="white-engine" />
+        </Border>
+
+        <Border x:Name="MatchCard" Classes="panel" Background="#1C3025" BorderBrush="#6C7E64" Padding="13">
+            <StackPanel Spacing="12">
+                <StackPanel x:Name="ColorOptions" IsVisible="False" Spacing="5">
+                    <TextBlock Text="{local:Localized YourColor}" FontWeight="SemiBold" />
+                    <UniformGrid Columns="3" Margin="0,0,-7,0">
+                        <RadioButton x:Name="PlayWhite" Classes="setup-choice" HorizontalContentAlignment="Center" GroupName="PlayerColor"
+                                     Content="{local:Localized White}" AutomationProperties.AutomationId="color-white" />
+                        <RadioButton x:Name="PlayBlack" Classes="setup-choice" HorizontalContentAlignment="Center" GroupName="PlayerColor"
+                                     Content="{local:Localized Black}" AutomationProperties.AutomationId="color-black" />
+                        <RadioButton x:Name="PlayRandom" Classes="setup-choice" HorizontalContentAlignment="Center" GroupName="PlayerColor"
+                                     Content="{local:Localized Random}" AutomationProperties.AutomationId="color-random" />
+                    </UniformGrid>
+                </StackPanel>
+                <StackPanel x:Name="PlayRulesOptions" Spacing="5">
+                    <TextBlock Text="{local:Localized NewGameRules}" FontWeight="SemiBold" />
+                    <UniformGrid Columns="3" Margin="0,0,-7,0">
+                        <RadioButton x:Name="PracticeChoice" Classes="setup-choice" HorizontalContentAlignment="Center" GroupName="PlayRules"
+                                     Content="{local:Localized Practice}" AutomationProperties.AutomationId="rules-practice" />
+                        <RadioButton x:Name="UnassistedChoice" Classes="setup-choice" HorizontalContentAlignment="Center" GroupName="PlayRules"
+                                     Content="{local:Localized Unassisted}" AutomationProperties.AutomationId="rules-unassisted" />
+                        <RadioButton Classes="setup-choice" HorizontalContentAlignment="Center" GroupName="PlayRules" IsEnabled="False"
+                                     Content="{local:Localized NewGameRated}" AutomationProperties.AutomationId="rules-rated" />
+                    </UniformGrid>
+                    <TextBlock x:Name="PlayRulesHelp" FontSize="13" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                    <TextBlock Text="{local:Localized NewGameRatedUnavailable}" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Spacing="5">
+                    <TextBlock Text="{local:Localized TimeControl}" FontWeight="SemiBold" />
+                    <WrapPanel x:Name="TimePresets" AutomationProperties.AutomationId="time-presets" />
+                    <TextBlock x:Name="ClockHelp" FontSize="13" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                    <ToggleButton x:Name="AdvancedClocks" Classes="tool" Content="{local:Localized NewGameAdvancedClocks}"
+                                  AutomationProperties.AutomationId="advanced-clocks" />
+                    <StackPanel x:Name="AdvancedClockOptions" Spacing="8" IsVisible="False">
+                        <TextBlock Text="{local:Localized NewGameOtherTimeControls}" />
+                        <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="{local:Localized TimeControl}" AutomationProperties.AutomationId="time-control" />
+                        <StackPanel x:Name="CustomClockOptions" Spacing="8" IsVisible="False">
+                            <CheckBox x:Name="SeparateClocks" Content="{local:Localized NewGameSeparateClocks}"
+                                      AutomationProperties.AutomationId="separate-clocks" />
+                            <TextBlock x:Name="PrimaryClockLabel" Text="{local:Localized NewGameYourClock}" />
+                            <local:NewGameClockView x:Name="PlayerClock" />
+                            <StackPanel x:Name="ComputerClockOptions" Spacing="5" IsVisible="False">
+                                <TextBlock Text="{local:Localized NewGameComputerClock}" />
+                                <local:NewGameClockView x:Name="ComputerClock" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel x:Name="ThinkTimeOptions" Spacing="4" IsVisible="False">
+                            <CheckBox x:Name="LimitThinkTime" Content="{local:Localized NewGameLimitThinkTime}"
+                                      AutomationProperties.AutomationId="limit-think-time" />
+                            <StackPanel x:Name="ThinkTimeValue" IsVisible="False" Spacing="4">
+                                <TextBlock Text="{local:Localized NewGameThinkSeconds}" />
+                                <TextBox x:Name="ThinkSeconds" MaxLength="2" TextInputOptions.ContentType="Digits"
+                                         AutomationProperties.Name="{local:Localized NewGameThinkSeconds}"
+                                         AutomationProperties.AutomationId="think-seconds" />
+                            </StackPanel>
+                        </StackPanel>
                     </StackPanel>
-                    <StackPanel Grid.Column="2" Spacing="4">
-                        <TextBlock Text="{local:Localized BlackEngine}" />
-                        <ComboBox x:Name="BlackEnginePicker" HorizontalAlignment="Stretch"
-                                  AutomationProperties.Name="{local:Localized BlackEngine}" AutomationProperties.AutomationId="black-engine" />
-                    </StackPanel>
-                </Grid>
+                </StackPanel>
             </StackPanel>
-            <StackPanel x:Name="PlayRulesOptions" Spacing="5">
-                <TextBlock Text="{local:Localized MatchRules}" />
-                <Border Classes="picker-frame">
-                    <ComboBox x:Name="PlayRulesPicker" HorizontalAlignment="Stretch"
-                              AutomationProperties.Name="{local:Localized MatchRules}"
-                              AutomationProperties.AutomationId="match-rules" />
-                </Border>
-                <TextBlock x:Name="PlayRulesHelp" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
-            </StackPanel>
-            <TextBlock Text="{local:Localized TimeControl}" />
-            <Border Classes="picker-frame">
-                <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
-                          AutomationProperties.Name="{local:Localized TimeControl}"
-                          AutomationProperties.AutomationId="time-control" />
-            </Border>
-            <StackPanel x:Name="CustomClockOptions" IsVisible="False" Spacing="6">
-                <Grid ColumnDefinitions="*,8,*">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="{local:Localized BaseMinutes}" />
-                        <TextBox x:Name="CustomMinutes" MaxLength="3" AutomationProperties.Name="{local:Localized BaseMinutes}"
-                                 AutomationProperties.AutomationId="custom-minutes" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Spacing="4">
-                        <TextBlock Text="{local:Localized BaseSeconds}" />
-                        <TextBox x:Name="CustomSeconds" MaxLength="2" AutomationProperties.Name="{local:Localized BaseSeconds}"
-                                 AutomationProperties.AutomationId="custom-seconds" />
-                    </StackPanel>
-                </Grid>
-                <Grid ColumnDefinitions="*,8,*">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="{local:Localized ExtraTime}" />
-                        <ComboBox x:Name="BonusPicker" HorizontalAlignment="Stretch"
-                                  AutomationProperties.Name="{local:Localized ExtraTimeType}"
-                                  AutomationProperties.AutomationId="bonus-type" />
-                    </StackPanel>
-                    <StackPanel x:Name="BonusAmount" Grid.Column="2" Spacing="4">
-                        <TextBlock Text="{local:Localized SecondsPerMove}" TextWrapping="Wrap" />
-                        <TextBox x:Name="BonusSeconds" MaxLength="3" AutomationProperties.Name="{local:Localized SecondsPerMove}"
-                                 AutomationProperties.AutomationId="bonus-seconds" />
-                    </StackPanel>
-                </Grid>
-            </StackPanel>
-            <StackPanel x:Name="ColorOptions" IsVisible="False" Spacing="4">
-                <TextBlock Text="{local:Localized YourColor}" />
-                <UniformGrid Rows="1" Columns="3">
-                    <RadioButton x:Name="PlayWhite" GroupName="PlayerColor" Content="{local:Localized White}"
-                                 AutomationProperties.AutomationId="color-white" />
-                    <RadioButton x:Name="PlayBlack" GroupName="PlayerColor" Content="{local:Localized Black}"
-                                 AutomationProperties.AutomationId="color-black" />
-                    <RadioButton x:Name="PlayRandom" GroupName="PlayerColor" Content="{local:Localized Random}"
-                                 AutomationProperties.AutomationId="color-random" />
-                </UniformGrid>
-            </StackPanel>
-        </StackPanel>
+        </Border>
     </Grid>
-    <TextBlock x:Name="ComputerUnavailable" Text="{local:Localized ThisPlayModeNeedsALocalEngine}"
-               Foreground="#BDCBBC" TextWrapping="Wrap" IsVisible="False" />
-    <Button x:Name="EngineSettingsButton" Classes="tool" Content="{local:Localized OpenEngineSettings}" IsVisible="False"
-            AutomationProperties.AutomationId="open-engine-settings" />
+
+    <TextBlock x:Name="SetupSummary" Foreground="#E0CBAB" TextWrapping="Wrap" AutomationProperties.AutomationId="new-game-summary" />
     <TextBlock x:Name="NewGameError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
-               AutomationProperties.AutomationId="new-game-error"
-               AutomationProperties.LiveSetting="Polite" />
+               AutomationProperties.AutomationId="new-game-error" AutomationProperties.LiveSetting="Polite" />
 </StackPanel>

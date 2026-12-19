@@ -885,24 +885,41 @@ internal sealed partial class PlayBoardViewModel
             if (elo.Version != 1 || !StockfishEloSettings.IsSelectable(elo.TargetElo) || engine.EloControl is not { } eloControl)
                 throw new InvalidOperationException("The saved Stockfish strength is unavailable.");
 
-            return await eloControl.FindMove(moves, elo.TargetElo, cancellationToken);
+            return _settings.ComputerThinkSeconds is int eloSeconds
+                ? (await SearchTimedAsync(engine, moves, new(eloSeconds, 12, Elo: elo.TargetElo), cancellationToken)).BestMove
+                : await eloControl.FindMove(moves, elo.TargetElo, cancellationToken);
         }
 
         if (_settings.OpponentId is null)
-            return await engine.FindMove(moves, cancellationToken);
+            return _settings.ComputerThinkSeconds is int plainSeconds
+                ? (await SearchTimedAsync(engine, moves, new(plainSeconds, 8), cancellationToken)).BestMove
+                : await engine.FindMove(moves, cancellationToken);
 
         StockfishOpponent opponent = Opponent ?? throw new InvalidOperationException("The selected Stockfish opponent is unavailable.");
         if (_settings.OpponentVersion == 0 && opponent.LegacySkillLevel is { } skill && engine.FindMoveAtSkill is { } findMove)
-            return await findMove(moves, skill, cancellationToken);
+            return _settings.ComputerThinkSeconds is int skillSeconds
+                ? (await SearchTimedAsync(engine, moves, new(skillSeconds, 12, Skill: skill), cancellationToken)).BestMove
+                : await findMove(moves, skill, cancellationToken);
 
         if (_settings.OpponentVersion != StockfishOpponent.CurrentVersion || engine.FindCandidates is not { } findCandidates)
             throw new InvalidOperationException("The saved opponent configuration is unavailable.");
 
         char[] pieces = _pieces;
         IReadOnlyList<ChessMove> legalMoves = _legalMoves;
-        ComputerMoveCandidates search = await findCandidates(moves, opponent.Depth, opponent.CandidateCount, cancellationToken);
+        ComputerMoveCandidates search = _settings.ComputerThinkSeconds is int personalitySeconds
+            ? await SearchTimedAsync(engine, moves, new(personalitySeconds, opponent.Depth, opponent.CandidateCount), cancellationToken)
+            : await findCandidates(moves, opponent.Depth, opponent.CandidateCount, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return PersonalityMoveSelector.Choose(opponent, search, pieces, legalMoves, Random.Shared);
+    }
+
+    private static Task<ComputerMoveCandidates> SearchTimedAsync(ComputerEngine engine, string[] moves,
+        ComputerSearchLimit limit, CancellationToken cancellationToken)
+    {
+        if (limit.Seconds is < 1 or > ComputerSearchLimit.MaximumSeconds || engine.FindTimedMove is not { } findTimed)
+            throw new NotSupportedException(Translate("NewGameEngineTimeLimitUnavailable"));
+
+        return findTimed(moves, limit, cancellationToken);
     }
 
     private void FailComputer(ComputerEngine? engine, string? message = null)
@@ -1035,7 +1052,8 @@ internal sealed partial class PlayBoardViewModel
 
     private static ChessClock? CreateClock(GameSettings settings, ChessColor turn, ClockReading? reading = null)
         => settings.TimeControl == ChessTimeControl.Untimed
-            ? null : new ChessClock(settings.TimeControl, turn, reading, custom: settings.CustomClock);
+            ? null : new ChessClock(settings.TimeControl, turn, reading, custom: settings.CustomClock,
+                other: settings.ComputerClock, primaryColor: settings.PlayerColor);
 
     private void ReadPosition()
     {

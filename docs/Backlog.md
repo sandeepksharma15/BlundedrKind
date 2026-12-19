@@ -13,6 +13,7 @@
 | Pilot proposed | Optional automatic cross-device sync. Validate a player-configured WebDAV collection and concurrent study and progress edits on two devices. File-based transfer is available under Settings. [Sync design](SyncDesign.md) |
 | Depends on rating calibration | FIDE reference estimates and additional time-control pools. Gather held-out human results under matched conditions before adding either display. [Calibration criteria](RatingSystem.md#calibration-and-display) |
 | Benchmark proposed | Human-trained opponents. Compare a local Maia-3 UCI engine and a Maia-2 candidate with Stockfish before choosing an integration. [Benchmark design](EngineStrategy.md#human-trained-opponents) |
+| Planned | Expand the illustrated opponent roster toward the proposed 1400–2500 Elo ladder. Calibrate new personalities and verify that their playing styles are distinct. The Custom Elo picker already offers supported targets in 50-point steps. |
 | Under consideration | More variants and a 3D board |
 | Outside current plan | Online multiplayer, remote AI coaching, mandatory accounts and subscriptions |
 

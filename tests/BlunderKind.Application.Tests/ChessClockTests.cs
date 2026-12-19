@@ -87,6 +87,31 @@ public sealed class ChessClockTests
         Assert.Equal(TimeSpan.FromSeconds(125), resumed.Reading.White);
     }
 
+    [Fact]
+    public void SeparateClocks_PlayerBlack_KeepBonusesWithTheirSideAcrossResume()
+    {
+        TestTime time = new();
+        CustomClockSettings player = new(600, incrementSeconds: 5);
+        CustomClockSettings computer = new(300, delaySeconds: 3);
+        ChessClock clock = new(ChessTimeControl.Custom, ChessColor.White, time: time, custom: player,
+            other: computer, primaryColor: ChessColor.Black);
+        clock.Start();
+        time.Advance(5);
+        clock.CompleteTurn();
+        time.Advance(8);
+        clock.CompleteTurn();
+        clock.Pause();
+        ChessClock resumed = new(ChessTimeControl.Custom, ChessColor.White, clock.Reading, time, player,
+            computer, ChessColor.Black);
+
+        Assert.Equal(TimeSpan.FromSeconds(298), resumed.Reading.White);
+        Assert.Equal(TimeSpan.FromSeconds(597), resumed.Reading.Black);
+        Assert.Equal(TimeSpan.FromSeconds(3), resumed.Reading.DelayLeft);
+        resumed.Start();
+        time.Advance(4);
+        Assert.Equal(TimeSpan.FromSeconds(297), resumed.Reading.White);
+    }
+
     [Theory]
     [InlineData(0, 0, 0)]
     [InlineData(10801, 0, 0)]

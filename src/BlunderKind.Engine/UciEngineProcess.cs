@@ -107,7 +107,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
         => FindMoveAsync(null, moves, depth, onSearchInfo, searchMoves, cancellationToken);
 
     internal Task<string> FindMoveAsync(string? fen, IReadOnlyList<string> moves, int? depth,
-        Action<string>? onSearchInfo, IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken)
+        Action<string>? onSearchInfo, IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken, TimeSpan? moveTime = null)
     {
         if (fen is not null && (string.IsNullOrWhiteSpace(fen) || fen.IndexOfAny(['\r', '\n']) >= 0))
             throw new ArgumentException("Expected a single FEN position.", nameof(fen));
@@ -116,7 +116,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
         if (moves.Count != 0)
             position += $" moves {string.Join(' ', moves.Select(RequireUciMove))}";
 
-        return SearchAsync(position, depth, onSearchInfo, searchMoves, cancellationToken);
+        return SearchAsync(position, depth, onSearchInfo, searchMoves, cancellationToken, moveTime);
     }
 
     internal Task<string> FindPositionMoveAsync(string fen, int depth, Action<string> onSearchInfo,
@@ -124,10 +124,13 @@ public sealed class UciEngineProcess : IAsyncDisposable
         => FindMoveAsync(fen, [], depth, onSearchInfo, null, cancellationToken);
 
     private async Task<string> SearchAsync(string position, int? depth, Action<string>? onSearchInfo,
-        IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken)
+        IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken, TimeSpan? moveTime)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depth ?? 1);
         string go = depth is int limit ? FormattableString.Invariant($"go depth {limit}") : "go infinite";
+        if (moveTime is { } maximum)
+            go += FormattableString.Invariant($" movetime {(int)maximum.TotalMilliseconds}");
+
         if (searchMoves is { Count: > 0 })
             go += $" searchmoves {string.Join(' ', searchMoves.Select(RequireUciMove))}";
         await _operation.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -141,7 +144,14 @@ public sealed class UciEngineProcess : IAsyncDisposable
             Task<string> search = ReadBestMoveAsync(onSearchInfo);
             try
             {
-                return await search.WaitAsync(_searchTimeout, cancellationToken).ConfigureAwait(false);
+                TimeSpan responseTimeout = moveTime is { } budget ? budget + TimeSpan.FromMilliseconds(150) : _searchTimeout;
+                return await search.WaitAsync(responseTimeout, cancellationToken).ConfigureAwait(false);
+            }
+            catch (TimeoutException) when (moveTime is not null)
+            {
+                string best = await StopSearchAsync(search).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                return best;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -292,12 +302,12 @@ public sealed class UciEngineProcess : IAsyncDisposable
         throw new InvalidDataException($"Invalid UCI move: {move}");
     }
 
-    private async Task StopSearchAsync(Task<string> search)
+    private async Task<string> StopSearchAsync(Task<string> search)
     {
         try
         {
             await SendAsync("stop").ConfigureAwait(false);
-            await search.WaitAsync(_stopTimeout).ConfigureAwait(false);
+            return await search.WaitAsync(_stopTimeout).ConfigureAwait(false);
         }
         catch
         {

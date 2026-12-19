@@ -20,6 +20,7 @@ public sealed record ComputerEngine(string Id, string Name, FindComputerMove Fin
     public const string StockfishId = "stockfish";
     public const string BerserkId = "berserk";
 
+    public FindTimedComputerMove? FindTimedMove { get; init; }
     public Func<string, ComputerEngine>? FromPosition { get; init; }
 
     public override string ToString() => Name;
@@ -54,6 +55,8 @@ public sealed record GameSettings(
     public int? Chess960Index { get; init; }
 
     public string? ComputerEngineId { get; init; }
+    public CustomClockSettings? ComputerClock { get; init; }
+    public int? ComputerThinkSeconds { get; init; }
 
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
@@ -175,6 +178,14 @@ public interface IChessGameStore
     Task<bool> SaveRepertoireReviewAsync(Guid profileId, RepertoireReview review, RepertoireReview? previous,
         CancellationToken cancellationToken = default);
 }
+
+public sealed record ComputerSearchLimit(int Seconds, int Depth, int CandidateCount = 1, int? Skill = null, int? Elo = null)
+{
+    public const int MaximumSeconds = 30;
+}
+
+public delegate Task<ComputerMoveCandidates> FindTimedComputerMove(IReadOnlyList<string> moves, ComputerSearchLimit limit,
+    CancellationToken cancellationToken);
 
 public delegate Task<string> FindComputerMove(IReadOnlyList<string> moves, CancellationToken cancellationToken);
 

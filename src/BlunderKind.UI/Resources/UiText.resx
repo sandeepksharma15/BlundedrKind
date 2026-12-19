@@ -523,7 +523,7 @@
     <value>First chess lessons</value>
   </data>
   <data xml:space="preserve" name="FischerIncrement">
-    <value>Fischer increment</value>
+    <value>Increment</value>
   </data>
   <data xml:space="preserve" name="FlipBoard">
     <value>Flip board</value>
@@ -1866,5 +1866,116 @@ The engine is unavailable.</value>
   </data>
   <data name="HomeSavedGameDescription" xml:space="preserve">
     <value>White: {0}, Black: {1}. {2} to move.</value>
+  </data>
+  <data name="NewGameType" xml:space="preserve">
+    <value>Game type</value>
+  </data>
+  <data name="NewGameRules" xml:space="preserve">
+    <value>Game rules</value>
+  </data>
+  <data name="NewGameRated" xml:space="preserve">
+    <value>Rated</value>
+  </data>
+  <data name="NewGameRatedUnavailable" xml:space="preserve">
+    <value>Rated play is not available yet.</value>
+  </data>
+  <data name="NewGameInstalledEngine" xml:space="preserve">
+    <value>Installed engine</value>
+  </data>
+  <data name="NewGamePersonality" xml:space="preserve">
+    <value>Personality</value>
+  </data>
+  <data name="NewGameCustomElo" xml:space="preserve">
+    <value>Custom Elo</value>
+  </data>
+  <data name="NewGameBrowseOpponents" xml:space="preserve">
+    <value>Browse opponents</value>
+  </data>
+  <data name="NewGameCloseRoster" xml:space="preserve">
+    <value>Close roster</value>
+  </data>
+  <data name="NewGameSearchOpponents" xml:space="preserve">
+    <value>Search by name, style, or Elo</value>
+  </data>
+  <data name="NewGameNoOpponentsFound" xml:space="preserve">
+    <value>No opponents match your search.</value>
+  </data>
+  <data name="NewGameOpponentEstimate" xml:space="preserve">
+    <value>Suggested Elo {0} · {1}</value>
+  </data>
+  <data name="NewGameEngineStrength" xml:space="preserve">
+    <value>This game uses the selected engine’s default strength.</value>
+  </data>
+  <data name="NewGameAdvancedClocks" xml:space="preserve">
+    <value>Advanced clocks</value>
+  </data>
+  <data name="NewGameOtherTimeControls" xml:space="preserve">
+    <value>Clock preset or custom time</value>
+  </data>
+  <data name="NewGameSeparateClocks" xml:space="preserve">
+    <value>Separate clocks</value>
+  </data>
+  <data name="NewGameYourClock" xml:space="preserve">
+    <value>Your clock</value>
+  </data>
+  <data name="NewGameComputerClock" xml:space="preserve">
+    <value>Computer clock</value>
+  </data>
+  <data name="NewGameLimitThinkTime" xml:space="preserve">
+    <value>Limit computer thinking time</value>
+  </data>
+  <data name="NewGameThinkSeconds" xml:space="preserve">
+    <value>Seconds per computer move</value>
+  </data>
+  <data name="NewGameThinkSecondsError" xml:space="preserve">
+    <value>Set the engine thinking limit between 1 and {0} seconds.</value>
+  </data>
+  <data name="NewGameEngineTimeLimitUnavailable" xml:space="preserve">
+    <value>The selected engine cannot use the saved thinking limit.</value>
+  </data>
+  <data name="NewGameComputerClockError" xml:space="preserve">
+    <value>Computer clock: {0}</value>
+  </data>
+  <data name="NewGameOverTheBoard" xml:space="preserve">
+    <value>Over the board</value>
+  </data>
+  <data name="NewGameAgainstComputer" xml:space="preserve">
+    <value>Against computer</value>
+  </data>
+  <data name="NewGameFriend" xml:space="preserve">
+    <value>Against a friend</value>
+  </data>
+  <data name="NewGameComingLater" xml:space="preserve">
+    <value>Coming later</value>
+  </data>
+  <data name="NewGameSeparateClockHint" xml:space="preserve">
+    <value>Each side uses its own starting time and bonus.</value>
+  </data>
+  <data name="NewGameCustomClockHint" xml:space="preserve">
+    <value>Set the starting time and optional increment or delay.</value>
+  </data>
+  <data name="NewGameBlitz32" xml:space="preserve">
+    <value>Blitz · 3+2</value>
+  </data>
+  <data name="NewGameRapid105" xml:space="preserve">
+    <value>Rapid · 10+5</value>
+  </data>
+  <data name="NewGameRapid1510" xml:space="preserve">
+    <value>Rapid · 15+10</value>
+  </data>
+  <data name="NewGameClockPair" xml:space="preserve">
+    <value>You {0} · Computer {1}</value>
+  </data>
+  <data name="NewGameClockWithLimit" xml:space="preserve">
+    <value>{0} · {1} sec per computer move</value>
+  </data>
+  <data name="NewGameClockIncrement" xml:space="preserve">
+    <value>{0} + {1} sec</value>
+  </data>
+  <data name="NewGameClockDelay" xml:space="preserve">
+    <value>{0} + {1} sec delay</value>
+  </data>
+  <data name="ChooseAnOpponent" xml:space="preserve">
+    <value>Choose an opponent</value>
   </data>
 </root>

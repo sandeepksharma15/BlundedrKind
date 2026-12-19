@@ -1,0 +1,28 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="using:BlunderKind.UI"
+            x:Class="BlunderKind.UI.NewGameClockView" Spacing="6">
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+        <StackPanel Spacing="4">
+            <TextBlock Text="{local:Localized BaseMinutes}" />
+            <TextBox x:Name="Minutes" MaxLength="3" TextInputOptions.ContentType="Digits"
+                     AutomationProperties.Name="{local:Localized BaseMinutes}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="4">
+            <TextBlock Text="{local:Localized BaseSeconds}" />
+            <TextBox x:Name="Seconds" MaxLength="2" TextInputOptions.ContentType="Digits"
+                     AutomationProperties.Name="{local:Localized BaseSeconds}" />
+        </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+        <StackPanel Spacing="4">
+            <TextBlock Text="{local:Localized ExtraTime}" />
+            <ComboBox x:Name="Bonus" HorizontalAlignment="Stretch" AutomationProperties.Name="{local:Localized ExtraTimeType}" />
+        </StackPanel>
+        <StackPanel x:Name="BonusAmount" Grid.Column="1" Spacing="4">
+            <TextBlock Text="{local:Localized SecondsPerMove}" TextWrapping="Wrap" />
+            <TextBox x:Name="BonusSeconds" MaxLength="3" TextInputOptions.ContentType="Digits"
+                     AutomationProperties.Name="{local:Localized SecondsPerMove}" />
+        </StackPanel>
+    </Grid>
+</StackPanel>

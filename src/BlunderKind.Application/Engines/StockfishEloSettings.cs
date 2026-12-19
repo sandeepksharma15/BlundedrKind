@@ -4,7 +4,7 @@ public sealed record StockfishEloSettings(int TargetElo, int Version = 1)
 {
     public const int MinimumTarget = 1400;
     public const int MaximumTarget = 3100;
-    public const int TargetIncrement = 100;
+    public const int TargetIncrement = 50;
     public const int DefaultTarget = 1500;
 
     public static bool IsSelectable(int target)

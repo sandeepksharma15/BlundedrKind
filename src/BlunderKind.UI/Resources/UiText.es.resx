@@ -523,7 +523,7 @@
     <value>Primeras lecciones de ajedrez</value>
   </data>
   <data xml:space="preserve" name="FischerIncrement">
-    <value>Incremento Fischer</value>
+    <value>Incremento</value>
   </data>
   <data xml:space="preserve" name="FlipBoard">
     <value>Girar tablero</value>
@@ -1866,5 +1866,116 @@ El motor no está disponible.</value>
   </data>
   <data name="HomeSavedGameDescription" xml:space="preserve">
     <value>Blancas: {0}, negras: {1}. Juegan {2}.</value>
+  </data>
+  <data name="NewGameType" xml:space="preserve">
+    <value>Tipo de partida</value>
+  </data>
+  <data name="NewGameRules" xml:space="preserve">
+    <value>Reglas de partida</value>
+  </data>
+  <data name="NewGameRated" xml:space="preserve">
+    <value>Clasificada</value>
+  </data>
+  <data name="NewGameRatedUnavailable" xml:space="preserve">
+    <value>Las partidas clasificadas aún no están disponibles.</value>
+  </data>
+  <data name="NewGameInstalledEngine" xml:space="preserve">
+    <value>Motor instalado</value>
+  </data>
+  <data name="NewGamePersonality" xml:space="preserve">
+    <value>Personalidad</value>
+  </data>
+  <data name="NewGameCustomElo" xml:space="preserve">
+    <value>Elo personalizado</value>
+  </data>
+  <data name="NewGameBrowseOpponents" xml:space="preserve">
+    <value>Ver rivales</value>
+  </data>
+  <data name="NewGameCloseRoster" xml:space="preserve">
+    <value>Cerrar lista</value>
+  </data>
+  <data name="NewGameSearchOpponents" xml:space="preserve">
+    <value>Buscar por nombre, estilo o Elo</value>
+  </data>
+  <data name="NewGameNoOpponentsFound" xml:space="preserve">
+    <value>Ningún rival coincide con tu búsqueda.</value>
+  </data>
+  <data name="NewGameOpponentEstimate" xml:space="preserve">
+    <value>Elo orientativo {0} · {1}</value>
+  </data>
+  <data name="NewGameEngineStrength" xml:space="preserve">
+    <value>Esta partida usa la fuerza predeterminada del motor seleccionado.</value>
+  </data>
+  <data name="NewGameAdvancedClocks" xml:space="preserve">
+    <value>Relojes avanzados</value>
+  </data>
+  <data name="NewGameOtherTimeControls" xml:space="preserve">
+    <value>Ritmo predefinido o personalizado</value>
+  </data>
+  <data name="NewGameSeparateClocks" xml:space="preserve">
+    <value>Relojes separados</value>
+  </data>
+  <data name="NewGameYourClock" xml:space="preserve">
+    <value>Tu reloj</value>
+  </data>
+  <data name="NewGameComputerClock" xml:space="preserve">
+    <value>Reloj del motor</value>
+  </data>
+  <data name="NewGameLimitThinkTime" xml:space="preserve">
+    <value>Limitar el tiempo de cálculo del motor</value>
+  </data>
+  <data name="NewGameThinkSeconds" xml:space="preserve">
+    <value>Segundos por jugada del motor</value>
+  </data>
+  <data name="NewGameThinkSecondsError" xml:space="preserve">
+    <value>Fija el límite de cálculo entre 1 y {0} segundos.</value>
+  </data>
+  <data name="NewGameEngineTimeLimitUnavailable" xml:space="preserve">
+    <value>El motor seleccionado no puede usar el límite de cálculo guardado.</value>
+  </data>
+  <data name="NewGameComputerClockError" xml:space="preserve">
+    <value>Reloj del motor: {0}</value>
+  </data>
+  <data name="NewGameOverTheBoard" xml:space="preserve">
+    <value>En el tablero</value>
+  </data>
+  <data name="NewGameAgainstComputer" xml:space="preserve">
+    <value>Contra la computadora</value>
+  </data>
+  <data name="NewGameFriend" xml:space="preserve">
+    <value>Contra un amigo</value>
+  </data>
+  <data name="NewGameComingLater" xml:space="preserve">
+    <value>Próximamente</value>
+  </data>
+  <data name="NewGameSeparateClockHint" xml:space="preserve">
+    <value>Cada lado tiene su propio tiempo inicial y bonificación.</value>
+  </data>
+  <data name="NewGameCustomClockHint" xml:space="preserve">
+    <value>Configura el tiempo inicial y el incremento o demora opcional.</value>
+  </data>
+  <data name="NewGameBlitz32" xml:space="preserve">
+    <value>Blitz · 3+2</value>
+  </data>
+  <data name="NewGameRapid105" xml:space="preserve">
+    <value>Rápida · 10+5</value>
+  </data>
+  <data name="NewGameRapid1510" xml:space="preserve">
+    <value>Rápida · 15+10</value>
+  </data>
+  <data name="NewGameClockPair" xml:space="preserve">
+    <value>Tú {0} · Motor {1}</value>
+  </data>
+  <data name="NewGameClockWithLimit" xml:space="preserve">
+    <value>{0} · {1} s por jugada del motor</value>
+  </data>
+  <data name="NewGameClockIncrement" xml:space="preserve">
+    <value>{0} + {1} s</value>
+  </data>
+  <data name="NewGameClockDelay" xml:space="preserve">
+    <value>{0} + {1} s de demora</value>
+  </data>
+  <data name="ChooseAnOpponent" xml:space="preserve">
+    <value>Elige un rival</value>
   </data>
 </root>

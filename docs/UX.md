@@ -41,7 +41,7 @@ Windows x64 verified per-profile completion and skipping after a restart. The An
 
 ## Match controls
 
-Choose **Practice** or **Unassisted** under Match rules in New Game. The choice travels with the saved game. Unassisted games are unrated and turn off the coach, legal-move markers, takebacks and swapping sides. Engine-vs-engine games also run without coaching.
+Choose **Practice** or **Unassisted** under Game rules in New Game. The choice travels with the saved game. Unassisted games are unrated and turn off the coach, legal-move markers, takebacks and swapping sides. Engine-vs-engine games also run without coaching.
 
 Chess Coach sits to the left of the board in wide windows and opens below the board on smaller screens. In Practice, toggle legal-move markers, ask for a quick hint to highlight a piece, or request a specific move from Stockfish with **Advice**. Without Stockfish, Quick hint can still point to a piece with a legal move.
 
@@ -128,7 +128,7 @@ Arrows and highlights stay attached to their moves in the library and in PGN exp
 
 The current play screen offers click, tap, or drag input and a resizable board, with the move history beside it on wider screens and beneath it on phones. The history uses standard algebraic notation. The player can choose all four promotion pieces and claim an eligible draw from the current position. The board shows legal destinations, the previous move, and the king in check. On Windows, arrow keys navigate the board, Enter or Space selects a square, and Escape cancels the selection or closes a prompt.
 
-The new-game prompt offers preset and custom clocks, and shows the Stockfish option when a local engine is available. Against Stockfish, players can choose White, Black, or Random. The board initially faces the chosen side, and Stockfish opens when the player takes Black. Computer-vs-computer setup offers an available engine for each color. Spectators can pause and resume both play and the clocks. A manually paused match stays paused when reopened. A timed game shows both clocks above the board. The Profile button shows the active player and opens the local profile picker. The saved games list shows the type, time control, and progress of that player's unfinished games. Switching profiles saves the current game and resumes the incoming player's most recent unfinished game, or opens a fresh board.
+The New Game screen offers quick time presets and advanced clocks. Against an installed engine, players can choose White, Black, or Random. The board initially faces the chosen side, and the engine opens when the player takes Black. Computer-vs-computer setup offers an available engine for each color. Spectators can pause and resume both play and the clocks. A manually paused match stays paused when reopened. A timed game shows both clocks above the board. The Profile button shows the active player and opens the local profile picker. The saved games list shows the type, time control, and progress of that player's unfinished games. Switching profiles saves the current game and resumes the incoming player's most recent unfinished game, or opens a fresh board.
 
 - Windows uses a resizable board, collapsible analysis or move-list panels, shortcuts and full-screen play. Support mouse or touch drag and select-then-select movement.
 - Phone portrait uses a nearly full-width board and compact controls. Landscape and tablets can show adaptive side panels. Validate touch targets in each layout.
@@ -138,7 +138,9 @@ The new-game prompt offers preset and custom clocks, and shows the Stockfish opt
 
 ## New Game and the match table
 
-New Game opens a wider layout on desktop with an opponent card beside the time and color controls. On phones, the card comes before match settings in one scrollable column. The portrait has room for the opponent’s difficulty, style, and a short description of how they play. Previous and Next browse the illustrated roster. The picker also offers standard Stockfish and custom strength.
+New Game puts illustrated Game type and Play mode choices above the match details. On desktop, the opponent card sits beside color, rules and clocks. On phones the same controls stack in one scrollable view. Against computer lists installed UCI engines, and Computer vs computer lists an engine for each color. Against a friend and Rated are visible as unavailable choices.
+
+Advanced clocks provide independent starting time and increment or delay for the human and computer. The per-move thinking limit can also be enabled with equal clocks or in an untimed game. It limits UCI search time. Engine startup and delivery of the move can add overhead. These settings stay with the saved game.
 
 Each side has a panel directly above or below the board with its name, portrait or king symbol, and clock for timed games. The highlighted border follows the side to move. Flipping the board moves both panels with their respective colors. The move record sits beside the board on wide screens and directly below it on phones. It labels each color and highlights the latest move.
 
@@ -146,7 +148,7 @@ The Windows and Android phone checks exercised portrait browsing, style descript
 
 ## Illustrated opponents
 
-Choose **Play against Stockfish** in **New game** to preview six illustrated opponents. Each shows a fixed difficulty and playing style. The selected opponent also appears on the play screen and in saved games. Stockfish (standard) is available in the same picker. Older Stockfish games resume with that standard configuration.
+Choose **Against computer** and select Stockfish to browse six illustrated opponents by name, playing style or estimated Elo. The selected opponent also appears on the play screen and in saved games. **Custom Elo** uses targets advertised by the installed Stockfish build in 50-point steps. Older standard Stockfish games resume with their original settings.
 
 ## Backup and restore
 

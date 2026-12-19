@@ -438,6 +438,7 @@ public sealed partial class PlayView : UserControl
         if (!visible)
         {
             CloseAvatarEditor();
+            _eloProbe?.Cancel();
             IInputElement? focus = _focusBeforeDecision;
             _focusBeforeDecision = null;
             if (focus is not null)
@@ -635,8 +636,11 @@ public sealed partial class PlayView : UserControl
 
         if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null || Model.IsComputerMoveRequested))
         {
-            if (Model.IsNewGamePending && (DecisionOverlay.GameOptions.StartingPositionPicker.IsDropDownOpen || DecisionOverlay.GameOptions.OddsPiecePicker.IsDropDownOpen
-                || DecisionOverlay.GameOptions.OddsSidePicker.IsDropDownOpen || DecisionOverlay.GameOptions.OpeningPositionPicker.IsDropDownOpen))
+            if (Model.IsNewGamePending && (GameOptions.OddsPiecePicker.IsDropDownOpen || GameOptions.OddsSidePicker.IsDropDownOpen
+                || GameOptions.OpeningPositionPicker.IsDropDownOpen || GameOptions.OpponentEnginePicker.IsDropDownOpen
+                || GameOptions.WhiteEnginePicker.IsDropDownOpen || GameOptions.BlackEnginePicker.IsDropDownOpen
+                || GameOptions.TimeControlPicker.IsDropDownOpen || GameOptions.EloPicker.IsDropDownOpen
+                || GameOptions.PlayerClock.IsDropDownOpen || GameOptions.ComputerClock.IsDropDownOpen))
             {
                 return;
             }

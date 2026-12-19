@@ -212,10 +212,12 @@ public sealed partial class PlayView
             return;
 
         Model.RequestNewGame();
-        DecisionOverlay.GameOptions.ModePicker.SelectedIndex = (int)(Model.CanPlayComputer ? GameModeChoice.Stockfish
-            : Model.Engines.Count > 0 ? GameModeChoice.LocalEngine : GameModeChoice.Local);
-        if (Model.CanPlayComputer)
-            DecisionOverlay.GameOptions.OpponentPicker.SelectedItem = RecommendedOpponent;
+        _modeChoices[(int)(Model.Engines.Count > 0 ? GameModeChoice.Computer : GameModeChoice.Local)].IsChecked = true;
+        if (Model.FindEngine(ComputerEngine.StockfishId) is { } stockfish)
+        {
+            GameOptions.OpponentEnginePicker.SelectedItem = stockfish;
+            SelectNewGameOpponent(RecommendedOpponent);
+        }
     }
 
     #endregion
