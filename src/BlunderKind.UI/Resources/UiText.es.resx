@@ -1734,4 +1734,10 @@
   <data name="ThemeWorkshop" xml:space="preserve">
     <value>Taller</value>
   </data>
+  <data name="ThemeSatinWalnut" xml:space="preserve">
+    <value>Nogal satinado</value>
+  </data>
+  <data name="ThemeSculptedStaunton" xml:space="preserve">
+    <value>Staunton esculpidas</value>
+  </data>
 </root>

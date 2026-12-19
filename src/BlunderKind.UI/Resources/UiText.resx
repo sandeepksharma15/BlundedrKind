@@ -1734,4 +1734,10 @@
   <data name="ThemeWorkshop" xml:space="preserve">
     <value>Workshop</value>
   </data>
+  <data name="ThemeSatinWalnut" xml:space="preserve">
+    <value>Satin Walnut</value>
+  </data>
+  <data name="ThemeSculptedStaunton" xml:space="preserve">
+    <value>Sculpted Staunton</value>
+  </data>
 </root>

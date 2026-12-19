@@ -34,6 +34,7 @@ internal sealed record BoardTheme(string Id, string Name, string Light, string D
         "olivine" => Translate("ThemeOlivine"),
         "parchment-slate" => Translate("ThemeParchmentSlate"),
         "ivory-plum" => Translate("ThemeIvoryPlum"),
+        "satin-walnut" => Translate("ThemeSatinWalnut"),
         _ => Name
     };
 }
@@ -48,6 +49,7 @@ internal sealed record PieceTheme(string Id, string Name, string Directory, stri
         "tournament-staunton" => Translate("ThemeTournamentStaunton"),
         "classic-2d" => Translate("ThemeClassic2D"),
         "workshop" => Translate("ThemeWorkshop"),
+        "sculpted-staunton" => Translate("ThemeSculptedStaunton"),
         _ => Name
     };
 }

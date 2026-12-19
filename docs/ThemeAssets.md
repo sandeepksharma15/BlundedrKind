@@ -11,15 +11,21 @@ The asset catalog at `src/BlunderKind.UI/Assets/Themes/catalog.json` uses separa
 | Board | Olivine | Ponor’s empty olive board. The two colors were sampled into PNG tiles. [Source and CC0 dedication](https://commons.wikimedia.org/wiki/File:Chessboard480-olivine.svg) |
 | Board | Parchment and Slate | Original warm parchment and blue-gray textured tiles. |
 | Board | Ivory and Plum | Original pale rose and muted plum textured tiles. |
+| Board | Satin Walnut | Original satin wood textures with quiet grain on warm maple and walnut squares. |
 | Pieces | Tournament Staunton | Existing renders by James Clarke under MIT. [Source and license](https://github.com/clarkerubber/Staunton-Pieces/tree/cef2c79445380c5bffec461a80c7c91caf89b3b2) |
 | Pieces | Classic 2D | Jurgen Westerhof’s sprite adapted from Colin M. L. Burnett’s artwork and split into twelve 256 × 256 transparent PNGs. The source SVG and attribution are stored with the derivatives under CC BY-SA 3.0. [Original sprite and license](https://commons.wikimedia.org/wiki/File:Chess_Pieces_Sprite.svg) |
 | Pieces | Workshop | Original geometric silhouettes with distinct contrasting outlines for White and Black. |
+| Pieces | Sculpted Staunton | ImageGen artwork prepared for BlunderKind, with a darker ivory outline for small previews. |
 
-The app ships five boards and three piece sets. Maple and Walnut with Classic 2D is the default. Settings previews both selections and saves one device-wide preference shared by all local profiles. If a saved theme is ever missing from the catalog, the affected selection returns to its default.
+The app ships six boards and four piece sets. Maple and Walnut with Classic 2D is the default. Settings previews both selections and saves one device-wide preference shared by all local profiles. If a saved theme is ever missing from the catalog, the affected selection returns to its default.
 
 ## Workshop artwork
 
 The two new board palettes and the Workshop pieces are original BlunderKind raster artwork. Their editable shapes and palette values are in [Make-WorkshopThemes.py](../tools/artwork/Make-WorkshopThemes.py). Run it with Python and Pillow to regenerate the four 160 × 160 board tiles and twelve 256 × 256 transparent piece sprites. The app loads the PNGs offline through the shared catalog.
+
+## Satin Walnut and Sculpted Staunton
+
+Satin Walnut uses two 160 × 160 wood tiles prepared for BlunderKind. Sculpted Staunton uses twelve 256 × 256 transparent sprites with matching ivory and charcoal silhouettes. The ivory outer edge improves separation on light squares in Settings and variation previews. The artwork takes visual inspiration from DreamChess and uses original tiles and generated pieces prepared for BlunderKind. [DreamChess screenshots](https://www.dreamchess.org/screenshots)
 
 ## Local Adobe Stock library
 

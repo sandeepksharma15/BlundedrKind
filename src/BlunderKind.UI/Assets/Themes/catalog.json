@@ -51,6 +51,14 @@
       "dark": "Themes/Boards/ivory-plum/dark.png",
       "provenance": "Original BlunderKind raster artwork",
       "documentation": "docs/ThemeAssets.md"
+    },
+    {
+      "id": "satin-walnut",
+      "name": "Satin Walnut",
+      "light": "Themes/Boards/satin-walnut/light.png",
+      "dark": "Themes/Boards/satin-walnut/dark.png",
+      "provenance": "Original BlunderKind wood textures",
+      "documentation": "docs/ThemeAssets.md"
     }
   ],
   "pieceSets": [
@@ -81,6 +89,14 @@
       "directory": "Themes/PieceSets/workshop",
       "filePattern": "{color}-{piece}.png",
       "provenance": "Original BlunderKind raster artwork",
+      "documentation": "docs/ThemeAssets.md"
+    },
+    {
+      "id": "sculpted-staunton",
+      "name": "Sculpted Staunton",
+      "directory": "Themes/PieceSets/sculpted-staunton",
+      "filePattern": "{color}-{piece}.png",
+      "provenance": "ImageGen artwork prepared for BlunderKind",
       "documentation": "docs/ThemeAssets.md"
     }
   ]
