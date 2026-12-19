@@ -2377,4 +2377,85 @@ El motor no está disponible.</value>
   <data name="SparringApplyStrength" xml:space="preserve">
     <value>Aplicar rival</value>
   </data>
+  <data name="LibraryImportPgn" xml:space="preserve">
+    <value>Importar PGN</value>
+  </data>
+  <data name="LibrarySearchTitle" xml:space="preserve">
+    <value>Buscar y filtrar partidas</value>
+  </data>
+  <data name="LibrarySearchHint" xml:space="preserve">
+    <value>Rival, apertura o etiqueta PGN</value>
+  </data>
+  <data name="LibraryFromDate" xml:space="preserve">
+    <value>Fecha inicial</value>
+  </data>
+  <data name="LibraryToDate" xml:space="preserve">
+    <value>Fecha final</value>
+  </data>
+  <data name="LibraryResultLabel" xml:space="preserve">
+    <value>Resultado</value>
+  </data>
+  <data name="LibraryAnyResult" xml:space="preserve">
+    <value>Cualquier resultado</value>
+  </data>
+  <data name="LibraryWhiteWon" xml:space="preserve">
+    <value>Ganaron las blancas</value>
+  </data>
+  <data name="LibraryBlackWon" xml:space="preserve">
+    <value>Ganaron las negras</value>
+  </data>
+  <data name="LibraryDraw" xml:space="preserve">
+    <value>Tablas</value>
+  </data>
+  <data name="LibraryUnknownResult" xml:space="preserve">
+    <value>Resultado desconocido</value>
+  </data>
+  <data name="LibraryAnalysisLabel" xml:space="preserve">
+    <value>Estado del análisis</value>
+  </data>
+  <data name="LibraryAnyAnalysis" xml:space="preserve">
+    <value>Cualquier estado del análisis</value>
+  </data>
+  <data name="LibraryReviewed" xml:space="preserve">
+    <value>Analizada</value>
+  </data>
+  <data name="LibraryUnreviewed" xml:space="preserve">
+    <value>Por analizar</value>
+  </data>
+  <data name="LibraryApplyFilters" xml:space="preserve">
+    <value>Aplicar filtros</value>
+  </data>
+  <data name="LibraryClearFilters" xml:space="preserve">
+    <value>Quitar filtros</value>
+  </data>
+  <data name="LibraryInvalidDateRange" xml:space="preserve">
+    <value>La fecha final debe ser igual o posterior a la inicial.</value>
+  </data>
+  <data name="LibraryNoStudiesMatch" xml:space="preserve">
+    <value>Ningún estudio guardado coincide con estos filtros.</value>
+  </data>
+  <data name="LibraryNoGamesMatch" xml:space="preserve">
+    <value>Ninguna partida terminada coincide con estos filtros.</value>
+  </data>
+  <data name="LibraryImportingPgn" xml:space="preserve">
+    <value>Leyendo partidas PGN…</value>
+  </data>
+  <data name="LibraryPgnSizeLimit" xml:space="preserve">
+    <value>Elige un archivo PGN de hasta 4.096.000 caracteres.</value>
+  </data>
+  <data name="LibraryPgnGame" xml:space="preserve">
+    <value>Partida PGN</value>
+  </data>
+  <data name="LibraryImportedOneGame" xml:space="preserve">
+    <value>Se importó una partida a la biblioteca de análisis.</value>
+  </data>
+  <data name="LibraryImportedGames" xml:space="preserve">
+    <value>Se importaron {0} partidas a la biblioteca de análisis.</value>
+  </data>
+  <data name="LibraryPgnInvalid" xml:space="preserve">
+    <value>No se pudo importar el PGN. {0}</value>
+  </data>
+  <data name="LibraryPgnImportFailed" xml:space="preserve">
+    <value>No se pudo importar el archivo PGN.</value>
+  </data>
 </root>

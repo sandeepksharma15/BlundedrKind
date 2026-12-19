@@ -7,6 +7,42 @@ namespace BlunderKind.Rules.Tests;
 public sealed class AnalysisStudyTests
 {
     [Fact]
+    public void FromPgnCollection_PreservesGameBoundariesCommentsAndNag()
+    {
+        const string pgn = """
+            [Event "Club night"]
+            [White "Riley"]
+            [Date "2026.02.07"]
+            [Result "1-0"]
+
+            1. e4 $14 {The text [Event "fake"] and 0-1 stay in this comment.} (1. d4 $1) e5 1-0 {End of the game.}
+
+            [Event "Training"]
+            [Black "Jordan"]
+            [Result "0-1"]
+
+            1. f3 e5 2. g4 Qh4# 0-1
+            """;
+        IReadOnlyList<AnalysisStudy> games = AnalysisStudy.FromPgnCollection(ChessGame.LoadPosition, pgn, TestContext.Current.CancellationToken);
+        Assert.Equal(2, games.Count);
+        string first = games[0].ToPgn();
+        Assert.Contains("$14", first);
+        Assert.Contains("{The text [Event \"fake\"] and 0-1 stay in this comment.}", first);
+        Assert.Contains("{End of the game.}", first);
+        AnalysisStudy reopened = AnalysisStudy.FromPgn(ChessGame.LoadPosition, first);
+        Assert.Contains((byte)1, reopened.Root.Variations[1].AnnotationGlyphs);
+        Assert.Contains("Qh4# 0-1", games[1].ToPgn());
+        Assert.Throws<FormatException>(() => AnalysisStudy.FromPgn(ChessGame.LoadPosition, pgn));
+
+        GameLibraryMetadata metadata = GameLibraryMetadata.FromPgn("One", AnalysisStudy.ReadPgnTags(first));
+        GameLibraryFilter filter = new("riley", new DateOnly(2026, 2, 7), new DateOnly(2026, 2, 7), GameLibraryResult.WhiteWon, null);
+        Assert.True(filter.Matches(metadata));
+        Assert.False((filter with { To = new DateOnly(2026, 2, 6) }).Matches(metadata));
+        Assert.False((filter with { Reviewed = true }).Matches(metadata));
+        Assert.False((filter with { Result = GameLibraryResult.BlackWon }).Matches(metadata));
+    }
+
+    [Fact]
     public void FromCompletedGame_ExportsResultAndPerPlyReflectionNotes()
     {
         ChessGameSave game = new(Guid.NewGuid(), DateTimeOffset.UtcNow, new(ChessTimeControl.Untimed, false),

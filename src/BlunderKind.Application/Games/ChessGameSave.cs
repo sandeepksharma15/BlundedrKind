@@ -194,6 +194,9 @@ public interface IChessGameStore
 
     Task SaveAsync(Guid profileId, ChessGameSave game, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<AnalysisStudyEntry>> ReadAnalysisLibraryAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<GameLibraryStudy>> ReadGameLibraryStudiesAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<IReadOnlySet<Guid>> ReadReviewedGameIdsAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task SaveAnalysisStudiesAsync(Guid profileId, IReadOnlyList<AnalysisStudyImport> studies, CancellationToken cancellationToken = default);
     Task<string?> ReadAnalysisStudyAsync(Guid profileId, Guid studyId, CancellationToken cancellationToken = default);
     Task SaveAnalysisStudyAsync(Guid profileId, AnalysisStudyEntry entry, string pgn, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<RepertoireStudy>> ReadRepertoireStudiesAsync(Guid profileId, CancellationToken cancellationToken = default);

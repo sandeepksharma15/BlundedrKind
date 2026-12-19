@@ -30,6 +30,24 @@ public sealed partial class SqliteChessGameStore
             }
         }, cancellationToken);
 
+    public Task<IReadOnlySet<Guid>> ReadReviewedGameIdsAsync(Guid profileId, CancellationToken cancellationToken = default)
+        => RunAsync<IReadOnlySet<Guid>>(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT r.game_id FROM game_reviews AS r JOIN chess_saves AS g ON g.id = r.game_id
+                WHERE g.profile_id = $profile AND g.finished = 1
+                """;
+            command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
+            using SqliteDataReader rows = command.ExecuteReader();
+            HashSet<Guid> reviewed = [];
+            while (rows.Read())
+                reviewed.Add(Guid.Parse(rows.GetString(0)));
+
+            return reviewed;
+        }, cancellationToken);
+
     public Task<IReadOnlyList<ReviewWeakness>> ReadReviewWeaknessesAsync(Guid profileId, CancellationToken cancellationToken = default)
         => RunAsync(() =>
         {

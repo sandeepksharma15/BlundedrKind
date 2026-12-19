@@ -67,6 +67,9 @@ public sealed partial class PlayView
         HomeDestinationPage.PlayNewGameButton.Click += NewGame_Click;
         HomeDestinationPage.HomeSavedGamesButton.Click += SavedGames_Click;
         HomeDestinationPage.CustomPositionGameButton.Click += OpenStudy_Click;
+        HomeDestinationPage.ImportLibraryPgnButton.Click += ImportLibraryPgn_Click;
+        HomeDestinationPage.ApplyLibraryFiltersButton.Click += ApplyLibraryFilters_Click;
+        HomeDestinationPage.ClearLibraryFiltersButton.Click += ClearLibraryFilters_Click;
         HomeDestinationPage.LearnIntroductionButton.Click += HomeIntroduction_Click;
         HomeDestinationPage.LearnAssessmentButton.Click += HomeAssessment_Click;
         HomeDestinationPage.HomeFirstGameButton.Click += HomeFirstGame_Click;

@@ -61,20 +61,37 @@ public sealed partial class PlayView
         _loadingReviewLibrary?.Cancel();
         using CancellationTokenSource loading = new();
         _loadingReviewLibrary = loading;
+        GameLibraryFilter? filter = _gameLibraryFilter;
+        Guid? profileId = Model.Profile?.Id;
         HomeDestinationPage.ReviewLibraryStatus.Text = Translate("LoadingCompletedGames");
         HomeDestinationPage.ReviewLibraryGames.Children.Clear();
         try
         {
             IReadOnlyList<ChessGameSave> games = await Model.ReadCompletedGamesAsync(loading.Token);
-            if (loading.IsCancellationRequested)
+            IReadOnlySet<Guid> reviewed = profileId is Guid owner
+                ? await Model.ReadReviewedGameIdsAsync(owner, loading.Token) : new HashSet<Guid>();
+            if (loading.IsCancellationRequested || Model.Profile?.Id != profileId)
                 return;
 
             HomeDestinationPage.ReviewLibraryStatus.Text = games.Count == 0 ? Translate("CompletedGamesHere") : null;
             foreach (ChessGameSave game in games.Where(game => game.Moves.Length > 0))
             {
+                string description = DescribeReviewGame(game);
+                bool hasReview = reviewed.Contains(game.Id);
+                if (filter is not null)
+                {
+                    string searchText = string.Join(' ', description, OpeningPosition.Find(game.Settings.OpeningId)?.Name);
+                    if (!filter.Matches(GameLibraryMetadata.FromGame(game, searchText, hasReview)))
+                        continue;
+                }
+
                 Button review = new()
                 {
-                    Content = new TextBlock { Text = DescribeReviewGame(game), TextWrapping = TextWrapping.Wrap }
+                    Content = new TextBlock
+                    {
+                        Text = $"{description} · {Translate(hasReview ? "LibraryReviewed" : "LibraryUnreviewed")}",
+                        TextWrapping = TextWrapping.Wrap
+                    }
                 };
                 review.Classes.Add("home-action");
                 AutomationProperties.SetAutomationId(review, $"review-game-{game.Id:N}");
@@ -85,7 +102,7 @@ public sealed partial class PlayView
             }
 
             if (games.Count > 0 && HomeDestinationPage.ReviewLibraryGames.Children.Count == 0)
-                HomeDestinationPage.ReviewLibraryStatus.Text = Translate("NoCompletedGamesWithMoves");
+                HomeDestinationPage.ReviewLibraryStatus.Text = Translate(filter is null ? "NoCompletedGamesWithMoves" : "LibraryNoGamesMatch");
         }
         catch (OperationCanceledException) when (loading.IsCancellationRequested)
         {

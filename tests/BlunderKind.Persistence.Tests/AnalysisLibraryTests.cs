@@ -8,6 +8,38 @@ namespace BlunderKind.Persistence.Tests;
 public sealed class AnalysisLibraryTests
 {
     [Fact]
+    public async Task SaveAnalysisStudiesAsync_StoresMetadataAndRejectsTheEntireConflictingBatch()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"blunderkind-pgn-batch-{Guid.NewGuid():N}.db");
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(path);
+        using SqliteConnection connection = new(new SqliteConnectionStringBuilder { DataSource = path, ForeignKeys = true }.ToString());
+        try
+        {
+            Guid owner = (await store.ReadProfilesAsync(cancellation)).Active.Id;
+            Guid other = (await store.CreateProfileAsync("Other analyst", cancellation)).Id;
+            AnalysisStudyImport first = new(new(Guid.NewGuid(), "First record"), "[Black \"Riley\"]\n[Date \"2026.02.07\"]\n*");
+            AnalysisStudyImport second = new(new(Guid.NewGuid(), "Second record"), "[Result \"0-1\"]\n0-1");
+            await store.SaveAnalysisStudiesAsync(owner, [first, second], cancellation);
+            IReadOnlyList<GameLibraryStudy> saved = await new SqliteChessGameStore(path).ReadGameLibraryStudiesAsync(owner, cancellation);
+            Assert.Equal(2, saved.Count);
+            Assert.Equal(new DateOnly(2026, 2, 7), saved.Single(item => item.Study == first.Entry).Metadata.Date);
+            Assert.Equal(GameLibraryResult.BlackWon, saved.Single(item => item.Study == second.Entry).Metadata.Result);
+
+            AnalysisStudyImport conflicting = first with { Entry = first.Entry with { Name = "Other record" } };
+            await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveAnalysisStudiesAsync(other,
+                [new(new(Guid.NewGuid(), "Would have been saved"), "*"), conflicting], cancellation));
+            Assert.Empty(await store.ReadGameLibraryStudiesAsync(other, cancellation));
+            Assert.Equal(first.Pgn, await store.ReadAnalysisStudyAsync(owner, first.Entry.Id, cancellation));
+        }
+        finally
+        {
+            SqliteConnection.ClearPool(connection);
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task SaveAnalysisStudyAsync_ExistingDatabase_UpdatesStudyAndKeepsOwnership()
     {
         string path = Path.Combine(Path.GetTempPath(), $"blunderkind-study-{Guid.NewGuid():N}.db");

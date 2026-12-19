@@ -31,3 +31,7 @@ Reviewing a game directly from the finished board opens Reflect First. The Analy
 ## Custom-position sparring
 
 Play's Custom Position screen accepts FEN, endgame presets, or edits to the board. A completed game's review can also start from a displayed game position. Reuse the custom-start validation and the unrated match setup. In Stockfish practice games with a starting FEN, the sparring opponent picker updates the existing game's opponent while preserving its position, move history and clock.
+
+## PGN library
+
+Analyze imports a single PGN game or a file with several games into the existing profile's study collection. Import validates the whole batch before writing it in one transaction. The parser respects top-level PGN results and keeps comments, NAGs and variations with their games. Search covers saved-game opponents or openings and imported PGN headers. Dates and results apply to both lists, and analysis status reflects completed local reviews. Repertoire entries remain available in their existing collections.
