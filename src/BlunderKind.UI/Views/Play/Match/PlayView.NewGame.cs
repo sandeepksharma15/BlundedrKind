@@ -24,7 +24,7 @@ public sealed partial class PlayView
     private RadioButton[] _modeChoices = [];
     private bool _settingUpNewGame;
     private string? _pendingStartingFen;
-    private StockfishOpponent? _recommendedStartOpponent;
+    private (StockfishOpponent Opponent, LocalRatingPool Pool)? _recommendedStart;
 
     private static readonly (ChessTimeControl Control, string Label)[] _clockPresets =
     [
@@ -63,6 +63,8 @@ public sealed partial class PlayView
         GameOptions.PracticeChoice.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.UnassistedChoice.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.RatedChoice.IsCheckedChanged += (_, _) => RefreshGameOptions();
+        GameOptions.RatedTimeControlPicker.ItemsSource = _timeOptions.Where(option => LocalRating.PoolFor(option.Control) is not null).ToArray();
+        GameOptions.RatedTimeControlPicker.SelectionChanged += (_, _) => RefreshGameOptions();
         GameOptions.PlayWhite.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.PlayBlack.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.PlayRandom.IsCheckedChanged += (_, _) => RefreshGameOptions();
@@ -80,6 +82,7 @@ public sealed partial class PlayView
                 else
                 {
                     _newGameClock = _newGameClock with { TimeControl = control };
+                    SelectRatedTimeControl(control);
                     RefreshGameOptions();
                 }
             };
@@ -159,11 +162,11 @@ public sealed partial class PlayView
         _settingUpNewGame = true;
         try
         {
-            GameSettings settings = _recommendedStartOpponent is { } recommended
-                ? new(LocalRating.TimeControl, true, OpponentId: recommended.Id, OpponentVersion: StockfishOpponent.CurrentVersion,
+            GameSettings settings = _recommendedStart is { } recommended
+                ? new(LocalRating.DefaultTimeControl(recommended.Pool), true, OpponentId: recommended.Opponent.Id, OpponentVersion: StockfishOpponent.CurrentVersion,
                     Rules: PlayRules.Rated, LegalMarkersEnabled: false)
                 : Model.Settings;
-            _recommendedStartOpponent = null;
+            _recommendedStart = null;
             GameOptions.Chess960Index.Value = settings.Chess960Index ?? Random.Shared.Next(Chess960Start.PositionCount);
             GameOptions.OddsPiecePicker.SelectedItem = settings.Odds?.Piece ?? OddsPiece.Knight;
             GameOptions.OddsSidePicker.SelectedItem = settings.Odds?.GivingSide ?? ChessColor.Black;
@@ -180,6 +183,7 @@ public sealed partial class PlayView
                 : settings.ComputerOpponent ? GameModeChoice.Computer : GameModeChoice.Local;
             _modeChoices[(int)mode].IsChecked = true;
             _gameModeChoice = mode;
+            SelectRatedTimeControl(LocalRating.PoolFor(settings.TimeControl) is not null ? settings.TimeControl : LocalRating.TimeControl);
             GameOptions.RatedChoice.IsChecked = settings.Rules == PlayRules.Rated && CanChooseRated;
             GameOptions.UnassistedChoice.IsChecked = settings.Rules != PlayRules.Practice && GameOptions.RatedChoice.IsChecked != true;
             GameOptions.PracticeChoice.IsChecked = GameOptions.UnassistedChoice.IsChecked != true && GameOptions.RatedChoice.IsChecked != true;
@@ -228,7 +232,15 @@ public sealed partial class PlayView
         && SelectedEngine is { Id: ComputerEngine.StockfishId, FindCandidates: not null };
 
     private bool CanChooseRated => UsesPersonalities && _pendingStartingFen is null && SelectedStart == StartingPositionChoice.Standard
-        && GameOptions.CustomEloChoice.IsChecked != true && LocalRating.ForOpponent(_selectedOpponent) is not null;
+        && GameOptions.CustomEloChoice.IsChecked != true && LocalRating.ForOpponent(_selectedOpponent, RatedTimeControl) is not null;
+
+    private ChessTimeControl RatedTimeControl => (GameOptions.RatedTimeControlPicker.SelectedItem as TimeOption)?.Control ?? LocalRating.TimeControl;
+
+    private void SelectRatedTimeControl(ChessTimeControl control)
+    {
+        if (LocalRating.PoolFor(control) is not null)
+            GameOptions.RatedTimeControlPicker.SelectedItem = _timeOptions.First(option => option.Control == control);
+    }
 
     private PlayRules SelectedRules => GameOptions.RatedChoice.IsChecked == true && CanChooseRated ? PlayRules.Rated
         : GameOptions.UnassistedChoice.IsChecked == true || _gameModeChoice == GameModeChoice.EngineMatch ? PlayRules.Unassisted : PlayRules.Practice;
@@ -262,6 +274,8 @@ public sealed partial class PlayView
         GameOptions.RatedAvailability.Text = Translate("LocalRatedAvailability");
         GameOptions.RatedAvailability.IsVisible = !CanChooseRated;
         GameOptions.TimePresets.IsVisible = SelectedRules != PlayRules.Rated;
+        GameOptions.RatedTimeControlPicker.IsVisible = SelectedRules == PlayRules.Rated;
+        GameOptions.ClockHelp.IsVisible = SelectedRules != PlayRules.Rated;
 
         RefreshOpponentPreview();
         RefreshRatingProjection();
@@ -370,7 +384,7 @@ public sealed partial class PlayView
             ComputerClock = clock.ComputerClock,
             ComputerThinkSeconds = clock.ComputerThinkSeconds,
             Rules = rules,
-            RatedMatch = rules == PlayRules.Rated ? LocalRating.ForOpponent(_selectedOpponent) : null,
+            RatedMatch = rules == PlayRules.Rated ? LocalRating.ForOpponent(_selectedOpponent, clock.TimeControl) : null,
             LegalMarkersEnabled = rules == PlayRules.Practice
         };
         return true;

@@ -2027,7 +2027,7 @@ The engine is unavailable.</value>
     <value>Suggested Elo {0} · Unrated</value>
   </data>
   <data name="LocalRatedRulesHelp" xml:space="preserve">
-    <value>Rated games use 10+5 without Chess Coach. Results update your local Elo.</value>
+    <value>Choose a rated preset. Games update the Elo for that time category and disable Chess Coach.</value>
   </data>
   <data name="LocalRatedAvailability" xml:space="preserve">
     <value>Rated is available for standard games against a built-in Stockfish personality.</value>
@@ -2040,9 +2040,6 @@ The engine is unavailable.</value>
   </data>
   <data name="HomeProvisionalRating" xml:space="preserve">
     <value>{0} (provisional)</value>
-  </data>
-  <data name="RatingProjectionTitle" xml:space="preserve">
-    <value>Projected Elo change</value>
   </data>
   <data name="RatingProjectionLoading" xml:space="preserve">
     <value>Reading local Elo…</value>
@@ -2065,10 +2062,28 @@ The engine is unavailable.</value>
   <data name="RatingLoss" xml:space="preserve">
     <value>Loss</value>
   </data>
-  <data name="RatingRecordedChange" xml:space="preserve">
-    <value>Local Elo {0} → {1} ({2})</value>
-  </data>
   <data name="RatingEndedEarly" xml:space="preserve">
     <value>No Elo change. Both players must make a move.</value>
+  </data>
+  <data name="RatingPoolBlitz" xml:space="preserve">
+    <value>Blitz</value>
+  </data>
+  <data name="RatingPoolRapid" xml:space="preserve">
+    <value>Rapid</value>
+  </data>
+  <data name="RatingPoolClassical" xml:space="preserve">
+    <value>Classical</value>
+  </data>
+  <data name="RatingPoolRated" xml:space="preserve">
+    <value>Rated {0}</value>
+  </data>
+  <data name="RatingProjectionPoolTitle" xml:space="preserve">
+    <value>Projected {0} Elo change</value>
+  </data>
+  <data name="RatingPoolRecordedChange" xml:space="preserve">
+    <value>{0} Elo {1} → {2} ({3})</value>
+  </data>
+  <data name="HomeRecommendedPoolElo" xml:space="preserve">
+    <value>{0} · Suggested Elo {1}</value>
   </data>
 </root>

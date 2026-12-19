@@ -2027,7 +2027,7 @@ El motor no está disponible.</value>
     <value>Elo sugerido {0} · Sin clasificación</value>
   </data>
   <data name="LocalRatedRulesHelp" xml:space="preserve">
-    <value>Las partidas clasificadas usan 10+5 sin el entrenador y actualizan tu Elo local.</value>
+    <value>Elige un control clasificado. La partida actualiza el Elo de esa categoría y desactiva el entrenador.</value>
   </data>
   <data name="LocalRatedAvailability" xml:space="preserve">
     <value>El modo clasificado está disponible para partidas estándar contra una personalidad incluida de Stockfish.</value>
@@ -2040,9 +2040,6 @@ El motor no está disponible.</value>
   </data>
   <data name="HomeProvisionalRating" xml:space="preserve">
     <value>{0} (provisional)</value>
-  </data>
-  <data name="RatingProjectionTitle" xml:space="preserve">
-    <value>Cambio de Elo previsto</value>
   </data>
   <data name="RatingProjectionLoading" xml:space="preserve">
     <value>Cargando el Elo local…</value>
@@ -2065,10 +2062,28 @@ El motor no está disponible.</value>
   <data name="RatingLoss" xml:space="preserve">
     <value>Derrota</value>
   </data>
-  <data name="RatingRecordedChange" xml:space="preserve">
-    <value>Elo local {0} → {1} ({2})</value>
-  </data>
   <data name="RatingEndedEarly" xml:space="preserve">
     <value>Sin cambio de Elo. Ambos jugadores deben hacer una jugada.</value>
+  </data>
+  <data name="RatingPoolBlitz" xml:space="preserve">
+    <value>Blitz</value>
+  </data>
+  <data name="RatingPoolRapid" xml:space="preserve">
+    <value>Rápida</value>
+  </data>
+  <data name="RatingPoolClassical" xml:space="preserve">
+    <value>Clásica</value>
+  </data>
+  <data name="RatingPoolRated" xml:space="preserve">
+    <value>{0} clasificada</value>
+  </data>
+  <data name="RatingProjectionPoolTitle" xml:space="preserve">
+    <value>Cambio de Elo previsto en {0}</value>
+  </data>
+  <data name="RatingPoolRecordedChange" xml:space="preserve">
+    <value>Elo de {0} {1} → {2} ({3})</value>
+  </data>
+  <data name="HomeRecommendedPoolElo" xml:space="preserve">
+    <value>{0} · Elo sugerido {1}</value>
   </data>
 </root>

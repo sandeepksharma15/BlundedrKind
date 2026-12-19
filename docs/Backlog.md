@@ -22,7 +22,7 @@ PGN/FEN interchange and an editable analysis board are part of the main product 
 
 ## Completed
 
-- Local Elo pilot and Home recommendation. Eligible standard 10+5 games are applied once per profile, and Home suggests a slightly stronger built-in opponent with the full roster still available. [Rating design](RatingSystem.md#local-pilot)
+- Local Elo pilot and Home recommendation. Eligible standard games count once in the matching Blitz, Rapid, or Classical pool. Home suggests a slightly stronger opponent in the most recently played rated pool and keeps the full roster available. [Rating design](RatingSystem.md#local-pilot)
 
 - Last-move indicator. Settings offers colored origin and destination squares, a directional arrow, faded circles, or the original squares-and-arrow display.
 - Board coordinates and turn cue. The live board uses high-contrast rank and file labels and a light or dark corner marker for the side to move. Both follow the board orientation.

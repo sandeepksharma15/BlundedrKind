@@ -643,7 +643,7 @@ public sealed partial class PlayView : UserControl
             if (Model.IsNewGamePending && (GameOptions.OddsPiecePicker.IsDropDownOpen || GameOptions.OddsSidePicker.IsDropDownOpen
                 || GameOptions.OpeningPositionPicker.IsDropDownOpen || GameOptions.OpponentEnginePicker.IsDropDownOpen
                 || GameOptions.WhiteEnginePicker.IsDropDownOpen || GameOptions.BlackEnginePicker.IsDropDownOpen
-                || DecisionOverlay.TimeControlPicker.IsDropDownOpen || GameOptions.EloPicker.IsDropDownOpen
+                || DecisionOverlay.TimeControlPicker.IsDropDownOpen || GameOptions.RatedTimeControlPicker.IsDropDownOpen || GameOptions.EloPicker.IsDropDownOpen
                 || DecisionOverlay.PersonalityAvatar.IsDropDownOpen || DecisionOverlay.PersonalityStyle.IsDropDownOpen
                 || DecisionOverlay.PlayerClock.IsDropDownOpen || DecisionOverlay.ComputerClock.IsDropDownOpen))
             {

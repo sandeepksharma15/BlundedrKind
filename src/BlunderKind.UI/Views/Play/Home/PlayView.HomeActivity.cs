@@ -104,7 +104,7 @@ public sealed partial class PlayView
         HomePage.HomeWins.Text = activity?.Wins.ToString() ?? "–";
         HomePage.HomeDraws.Text = activity?.Draws.ToString() ?? "–";
         HomePage.HomeLosses.Text = activity?.Losses.ToString() ?? "–";
-        PaintHomeRating(activity?.Rating);
+        PaintHomeRating(activity?.RatingSummary);
 
         PaintHomeLesson();
         ReviewMistake? mistake = activity?.Mistake;
@@ -122,28 +122,36 @@ public sealed partial class PlayView
             HomePage.HomeMistakeBoard.IsVisible = false;
     }
 
-    private void PaintHomeRating(LocalEloRating? rating)
+    private void PaintHomeRating(LocalRatingSummary? summary)
     {
-        HomePage.HomeRating.Text = rating is null ? Translate("HomeUnrated")
-            : rating.IsProvisional ? Translate("HomeProvisionalRating", rating.DisplayElo) : rating.DisplayElo.ToString();
-        StockfishOpponent? opponent = rating is null ? null : LocalRating.RecommendOpponent(rating);
-        HomePage.HomeRecommendedOpponent.IsVisible = opponent is not null;
-        if (opponent is null)
+        HomePage.HomeBlitzRating.Text = DescribeHomeRating(summary?.ForPool(LocalRatingPool.Blitz));
+        HomePage.HomeRapidRating.Text = DescribeHomeRating(summary?.ForPool(LocalRatingPool.Rapid));
+        HomePage.HomeClassicalRating.Text = DescribeHomeRating(summary?.ForPool(LocalRatingPool.Classical));
+        (StockfishOpponent Opponent, LocalRatingPool Pool)? recommended = RecommendHomeOpponent(summary);
+        HomePage.HomeRecommendedOpponent.IsVisible = recommended is not null;
+        if (recommended is not { } choice)
             return;
 
-        HomePage.HomeRecommendedPortrait.Source = OpponentPortrait(opponent);
-        HomePage.HomeRecommendedName.Text = opponent.Name;
-        HomePage.HomeRecommendedDetail.Text = Translate("NewGameOpponentRating", opponent.EstimatedElo);
+        HomePage.HomeRecommendedPortrait.Source = OpponentPortrait(choice.Opponent);
+        HomePage.HomeRecommendedName.Text = choice.Opponent.Name;
+        HomePage.HomeRecommendedDetail.Text = Translate("HomeRecommendedPoolElo", Translate($"RatingPool{choice.Pool}"), choice.Opponent.EstimatedElo);
         HomePage.HomeRecommendedButton.IsEnabled = Model.FindEngine(ComputerEngine.StockfishId)?.FindCandidates is not null;
     }
 
+    private static string DescribeHomeRating(LocalEloRating? rating) => rating is null ? Translate("HomeUnrated")
+        : rating.IsProvisional ? Translate("HomeProvisionalRating", rating.DisplayElo) : rating.DisplayElo.ToString();
+
+    private static (StockfishOpponent Opponent, LocalRatingPool Pool)? RecommendHomeOpponent(LocalRatingSummary? summary)
+        => summary?.LastPool is { } pool && summary.ForPool(pool) is { } rating && LocalRating.RecommendOpponent(rating) is { } opponent
+            ? (opponent, pool) : null;
+
     private void HomeRecommendedOpponent_Click(object? sender, RoutedEventArgs e)
     {
-        if (_homeActivity?.Rating is not { } rating || !Model.IsHome || Model.IsLoading || Model.Profile?.Id != _homeActivityProfile
-            || Model.FindEngine(ComputerEngine.StockfishId)?.FindCandidates is null || LocalRating.RecommendOpponent(rating) is not { } opponent)
+        if (!Model.IsHome || Model.IsLoading || Model.Profile?.Id != _homeActivityProfile
+            || Model.FindEngine(ComputerEngine.StockfishId)?.FindCandidates is null || RecommendHomeOpponent(_homeActivity?.RatingSummary) is not { } choice)
             return;
 
-        _recommendedStartOpponent = opponent;
+        _recommendedStart = choice;
         Model.RequestNewGame();
     }
 

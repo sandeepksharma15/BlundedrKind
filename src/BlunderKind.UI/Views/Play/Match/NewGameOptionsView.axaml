@@ -194,11 +194,13 @@
                 <StackPanel Spacing="5">
                     <TextBlock Text="{local:Localized TimeControl}" FontWeight="SemiBold" />
                     <WrapPanel x:Name="TimePresets" AutomationProperties.AutomationId="time-presets" />
+                    <ComboBox x:Name="RatedTimeControlPicker" HorizontalAlignment="Stretch" IsVisible="False"
+                              AutomationProperties.Name="{local:Localized TimeControl}" AutomationProperties.AutomationId="rated-time-control" />
                     <TextBlock x:Name="ClockHelp" FontSize="13" Foreground="#BDCBBC" TextWrapping="Wrap" />
                 </StackPanel>
                 <Border x:Name="RatingProjection" IsVisible="False" Background="#253B30" CornerRadius="8" Padding="10">
                     <StackPanel Spacing="6">
-                        <TextBlock Text="{local:Localized RatingProjectionTitle}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="RatingProjectionTitle" FontWeight="SemiBold" />
                         <TextBlock x:Name="RatingProjectionStatus" Foreground="#BDCBBC" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="rating-projection-status" />
                         <UniformGrid x:Name="RatingProjections" Columns="3">

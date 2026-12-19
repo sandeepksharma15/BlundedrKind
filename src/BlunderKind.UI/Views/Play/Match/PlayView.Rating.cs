@@ -8,14 +8,14 @@ namespace BlunderKind.UI;
 public sealed partial class PlayView
 {
     private CancellationTokenSource? _loadingSetupRating;
-    private LocalEloRating? _setupRating;
+    private LocalRatingSummary? _setupRatings;
     private bool _setupRatingReady;
 
     private async Task LoadSetupRatingAsync()
     {
         _loadingSetupRating?.Cancel();
         _setupRatingReady = false;
-        _setupRating = null;
+        _setupRatings = null;
         if (Model.Profile is not { } profile)
             return;
 
@@ -23,10 +23,10 @@ public sealed partial class PlayView
         _loadingSetupRating = loading;
         try
         {
-            LocalEloRating? rating = await Model.ReadLocalRatingAsync(profile.Id, loading.Token);
+            LocalRatingSummary ratings = await Model.ReadLocalRatingsAsync(profile.Id, loading.Token);
             if (!loading.IsCancellationRequested && Model.Profile?.Id == profile.Id)
             {
-                _setupRating = rating;
+                _setupRatings = ratings;
                 _setupRatingReady = true;
             }
         }
@@ -55,6 +55,8 @@ public sealed partial class PlayView
         if (!rated)
             return;
 
+        LocalRatingPool pool = LocalRating.PoolFor(RatedTimeControl) ?? LocalRatingPool.Rapid;
+        GameOptions.RatingProjectionTitle.Text = Translate("RatingProjectionPoolTitle", Translate($"RatingPool{pool}"));
         GameOptions.RatingProjections.IsVisible = _setupRatingReady;
         if (!_setupRatingReady)
         {
@@ -63,10 +65,11 @@ public sealed partial class PlayView
         }
 
         int opponent = _selectedOpponent.EstimatedElo;
-        LocalRatingChange win = LocalRating.CalculateChange(_setupRating, opponent, 2);
-        LocalRatingChange draw = LocalRating.CalculateChange(_setupRating, opponent, 1);
-        LocalRatingChange loss = LocalRating.CalculateChange(_setupRating, opponent, 0);
-        GameOptions.RatingProjectionStatus.Text = Translate(_setupRating is null ? "RatingProjectionStarting" : "RatingProjectionBasedOn", win.Before);
+        LocalEloRating? rating = _setupRatings?.ForPool(pool);
+        LocalRatingChange win = LocalRating.CalculateChange(rating, opponent, 2, pool);
+        LocalRatingChange draw = LocalRating.CalculateChange(rating, opponent, 1, pool);
+        LocalRatingChange loss = LocalRating.CalculateChange(rating, opponent, 0, pool);
+        GameOptions.RatingProjectionStatus.Text = Translate(rating is null ? "RatingProjectionStarting" : "RatingProjectionBasedOn", win.Before);
         GameOptions.RatingWin.Text = SignedElo(win.Delta);
         GameOptions.RatingDraw.Text = SignedElo(draw.Delta);
         GameOptions.RatingLoss.Text = SignedElo(loss.Delta);
@@ -80,7 +83,7 @@ public sealed partial class PlayView
     }
 
     private static string DescribeRatingChange(LocalRatingChange change)
-        => Translate("RatingRecordedChange", change.Before, change.After.DisplayElo, SignedElo(change.Delta));
+        => Translate("RatingPoolRecordedChange", Translate($"RatingPool{change.Pool}"), change.Before, change.After.DisplayElo, SignedElo(change.Delta));
 
     private static string SignedElo(int points) => points.ToString("+0;-0;0", CultureInfo.CurrentCulture);
 }

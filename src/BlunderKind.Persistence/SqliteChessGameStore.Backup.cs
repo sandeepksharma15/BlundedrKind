@@ -43,11 +43,13 @@ public sealed partial class SqliteChessGameStore
         using SqliteCommand command = snapshot.CreateCommand();
         command.CommandText = "PRAGMA user_version";
         long version = (long)command.ExecuteScalar()!;
-        if (version is 12 or 13 or 14)
+        if (version is >= 12 and <= 15)
         {
-            if (!ReadSchema(snapshot).SequenceEqual(ReadSchema(destination).Where(entry => entry.Name != "local_rating_results"
+            if (!ReadSchema(snapshot).SequenceEqual(ReadSchema(destination).Where(entry => (version >= 15 || entry.Name != "local_rating_results")
                 && (version >= 14 || entry.Name != "custom_opponents")
-                && (version != 12 || entry.Name != "lesson_progress"))))
+                && (version != 12 || entry.Name != "lesson_progress"))
+                .Select(entry => entry.Name == "local_rating_results"
+                    ? (entry.Type, entry.Name, entry.TableName, _ratingSchemaV15.ReplaceLineEndings("\n")) : entry)))
                 throw new InvalidDataException("Choose a backup created by BlunderKind.");
 
             Migrate(snapshot);
@@ -97,7 +99,7 @@ public sealed partial class SqliteChessGameStore
         using SqliteDataReader reader = command.ExecuteReader();
         List<(string, string, string, string)> statements = [];
         while (reader.Read())
-            statements.Add((reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3)));
+            statements.Add((reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3).ReplaceLineEndings("\n")));
 
         return statements;
     }

@@ -8,8 +8,8 @@ internal sealed partial class PlayBoardViewModel
     public LocalRatingChange? CompletedRatingChange { get; private set; }
     public bool RatedGameEndedEarly => IsFinished && _settings.Rules == PlayRules.Rated && _played.Count < 2;
 
-    public Task<LocalEloRating?> ReadLocalRatingAsync(Guid profileId, CancellationToken cancellationToken)
-        => _store.ReadLocalRatingAsync(profileId, cancellationToken);
+    public Task<LocalRatingSummary> ReadLocalRatingsAsync(Guid profileId, CancellationToken cancellationToken)
+        => _store.ReadLocalRatingsAsync(profileId, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, LocalRatingChange>> ReadLocalRatingChangesAsync(Guid profileId, CancellationToken cancellationToken)
         => _store.ReadLocalRatingChangesAsync(profileId, cancellationToken: cancellationToken);

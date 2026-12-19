@@ -1,4 +1,5 @@
 using BlunderKind.Application;
+using BlunderKind.Domain;
 using Microsoft.Data.Sqlite;
 using Xunit;
 
@@ -86,6 +87,52 @@ public sealed class ChessDataBackupTests : IDisposable
         Assert.Equal(player, (await otherDevice.ReadProfilesAsync(cancellation)).Active);
         Assert.Empty(await otherDevice.ReadLessonProgressAsync(player.Id, cancellation));
         Assert.Empty(await otherDevice.ReadCustomOpponentsAsync(player.Id, cancellation));
+    }
+
+    [Fact]
+    public async Task RestoreBackupAsync_Version15Rating_PreservesItsRapidHistory()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        string path = FilePath("version-15.db");
+        SqliteChessGameStore original = new(FilePath("original.db"));
+        Guid profile = (await original.ReadProfilesAsync(cancellation)).Active.Id;
+        StockfishOpponent opponent = StockfishOpponent.Find("vela-thorn")!;
+        GameSettings settings = new(LocalRating.TimeControl, true, OpponentId: opponent.Id, OpponentVersion: StockfishOpponent.CurrentVersion,
+            Rules: PlayRules.Rated) { RatedMatch = LocalRating.ForOpponent(opponent) };
+        ChessGameSave game = new(Guid.NewGuid(), DateTimeOffset.UtcNow, settings, ["e2e4", "e7e5"], null,
+            new(ChessEndReason.Resignation, ChessColor.Black), false);
+        await original.SaveAsync(profile, game, cancellation);
+        await using (FileStream backup = File.Create(path))
+            await original.WriteBackupAsync(backup, cancellation);
+
+        using (SqliteConnection legacy = new(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()))
+        {
+            legacy.Open();
+            using SqliteCommand command = legacy.CreateCommand();
+            command.CommandText = """
+                ALTER TABLE local_rating_results RENAME TO migrated_local_rating_results;
+                CREATE TABLE local_rating_results (
+                    sequence INTEGER PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES chess_saves(id) ON DELETE CASCADE,
+                    opponent_elo INTEGER NOT NULL, half_points INTEGER NOT NULL CHECK (half_points BETWEEN 0 AND 2),
+                    version INTEGER NOT NULL
+                );
+                INSERT INTO local_rating_results SELECT sequence, game_id, opponent_elo, half_points, version FROM migrated_local_rating_results;
+                DROP TABLE migrated_local_rating_results;
+                UPDATE chess_saves SET data = json_remove(data, '$.Settings.RatedMatch.Pool');
+                PRAGMA user_version = 15;
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        SqliteChessGameStore restored = new(FilePath("destination.db"));
+        await using FileStream source = File.OpenRead(path);
+        await restored.RestoreBackupAsync(source, cancellation);
+
+        LocalRatingSummary summary = await restored.ReadLocalRatingsAsync(profile, cancellation);
+        Assert.Equal(LocalRatingPool.Rapid, summary.LastPool);
+        Assert.Equal(new(1184, 1), Assert.Single(summary.Ratings).Value);
+        Assert.Equal(LocalRatingPool.Rapid, Assert.Single(await restored.ReadCompletedAsync(profile, cancellation)).Settings.RatedMatch?.Pool);
+        Assert.Equal(new(1200, new(1184, 1)), (await restored.ReadLocalRatingChangesAsync(profile, game.Id, cancellation))[game.Id]);
     }
 
     [Theory]

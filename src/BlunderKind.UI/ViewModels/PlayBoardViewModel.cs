@@ -713,8 +713,8 @@ internal sealed partial class PlayBoardViewModel
     public string DescribeGameMode(GameSettings settings)
     {
         string description = DescribeOpponent(settings);
-        if (settings.Rules == PlayRules.Rated)
-            description = $"{description} · {Translate("NewGameRated")}";
+        if (settings.Rules == PlayRules.Rated && settings.RatedMatch is { } rated)
+            description = $"{description} · {Translate("RatingPoolRated", Translate($"RatingPool{rated.Pool}"))}";
         string? startName = settings.Chess960Index is int index ? $"Chess960 #{index}"
             : ChessPosition.HasChess960CastlingRights(settings.StartingFen) ? "Chess960"
             : settings.Odds is { } odds ? DescribeOdds(odds) : OpeningPosition.Find(settings.OpeningId)?.Name;

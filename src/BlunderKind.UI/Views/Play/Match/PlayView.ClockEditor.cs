@@ -111,6 +111,7 @@ public sealed partial class PlayView
         }
 
         _newGameClock = new(time.Control, player, computer, thinkSeconds);
+        SelectRatedTimeControl(time.Control);
         CloseClockEditor();
     }
 
@@ -151,7 +152,7 @@ public sealed partial class PlayView
         DecisionOverlay.ApplyClockButton.IsVisible = false;
     }
 
-    private NewGameClockChoice EffectiveNewGameClock() => SelectedRules == PlayRules.Rated ? new(LocalRating.TimeControl) : _newGameClock with
+    private NewGameClockChoice EffectiveNewGameClock() => SelectedRules == PlayRules.Rated ? new(RatedTimeControl) : _newGameClock with
     {
         CustomClock = _newGameClock.TimeControl == ChessTimeControl.Custom ? _newGameClock.CustomClock : null,
         ComputerClock = _newGameClock.TimeControl == ChessTimeControl.Custom && _gameModeChoice == GameModeChoice.Computer

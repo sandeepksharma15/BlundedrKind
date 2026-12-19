@@ -44,6 +44,23 @@ public sealed class LocalRatingStoreTests
             Assert.Equal(2, changes.Count);
             Assert.Equal(first, changes[game.Id]);
             Assert.Equal(LocalRating.CalculateChange(first.After, 1200, 2), changes[second.Id]);
+
+            GameSettings blitz = settings with { TimeControl = ChessTimeControl.BlitzWithIncrement,
+                RatedMatch = LocalRating.ForOpponent(opponent, ChessTimeControl.BlitzWithIncrement) };
+            GameSettings classical = settings with { TimeControl = ChessTimeControl.Classical,
+                RatedMatch = LocalRating.ForOpponent(opponent, ChessTimeControl.Classical) };
+            ChessGameSave blitzGame = completed with { Id = Guid.NewGuid(), Settings = blitz };
+            ChessGameSave classicalGame = second with { Id = Guid.NewGuid(), Settings = classical };
+            await reopened.SaveAsync(owner, blitzGame, cancellation);
+            await reopened.SaveAsync(owner, classicalGame, cancellation);
+
+            LocalRatingSummary pools = await reopened.ReadLocalRatingsAsync(owner, cancellation);
+            Assert.Equal(new(1184, 1), pools.ForPool(LocalRatingPool.Blitz));
+            Assert.Equal(changes[second.Id].After, pools.ForPool(LocalRatingPool.Rapid));
+            Assert.Equal(new(1216, 1), pools.ForPool(LocalRatingPool.Classical));
+            Assert.Equal(LocalRatingPool.Classical, pools.LastPool);
+            Assert.Equal(first with { Pool = LocalRatingPool.Blitz },
+                (await reopened.ReadLocalRatingChangesAsync(owner, blitzGame.Id, cancellation))[blitzGame.Id]);
         }
         finally
         {

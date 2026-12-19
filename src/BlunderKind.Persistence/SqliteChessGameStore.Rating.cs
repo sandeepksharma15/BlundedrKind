@@ -5,11 +5,30 @@ namespace BlunderKind.Persistence;
 
 public sealed partial class SqliteChessGameStore
 {
-    public Task<LocalEloRating?> ReadLocalRatingAsync(Guid profileId, CancellationToken cancellationToken = default)
-        => RunAsync<LocalEloRating?>(() =>
+    private const string _ratingSchemaV15 = """
+        CREATE TABLE local_rating_results (
+            sequence INTEGER PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES chess_saves(id) ON DELETE CASCADE,
+            opponent_elo INTEGER NOT NULL, half_points INTEGER NOT NULL CHECK (half_points BETWEEN 0 AND 2),
+            version INTEGER NOT NULL
+        )
+        """;
+
+    public async Task<LocalEloRating?> ReadLocalRatingAsync(Guid profileId, CancellationToken cancellationToken = default)
+        => (await ReadLocalRatingsAsync(profileId, cancellationToken).ConfigureAwait(false)).ForPool(LocalRatingPool.Rapid);
+
+    public Task<LocalRatingSummary> ReadLocalRatingsAsync(Guid profileId, CancellationToken cancellationToken = default)
+        => RunAsync(() =>
         {
             using SqliteConnection connection = Open();
-            return ReplayRating(connection, profileId).LastOrDefault().Change?.After;
+            Dictionary<LocalRatingPool, LocalEloRating> ratings = [];
+            LocalRatingPool? latest = null;
+            foreach ((_, LocalRatingChange change) in ReplayRating(connection, profileId))
+            {
+                ratings[change.Pool] = change.After;
+                latest = change.Pool;
+            }
+
+            return new LocalRatingSummary(ratings, latest);
         }, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, LocalRatingChange>> ReadLocalRatingChangesAsync(Guid profileId, Guid? gameId = null,
@@ -35,17 +54,18 @@ public sealed partial class SqliteChessGameStore
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = """
-            SELECT r.game_id, r.opponent_elo, r.half_points FROM local_rating_results AS r
+            SELECT r.game_id, r.opponent_elo, r.half_points, r.pool FROM local_rating_results AS r
             JOIN chess_saves AS s ON s.id = r.game_id
             WHERE s.profile_id = $profile ORDER BY r.sequence
             """;
         command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
         using SqliteDataReader reader = command.ExecuteReader();
-        LocalEloRating? rating = null;
+        Dictionary<LocalRatingPool, LocalEloRating> ratings = [];
         while (reader.Read())
         {
-            LocalRatingChange change = LocalRating.CalculateChange(rating, reader.GetInt32(1), reader.GetInt32(2));
-            rating = change.After;
+            LocalRatingPool pool = (LocalRatingPool)reader.GetInt32(3);
+            LocalRatingChange change = LocalRating.CalculateChange(ratings.GetValueOrDefault(pool), reader.GetInt32(1), reader.GetInt32(2), pool);
+            ratings[pool] = change.After;
             yield return (Guid.Parse(reader.GetString(0)), change);
         }
     }
@@ -54,25 +74,28 @@ public sealed partial class SqliteChessGameStore
     {
         command.Parameters.Clear();
         command.CommandText = """
-            INSERT INTO local_rating_results (game_id, opponent_elo, half_points, version)
-                VALUES ($game, $opponent, $points, $version) ON CONFLICT(game_id) DO NOTHING
+            INSERT INTO local_rating_results (game_id, opponent_elo, half_points, version, pool)
+                VALUES ($game, $opponent, $points, $version, $pool) ON CONFLICT(game_id) DO NOTHING
             """;
         command.Parameters.AddWithValue("$game", game.Id.ToString("D"));
         command.Parameters.AddWithValue("$opponent", game.Settings.RatedMatch!.OpponentElo);
         command.Parameters.AddWithValue("$points", halfPoints);
         command.Parameters.AddWithValue("$version", game.Settings.RatedMatch.Version);
+        command.Parameters.AddWithValue("$pool", (int)game.Settings.RatedMatch.Pool);
         command.ExecuteNonQuery();
     }
 
     private static void MigrateLocalRating(SqliteCommand command)
     {
+        command.CommandText = $"{_ratingSchemaV15}; PRAGMA user_version = 15;";
+        command.ExecuteNonQuery();
+    }
+
+    private static void MigrateRatingPools(SqliteCommand command)
+    {
         command.CommandText = """
-            CREATE TABLE local_rating_results (
-                sequence INTEGER PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES chess_saves(id) ON DELETE CASCADE,
-                opponent_elo INTEGER NOT NULL, half_points INTEGER NOT NULL CHECK (half_points BETWEEN 0 AND 2),
-                version INTEGER NOT NULL
-            );
-            PRAGMA user_version = 15;
+            ALTER TABLE local_rating_results ADD COLUMN pool INTEGER NOT NULL DEFAULT 0 CHECK (pool BETWEEN 0 AND 2);
+            PRAGMA user_version = 16;
             """;
         command.ExecuteNonQuery();
     }

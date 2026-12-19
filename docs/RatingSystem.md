@@ -2,13 +2,21 @@
 
 ## Local pilot
 
-BlunderKind starts the local Elo pilot at 1200. When the first eligible game finishes, Progress shows the updated Elo and labels the first nine results provisional. The pilot uses the standard Elo expected score `1 / (1 + 10^((opponent - player) / 400))` and adds `32 × (actual score - expected score)` per game. It retains the fractional rating and rounds for display. Built-in opponent estimates are working reference values pending calibration against human results.
+BlunderKind keeps separate Blitz, Rapid, and Classical Elo ratings for each profile. Each starts at 1200 and appears in Progress after the first eligible game in that pool. The first nine results in each pool are provisional. The pilot uses the standard Elo expected score `1 / (1 + 10^((opponent - player) / 400))` and adds `32 × (actual score - expected score)` per game. It retains the fractional rating and rounds for display. Built-in opponent estimates are working reference values pending calibration against human results in each pool.
 
-Choose **Rated** in New Game for standard chess against a built-in Stockfish personality. Rated games use the same 10+5 clock on both sides, with Chess Coach, legal-move markers, takebacks, and side swaps disabled. Custom opponents, custom Elo, other engines, variants, Practice, and Unassisted are outside this pilot. A finished game counts once both players have moved. Unfinished games never change the rating. Each eligible result is recorded once in the same database transaction as the game save, with the opponent reference and pilot version. Profile backups carry the ordered result history.
+Choose **Rated** in New Game for standard chess against a built-in Stockfish personality. Rated clocks are symmetric, and the selected preset determines the local pool.
 
-Home recommends the lowest roster entry at least 50 Elo above the displayed rating. When the top entry is closer, Home suggests it if it is still stronger. The card opens a rated setup with that opponent selected and the whole roster available. The recommendation is hidden if there is no player rating or no stronger opponent.
+| Pool | Eligible presets |
+| --- | --- |
+| Blitz | 3+2 and 5+3 |
+| Rapid | 10+0, 10+5, 15+10, and 15 minutes with a 5-second delay |
+| Classical | 30+0 |
 
-New Game shows projected Elo changes for a win, draw, and loss against the selected opponent. The projections use the current rating, or the 1200 starting value for a new profile. The result and Performance History show the rating before the game, the rating after it, and the difference between the displayed figures. The app reads these values in the order the results were recorded, so later games and saves leave earlier changes intact.
+Existing rated 10+5 games stay in Rapid. Chess Coach, legal-move markers, takebacks, and side swaps are disabled in Rated. Bullet, untimed, custom clocks, custom opponents, custom Elo, other engines, variants, Practice, and Unassisted are outside the pilot. A finished game counts once both players have moved. Unfinished games never change the rating. Each eligible result is recorded once in the same database transaction as the game save, with the opponent reference, rating pool, and pilot version. Profile backups carry the ordered result history.
+
+Home recommends the lowest roster entry at least 50 Elo above the displayed rating in the most recently played rated pool. When the top entry is closer, Home suggests it if it is still stronger. The card opens Rated setup with that opponent and a preset for the same pool selected. The whole roster is available. The recommendation is hidden if there is no player rating or no stronger opponent in that pool.
+
+New Game shows projected Elo changes for a win, draw, and loss against the selected opponent. The projections use the current rating in the selected pool, or 1200 for a pool with no previous results. The result and Performance History name the pool and show the rating before the game, the rating after it, and the difference between the displayed figures. The app reads these values in the order the results were recorded, so later games and saves leave earlier changes intact.
 
 Evaluate Glicko-2 after calibration to represent rating deviation and volatility. An optional position assessment can inform the prior and opponent recommendation. Calibrated thresholds may support a rounded uncertainty range.
 
@@ -31,7 +39,7 @@ Compare the calibrated estimates with the declared reference ratings on held-out
 
 ### Time-control pools
 
-Start with one fixed clock and one documented opponent clock policy. Keep the exact initial time, increment or delay, opponent calibration version, and outcome reason in each game record used by the pilot. An app preset name does not establish a FIDE time-control category.
+Use one fixed clock and one documented opponent clock policy for each calibration study. Keep the exact initial time, increment or delay, opponent calibration version, and outcome reason in each game record used by the pilot. The pools and presets are local BlunderKind categories.
 
 To assess another pool, gather paired results from the same players under both clocks. Compare a shared estimate with separate estimates on held-out players and record missing data, time forfeits, and uncertainty. Add a pool when it materially improves calibration and enough games are available to provide a useful uncertainty range. Otherwise keep that control unrated and avoid splitting a small sample.
 

@@ -133,10 +133,22 @@
                                 <TextBlock x:Name="HomePlayerName" Classes="home-feature" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock x:Name="HomeCompletedCount" Classes="home-detail" AutomationProperties.AutomationId="home-completed-count" />
-                            <StackPanel Orientation="Horizontal" Spacing="7">
+                            <StackPanel Spacing="4">
                                 <TextBlock Text="{local:Localized HomeLocalElo}" Classes="home-detail" />
-                                <TextBlock x:Name="HomeRating" Text="{local:Localized HomeUnrated}" FontWeight="SemiBold"
-                                           AutomationProperties.AutomationId="home-rating" />
+                                <UniformGrid Columns="3">
+                                    <StackPanel Spacing="2" Margin="0,0,6,0">
+                                        <TextBlock Text="{local:Localized RatingPoolBlitz}" Classes="home-detail" />
+                                        <TextBlock x:Name="HomeBlitzRating" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="home-rating-blitz" />
+                                    </StackPanel>
+                                    <StackPanel Spacing="2" Margin="0,0,6,0">
+                                        <TextBlock Text="{local:Localized RatingPoolRapid}" Classes="home-detail" />
+                                        <TextBlock x:Name="HomeRapidRating" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="home-rating-rapid" />
+                                    </StackPanel>
+                                    <StackPanel Spacing="2" Margin="0,0,6,0">
+                                        <TextBlock Text="{local:Localized RatingPoolClassical}" Classes="home-detail" />
+                                        <TextBlock x:Name="HomeClassicalRating" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="home-rating-classical" />
+                                    </StackPanel>
+                                </UniformGrid>
                             </StackPanel>
                             <Button x:Name="HomeSwitchProfileButton" Classes="tool" Background="#4A344B"
                                     Content="{local:Localized HomeSwitchProfile}" AutomationProperties.AutomationId="home-switch-profile" />

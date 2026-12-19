@@ -6,7 +6,7 @@ namespace BlunderKind.UI;
 internal sealed record HomeActivity(
     IReadOnlyList<ChessGameSave> RecentSaved, ChessPosition? SavedPosition,
     GameSettings? QuickPlay, int Completed, int Wins, int Draws, int Losses,
-    ChessGameSave? LastCompleted, bool ReviewCached, ReviewMistake? Mistake, IReadOnlyList<LessonProgress> Lessons, LocalEloRating? Rating)
+    ChessGameSave? LastCompleted, bool ReviewCached, ReviewMistake? Mistake, IReadOnlyList<LessonProgress> Lessons, LocalRatingSummary RatingSummary)
 {
     public ChessGameSave? Saved => RecentSaved.FirstOrDefault();
 }
@@ -18,7 +18,7 @@ internal sealed partial class PlayBoardViewModel
         Task<IReadOnlyList<ChessGameSave>> unfinishedTask = _store.ReadUnfinishedAsync(profileId, cancellationToken);
         Task<IReadOnlyList<ChessGameSave>> completedTask = _store.ReadCompletedAsync(profileId, cancellationToken);
         Task<IReadOnlyList<LessonProgress>> lessonTask = _store.ReadLessonProgressAsync(profileId, cancellationToken);
-        Task<LocalEloRating?> ratingTask = _store.ReadLocalRatingAsync(profileId, cancellationToken);
+        Task<LocalRatingSummary> ratingTask = _store.ReadLocalRatingsAsync(profileId, cancellationToken);
         await Task.WhenAll(unfinishedTask, completedTask, lessonTask, ratingTask);
         IReadOnlyList<ChessGameSave> unfinished = await unfinishedTask;
         IReadOnlyList<ChessGameSave> completed = await completedTask;
