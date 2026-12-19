@@ -47,6 +47,7 @@ public sealed partial class PlayView
         HomePage.HomeSavedGamesButton.Click += SavedGames_Click;
         HomePage.HomeFirstGameButton.Click += HomeFirstGame_Click;
         HomePage.HomeQuickPlayButton.Click += HomeQuickPlay_Click;
+        HomePage.HomeRecommendedButton.Click += HomeRecommendedOpponent_Click;
         HomePage.HomeSwitchProfileButton.Click += Profiles_Click;
         HomePage.HomeLessonButton.Click += HomeLesson_Click;
         HomePage.HomeMistakeButton.Click += HomeMistake_Click;

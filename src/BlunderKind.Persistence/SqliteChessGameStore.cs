@@ -9,7 +9,7 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
 {
     #region Fields
 
-    private const int _databaseVersion = 14;
+    private const int _databaseVersion = 15;
     private const string _defaultProfileId = "00000000-0000-0000-0000-000000000001";
     private readonly string _path = Path.GetFullPath(path);
     private readonly SemaphoreSlim _operations = new(1);
@@ -197,7 +197,9 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
         => RunAsync(() =>
         {
             using SqliteConnection connection = Open();
+            using SqliteTransaction transaction = connection.BeginTransaction();
             using SqliteCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
             command.CommandText = """
                 INSERT INTO chess_saves (id, profile_id, updated, finished, data)
                     VALUES ($id, $profile, $updated, $finished, $data)
@@ -212,6 +214,10 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
             if (command.ExecuteNonQuery() != 1)
                 throw new InvalidOperationException("The saved game belongs to another profile.");
 
+            if (LocalRating.Score(game) is int halfPoints)
+                SaveRatingResult(command, game, halfPoints);
+
+            transaction.Commit();
             return true;
         }, cancellationToken);
 
@@ -375,6 +381,12 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
         {
             MigrateCustomOpponents(command);
             version = 14;
+        }
+
+        if (version == 14)
+        {
+            MigrateLocalRating(command);
+            version = 15;
         }
 
         if (version != _databaseVersion)

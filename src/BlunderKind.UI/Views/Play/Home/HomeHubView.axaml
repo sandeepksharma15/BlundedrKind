@@ -135,7 +135,8 @@
                             <TextBlock x:Name="HomeCompletedCount" Classes="home-detail" AutomationProperties.AutomationId="home-completed-count" />
                             <StackPanel Orientation="Horizontal" Spacing="7">
                                 <TextBlock Text="{local:Localized HomeLocalElo}" Classes="home-detail" />
-                                <TextBlock Text="{local:Localized HomeUnrated}" FontWeight="SemiBold" AutomationProperties.AutomationId="home-rating" />
+                                <TextBlock x:Name="HomeRating" Text="{local:Localized HomeUnrated}" FontWeight="SemiBold"
+                                           AutomationProperties.AutomationId="home-rating" />
                             </StackPanel>
                             <Button x:Name="HomeSwitchProfileButton" Classes="tool" Background="#4A344B"
                                     Content="{local:Localized HomeSwitchProfile}" AutomationProperties.AutomationId="home-switch-profile" />
@@ -184,6 +185,23 @@
                                 AutomationProperties.AutomationId="home-new-game" />
 
                     </WrapPanel>
+                    <Border x:Name="HomeRecommendedOpponent" IsVisible="False" Background="#4C3628" BorderBrush="#8E6549"
+                            BorderThickness="1" CornerRadius="9" Padding="8" AutomationProperties.AutomationId="home-recommendation">
+                        <Grid ColumnDefinitions="48,*" ColumnSpacing="9">
+                            <Border Width="48" Height="48" CornerRadius="6" ClipToBounds="True" VerticalAlignment="Top">
+                                <Image x:Name="HomeRecommendedPortrait" Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="{local:Localized HomeNextOpponent}" Classes="home-detail" />
+                                <TextBlock x:Name="HomeRecommendedName" Classes="home-feature" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="home-recommended-name" />
+                                <TextBlock x:Name="HomeRecommendedDetail" Classes="home-detail" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="home-recommended-elo" />
+                                <Button x:Name="HomeRecommendedButton" Classes="tool" Content="{local:Localized HomeRecommendedSetup}"
+                                        AutomationProperties.AutomationId="home-recommended-setup" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Border>
 

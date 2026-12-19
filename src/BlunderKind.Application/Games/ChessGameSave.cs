@@ -29,7 +29,8 @@ public sealed record ComputerEngine(string Id, string Name, FindComputerMove Fin
 public enum PlayRules
 {
     Practice,
-    Unassisted
+    Unassisted,
+    Rated
 }
 
 public sealed record GameSettings(
@@ -58,6 +59,7 @@ public sealed record GameSettings(
     public CustomClockSettings? ComputerClock { get; init; }
     public int? ComputerThinkSeconds { get; init; }
     public StockfishOpponent? CustomOpponent { get; init; }
+    public LocalRatedMatch? RatedMatch { get; init; }
 
     public StockfishOpponent? ResolveOpponent() => CustomOpponent ?? StockfishOpponent.Find(OpponentId);
 
@@ -162,6 +164,7 @@ public interface IChessGameStore
     Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ChessGameSave>> ReadCompletedAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<LocalEloRating?> ReadLocalRatingAsync(Guid profileId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<LessonProgress>> ReadLessonProgressAsync(Guid profileId, CancellationToken cancellationToken = default);
     Task SaveLessonProgressAsync(Guid profileId, LessonProgress progress, CancellationToken cancellationToken = default);

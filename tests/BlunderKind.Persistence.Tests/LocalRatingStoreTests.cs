@@ -1,0 +1,44 @@
+using BlunderKind.Application;
+using BlunderKind.Domain;
+using Microsoft.Data.Sqlite;
+using Xunit;
+
+namespace BlunderKind.Persistence.Tests;
+
+public sealed class LocalRatingStoreTests
+{
+    [Fact]
+    public async Task SaveAsync_RepeatedRatedCompletion_ReplaysOneResultForTheOwningProfile()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        DirectoryInfo directory = Directory.CreateTempSubdirectory("blunderkind-rating-");
+        string path = Path.Combine(directory.FullName, "games.db");
+        try
+        {
+            SqliteChessGameStore store = new(path);
+            Guid owner = (await store.ReadProfilesAsync(cancellation)).Active.Id;
+            Guid guest = (await store.CreateProfileAsync("Guest", cancellation)).Id;
+            StockfishOpponent opponent = StockfishOpponent.Find("vela-thorn")!;
+            GameSettings settings = new(LocalRating.TimeControl, true, OpponentId: opponent.Id, OpponentVersion: StockfishOpponent.CurrentVersion,
+                Rules: PlayRules.Rated) { RatedMatch = LocalRating.ForOpponent(opponent) };
+            ChessGameSave game = new(Guid.NewGuid(), DateTimeOffset.UtcNow, settings, ["e2e4", "e7e5"], null, null, false);
+            await store.SaveAsync(owner, game, cancellation);
+            Assert.Null(await store.ReadLocalRatingAsync(owner, cancellation));
+
+            ChessGameSave completed = game with { Outcome = new(ChessEndReason.Resignation, ChessColor.Black) };
+            await store.SaveAsync(owner, completed, cancellation);
+            await store.SaveAsync(owner, completed with { UpdatedAt = completed.UpdatedAt.AddMinutes(1) }, cancellation);
+            SqliteChessGameStore reopened = new(path);
+
+            Assert.Equal(new(1184, 1), await reopened.ReadLocalRatingAsync(owner, cancellation));
+            Assert.Null(await reopened.ReadLocalRatingAsync(guest, cancellation));
+        }
+        finally
+        {
+            SqliteConnectionStringBuilder settings = new() { DataSource = path, ForeignKeys = true };
+            using SqliteConnection connection = new(settings.ToString());
+            SqliteConnection.ClearPool(connection);
+            directory.Delete(recursive: true);
+        }
+    }
+}

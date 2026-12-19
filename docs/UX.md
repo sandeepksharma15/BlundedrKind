@@ -19,7 +19,7 @@ Home uses the chess-study illustration as a faint window background. On wide win
 - **Play** starts a fresh standard-position game with the most recent computer opponent, player side, and clock. **Custom game** opens all setup options. Saved games can be reopened separately.
 - **Learn** follows the last visited lesson track, resumes at the next exercise, and counts completed lessons for the current profile.
 - **Analyze** shows a mistake from the latest game when a matching Stockfish review is saved. The shortcut opens a retry before revealing the better move. For a game without a saved review, the player can request one from Home.
-- **Progress** shows wins, draws, and losses against the computer, recent game results, and a profile switch. The Elo field reads **Unrated** until a calibrated player rating is available.
+- **Progress** shows wins, draws, and losses against the computer, recent game results, and a profile switch. The Elo field reads **Unrated** until the first eligible rated game finishes. Home then suggests a slightly stronger opponent in Play and keeps the full roster in New Game.
 
 Play opens New Game and the unfinished-game list. Learn groups the guided introduction, skill assessment, and first-game recommendation. Analyze opens the standalone Analysis Board and completed games for review and mistake practice. Progress shows the number of completed games on the active profile. Returning Home from a match pauses the clock and engine search and saves the game.
 
@@ -41,7 +41,7 @@ Windows x64 verified per-profile completion and skipping after a restart. The An
 
 ## Match controls
 
-Choose **Practice** or **Unassisted** under Game rules in New Game. The choice travels with the saved game. Unassisted games are unrated and turn off the coach, legal-move markers, takebacks and swapping sides. Engine-vs-engine games also run without coaching.
+Choose **Practice**, **Unassisted**, or **Rated** under Game rules in New Game. The choice travels with the saved game. Unassisted games are unrated. Unassisted and Rated turn off the coach, legal-move markers, takebacks and swapping sides. Engine-vs-engine games also run without coaching. Rated is available for standard 10+5 games against built-in Stockfish personalities. [Local rating pilot](RatingSystem.md#local-pilot)
 
 Chess Coach sits to the left of the board in wide windows and opens below the board on smaller screens. In Practice, toggle legal-move markers, ask for a quick hint to highlight a piece, or request a specific move from Stockfish with **Advice**. Without Stockfish, Quick hint can still point to a piece with a legal move.
 
@@ -138,7 +138,7 @@ The New Game screen offers quick time presets and advanced clocks. Against an in
 
 ## New Game and the match table
 
-New Game puts illustrated Game type and Play mode choices above the match details. On desktop, the opponent card sits beside color, rules and clocks. On phones the same controls stack in one scrollable view. Against computer lists installed UCI engines, and Computer vs computer lists an engine for each color. Against a friend and Rated are visible as unavailable choices.
+New Game puts illustrated Game type and Play mode choices above the match details. On desktop, the opponent card sits beside color, rules and clocks. On phones the same controls stack in one scrollable view. Against computer lists installed UCI engines, and Computer vs computer lists an engine for each color. Against a friend is visible as an unavailable choice.
 
 Choose **Custom** beside the quick clock presets to open a separate editor. The editor lists all presets in minutes-plus-increment notation and labels delay separately. Custom clocks support independent starting time and increment or delay for the human and computer. **Apply clock** returns to the match setup with the chosen settings. **Cancel** returns with the previous clock choice. The per-move thinking limit can also be enabled with equal clocks or in an untimed game. It limits UCI search time. Engine startup and delivery of the move can add overhead. These settings stay with the saved game.
 

@@ -13,7 +13,6 @@
 | Pilot proposed | Optional automatic cross-device sync. Validate a player-configured WebDAV collection and concurrent study and progress edits on two devices. File-based transfer is available under Settings. [Sync design](SyncDesign.md) |
 | Depends on rating calibration | FIDE reference estimates and additional time-control pools. Gather held-out human results under matched conditions before adding either display. [Calibration criteria](RatingSystem.md#calibration-and-display) |
 | Benchmark proposed | Human-trained opponents. Compare a local Maia-3 UCI engine and a Maia-2 candidate with Stockfish before choosing an integration. [Benchmark design](EngineStrategy.md#human-trained-opponents) |
-| Depends on rating calibration | Recommend a next opponent from the illustrated roster once the active profile has an established local rating. Prefer a nearby difficulty and suggest a step up when recent results support it. Keep the whole roster available. |
 | Later | Expand the custom personality editor with individual tendencies for attack, risk, positional play, open versus closed positions, and exchanges. The current editor selects an established playing style. |
 | Calibration | Measure the 500–2200 roster against reference opponents and human play. Adjust its suggested Elo and move selection based on results. |
 | Under consideration | More variants and a 3D board |
@@ -22,6 +21,8 @@
 PGN/FEN interchange and an editable analysis board are part of the main product plan.
 
 ## Completed
+
+- Local Elo pilot and Home recommendation. Eligible standard 10+5 games are applied once per profile, and Home suggests a slightly stronger built-in opponent with the full roster still available. [Rating design](RatingSystem.md#local-pilot)
 
 - Last-move indicator. Settings offers colored origin and destination squares, a directional arrow, faded circles, or the original squares-and-arrow display.
 - Board coordinates and turn cue. The live board uses high-contrast rank and file labels and a light or dark corner marker for the side to move. Both follow the board orientation.

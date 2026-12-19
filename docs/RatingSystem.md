@@ -1,6 +1,14 @@
 # Rating system
 
-Maintain an internal estimate per local player. Evaluate Glicko-2 as the initial model so the app can represent rating, deviation and volatility. Start with a documented prior when a player skips assessment. An optional position assessment can inform the prior and opponent recommendation, then completed eligible games refine the estimate. Display a provisional indicator and a rounded uncertainty range based on calibrated thresholds.
+## Local pilot
+
+BlunderKind starts the local Elo pilot at 1200. When the first eligible game finishes, Progress shows the updated Elo and labels the first nine results provisional. The pilot uses the standard Elo expected score `1 / (1 + 10^((opponent - player) / 400))` and adds `32 × (actual score - expected score)` per game. It retains the fractional rating and rounds for display. Built-in opponent estimates are working reference values pending calibration against human results.
+
+Choose **Rated** in New Game for standard chess against a built-in Stockfish personality. Rated games use the same 10+5 clock on both sides, with Chess Coach, legal-move markers, takebacks, and side swaps disabled. Custom opponents, custom Elo, other engines, variants, Practice, and Unassisted are outside this pilot. A finished game counts once both players have moved. Unfinished games never change the rating. Each eligible result is recorded once in the same database transaction as the game save, with the opponent reference and pilot version. Profile backups carry the ordered result history.
+
+Home recommends the lowest roster entry at least 50 Elo above the displayed rating. When the top entry is closer, Home suggests it if it is still stronger. The card opens a rated setup with that opponent selected and the whole roster available. The recommendation is hidden if there is no player rating or no stronger opponent.
+
+Evaluate Glicko-2 after calibration to represent rating deviation and volatility. An optional position assessment can inform the prior and opponent recommendation. Calibrated thresholds may support a rounded uncertainty range.
 
 ## Eligibility and inputs
 

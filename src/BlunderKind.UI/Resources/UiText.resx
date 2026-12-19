@@ -2026,4 +2026,19 @@ The engine is unavailable.</value>
   <data name="PersonalitySuggestedAndUnrated" xml:space="preserve">
     <value>Suggested Elo {0} · Unrated</value>
   </data>
+  <data name="LocalRatedRulesHelp" xml:space="preserve">
+    <value>Rated games use 10+5 without Chess Coach. Results update your local Elo.</value>
+  </data>
+  <data name="LocalRatedAvailability" xml:space="preserve">
+    <value>Rated is available for standard games against a built-in Stockfish personality.</value>
+  </data>
+  <data name="HomeNextOpponent" xml:space="preserve">
+    <value>Recommended opponent</value>
+  </data>
+  <data name="HomeRecommendedSetup" xml:space="preserve">
+    <value>Set up rated game</value>
+  </data>
+  <data name="HomeProvisionalRating" xml:space="preserve">
+    <value>{0} (provisional)</value>
+  </data>
 </root>

@@ -184,11 +184,11 @@
                                      Content="{local:Localized Practice}" AutomationProperties.AutomationId="rules-practice" />
                         <RadioButton x:Name="UnassistedChoice" Classes="setup-choice" HorizontalContentAlignment="Center" GroupName="PlayRules"
                                      Content="{local:Localized Unassisted}" AutomationProperties.AutomationId="rules-unassisted" />
-                        <RadioButton Classes="setup-choice" HorizontalContentAlignment="Center" GroupName="PlayRules" IsEnabled="False"
+                        <RadioButton x:Name="RatedChoice" Classes="setup-choice" HorizontalContentAlignment="Center" GroupName="PlayRules" IsEnabled="False"
                                      Content="{local:Localized NewGameRated}" AutomationProperties.AutomationId="rules-rated" />
                     </UniformGrid>
                     <TextBlock x:Name="PlayRulesHelp" FontSize="13" Foreground="#BDCBBC" TextWrapping="Wrap" />
-                    <TextBlock Text="{local:Localized NewGameRatedUnavailable}" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                    <TextBlock x:Name="RatedAvailability" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
                 </StackPanel>
 
                 <StackPanel Spacing="5">

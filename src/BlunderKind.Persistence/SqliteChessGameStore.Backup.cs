@@ -43,9 +43,10 @@ public sealed partial class SqliteChessGameStore
         using SqliteCommand command = snapshot.CreateCommand();
         command.CommandText = "PRAGMA user_version";
         long version = (long)command.ExecuteScalar()!;
-        if (version is 12 or 13)
+        if (version is 12 or 13 or 14)
         {
-            if (!ReadSchema(snapshot).SequenceEqual(ReadSchema(destination).Where(entry => entry.Name != "custom_opponents"
+            if (!ReadSchema(snapshot).SequenceEqual(ReadSchema(destination).Where(entry => entry.Name != "local_rating_results"
+                && (version >= 14 || entry.Name != "custom_opponents")
                 && (version != 12 || entry.Name != "lesson_progress"))))
                 throw new InvalidDataException("Choose a backup created by BlunderKind.");
 

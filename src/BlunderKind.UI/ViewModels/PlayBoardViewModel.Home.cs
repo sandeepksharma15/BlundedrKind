@@ -6,7 +6,7 @@ namespace BlunderKind.UI;
 internal sealed record HomeActivity(
     IReadOnlyList<ChessGameSave> RecentSaved, ChessPosition? SavedPosition,
     GameSettings? QuickPlay, int Completed, int Wins, int Draws, int Losses,
-    ChessGameSave? LastCompleted, bool ReviewCached, ReviewMistake? Mistake, IReadOnlyList<LessonProgress> Lessons)
+    ChessGameSave? LastCompleted, bool ReviewCached, ReviewMistake? Mistake, IReadOnlyList<LessonProgress> Lessons, LocalEloRating? Rating)
 {
     public ChessGameSave? Saved => RecentSaved.FirstOrDefault();
 }
@@ -18,7 +18,8 @@ internal sealed partial class PlayBoardViewModel
         Task<IReadOnlyList<ChessGameSave>> unfinishedTask = _store.ReadUnfinishedAsync(profileId, cancellationToken);
         Task<IReadOnlyList<ChessGameSave>> completedTask = _store.ReadCompletedAsync(profileId, cancellationToken);
         Task<IReadOnlyList<LessonProgress>> lessonTask = _store.ReadLessonProgressAsync(profileId, cancellationToken);
-        await Task.WhenAll(unfinishedTask, completedTask, lessonTask);
+        Task<LocalEloRating?> ratingTask = _store.ReadLocalRatingAsync(profileId, cancellationToken);
+        await Task.WhenAll(unfinishedTask, completedTask, lessonTask, ratingTask);
         IReadOnlyList<ChessGameSave> unfinished = await unfinishedTask;
         IReadOnlyList<ChessGameSave> completed = await completedTask;
         ChessGameSave? saved = unfinished.FirstOrDefault();
@@ -41,6 +42,8 @@ internal sealed partial class PlayBoardViewModel
             .MaxBy(static game => game.UpdatedAt)?.Settings;
         if (quickPlay is not null)
             quickPlay = quickPlay with { StartingFen = null, Odds = null, OpeningId = null, Chess960Index = null };
+        if (quickPlay?.Rules == PlayRules.Rated)
+            quickPlay = quickPlay with { Rules = PlayRules.Unassisted, RatedMatch = null };
 
         int wins = 0, draws = 0, losses = 0;
         foreach (ChessGameSave game in completed)
@@ -66,7 +69,7 @@ internal sealed partial class PlayBoardViewModel
             : null;
 
         return new(unfinished.Take(5).ToArray(), position, quickPlay, completed.Count, wins, draws, losses,
-            lastCompleted, cached, mistake, await lessonTask);
+            lastCompleted, cached, mistake, await lessonTask, await ratingTask);
     }
 
     public Task SaveHomeLessonProgressAsync(Guid profileId, LessonProgress progress)

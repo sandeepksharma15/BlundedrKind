@@ -24,6 +24,7 @@ public sealed partial class PlayView
     private RadioButton[] _modeChoices = [];
     private bool _settingUpNewGame;
     private string? _pendingStartingFen;
+    private StockfishOpponent? _recommendedStartOpponent;
 
     private static readonly (ChessTimeControl Control, string Label)[] _clockPresets =
     [
@@ -61,6 +62,7 @@ public sealed partial class PlayView
         GameOptions.OddsSidePicker.SelectionChanged += (_, _) => RefreshStartingPosition();
         GameOptions.PracticeChoice.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.UnassistedChoice.IsCheckedChanged += (_, _) => RefreshGameOptions();
+        GameOptions.RatedChoice.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.PlayWhite.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.PlayBlack.IsCheckedChanged += (_, _) => RefreshGameOptions();
         GameOptions.PlayRandom.IsCheckedChanged += (_, _) => RefreshGameOptions();
@@ -157,7 +159,11 @@ public sealed partial class PlayView
         _settingUpNewGame = true;
         try
         {
-            GameSettings settings = Model.Settings;
+            GameSettings settings = _recommendedStartOpponent is { } recommended
+                ? new(LocalRating.TimeControl, true, OpponentId: recommended.Id, OpponentVersion: StockfishOpponent.CurrentVersion,
+                    Rules: PlayRules.Rated, LegalMarkersEnabled: false)
+                : Model.Settings;
+            _recommendedStartOpponent = null;
             GameOptions.Chess960Index.Value = settings.Chess960Index ?? Random.Shared.Next(Chess960Start.PositionCount);
             GameOptions.OddsPiecePicker.SelectedItem = settings.Odds?.Piece ?? OddsPiece.Knight;
             GameOptions.OddsSidePicker.SelectedItem = settings.Odds?.GivingSide ?? ChessColor.Black;
@@ -174,8 +180,9 @@ public sealed partial class PlayView
                 : settings.ComputerOpponent ? GameModeChoice.Computer : GameModeChoice.Local;
             _modeChoices[(int)mode].IsChecked = true;
             _gameModeChoice = mode;
-            GameOptions.UnassistedChoice.IsChecked = settings.EngineMatch is null && settings.Rules == PlayRules.Unassisted;
-            GameOptions.PracticeChoice.IsChecked = GameOptions.UnassistedChoice.IsChecked != true;
+            GameOptions.RatedChoice.IsChecked = settings.Rules == PlayRules.Rated && CanChooseRated;
+            GameOptions.UnassistedChoice.IsChecked = settings.Rules != PlayRules.Practice && GameOptions.RatedChoice.IsChecked != true;
+            GameOptions.PracticeChoice.IsChecked = GameOptions.UnassistedChoice.IsChecked != true && GameOptions.RatedChoice.IsChecked != true;
             (settings.PlayerColor == ChessColor.Black ? GameOptions.PlayBlack : GameOptions.PlayWhite).IsChecked = true;
 
             _newGameClock = new(settings.TimeControl, settings.CustomClock, settings.ComputerClock, settings.ComputerThinkSeconds);
@@ -219,6 +226,12 @@ public sealed partial class PlayView
     private bool UsesPersonalities => _gameModeChoice == GameModeChoice.Computer
         && SelectedEngine is { Id: ComputerEngine.StockfishId, FindCandidates: not null };
 
+    private bool CanChooseRated => UsesPersonalities && _pendingStartingFen is null && SelectedStart == StartingPositionChoice.Standard
+        && GameOptions.CustomEloChoice.IsChecked != true && LocalRating.ForOpponent(_selectedOpponent) is not null;
+
+    private PlayRules SelectedRules => GameOptions.RatedChoice.IsChecked == true && CanChooseRated ? PlayRules.Rated
+        : GameOptions.UnassistedChoice.IsChecked == true || _gameModeChoice == GameModeChoice.EngineMatch ? PlayRules.Unassisted : PlayRules.Practice;
+
     private void RefreshGameOptions()
     {
         if (_settingUpNewGame)
@@ -235,7 +248,19 @@ public sealed partial class PlayView
         GameOptions.EngineSettingsButton.IsVisible = GameOptions.ComputerUnavailable.IsVisible;
         GameOptions.ColorOptions.IsVisible = computer;
         GameOptions.PlayRulesOptions.IsVisible = !engineMatch;
-        GameOptions.PlayRulesHelp.Text = Translate(GameOptions.UnassistedChoice.IsChecked == true ? "UnassistedHelp" : "PracticeHelp");
+        GameOptions.RatedChoice.IsEnabled = CanChooseRated;
+        if (!CanChooseRated && GameOptions.RatedChoice.IsChecked == true)
+            GameOptions.UnassistedChoice.IsChecked = true;
+
+        GameOptions.PlayRulesHelp.Text = Translate(SelectedRules switch
+        {
+            PlayRules.Rated => "LocalRatedRulesHelp",
+            PlayRules.Unassisted => "UnassistedHelp",
+            _ => "PracticeHelp"
+        });
+        GameOptions.RatedAvailability.Text = Translate("LocalRatedAvailability");
+        GameOptions.RatedAvailability.IsVisible = !CanChooseRated;
+        GameOptions.TimePresets.IsVisible = SelectedRules != PlayRules.Rated;
 
         RefreshOpponentPreview();
         RefreshClockSummary();
@@ -253,8 +278,7 @@ public sealed partial class PlayView
         string clock = DescribeTimeControl(EffectiveNewGameClock());
         GameOptions.ClockHelp.Text = clock;
         string color = SelectedColor == ComputerColorChoice.Random ? Translate("Random") : Translate(SelectedColor.ToString());
-        string rules = Translate(GameOptions.UnassistedChoice.IsChecked == true || _gameModeChoice == GameModeChoice.EngineMatch
-            ? "Unassisted" : "Practice");
+        string rules = Translate(SelectedRules == PlayRules.Rated ? "NewGameRated" : SelectedRules.ToString());
         GameOptions.SetupSummary.Text = string.Join(" · ", new[]
         {
             _pendingStartingFen is null ? AutomationProperties.GetName(_startChoices[(int)_startingPositionChoice]) : Translate("CustomPosition"),
@@ -328,6 +352,7 @@ public sealed partial class PlayView
                 opponentId = _selectedOpponent.Id;
         }
 
+        PlayRules rules = SelectedRules;
         settings = GameSettings.ForNewGame(clock.TimeControl, computer, SelectedColor, clock.CustomClock) with
         {
             StartingFen = fen,
@@ -342,7 +367,9 @@ public sealed partial class PlayView
             EngineMatch = match,
             ComputerClock = clock.ComputerClock,
             ComputerThinkSeconds = clock.ComputerThinkSeconds,
-            Rules = GameOptions.UnassistedChoice.IsChecked == true || match is not null ? PlayRules.Unassisted : PlayRules.Practice
+            Rules = rules,
+            RatedMatch = rules == PlayRules.Rated ? LocalRating.ForOpponent(_selectedOpponent) : null,
+            LegalMarkersEnabled = rules == PlayRules.Practice
         };
         return true;
     }

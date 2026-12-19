@@ -2026,4 +2026,19 @@ El motor no está disponible.</value>
   <data name="PersonalitySuggestedAndUnrated" xml:space="preserve">
     <value>Elo sugerido {0} · Sin clasificación</value>
   </data>
+  <data name="LocalRatedRulesHelp" xml:space="preserve">
+    <value>Las partidas clasificadas usan 10+5 sin el entrenador y actualizan tu Elo local.</value>
+  </data>
+  <data name="LocalRatedAvailability" xml:space="preserve">
+    <value>El modo clasificado está disponible para partidas estándar contra una personalidad incluida de Stockfish.</value>
+  </data>
+  <data name="HomeNextOpponent" xml:space="preserve">
+    <value>Oponente recomendado</value>
+  </data>
+  <data name="HomeRecommendedSetup" xml:space="preserve">
+    <value>Configurar partida clasificada</value>
+  </data>
+  <data name="HomeProvisionalRating" xml:space="preserve">
+    <value>{0} (provisional)</value>
+  </data>
 </root>

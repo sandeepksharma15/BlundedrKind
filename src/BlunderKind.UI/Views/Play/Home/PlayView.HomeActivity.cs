@@ -104,6 +104,7 @@ public sealed partial class PlayView
         HomePage.HomeWins.Text = activity?.Wins.ToString() ?? "–";
         HomePage.HomeDraws.Text = activity?.Draws.ToString() ?? "–";
         HomePage.HomeLosses.Text = activity?.Losses.ToString() ?? "–";
+        PaintHomeRating(activity?.Rating);
 
         PaintHomeLesson();
         ReviewMistake? mistake = activity?.Mistake;
@@ -119,6 +120,31 @@ public sealed partial class PlayView
                 mistake.Before.SideToMove == ChessColor.Black, mistake.Played, true);
         else
             HomePage.HomeMistakeBoard.IsVisible = false;
+    }
+
+    private void PaintHomeRating(LocalEloRating? rating)
+    {
+        HomePage.HomeRating.Text = rating is null ? Translate("HomeUnrated")
+            : rating.IsProvisional ? Translate("HomeProvisionalRating", rating.DisplayElo) : rating.DisplayElo.ToString();
+        StockfishOpponent? opponent = rating is null ? null : LocalRating.RecommendOpponent(rating);
+        HomePage.HomeRecommendedOpponent.IsVisible = opponent is not null;
+        if (opponent is null)
+            return;
+
+        HomePage.HomeRecommendedPortrait.Source = OpponentPortrait(opponent);
+        HomePage.HomeRecommendedName.Text = opponent.Name;
+        HomePage.HomeRecommendedDetail.Text = Translate("NewGameOpponentRating", opponent.EstimatedElo);
+        HomePage.HomeRecommendedButton.IsEnabled = Model.FindEngine(ComputerEngine.StockfishId)?.FindCandidates is not null;
+    }
+
+    private void HomeRecommendedOpponent_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_homeActivity?.Rating is not { } rating || !Model.IsHome || Model.IsLoading || Model.Profile?.Id != _homeActivityProfile
+            || Model.FindEngine(ComputerEngine.StockfishId)?.FindCandidates is null || LocalRating.RecommendOpponent(rating) is not { } opponent)
+            return;
+
+        _recommendedStartOpponent = opponent;
+        Model.RequestNewGame();
     }
 
     private string OpponentName(GameSettings settings) => settings.EngineMatch is not null || !settings.ComputerOpponent

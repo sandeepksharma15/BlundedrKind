@@ -58,8 +58,9 @@ public sealed class ChessDataBackupTests : IDisposable
     }
 
     [Theory]
-    [InlineData("DROP TABLE lesson_progress; DROP TABLE custom_opponents; PRAGMA user_version = 12;")]
-    [InlineData("DROP TABLE custom_opponents; PRAGMA user_version = 13;")]
+    [InlineData("DROP TABLE local_rating_results; DROP TABLE lesson_progress; DROP TABLE custom_opponents; PRAGMA user_version = 12;")]
+    [InlineData("DROP TABLE local_rating_results; DROP TABLE custom_opponents; PRAGMA user_version = 13;")]
+    [InlineData("DROP TABLE local_rating_results; PRAGMA user_version = 14;")]
     public async Task RestoreBackupAsync_PrePersonalitiesSnapshot_UpgradesAndPreservesProfiles(string downgrade)
     {
         CancellationToken cancellation = TestContext.Current.CancellationToken;
