@@ -1740,4 +1740,110 @@
   <data name="ThemeSculptedStaunton" xml:space="preserve">
     <value>Staunton esculpidas</value>
   </data>
+  <data name="ResumeGame" xml:space="preserve">
+    <value>Reanudar partida</value>
+  </data>
+  <data name="HomeLocalElo" xml:space="preserve">
+    <value>Elo local</value>
+  </data>
+  <data name="HomeUnrated" xml:space="preserve">
+    <value>Sin clasificación</value>
+  </data>
+  <data name="HomeSwitchProfile" xml:space="preserve">
+    <value>Cambiar perfil</value>
+  </data>
+  <data name="HomeComputerResults" xml:space="preserve">
+    <value>Resultados contra la computadora</value>
+  </data>
+  <data name="HomeWinsLabel" xml:space="preserve">
+    <value>Victorias</value>
+  </data>
+  <data name="HomeDrawsLabel" xml:space="preserve">
+    <value>Tablas</value>
+  </data>
+  <data name="HomeLossesLabel" xml:space="preserve">
+    <value>Derrotas</value>
+  </data>
+  <data name="HomePerformanceHistory" xml:space="preserve">
+    <value>Historial de rendimiento</value>
+  </data>
+  <data name="HomeQuickPlay" xml:space="preserve">
+    <value>Partida rápida</value>
+  </data>
+  <data name="HomeCustomGame" xml:space="preserve">
+    <value>Partida personalizada</value>
+  </data>
+  <data name="HomeAllLessons" xml:space="preserve">
+    <value>Todas las lecciones</value>
+  </data>
+  <data name="HomeLearnFromMistake" xml:space="preserve">
+    <value>Aprende de un error</value>
+  </data>
+  <data name="HomeActivityUnavailable" xml:space="preserve">
+    <value>No se pudo cargar la actividad de inicio.</value>
+  </data>
+  <data name="HomeLoadingActivity" xml:space="preserve">
+    <value>Cargando actividad…</value>
+  </data>
+  <data name="HomeResumeDetail" xml:space="preserve">
+    <value>Juegas con {0} · {1}</value>
+  </data>
+  <data name="HomeAfterMove" xml:space="preserve">
+    <value>Tras {0}</value>
+  </data>
+  <data name="HomeNoQuickPlay" xml:space="preserve">
+    <value>Juega contra la computadora para volver a usar el rival y el reloj.</value>
+  </data>
+  <data name="HomeQuickDetail" xml:space="preserve">
+    <value>{0} · {1} · Posición inicial estándar</value>
+  </data>
+  <data name="HomeStartQuickGame" xml:space="preserve">
+    <value>Jugar · {0}</value>
+  </data>
+  <data name="HomeQuickEngineMissing" xml:space="preserve">
+    <value>{0}
+El motor no está disponible.</value>
+  </data>
+  <data name="HomeLastMistake" xml:space="preserve">
+    <value>{0} · Última partida terminada. Prueba una jugada mejor.</value>
+  </data>
+  <data name="HomeNoReviewMistake" xml:space="preserve">
+    <value>No se encontró un error para practicar en la última partida.</value>
+  </data>
+  <data name="HomeReviewToFindMistake" xml:space="preserve">
+    <value>Revisa la última partida para encontrar un error que practicar.</value>
+  </data>
+  <data name="HomeNoReviewGame" xml:space="preserve">
+    <value>Termina una partida para encontrar una posición que revisar.</value>
+  </data>
+  <data name="HomeRetryPosition" xml:space="preserve">
+    <value>Reintentar posición</value>
+  </data>
+  <data name="HomeReviewLastGame" xml:space="preserve">
+    <value>Revisar última partida</value>
+  </data>
+  <data name="HomeMistakeBoardLabel" xml:space="preserve">
+    <value>Posición anterior al error. {0}</value>
+  </data>
+  <data name="HomeSavedBoardLabel" xml:space="preserve">
+    <value>Posición guardada. {0}</value>
+  </data>
+  <data name="HomeLessonSaveFailed" xml:space="preserve">
+    <value>No se pudo guardar el progreso de la lección.</value>
+  </data>
+  <data name="HomeChooseLesson" xml:space="preserve">
+    <value>Elige una lección</value>
+  </data>
+  <data name="HomeLessonTrackProgress" xml:space="preserve">
+    <value>{0} · {1} de {2} completadas</value>
+  </data>
+  <data name="HomeResumeLesson" xml:space="preserve">
+    <value>Reanudar lección</value>
+  </data>
+  <data name="HomeStartLesson" xml:space="preserve">
+    <value>Empezar lección</value>
+  </data>
+  <data name="HomePlayOptions" xml:space="preserve">
+    <value>Opciones de juego</value>
+  </data>
 </root>

@@ -1740,4 +1740,110 @@
   <data name="ThemeSculptedStaunton" xml:space="preserve">
     <value>Sculpted Staunton</value>
   </data>
+  <data name="ResumeGame" xml:space="preserve">
+    <value>Resume game</value>
+  </data>
+  <data name="HomeLocalElo" xml:space="preserve">
+    <value>Local Elo</value>
+  </data>
+  <data name="HomeUnrated" xml:space="preserve">
+    <value>Unrated</value>
+  </data>
+  <data name="HomeSwitchProfile" xml:space="preserve">
+    <value>Switch profile</value>
+  </data>
+  <data name="HomeComputerResults" xml:space="preserve">
+    <value>Results against the computer</value>
+  </data>
+  <data name="HomeWinsLabel" xml:space="preserve">
+    <value>Wins</value>
+  </data>
+  <data name="HomeDrawsLabel" xml:space="preserve">
+    <value>Draws</value>
+  </data>
+  <data name="HomeLossesLabel" xml:space="preserve">
+    <value>Losses</value>
+  </data>
+  <data name="HomePerformanceHistory" xml:space="preserve">
+    <value>Performance history</value>
+  </data>
+  <data name="HomeQuickPlay" xml:space="preserve">
+    <value>Quick play</value>
+  </data>
+  <data name="HomeCustomGame" xml:space="preserve">
+    <value>Custom game</value>
+  </data>
+  <data name="HomeAllLessons" xml:space="preserve">
+    <value>All lessons</value>
+  </data>
+  <data name="HomeLearnFromMistake" xml:space="preserve">
+    <value>Learn from a mistake</value>
+  </data>
+  <data name="HomeActivityUnavailable" xml:space="preserve">
+    <value>Home activity could not be loaded.</value>
+  </data>
+  <data name="HomeLoadingActivity" xml:space="preserve">
+    <value>Loading activity…</value>
+  </data>
+  <data name="HomeResumeDetail" xml:space="preserve">
+    <value>You play {0} · {1}</value>
+  </data>
+  <data name="HomeAfterMove" xml:space="preserve">
+    <value>After {0}</value>
+  </data>
+  <data name="HomeNoQuickPlay" xml:space="preserve">
+    <value>Play a computer game to reuse its opponent and clock.</value>
+  </data>
+  <data name="HomeQuickDetail" xml:space="preserve">
+    <value>{0} · {1} · Standard start</value>
+  </data>
+  <data name="HomeStartQuickGame" xml:space="preserve">
+    <value>Start game · {0}</value>
+  </data>
+  <data name="HomeQuickEngineMissing" xml:space="preserve">
+    <value>{0}
+The engine is unavailable.</value>
+  </data>
+  <data name="HomeLastMistake" xml:space="preserve">
+    <value>{0} · Last completed game. Try a better move.</value>
+  </data>
+  <data name="HomeNoReviewMistake" xml:space="preserve">
+    <value>No practice mistake was found in the last game.</value>
+  </data>
+  <data name="HomeReviewToFindMistake" xml:space="preserve">
+    <value>Review the last game to find a mistake to retry.</value>
+  </data>
+  <data name="HomeNoReviewGame" xml:space="preserve">
+    <value>Finish a game to find a position to review.</value>
+  </data>
+  <data name="HomeRetryPosition" xml:space="preserve">
+    <value>Retry position</value>
+  </data>
+  <data name="HomeReviewLastGame" xml:space="preserve">
+    <value>Review last game</value>
+  </data>
+  <data name="HomeMistakeBoardLabel" xml:space="preserve">
+    <value>Position before the mistake. {0}</value>
+  </data>
+  <data name="HomeSavedBoardLabel" xml:space="preserve">
+    <value>Saved position. {0}</value>
+  </data>
+  <data name="HomeLessonSaveFailed" xml:space="preserve">
+    <value>Lesson progress could not be saved.</value>
+  </data>
+  <data name="HomeChooseLesson" xml:space="preserve">
+    <value>Choose a lesson</value>
+  </data>
+  <data name="HomeLessonTrackProgress" xml:space="preserve">
+    <value>{0} · {1} of {2} completed</value>
+  </data>
+  <data name="HomeResumeLesson" xml:space="preserve">
+    <value>Resume lesson</value>
+  </data>
+  <data name="HomeStartLesson" xml:space="preserve">
+    <value>Start lesson</value>
+  </data>
+  <data name="HomePlayOptions" xml:space="preserve">
+    <value>Play options</value>
+  </data>
 </root>

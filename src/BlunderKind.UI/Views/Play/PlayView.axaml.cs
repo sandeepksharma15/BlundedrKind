@@ -221,10 +221,10 @@ public sealed partial class PlayView : UserControl
         Header.IsVisible = PlayScroll.IsVisible = !Model.IsHome && !Model.IsSettingsOpen
             && !Model.IsIntroductionOpen && !ReviewPage.IsVisible;
         PlayScroll.ReviewCompletedButton.IsVisible = Model.CanReviewCompletedGame;
+        ApplyAppearance();
         RefreshHome();
         Header.IsEnabled = !Model.IsStarting;
         RefreshSettings();
-        ApplyAppearance();
         RefreshIntroduction();
         PlayScroll.GameStatus.Text = Model.Status;
         PlayScroll.GameHint.Text = Model.Hint;

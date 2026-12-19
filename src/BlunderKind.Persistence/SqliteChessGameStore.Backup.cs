@@ -29,7 +29,7 @@ public sealed partial class SqliteChessGameStore
 
         await RunAsync(() =>
         {
-            using SqliteConnection snapshot = backup.Open(SqliteOpenMode.ReadOnly);
+            using SqliteConnection snapshot = backup.Open(SqliteOpenMode.ReadWrite);
             using SqliteConnection destination = Open();
             ValidateBackup(snapshot, destination);
             cancellationToken.ThrowIfCancellationRequested();
@@ -42,7 +42,15 @@ public sealed partial class SqliteChessGameStore
     {
         using SqliteCommand command = snapshot.CreateCommand();
         command.CommandText = "PRAGMA user_version";
-        if ((long)command.ExecuteScalar()! != _databaseVersion)
+        long version = (long)command.ExecuteScalar()!;
+        if (version == 12)
+        {
+            if (!ReadSchema(snapshot).SequenceEqual(ReadSchema(destination).Where(entry => entry.Name != "lesson_progress")))
+                throw new InvalidDataException("Choose a backup created by BlunderKind.");
+
+            Migrate(snapshot);
+        }
+        else if (version != _databaseVersion)
             throw new InvalidDataException("This backup format is incompatible with this version of BlunderKind.");
 
         if (!ReadSchema(snapshot).SequenceEqual(ReadSchema(destination)))

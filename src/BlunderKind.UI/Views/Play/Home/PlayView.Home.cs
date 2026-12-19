@@ -15,17 +15,30 @@ public sealed partial class PlayView
 
     private void SizeHome(double width)
     {
-        bool wide = width >= 730;
+        bool wide = width >= 1040;
         if (_wideHome == wide)
             return;
 
         _wideHome = wide;
-        HomePage.HomeLayout.ColumnDefinitions = [with(wide ? "5*,3*" : "*")];
-        HomePage.HomeLayout.RowDefinitions = [with(wide ? "Auto" : "Auto,Auto")];
-        Grid.SetColumn(HomePage.HomeResumePanel, wide ? 1 : 0);
-        Grid.SetRow(HomePage.HomeResumePanel, wide ? 0 : 1);
-        HomePage.HomeHero.Height = wide ? 224 : 156;
-        HomePage.HomeDestinations.Columns = wide ? 4 : 2;
+        HomePage.HomeLayout.ColumnDefinitions = [with(wide ? "*,*,*" : "*")];
+        HomePage.HomeLayout.RowDefinitions = [with(wide ? "Auto,Auto" : "Auto,Auto,Auto,Auto,Auto")];
+        Grid.SetColumnSpan(HomePage.HomeResumePanel, wide ? 2 : 1);
+        Grid.SetColumn(HomePage.HomeProfilePanel, wide ? 2 : 0);
+        Grid.SetRow(HomePage.HomeProfilePanel, wide ? 0 : 4);
+        Grid.SetColumn(HomePage.HomeLearnPanel, wide ? 1 : 0);
+        Grid.SetRow(HomePage.HomeLearnPanel, wide ? 1 : 2);
+        Grid.SetColumn(HomePage.HomeAnalyzePanel, wide ? 2 : 0);
+        Grid.SetRow(HomePage.HomeAnalyzePanel, wide ? 1 : 3);
+        Grid.SetColumn(HomePage.HomeResumeTitle, wide ? 1 : 0);
+        Grid.SetColumnSpan(HomePage.HomeResumeTitle, wide ? 1 : 2);
+        Grid.SetRow(HomePage.HomeSavedBoard, wide ? 0 : 1);
+        Grid.SetRowSpan(HomePage.HomeSavedBoard, wide ? 3 : 1);
+        Grid.SetColumn(HomePage.HomeResumeActions, wide ? 1 : 0);
+        Grid.SetColumnSpan(HomePage.HomeResumeActions, wide ? 1 : 2);
+        HomePage.HomeOpponentPortrait.Width = HomePage.HomeOpponentPortrait.Height = wide ? 66 : 46;
+        HomePage.HomeHero.Height = wide ? 150 : 112;
+        HomePage.HomeSavedBoard.Width = HomePage.HomeSavedBoard.Height = wide ? 231 : 124;
+        HomePage.HomeMistakeBoard.Width = HomePage.HomeMistakeBoard.Height = wide ? 117 : 104;
     }
 
     private void RefreshHome()
@@ -34,21 +47,17 @@ public sealed partial class PlayView
         bool showHome = home && !IsReviewOpen && !_studyOpen && _lessonSession is null;
         HomePage.IsVisible = showHome && _homeDestination is null;
         HomeDestinationPage.IsVisible = showHome && _homeDestination is not null;
-        if (!home)
-            return;
+        if (HomePage.IsVisible)
+        {
+            bool available = !Model.IsLoading && Model.Profile is not null;
+            HomePage.HomeLayout.IsEnabled = available;
+            HomePage.HomeProfileButton.IsEnabled = available;
+            HomePage.HomeProfileButton.Content = Model.Profile?.Name ?? Translate("Profile");
+            HomePage.HomeNotice.Text = Model.Notice;
+            HomePage.HomeNotice.IsVisible = Model.Notice is not null;
+        }
 
-        HomePage.HomeArtworkImage.Source ??= Artwork("Home/chess-study.jpg");
-
-        bool available = !Model.IsLoading && Model.Profile is not null;
-        HomePage.HomeActions.IsEnabled = HomePage.HomeDestinations.IsEnabled = available;
-        HomePage.HomeContinueButton.IsEnabled = available && Model.CanContinue;
-        HomePage.HomeContinueButton.Classes.Set("primary", Model.CanContinue);
-        HomePage.HomeNewGameButton.Classes.Set("primary", !Model.CanContinue);
-        HomePage.HomeProfileButton.IsEnabled = available;
-        HomePage.HomeProfileButton.Content = Model.Profile?.Name ?? Translate("Profile");
-        HomePage.HomeContinueDetail.Text = Model.CanContinue ? Model.DescribeGameMode(Model.Settings) : Translate("NoGameToResume");
-        HomePage.HomeNotice.Text = Model.Notice;
-        HomePage.HomeNotice.IsVisible = Model.Notice is not null;
+        RefreshHomeActivity();
     }
 
     private async void ReturnHome_Click(object? sender, RoutedEventArgs e)
@@ -62,7 +71,9 @@ public sealed partial class PlayView
 
     private void HomeContinue_Click(object? sender, RoutedEventArgs e)
     {
-        Model.ContinueGame();
+        if (_homeActivity?.Saved is { } game)
+            Model.ResumeHomeGame(game);
+
         Header.NewGameButton.Focus();
     }
 
@@ -139,7 +150,7 @@ public sealed partial class PlayView
         _homeDestinationButton = null;
     }
 
-    private void FocusHomeAction() => (Model.CanContinue ? HomePage.HomeContinueButton : HomePage.HomeNewGameButton).Focus();
+    private void FocusHomeAction() => (HomePage.HomeContinueButton.IsVisible ? HomePage.HomeContinueButton : HomePage.HomeNewGameButton).Focus();
 
     private async Task LoadHomeProgressAsync()
     {
@@ -148,17 +159,21 @@ public sealed partial class PlayView
         _loadingHomeProgress = loading;
         HomeDestinationPage.HomeProgressProfile.Text = Model.Profile?.Name;
         HomeDestinationPage.HomeProgressSummary.Text = Translate("LoadingCompletedGames");
+        HomeDestinationPage.HomeProgressHistory.Children.Clear();
         try
         {
             IReadOnlyList<ChessGameSave> games = await Model.ReadCompletedGamesAsync(loading.Token);
             if (!loading.IsCancellationRequested)
             {
-                HomeDestinationPage.HomeProgressSummary.Text = games.Count switch
+                HomeDestinationPage.HomeProgressSummary.Text = CompletedGameSummary(games.Count);
+                foreach (ChessGameSave game in games.Take(12))
                 {
-                    0 => Translate("NoCompletedGamesYet"),
-                    1 => Translate("OneCompletedGame"),
-                    _ => Translate("CompletedGameCount", games.Count)
-                };
+                    HomeDestinationPage.HomeProgressHistory.Children.Add(new TextBlock
+                    {
+                        Text = DescribeReviewGame(game),
+                        TextWrapping = Avalonia.Media.TextWrapping.Wrap
+                    });
+                }
             }
         }
         catch (OperationCanceledException) when (loading.IsCancellationRequested)

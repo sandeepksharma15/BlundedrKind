@@ -34,6 +34,25 @@ public sealed class LocalProfileTests : IDisposable
         Assert.Equal(first, (await new SqliteChessGameStore(_path).ReadProfilesAsync(cancellation)).Active);
     }
 
+    [Fact]
+    public async Task LessonProgress_ReopenAndRevisit_RemainsPerProfileAndPreservesCompletion()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(_path);
+        LocalProfile player = (await store.ReadProfilesAsync(cancellation)).Active;
+        LocalProfile other = await store.CreateProfileAsync("Another player", cancellation);
+        LessonProgress first = new("FirstChessLessons", "Board", 2, true);
+        LessonProgress second = new("FirstChessLessons", "King", 1, false);
+
+        await store.SaveLessonProgressAsync(player.Id, first, cancellation);
+        await store.SaveLessonProgressAsync(player.Id, second, cancellation);
+        await store.SaveLessonProgressAsync(player.Id, first with { NextExercise = 0, Completed = false }, cancellation);
+        SqliteChessGameStore reopened = new(_path);
+
+        Assert.Equal([first, second], await reopened.ReadLessonProgressAsync(player.Id, cancellation));
+        Assert.Empty(await reopened.ReadLessonProgressAsync(other.Id, cancellation));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -108,6 +127,7 @@ public sealed class LocalProfileTests : IDisposable
             connection.Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
+                DROP TABLE lesson_progress;
                 DROP TABLE repertoire_reviews;
                 DROP TABLE analysis_studies;
                 DROP TABLE profile_avatars;

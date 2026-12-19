@@ -50,6 +50,7 @@ public sealed partial class PlayView
         {
             "Learn" => Translate("BackToLearn"),
             "Play" => Translate("BackToPlay"),
+            null => Translate("BackToHome"),
             _ => Translate("BackToAnalyze")
         };
         InitializeMateSearch();
@@ -74,6 +75,8 @@ public sealed partial class PlayView
             HomeDestinationPage.CustomMateButton.Focus();
         else if (_homeDestination == "Play")
             HomeDestinationPage.CustomPositionGameButton.Focus();
+        else if (HomePage.IsVisible)
+            HomePage.HomeAnalysisBoardButton.Focus();
         else
         {
             HomeDestinationPage.OpenStudyButton.Focus();

@@ -14,7 +14,12 @@ Settings sit outside the five core areas. Keep ordinary controls close to the bo
 
 ## Game shell and Home
 
-Home opens with the chess-study illustration and **Continue previous game** as the primary action when a save is available. **Start a new game** takes prominence on a fresh profile. Below these actions, Play, Learn, Analyze, and Progress share one row on wide windows and form a two-column grid on phones. The local profile switcher and Settings sit at the top.
+Home opens with the chess-study illustration and shows the latest unfinished game with its real position and opponent. On wide windows, Progress sits alongside the saved game, with Play, Learn, and Analyze below. On phones, the cards stack with Resume and Quick play first.
+
+- **Play** starts a fresh standard-position game with the most recent computer opponent, player side, and clock. **Custom game** opens all setup options. Saved games can be reopened separately.
+- **Learn** follows the last visited lesson track, resumes at the next exercise, and counts completed lessons for the current profile.
+- **Analyze** shows a mistake from the latest game when a matching Stockfish review is saved. The shortcut opens a retry before revealing the better move. For a game without a saved review, the player can request one from Home.
+- **Progress** shows wins, draws, and losses against the computer, recent game results, and a profile switch. The Elo field reads **Unrated** until a calibrated player rating is available.
 
 Play opens New Game and the unfinished-game list. Learn groups the guided introduction, skill assessment, and first-game recommendation. Analyze opens the standalone Analysis Board and completed games for review and mistake practice. Progress shows the number of completed games on the active profile. Returning Home from a match pauses the clock and engine search and saves the game.
 

@@ -134,6 +134,8 @@ public sealed record AnalysisStudyEntry(Guid Id, string Name)
     public ChessColor? RepertoireSide { get; init; }
 }
 
+public sealed record LessonProgress(string Track, string Lesson, int NextExercise, bool Completed);
+
 public interface IChessGameStore
 {
     Task<AppearanceSettings?> ReadAppearanceAsync(CancellationToken cancellationToken = default);
@@ -153,6 +155,8 @@ public interface IChessGameStore
 
     Task<IReadOnlyList<ChessGameSave>> ReadCompletedAsync(Guid profileId, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<LessonProgress>> ReadLessonProgressAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task SaveLessonProgressAsync(Guid profileId, LessonProgress progress, CancellationToken cancellationToken = default);
     Task<GameReview?> ReadReviewAsync(Guid profileId, Guid gameId, CancellationToken cancellationToken = default);
 
     Task SaveReviewAsync(Guid profileId, Guid gameId, GameReview review, CancellationToken cancellationToken = default);

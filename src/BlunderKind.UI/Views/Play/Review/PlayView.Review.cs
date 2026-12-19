@@ -106,7 +106,7 @@ public sealed partial class PlayView
             await OpenReviewAsync(game);
     }
 
-    private async Task OpenReviewAsync(ChessGameSave game)
+    private async Task OpenReviewAsync(ChessGameSave game, int? practicePly = null)
     {
         _reviewGame = game;
         _savedPracticeItem = null;
@@ -115,7 +115,7 @@ public sealed partial class PlayView
         ReviewPage.Offset = default;
         Refresh();
         ReviewPage.ReviewBackButton.Focus();
-        await RunReviewAsync(game);
+        await RunReviewAsync(game, practicePly);
     }
 
     private async void RetryReview_Click(object? sender, RoutedEventArgs e)
@@ -124,7 +124,7 @@ public sealed partial class PlayView
             await RunReviewAsync(game);
     }
 
-    private async Task RunReviewAsync(ChessGameSave game)
+    private async Task RunReviewAsync(ChessGameSave game, int? practicePly = null)
     {
         int run = ++_reviewRun;
         _reviewMistakes = [];
@@ -160,7 +160,11 @@ public sealed partial class PlayView
             ReviewPage.ReviewLayout.IsVisible = true;
             if (review.Mistakes.Length > 0)
             {
-                ShowMistake(0);
+                int index = Array.FindIndex(_reviewMistakes, mistake => mistake.Ply == practicePly);
+                ShowMistake(Math.Max(index, 0));
+                if (index >= 0)
+                    StartReviewPractice();
+
                 await LoadSavedPracticeMarkersAsync(game.Id, run);
             }
             else
@@ -216,7 +220,7 @@ public sealed partial class PlayView
             _ = LoadSavedPracticeAsync();
 
         if (Model.IsHome)
-            HomeDestinationPage.CloseHomeDestinationButton.Focus();
+            (HomePage.IsVisible ? HomePage.HomeAnalyzeButton : HomeDestinationPage.CloseHomeDestinationButton).Focus();
         else
             PlayScroll.ReviewCompletedButton.Focus();
     }

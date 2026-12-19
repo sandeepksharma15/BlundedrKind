@@ -54,9 +54,10 @@ public sealed class BoardArrows : Control
         InvalidateVisual();
     }
 
-    public void SetStudyMarks(IReadOnlyList<AnalysisBoardMark> marks)
+    public void SetStudyMarks(IReadOnlyList<AnalysisBoardMark> marks, bool flipped = false)
     {
         _studyMarks = marks;
+        _flipped = flipped;
         InvalidateVisual();
     }
 

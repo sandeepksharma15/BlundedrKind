@@ -49,11 +49,12 @@ public sealed class ChessLessonSession
     private IChessGame? _visualizationEnd;
     private int _puzzleMoveIndex;
 
-    public ChessLessonSession(ChessLesson lesson, Func<string, IChessGame> loadPosition)
+    public ChessLessonSession(ChessLesson lesson, Func<string, IChessGame> loadPosition, int startAt = 0)
     {
         ArgumentOutOfRangeException.ThrowIfZero(lesson.Exercises.Count);
         Lesson = lesson;
         _loadPosition = loadPosition;
+        Index = Math.Clamp(startAt, 0, lesson.Exercises.Count - 1);
         LoadExercise();
     }
 

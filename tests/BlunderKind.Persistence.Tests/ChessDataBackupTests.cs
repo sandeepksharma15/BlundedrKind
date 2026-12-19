@@ -41,6 +41,33 @@ public sealed class ChessDataBackupTests : IDisposable
         Assert.Empty(_directory.GetDirectories(".backup-*"));
     }
 
+    [Fact]
+    public async Task RestoreBackupAsync_PreLessonProgressSnapshot_UpgradesAndPreservesProfiles()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        string backupPath = FilePath("snapshot.db");
+        SqliteChessGameStore original = new(FilePath("original.db"));
+        SqliteChessGameStore otherDevice = new(FilePath("destination.db"));
+        LocalProfile player = await original.CreateProfileAsync("Original player", cancellation);
+        await original.SelectProfileAsync(player.Id, cancellation);
+        await using (FileStream backup = File.Create(backupPath))
+            await original.WriteBackupAsync(backup, cancellation);
+
+        using (SqliteConnection legacy = new(new SqliteConnectionStringBuilder { DataSource = backupPath, Pooling = false }.ToString()))
+        {
+            legacy.Open();
+            using SqliteCommand command = legacy.CreateCommand();
+            command.CommandText = "DROP TABLE lesson_progress; PRAGMA user_version = 12;";
+            command.ExecuteNonQuery();
+        }
+
+        await using FileStream source = File.OpenRead(backupPath);
+        await otherDevice.RestoreBackupAsync(source, cancellation);
+
+        Assert.Equal(player, (await otherDevice.ReadProfilesAsync(cancellation)).Active);
+        Assert.Empty(await otherDevice.ReadLessonProgressAsync(player.Id, cancellation));
+    }
+
     [Theory]
     [InlineData("CREATE TABLE unrelated (id INTEGER); PRAGMA user_version = 12;")]
     [InlineData("DELETE FROM profile_state;")]

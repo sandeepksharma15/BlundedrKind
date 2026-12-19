@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using BlunderKind.Application;
 using BlunderKind.Domain;
 using BlunderKind.Training;
 using static BlunderKind.UI.UiText;
@@ -60,10 +61,13 @@ public sealed partial class PlayView
     private void TacticalPiecePicker_Changed(object? sender, SelectionChangedEventArgs e)
     {
         if (_lessonReturnButton == HomeDestinationPage.TacticalDrillsButton && LessonPage.TacticalPiecePicker.SelectedItem is TacticalPieceOption option)
+        {
+            _trackedLessonKey = TrackKey(_lessonReturnButton);
             SelectLessonList(TacticalChessDrills.ForPiece(option.Piece));
+        }
     }
 
-    private void OpenLessonTrack(string title, IReadOnlyList<ChessLesson> lessons, Button returnButton)
+    private void OpenLessonTrack(string title, IReadOnlyList<ChessLesson> lessons, Button returnButton, ChessLesson? selected = null)
     {
         if (returnButton != HomeDestinationPage.RepertoireTrainingButton)
             CancelRepertoireTrainingLoad();
@@ -72,23 +76,24 @@ public sealed partial class PlayView
             CreateTrainingSquares(LessonPage.LessonSquares, _lessonSquares, LessonSquare_Click, "lesson");
 
         _lessonReturnButton = returnButton;
+        _trackedLessonKey = TrackKey(returnButton);
         LessonPage.LessonTrackTitle.Text = title;
         LessonPage.LessonPicker.IsVisible = returnButton != HomeDestinationPage.RepertoireTrainingButton;
         LessonPage.TacticalPiecePicker.IsVisible = returnButton == HomeDestinationPage.TacticalDrillsButton;
         LessonPage.FenChallengeSetup.IsVisible = returnButton == HomeDestinationPage.FenChallengesButton;
-        SelectLessonList(lessons);
+        SelectLessonList(lessons, selected);
 
         LessonPage.Offset = default;
         Refresh();
         LessonPage.CloseLessonButton.Focus();
     }
 
-    private void SelectLessonList(IReadOnlyList<ChessLesson> lessons)
+    private void SelectLessonList(IReadOnlyList<ChessLesson> lessons, ChessLesson? selected = null)
     {
         LessonPage.LessonPicker.ItemTemplate ??= new FuncDataTemplate<ChessLesson>((lesson, _) =>
             new TextBlock { Text = lesson is null ? null : LessonText.Translate(lesson.Title), TextWrapping = TextWrapping.Wrap });
         LessonPage.LessonPicker.ItemsSource = lessons;
-        LessonPage.LessonPicker.SelectedItem = lessons[0];
+        LessonPage.LessonPicker.SelectedItem = selected ?? lessons[0];
     }
 
     private void CloseLesson_Click(object? sender, RoutedEventArgs e) => CloseLesson();
@@ -97,11 +102,12 @@ public sealed partial class PlayView
     {
         CancelFenChallengeImport();
         _lessonSession = null;
+        _trackedLessonKey = null;
         _repertoireSession = null;
         ClearLessonSelection();
         LessonPage.LessonPicker.ItemsSource = null;
         Refresh();
-        _lessonReturnButton?.Focus();
+        (HomePage.IsVisible ? HomePage.HomeLearnButton : _lessonReturnButton)?.Focus();
         _lessonReturnButton = null;
     }
 
@@ -124,7 +130,9 @@ public sealed partial class PlayView
 
     private void ShowLesson(ChessLesson lesson)
     {
-        _lessonSession = Model.OpenLesson(lesson);
+        LessonProgress? progress = _trackedLessonKey is { } key ? ReadLessonProgress(key, lesson.Title) : null;
+        _lessonSession = Model.OpenLesson(lesson, progress is { Completed: false } ? progress.NextExercise : 0);
+        _ = RememberLessonProgressAsync(_lessonSession, answered: false);
         LessonPage.LessonInstruction.Text = LessonText.Translate(lesson.Instruction);
         ShowLessonExercise();
     }
@@ -341,6 +349,7 @@ public sealed partial class PlayView
 
     private void FinishLessonExercise(ChessLessonSession session)
     {
+        _ = RememberLessonProgressAsync(session, answered: true);
         ClearLessonSelection();
         if (session.Exercise is LessonChoice choice && LessonPage.LessonChoices.Children[choice.Answer] is Button answer)
             answer.Classes.Add("primary");

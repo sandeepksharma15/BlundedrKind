@@ -236,8 +236,8 @@ internal sealed partial class PlayBoardViewModel
 
         PauseTurn();
         IsHome = true;
-        Publish();
         await PersistAsync();
+        Publish();
     }
 
     public void ContinueGame()
@@ -253,7 +253,7 @@ internal sealed partial class PlayBoardViewModel
 
     public SkillAssessment CreateAssessment() => new(_loadPosition);
 
-    public ChessLessonSession OpenLesson(ChessLesson lesson) => new(lesson, _loadPosition);
+    public ChessLessonSession OpenLesson(ChessLesson lesson, int startAt = 0) => new(lesson, _loadPosition, startAt);
 
     public Task<ChessLesson> ImportFenChallengeAsync(string fen, CancellationToken cancellationToken)
         => Task.Run(() => FenMateChallenge.Create(fen, _loadPosition, cancellationToken), cancellationToken);
@@ -541,6 +541,11 @@ internal sealed partial class PlayBoardViewModel
         if (!IsSavedGamesOpen || IsLoading || !SavedGames.Any(game => game.Id == saved.Id))
             return;
 
+        ResumeSavedGame(saved);
+    }
+
+    private void ResumeSavedGame(ChessGameSave saved)
+    {
         if (saved.Id == _id)
         {
             ContinueGame();
@@ -932,16 +937,7 @@ internal sealed partial class PlayBoardViewModel
 
     private void Restore(ChessGameSave saved)
     {
-        LocalChessGame restored = OpenGame(saved.Settings.StartingFen);
-        ChessPosition startingPosition = restored.Position;
-        List<string> notation = [];
-        foreach (string uci in saved.Moves)
-        {
-            if (!restored.TryPlay(new ChessMove(uci)))
-                throw new InvalidDataException("The saved game contains an illegal move.");
-
-            notation.Add(restored.LastMoveNotation ?? uci);
-        }
+        LocalChessGame restored = ReplaySavedGame(saved, out ChessPosition startingPosition, out List<string> notation);
 
         ChessClock? restoredClock = CreateClock(saved.Settings, restored.Position.SideToMove, saved.Clock);
         _game = restored;
@@ -961,6 +957,22 @@ internal sealed partial class PlayBoardViewModel
             LastMove = new ChessMove(_played[^1]);
 
         ReadPosition();
+    }
+
+    private LocalChessGame ReplaySavedGame(ChessGameSave saved, out ChessPosition startingPosition, out List<string> notation)
+    {
+        LocalChessGame restored = OpenGame(saved.Settings.StartingFen);
+        startingPosition = restored.Position;
+        notation = [];
+        foreach (string uci in saved.Moves)
+        {
+            if (!restored.TryPlay(new ChessMove(uci)))
+                throw new InvalidDataException("The saved game contains an illegal move.");
+
+            notation.Add(restored.LastMoveNotation ?? uci);
+        }
+
+        return restored;
     }
 
     private void ResetBoardUi()

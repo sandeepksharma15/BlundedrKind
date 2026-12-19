@@ -83,6 +83,7 @@
                 <TextBlock x:Name="HomeProgressSummary" FontFamily="Georgia, serif" FontSize="23"
                            TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                            AutomationProperties.AutomationId="progress-summary" />
+                <StackPanel x:Name="HomeProgressHistory" Spacing="10" />
             </StackPanel>
         </Border>
     </StackPanel>

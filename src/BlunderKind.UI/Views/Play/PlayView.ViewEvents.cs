@@ -44,6 +44,13 @@ public sealed partial class PlayView
         HomePage.HomeProfileButton.Click += Profiles_Click;
         HomePage.HomeSettingsButton.Click += Settings_Click;
         HomePage.HomeContinueButton.Click += HomeContinue_Click;
+        HomePage.HomeSavedGamesButton.Click += SavedGames_Click;
+        HomePage.HomeFirstGameButton.Click += HomeFirstGame_Click;
+        HomePage.HomeQuickPlayButton.Click += HomeQuickPlay_Click;
+        HomePage.HomeSwitchProfileButton.Click += Profiles_Click;
+        HomePage.HomeLessonButton.Click += HomeLesson_Click;
+        HomePage.HomeMistakeButton.Click += HomeMistake_Click;
+        HomePage.HomeAnalysisBoardButton.Click += OpenStudy_Click;
         HomePage.HomeNewGameButton.Click += NewGame_Click;
         HomePage.HomePlayButton.Click += HomeDestination_Click;
         HomePage.HomeLearnButton.Click += HomeDestination_Click;
