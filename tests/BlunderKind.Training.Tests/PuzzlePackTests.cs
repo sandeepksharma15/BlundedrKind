@@ -1,6 +1,5 @@
 using BlunderKind.Domain;
 using BlunderKind.Rules;
-using BlunderKind.Training;
 using Xunit;
 
 namespace BlunderKind.Training.Tests;
@@ -11,7 +10,7 @@ public sealed class PuzzlePackTests
     public void BundledPacks_ReplayEveryPuzzleToItsExpectedOutcome()
     {
         Assert.Equal(3, LicensedPuzzlePacks.All.Count);
-        HashSet<string> positions = new(StringComparer.Ordinal);
+        HashSet<string> positions = [with(StringComparer.Ordinal)];
         foreach (ChessLesson pack in LicensedPuzzlePacks.All)
         {
             Assert.Equal(40, pack.Exercises.Count);

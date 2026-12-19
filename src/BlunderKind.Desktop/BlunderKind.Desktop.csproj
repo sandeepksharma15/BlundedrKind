@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>WinExe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ChaSolverRoot Condition="'$(ChaSolverRoot)' == ''">$(MSBuildThisFileDirectory)../../artifacts/cha-solver</ChaSolverRoot>
   </PropertyGroup>
 

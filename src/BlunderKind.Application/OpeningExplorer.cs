@@ -14,7 +14,8 @@ public sealed class OpeningExplorer
 
     public OpeningExplorer(Func<IChessGame> createGame, IEnumerable<OpeningPosition> openings)
     {
-        Dictionary<string, PositionIndex> positions = new(StringComparer.Ordinal);
+        Dictionary<string, PositionIndex> positions = [with(StringComparer.Ordinal)];
+
         foreach (OpeningPosition opening in openings)
         {
             IChessGame board = createGame();

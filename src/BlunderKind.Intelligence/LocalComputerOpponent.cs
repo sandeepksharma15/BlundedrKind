@@ -15,7 +15,7 @@ public static class LocalComputerOpponent
 
     private static ComputerEngine CreateEngine(Func<IChessGame> createGame, Func<string, IChessGame> loadPosition,
         string? startingFen)
-        => new ComputerEngine(_id, _name, (moves, cancellationToken) => Task.Run(() =>
+        => new(_id, _name, (moves, cancellationToken) => Task.Run(() =>
         {
             LocalChessGame game = new(startingFen is null ? createGame() : loadPosition(startingFen));
             foreach (string uci in moves)

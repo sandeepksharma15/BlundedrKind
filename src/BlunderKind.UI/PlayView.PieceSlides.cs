@@ -29,7 +29,8 @@ public sealed partial class PlayView
 
         if (!advanced || !PieceSlidesEnabled || !PlayScroll.IsVisible || move is null || move[..4] == _droppedPiece
             || (ChessPosition.HasChess960CastlingRights(Model.Settings.StartingFen)
-                && Model.Moves.LastOrDefault()?.StartsWith("O-O", StringComparison.Ordinal) == true)
+                && Model.Moves.Count > 0
+                && Model.Moves[^1].StartsWith("O-O", StringComparison.Ordinal))
             || Squares.Bounds.Width <= 0 || Squares.Bounds.Height <= 0)
         {
             return;

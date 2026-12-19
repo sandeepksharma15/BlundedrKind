@@ -30,7 +30,7 @@ public static class RepertoireTraining
 
     public static IReadOnlyList<RepertoireCard> Build(IEnumerable<(AnalysisStudy Study, ChessColor Side)> studies)
     {
-        Dictionary<string, CardPosition> cards = new(StringComparer.Ordinal);
+        Dictionary<string, CardPosition> cards = [with(StringComparer.Ordinal)];
         foreach ((AnalysisStudy study, ChessColor side) in studies)
         {
             Stack<AnalysisNode> pending = new();
@@ -82,6 +82,6 @@ public static class RepertoireTraining
 
     private sealed record CardPosition(ChessPosition Position)
     {
-        public SortedDictionary<string, string> Moves { get; } = new(StringComparer.Ordinal);
+        public SortedDictionary<string, string> Moves { get; } = [with(StringComparer.Ordinal)];
     }
 }

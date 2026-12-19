@@ -95,7 +95,7 @@ public sealed partial class PlayView
             || !importing && choice.Kind != profile.Avatar.Kind);
     }
 
-    private IImage? ProfileAvatarSource(ProfileAvatar avatar)
+    private Bitmap? ProfileAvatarSource(ProfileAvatar avatar)
     {
         return avatar.Kind switch
         {

@@ -13,10 +13,10 @@ public sealed class AnalysisStudyTests
         AnalysisStudy imported = AnalysisStudy.FromPgn(ChessGame.FromFen, pgn);
         AnalysisStudy study = AnalysisStudy.FromPgn(ChessGame.FromFen, imported.ToPgn());
 
-        Assert.Equal(new[] { "e4", "d4" }, study.Root.Variations.Select(branch => branch.Notation));
+        Assert.Equal(["e4", "d4"], study.Root.Variations.Select(branch => branch.Notation));
         AnalysisNode alternative = study.Root.Variations[1];
         study.GoTo(alternative);
-        Assert.Equal(new[] { "d5", "Nf6" }, study.Current.Variations.Select(branch => branch.Notation));
+        Assert.Equal(["d5", "Nf6"], study.Current.Variations.Select(branch => branch.Notation));
         AnalysisNode reply = study.Current.Variations[1];
         study.GoTo(reply);
         Assert.Equal('n', study.Current.Position.ReadPieces()[21]);
@@ -49,12 +49,14 @@ public sealed class AnalysisStudyTests
 
         IReadOnlyList<AnalysisNode> preview = study.PreviewLine(["h7h6", "a2a4"]);
 
-        Assert.Equal(new[] { "h6", "a4" }, preview.Select(node => node.Notation));
+        Assert.Equal(["h6", "a4"], preview.Select(node => node.Notation));
         Assert.Equal(ChessColor.White, preview[0].Position.SideToMove);
         Assert.Same(study.Root, study.Current);
         Assert.Empty(study.Root.Variations);
         Assert.DoesNotContain("h6", study.ToPgn());
     }
+
+    private static readonly string[] _expected = ["d5", "Nf6"];
 
     [Fact]
     public void AddPreviewLine_ExistingBranch_KeepsAlternativesAndDoesNotDuplicateMoves()
@@ -68,9 +70,9 @@ public sealed class AnalysisStudyTests
         Assert.Equal("d4", study.Current.Next!.Notation);
 
         AnalysisStudy restored = AnalysisStudy.FromPgn(ChessGame.FromFen, study.ToPgn());
-        Assert.Equal(new[] { "e4", "d4" }, restored.Root.Variations.Select(branch => branch.Notation));
+        Assert.Equal(["e4", "d4"], restored.Root.Variations.Select(branch => branch.Notation));
         AnalysisNode d4 = restored.Root.Variations[1];
-        Assert.Equal(new[] { "d5", "Nf6" }, d4.Variations.Select(branch => branch.Notation));
+        Assert.Equal(_expected, d4.Variations.Select(branch => branch.Notation));
         Assert.Equal("c4", d4.Variations[1].Next!.Notation);
     }
 

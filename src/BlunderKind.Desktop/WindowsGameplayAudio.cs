@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace BlunderKind.Desktop;
 
-internal static class WindowsGameplayAudio
+internal static partial class WindowsGameplayAudio
 {
     public static void Play(string file)
     {
@@ -13,6 +13,6 @@ internal static class WindowsGameplayAudio
         _ = PlaySound(Path.Combine(AppContext.BaseDirectory, "sounds", file), 0, Async | NoDefault | FileName);
     }
 
-    [DllImport("winmm.dll", EntryPoint = "PlaySoundW", ExactSpelling = true, CharSet = CharSet.Unicode)]
-    private static extern int PlaySound(string sound, nint module, uint flags);
+    [LibraryImport("winmm.dll", EntryPoint = "PlaySoundW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int PlaySound(string sound, nint module, uint flags);
 }

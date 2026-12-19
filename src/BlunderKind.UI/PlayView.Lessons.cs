@@ -110,8 +110,8 @@ public sealed partial class PlayView
         bool wide = width >= 650;
         double size = Math.Clamp(width - (wide ? 330 : 38), 1, wide ? 360 : 315);
         LessonBoardFrame.Width = LessonBoardFrame.Height = size;
-        LessonLayout.ColumnDefinitions = new ColumnDefinitions(wide ? "Auto,*" : "*");
-        LessonLayout.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,Auto");
+        LessonLayout.ColumnDefinitions = [with(wide ? "Auto,*" : "*")];
+        LessonLayout.RowDefinitions = [with(wide ? "Auto" : "Auto,Auto")];
         Grid.SetColumn(LessonActions, wide ? 1 : 0);
         Grid.SetRow(LessonActions, wide ? 0 : 1);
     }
