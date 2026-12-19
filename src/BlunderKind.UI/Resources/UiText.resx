@@ -1846,4 +1846,25 @@ The engine is unavailable.</value>
   <data name="HomePlayOptions" xml:space="preserve">
     <value>Play options</value>
   </data>
+  <data name="HomeTurnLabel" xml:space="preserve">
+    <value>To move</value>
+  </data>
+  <data name="HomeBrowseGames" xml:space="preserve">
+    <value>Browse games</value>
+  </data>
+  <data name="HomeNewSetup" xml:space="preserve">
+    <value>New setup</value>
+  </data>
+  <data name="HomeQuickCaption" xml:space="preserve">
+    <value>New game · {0}</value>
+  </data>
+  <data name="HomePlayNamedOpponent" xml:space="preserve">
+    <value>Play {0}</value>
+  </data>
+  <data name="HomeLocalSeat" xml:space="preserve">
+    <value>Local player</value>
+  </data>
+  <data name="HomeSavedGameDescription" xml:space="preserve">
+    <value>White: {0}, Black: {1}. {2} to move.</value>
+  </data>
 </root>

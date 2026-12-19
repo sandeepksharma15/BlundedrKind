@@ -16,31 +16,35 @@ public sealed partial class PlayView
     private void SizeHome(double width)
     {
         bool wide = width >= 1040;
+        double boardSize = wide
+            ? Math.Clamp((Math.Min(width - 32, 1404) - 32) * 1.10 / 3.10 - 48, 230, 435)
+            : Math.Clamp(width - 80, 180, 310);
+        HomePage.HomeResumeGame.Width = boardSize;
+        HomePage.HomeSavedBoard.Height = boardSize;
+
         if (_wideHome == wide)
             return;
 
         _wideHome = wide;
-        HomePage.HomeLayout.ColumnDefinitions = [with(wide ? "*,*,*" : "*")];
-        HomePage.HomeLayout.RowDefinitions = [with(wide ? "Auto,Auto" : "Auto,Auto,Auto,Auto,Auto")];
-        Grid.SetColumnSpan(HomePage.HomeResumePanel, wide ? 2 : 1);
-        Grid.SetColumn(HomePage.HomeProfilePanel, wide ? 2 : 0);
-        Grid.SetRow(HomePage.HomeProfilePanel, wide ? 0 : 4);
+        HomePage.HomeLayout.ColumnDefinitions = [with(wide ? "1.10*,*,*" : "*")];
+        HomePage.HomeLayout.RowDefinitions = [with(wide ? "Auto,Auto,Auto" : "Auto,Auto,Auto,Auto,Auto,Auto")];
+        Grid.SetRowSpan(HomePage.HomeResumePanel, wide ? 3 : 1);
+        Grid.SetColumn(HomePage.HomePlayPanel, wide ? 1 : 0);
+        Grid.SetRow(HomePage.HomePlayPanel, wide ? 0 : 1);
+        Grid.SetColumn(HomePage.HomeRecentPanel, wide ? 2 : 0);
+        Grid.SetRow(HomePage.HomeRecentPanel, wide ? 0 : 2);
         Grid.SetColumn(HomePage.HomeLearnPanel, wide ? 1 : 0);
-        Grid.SetRow(HomePage.HomeLearnPanel, wide ? 1 : 2);
+        Grid.SetRow(HomePage.HomeLearnPanel, wide ? 1 : 3);
         Grid.SetColumn(HomePage.HomeAnalyzePanel, wide ? 2 : 0);
-        Grid.SetRow(HomePage.HomeAnalyzePanel, wide ? 1 : 3);
-        Grid.SetColumn(HomePage.HomeResumeTitle, wide ? 1 : 0);
-        Grid.SetColumnSpan(HomePage.HomeResumeTitle, wide ? 1 : 2);
-        Grid.SetRow(HomePage.HomeSavedBoard, wide ? 0 : 1);
-        Grid.SetRowSpan(HomePage.HomeSavedBoard, wide ? 3 : 1);
-        Grid.SetColumn(HomePage.HomeResumeActions, wide ? 1 : 0);
-        Grid.SetColumnSpan(HomePage.HomeResumeActions, wide ? 1 : 2);
-        HomePage.HomeOpponentPortrait.Width = HomePage.HomeOpponentPortrait.Height = wide ? 66 : 46;
-        HomePage.HomeHero.Height = wide ? 150 : 112;
-        HomePage.HomeSavedBoard.Width = HomePage.HomeSavedBoard.Height = wide ? 231 : 124;
+        Grid.SetRow(HomePage.HomeAnalyzePanel, wide ? 1 : 4);
+        Grid.SetColumn(HomePage.HomeProfilePanel, wide ? 1 : 0);
+        Grid.SetColumnSpan(HomePage.HomeProfilePanel, wide ? 2 : 1);
+        Grid.SetRow(HomePage.HomeProfilePanel, wide ? 2 : 5);
+        HomePage.HomeProgressLayout.ColumnDefinitions = [with(wide ? "2*,3*" : "*")];
+        Grid.SetColumn(HomePage.HomeProgressResults, wide ? 1 : 0);
+        Grid.SetRow(HomePage.HomeProgressResults, wide ? 0 : 1);
         HomePage.HomeMistakeBoard.Width = HomePage.HomeMistakeBoard.Height = wide ? 117 : 104;
     }
-
     private void RefreshHome()
     {
         bool home = Model.IsHome && !Model.IsStarting && !Model.IsIntroductionOpen && !Model.IsSettingsOpen;
@@ -52,7 +56,9 @@ public sealed partial class PlayView
             bool available = !Model.IsLoading && Model.Profile is not null;
             HomePage.HomeLayout.IsEnabled = available;
             HomePage.HomeProfileButton.IsEnabled = available;
-            HomePage.HomeProfileButton.Content = Model.Profile?.Name ?? Translate("Profile");
+            HomePage.HomeProfileName.Text = Model.Profile?.Name ?? Translate("Profile");
+            Avalonia.Automation.AutomationProperties.SetName(HomePage.HomeProfileButton, HomePage.HomeProfileName.Text);
+            HomePage.HomeTopAvatar.Source = HomeAvatar(Model.Profile);
             HomePage.HomeNotice.Text = Model.Notice;
             HomePage.HomeNotice.IsVisible = Model.Notice is not null;
         }

@@ -4,9 +4,12 @@ using BlunderKind.Domain;
 namespace BlunderKind.UI;
 
 internal sealed record HomeActivity(
-    ChessGameSave? Saved, ChessPosition? SavedPosition, string? LastMoveNotation,
+    IReadOnlyList<ChessGameSave> RecentSaved, ChessPosition? SavedPosition,
     GameSettings? QuickPlay, int Completed, int Wins, int Draws, int Losses,
-    ChessGameSave? LastCompleted, bool ReviewCached, ReviewMistake? Mistake, IReadOnlyList<LessonProgress> Lessons);
+    ChessGameSave? LastCompleted, bool ReviewCached, ReviewMistake? Mistake, IReadOnlyList<LessonProgress> Lessons)
+{
+    public ChessGameSave? Saved => RecentSaved.FirstOrDefault();
+}
 
 internal sealed partial class PlayBoardViewModel
 {
@@ -20,13 +23,12 @@ internal sealed partial class PlayBoardViewModel
         IReadOnlyList<ChessGameSave> completed = await completedTask;
         ChessGameSave? saved = unfinished.FirstOrDefault();
         ChessPosition? position = null;
-        string? lastNotation = null;
+
         if (saved is not null)
         {
             try
             {
-                position = ReplaySavedGame(saved, out _, out List<string> notation).Position;
-                lastNotation = notation.Count > 0 ? notation[^1] : null;
+                position = ReplaySavedGame(saved, out _, out _).Position;
             }
             catch (Exception error) when (error is InvalidDataException or FormatException or ArgumentException)
             {
@@ -63,7 +65,7 @@ internal sealed partial class PlayBoardViewModel
                 && (!gameWithReview.Settings.ComputerOpponent || m.Before.SideToMove == gameWithReview.Settings.PlayerColor))
             : null;
 
-        return new(saved, position, lastNotation, quickPlay, completed.Count, wins, draws, losses,
+        return new(unfinished.Take(5).ToArray(), position, quickPlay, completed.Count, wins, draws, losses,
             lastCompleted, cached, mistake, await lessonTask);
     }
 

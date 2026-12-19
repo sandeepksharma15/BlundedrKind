@@ -741,7 +741,7 @@ internal sealed partial class PlayBoardViewModel
         return game;
     }
 
-    private string EngineName(string id) => FindEngine(id)?.Name ?? (id == ComputerEngine.StockfishId ? "Stockfish" : id);
+    public string EngineName(string id) => FindEngine(id)?.Name ?? (id == ComputerEngine.StockfishId ? "Stockfish" : id);
 
     public void ClaimDraw()
     {

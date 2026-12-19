@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <LangVersion>15.0</LangVersion>
+    <BlunderKindVersion>0.1.0</BlunderKindVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>

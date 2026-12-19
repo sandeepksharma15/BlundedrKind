@@ -3,6 +3,16 @@
               xmlns:local="using:BlunderKind.UI"
               x:Class="BlunderKind.UI.HomeHubView" IsVisible="False" HorizontalScrollBarVisibility="Disabled"
               AutomationProperties.AutomationId="home-page">
+    <ScrollViewer.Background>
+        <ImageBrush Source="avares://BlunderKind.UI/Assets/Home/chess-study.jpg" Opacity="0.06" Stretch="UniformToFill" />
+    </ScrollViewer.Background>
+    <ScrollViewer.Resources>
+        <DrawingImage x:Key="HomeAnonymousAvatar">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Brush="#E4D6C0" Geometry="M12,2 A5,5 0 1 1 11.99,2 Z M3,22 C3,13 21,13 21,22 Z" />
+            </DrawingImage.Drawing>
+        </DrawingImage>
+    </ScrollViewer.Resources>
     <ScrollViewer.Styles>
         <Style Selector="Border.home-card">
             <Setter Property="BorderThickness" Value="1" />
@@ -32,69 +42,90 @@
 
     </ScrollViewer.Styles>
 
-    <StackPanel MaxWidth="1404" Margin="16,14,16,24" Spacing="16">
-        <Grid ColumnDefinitions="*,Auto">
-            <Button x:Name="HomeProfileButton" Classes="tool" HorizontalAlignment="Left" AutomationProperties.AutomationId="home-profile" />
-            <Button x:Name="HomeSettingsButton" Grid.Column="1" Classes="tool" Content="{local:Localized Settings}"
-                    AutomationProperties.AutomationId="home-settings" />
+    <StackPanel MaxWidth="1404" Margin="16,12,16,14" Spacing="12">
+        <Grid ColumnDefinitions="*,Auto" AutomationProperties.AutomationId="home-title">
+            <Button x:Name="HomeProfileButton" Classes="tool" HorizontalAlignment="Left" AutomationProperties.AutomationId="home-profile">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Background="#425647" CornerRadius="6" ClipToBounds="True">
+                        <Image x:Name="HomeTopAvatar" Width="27" Height="27" Stretch="UniformToFill" />
+                    </Border>
+                    <TextBlock x:Name="HomeProfileName" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="HomeSettingsButton" Grid.Column="1" Classes="tool"
+                    ToolTip.Tip="{local:Localized Settings}" AutomationProperties.Name="{local:Localized Settings}"
+                    AutomationProperties.AutomationId="home-settings">
+                <PathIcon Width="19" Height="19"
+                          Data="M10,0 L14,0 15,3 17,4 20,3 22,6 20,9 21,11 24,12 24,16 21,17 20,19 21,22 18,24 15,22 13,23 12,26 8,26 7,23 5,22 2,23 0,20 2,17 1,15 -2,14 -2,10 1,9 2,7 1,4 4,2 7,4 9,3 Z M11,8 A5,5 0 1 0 11,18 A5,5 0 1 0 11,8 Z" />
+            </Button>
         </Grid>
-
-        <Border BorderBrush="#8A6845" BorderThickness="1" CornerRadius="15" ClipToBounds="True">
-            <Grid x:Name="HomeHero" Height="150">
-                <Image Source="avares://BlunderKind.UI/Assets/Home/chess-study.jpg" Stretch="UniformToFill" />
-                <Border>
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                            <GradientStop Color="#D0101914" Offset="0" />
-                            <GradientStop Color="#00101914" Offset="0.68" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                </Border>
-                <TextBlock Text="{local:Localized Home}" FontFamily="Georgia, serif" FontSize="39" Foreground="#FFEAC8"
-                           VerticalAlignment="Bottom" Margin="22,0,18,14" AutomationProperties.AutomationId="home-title" />
-            </Grid>
-        </Border>
-
         <TextBlock x:Name="HomeNotice" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
                    AutomationProperties.LiveSetting="Polite" />
 
-        <Grid x:Name="HomeLayout" ColumnSpacing="16" RowSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-            <Border x:Name="HomeResumePanel" Classes="home-card" BorderBrush="#917650" Background="#243428">
-                <Grid x:Name="HomeResumeLayout" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*"
-                      ColumnSpacing="16" RowSpacing="11" VerticalAlignment="Center">
-                    <TextBlock x:Name="HomeResumeTitle" Grid.ColumnSpan="2" Classes="home-heading" Text="{local:Localized ContinuePreviousGame}" />
-                        <Border x:Name="HomeSavedBoard" Grid.Row="1" IsVisible="False" Margin="0,2,0,0" Padding="3" Background="#35251A"
-                                BorderThickness="1" BorderBrush="#A78158" CornerRadius="5" VerticalAlignment="Top"
-                                AutomationProperties.AutomationId="home-resume-board" />
-                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Border x:Name="HomeOpponentPortraitFrame" CornerRadius="7" ClipToBounds="True">
-                                    <Image x:Name="HomeOpponentPortrait" Width="52" Height="52" Stretch="UniformToFill" />
-                                </Border>
-                                <TextBlock x:Name="HomeOpponentName" Classes="home-feature" VerticalAlignment="Center"
-                                           AutomationProperties.AutomationId="home-opponent" />
+        <Grid x:Name="HomeLayout" ColumnSpacing="16" RowSpacing="11" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <Border x:Name="HomeResumePanel" Classes="home-card" BorderBrush="#A98255" Background="#243428"
+                    AutomationProperties.AutomationId="home-resume-card">
+                <Grid RowDefinitions="Auto,*" RowSpacing="13">
+                    <TextBlock Classes="home-heading" Text="{local:Localized ContinuePreviousGame}" />
+                    <StackPanel x:Name="HomeResumeGame" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Spacing="8" IsVisible="False">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Border Background="#405648" CornerRadius="7" ClipToBounds="True">
+                                <Image x:Name="HomeTopSeatAvatar" Width="35" Height="35" Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="HomeTopSeatName" AutomationProperties.AutomationId="home-top-seat" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="HomeTopSeatSide" Classes="home-detail" FontSize="12" />
                             </StackPanel>
-                            <TextBlock x:Name="HomeContinueDetail" Classes="home-detail" AutomationProperties.AutomationId="home-continue-detail" />
-                            <TextBlock x:Name="HomeSavedTurn" Foreground="#F3CC97" FontWeight="SemiBold" TextWrapping="Wrap"
+                            <TextBlock x:Name="HomeResumeClock" Grid.Column="2" Classes="home-detail" FontSize="12"
+                                       MaxWidth="110" VerticalAlignment="Center" TextAlignment="Right" />
+                        </Grid>
+                        <Border x:Name="HomeSavedBoard" Padding="3" Background="#35251A" BorderThickness="1"
+                                BorderBrush="#A78158" CornerRadius="5" AutomationProperties.AutomationId="home-resume-board" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Border Background="#405648" CornerRadius="7" ClipToBounds="True">
+                                <Image x:Name="HomeBottomSeatAvatar" Width="35" Height="35" Stretch="UniformToFill" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="HomeBottomSeatName" AutomationProperties.AutomationId="home-bottom-seat" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="HomeBottomSeatSide" Classes="home-detail" FontSize="12" />
+                            </StackPanel>
+                            <TextBlock x:Name="HomeSavedTurn" Grid.Column="2" Foreground="#F3CC97" FontWeight="SemiBold"
+                                       FontSize="12" TextWrapping="Wrap" MaxWidth="114" TextAlignment="Right" VerticalAlignment="Center"
                                        AutomationProperties.AutomationId="home-resume-turn" />
-                            <TextBlock x:Name="HomeLastMove" Classes="home-detail" />
-                        </StackPanel>
-                    <WrapPanel x:Name="HomeResumeActions" Grid.Row="2" Grid.ColumnSpan="2" ItemSpacing="8" LineSpacing="6">
-                        <Button x:Name="HomeContinueButton" Classes="tool primary" Content="{local:Localized ResumeGame}"
+                        </Grid>
+                        <Button x:Name="HomeContinueButton" Classes="tool primary" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" Content="{local:Localized ResumeGame}"
                                 AutomationProperties.AutomationId="home-continue" />
-                        <Button x:Name="HomeSavedGamesButton" Classes="tool" Content="{local:Localized SavedGames}"
-                                AutomationProperties.AutomationId="home-saved-games-shortcut" />
+                    </StackPanel>
+                    <StackPanel x:Name="HomeEmptyResume" Grid.Row="1" Spacing="10">
+                        <TextBlock x:Name="HomeContinueDetail" Classes="home-detail" AutomationProperties.AutomationId="home-continue-detail" />
                         <Button x:Name="HomeFirstGameButton" Classes="tool primary" Content="{local:Localized ChooseFirstGame}"
                                 AutomationProperties.AutomationId="home-guided-game" />
-                    </WrapPanel>
+                    </StackPanel>
                 </Grid>
             </Border>
 
-            <Border x:Name="HomeProfilePanel" Grid.Row="4" Classes="home-card" Background="#32263B" BorderBrush="#846482">
-                <StackPanel Spacing="9">
-                    <Grid ColumnDefinitions="*,Auto">
+            <Border x:Name="HomeRecentPanel" Grid.Row="2" Classes="home-card" Background="#293931" BorderBrush="#718774">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="home-heading" Text="{local:Localized SavedGames}" />
+                    <Grid x:Name="HomeRecentHeading" ColumnDefinitions="*,*,82" ColumnSpacing="8" Margin="10,0">
+                        <TextBlock Text="{local:Localized WhiteSide}" Classes="home-detail" />
+                        <TextBlock Grid.Column="1" Text="{local:Localized BlackSide}" Classes="home-detail" />
+                        <TextBlock Grid.Column="2" Text="{local:Localized HomeTurnLabel}" Classes="home-detail" />
+                    </Grid>
+                    <StackPanel x:Name="HomeRecentList" Spacing="3" />
+                    <TextBlock x:Name="HomeRecentEmpty" Classes="home-detail" Text="{local:Localized NoGameToResume}" />
+                    <Button x:Name="HomeSavedGamesButton" Classes="tool" Content="{local:Localized HomeBrowseGames}"
+                            AutomationProperties.AutomationId="home-saved-games-shortcut" />
+                </StackPanel>
+            </Border>
+            <Border x:Name="HomeProfilePanel" Grid.Row="5" Classes="home-card" Background="#32263B" BorderBrush="#846482"
+                    AutomationProperties.AutomationId="home-progress-card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="home-heading" Text="{local:Localized Progress}" />
+                    <Grid x:Name="HomeProgressLayout" RowDefinitions="Auto,Auto" ColumnSpacing="18" RowSpacing="8">
                         <StackPanel Spacing="7">
-                            <TextBlock Classes="home-heading" Text="{local:Localized Progress}" />
                             <StackPanel Orientation="Horizontal" Spacing="9">
                                 <Border CornerRadius="7" ClipToBounds="True" Background="#563A52">
                                     <Image x:Name="HomeProfilePortrait" Width="34" Height="34" />
@@ -102,44 +133,46 @@
                                 <TextBlock x:Name="HomePlayerName" Classes="home-feature" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock x:Name="HomeCompletedCount" Classes="home-detail" AutomationProperties.AutomationId="home-completed-count" />
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Text="{local:Localized HomeLocalElo}" Classes="home-detail" />
+                                <TextBlock Text="{local:Localized HomeUnrated}" FontWeight="SemiBold" AutomationProperties.AutomationId="home-rating" />
+                            </StackPanel>
+                            <Button x:Name="HomeSwitchProfileButton" Classes="tool" Background="#4A344B"
+                                    Content="{local:Localized HomeSwitchProfile}" AutomationProperties.AutomationId="home-switch-profile" />
                         </StackPanel>
-                        <Image Grid.Column="1" Source="avares://BlunderKind.UI/Assets/Home/progress.png" Width="85" Height="73" />
+                        <Grid x:Name="HomeProgressResults" Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel Spacing="7">
+                                <TextBlock Text="{local:Localized HomeComputerResults}" Foreground="#DAC4D8" TextWrapping="Wrap" />
+                                <UniformGrid Columns="3">
+                                    <StackPanel>
+                                        <TextBlock x:Name="HomeWins" Classes="home-stat" Foreground="#F3D5A6" AutomationProperties.AutomationId="home-wins" />
+                                        <TextBlock Text="{local:Localized HomeWinsLabel}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock x:Name="HomeDraws" Classes="home-stat" Foreground="#D8CBE9" AutomationProperties.AutomationId="home-draws" />
+                                        <TextBlock Text="{local:Localized HomeDrawsLabel}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock x:Name="HomeLosses" Classes="home-stat" Foreground="#EEB4AD" AutomationProperties.AutomationId="home-losses" />
+                                        <TextBlock Text="{local:Localized HomeLossesLabel}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <Button x:Name="HomeProgressButton" Classes="tool" Tag="Progress" Content="{local:Localized HomePerformanceHistory}"
+                                        AutomationProperties.AutomationId="home-progress" />
+                            </StackPanel>
+                            <Image Grid.Column="1" Source="avares://BlunderKind.UI/Assets/Home/progress.png" Width="82" Height="73" />
+                        </Grid>
                     </Grid>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                        <StackPanel>
-                            <TextBlock Text="{local:Localized HomeLocalElo}" Classes="home-detail" />
-                            <TextBlock Text="{local:Localized HomeUnrated}" FontWeight="SemiBold" AutomationProperties.AutomationId="home-rating" />
-                        </StackPanel>
-                        <Button x:Name="HomeSwitchProfileButton" Grid.Column="1" Classes="tool" Background="#4A344B"
-                                Content="{local:Localized HomeSwitchProfile}" AutomationProperties.AutomationId="home-switch-profile" />
-                    </Grid>
-                    <Border Height="1" Background="#735971" />
-                    <TextBlock Text="{local:Localized HomeComputerResults}" Foreground="#DAC4D8" TextWrapping="Wrap" />
-                    <UniformGrid Columns="3">
-                        <StackPanel>
-                            <TextBlock x:Name="HomeWins" Classes="home-stat" Foreground="#F3D5A6" AutomationProperties.AutomationId="home-wins" />
-                            <TextBlock Text="{local:Localized HomeWinsLabel}" HorizontalAlignment="Center" />
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock x:Name="HomeDraws" Classes="home-stat" Foreground="#D8CBE9" AutomationProperties.AutomationId="home-draws" />
-                            <TextBlock Text="{local:Localized HomeDrawsLabel}" HorizontalAlignment="Center" />
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock x:Name="HomeLosses" Classes="home-stat" Foreground="#EEB4AD" AutomationProperties.AutomationId="home-losses" />
-                            <TextBlock Text="{local:Localized HomeLossesLabel}" HorizontalAlignment="Center" />
-                        </StackPanel>
-                    </UniformGrid>
-                    <Button x:Name="HomeProgressButton" Classes="tool" Tag="Progress" Content="{local:Localized HomePerformanceHistory}"
-                            AutomationProperties.AutomationId="home-progress" />
                 </StackPanel>
             </Border>
-
             <Border x:Name="HomePlayPanel" Grid.Row="1" Classes="home-card" Background="#38291F" BorderBrush="#8E6549">
                 <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <StackPanel Spacing="7">
-                            <TextBlock Classes="home-heading" Text="{local:Localized Play}" />
-                            <TextBlock Classes="home-feature" Text="{local:Localized HomeQuickPlay}" />
+                            <Button x:Name="HomePlayButton" Tag="Play" Padding="0" BorderThickness="0" Background="Transparent"
+                                    ToolTip.Tip="{local:Localized HomePlayOptions}" AutomationProperties.AutomationId="home-play">
+                                <TextBlock Classes="home-heading" Text="{local:Localized Play}" />
+                            </Button>
                             <TextBlock x:Name="HomeQuickDetail" Classes="home-detail" AutomationProperties.AutomationId="home-quick-detail" />
                         </StackPanel>
                         <Image Grid.Column="1" Source="avares://BlunderKind.UI/Assets/Home/play.png" Width="101" Height="92" VerticalAlignment="Top" />
@@ -147,15 +180,14 @@
                     <WrapPanel ItemSpacing="8" LineSpacing="6">
                         <Button x:Name="HomeQuickPlayButton" Classes="tool" Background="#5B3E2B"
                                 AutomationProperties.AutomationId="home-quick-play" />
-                        <Button x:Name="HomeNewGameButton" Classes="tool" Content="{local:Localized HomeCustomGame}"
+                        <Button x:Name="HomeNewGameButton" Classes="tool" Content="{local:Localized HomeNewSetup}"
                                 AutomationProperties.AutomationId="home-new-game" />
-                        <Button x:Name="HomePlayButton" Classes="tool" Tag="Play" Content="{local:Localized HomePlayOptions}"
-                                AutomationProperties.AutomationId="home-play" />
+
                     </WrapPanel>
                 </StackPanel>
             </Border>
 
-            <Border x:Name="HomeLearnPanel" Grid.Row="2" Classes="home-card" Background="#213942" BorderBrush="#4D7782">
+            <Border x:Name="HomeLearnPanel" Grid.Row="3" Classes="home-card" Background="#213942" BorderBrush="#4D7782">
                 <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <StackPanel Spacing="7">
@@ -175,7 +207,7 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="HomeAnalyzePanel" Grid.Row="3" Classes="home-card" Background="#2A3046" BorderBrush="#69749B">
+            <Border x:Name="HomeAnalyzePanel" Grid.Row="4" Classes="home-card" Background="#2A3046" BorderBrush="#69749B">
                 <StackPanel Spacing="12">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <StackPanel Spacing="7">
@@ -200,5 +232,6 @@
                 </StackPanel>
             </Border>
         </Grid>
+        <TextBlock x:Name="HomeVersion" AutomationProperties.AutomationId="home-version" HorizontalAlignment="Right" FontSize="12" Foreground="#C7BFAC" />
     </StackPanel>
 </ScrollViewer>

@@ -6,7 +6,7 @@
     <ApplicationId>org.blunderkind.app</ApplicationId>
     <ApplicationTitle>BlunderKind</ApplicationTitle>
     <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>$(BlunderKindVersion)</ApplicationDisplayVersion>
   </PropertyGroup>
 
   <ItemGroup>

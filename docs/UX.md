@@ -14,7 +14,7 @@ Settings sit outside the five core areas. Keep ordinary controls close to the bo
 
 ## Game shell and Home
 
-Home opens with the chess-study illustration and shows the latest unfinished game with its real position and opponent. On wide windows, Progress sits alongside the saved game, with Play, Learn, and Analyze below. On phones, the cards stack with Resume and Quick play first.
+Home uses the chess-study illustration as a faint window background. On wide windows, the Continue card spans the left column while Play, Saved games, Learn, Analyze, and Progress fill the right. The Continue board places each avatar next to its side, with Resume below. Saved games lists up to five recent unfinished games with their White and Black players and the side to move. Select a row to resume it or browse the full list. On phones, the cards stack with Continue and Play first.
 
 - **Play** starts a fresh standard-position game with the most recent computer opponent, player side, and clock. **Custom game** opens all setup options. Saved games can be reopened separately.
 - **Learn** follows the last visited lesson track, resumes at the next exercise, and counts completed lessons for the current profile.

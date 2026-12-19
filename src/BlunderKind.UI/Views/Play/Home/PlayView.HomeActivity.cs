@@ -86,40 +86,20 @@ public sealed partial class PlayView
             return;
 
         HomeActivity? activity = _homeActivity;
-        ChessGameSave? save = activity?.Saved;
+
         GameSettings? quick = activity?.QuickPlay;
         bool available = !Model.IsLoading;
-        StockfishOpponent? opponent = StockfishOpponent.Find(save?.Settings.OpponentId);
-        HomePage.HomeOpponentPortraitFrame.IsVisible = opponent is not null;
-        HomePage.HomeOpponentPortrait.Source = opponent is null ? null : Artwork($"Opponents/{opponent.Id}.jpg");
-        HomePage.HomeOpponentName.IsVisible = save is not null;
-        HomePage.HomeOpponentName.Text = save is null ? null : OpponentName(save.Settings);
-        HomePage.HomeContinueDetail.Text = save is null
-            ? Translate(activity is null ? "HomeLoadingActivity" : "NoGameToResume")
-            : save.Settings.ComputerOpponent
-                ? Translate("HomeResumeDetail", SideName(save.Settings.PlayerColor), DescribeTimeControl(save.Settings))
-                : DescribeTimeControl(save.Settings);
-        HomePage.HomeSavedTurn.Text = activity?.SavedPosition is { } savedPosition
-            ? Translate("ToMove", SideName(savedPosition.SideToMove)) : null;
-        HomePage.HomeLastMove.Text = activity?.LastMoveNotation is { } notation ? Translate("HomeAfterMove", notation) : null;
-        HomePage.HomeContinueButton.IsVisible = save is not null;
-        HomePage.HomeContinueButton.IsEnabled = available && save is not null;
-        HomePage.HomeFirstGameButton.IsVisible = activity is not null && save is null;
-        HomePage.HomeSavedGamesButton.IsEnabled = available;
-        if (save is not null && activity?.SavedPosition is { } position)
-            PaintHomeBoard(HomePage.HomeSavedBoard, ref _homeSavedPreview, position, save.Flipped, save.Moves.LastOrDefault(), false);
-        else
-            HomePage.HomeSavedBoard.IsVisible = false;
-
-        HomePage.HomeQuickDetail.Text = quick is null ? Translate("HomeNoQuickPlay") : Translate("HomeQuickDetail", OpponentName(quick), DescribeTimeControl(quick));
-        HomePage.HomeQuickPlayButton.Content = quick is null ? null : Translate("HomeStartQuickGame", DescribeTimeControl(quick));
+        PaintHomeResume(activity, profile, available);
+        PaintRecentHomeGames(activity?.RecentSaved, profile);
+        HomePage.HomeQuickDetail.Text = quick is null ? Translate("HomeNoQuickPlay") : Translate("HomeQuickCaption", DescribeTimeControl(quick));
+        HomePage.HomeQuickPlayButton.Content = quick is null ? null : Translate("HomePlayNamedOpponent", OpponentName(quick));
         HomePage.HomeQuickPlayButton.IsVisible = quick is not null;
         HomePage.HomeQuickPlayButton.IsEnabled = quick is not null && available && Model.CanStartHomeQuickPlay(quick);
         if (quick is not null && !HomePage.HomeQuickPlayButton.IsEnabled && available)
             HomePage.HomeQuickDetail.Text = Translate("HomeQuickEngineMissing", HomePage.HomeQuickDetail.Text!);
 
         HomePage.HomePlayerName.Text = profile.Name;
-        HomePage.HomeProfilePortrait.Source = ProfileAvatarSource(profile.Avatar) ?? PieceImage('K');
+        HomePage.HomeProfilePortrait.Source = HomeAvatar(profile);
         HomePage.HomeCompletedCount.Text = activity is null ? Translate("HomeLoadingActivity") : CompletedGameSummary(activity.Completed);
         HomePage.HomeWins.Text = activity?.Wins.ToString() ?? "–";
         HomePage.HomeDraws.Text = activity?.Draws.ToString() ?? "–";
