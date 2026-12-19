@@ -137,6 +137,7 @@ public sealed class LocalProfileTests : IDisposable
                 DROP TABLE game_reviews;
                 DROP TABLE appearance_settings;
                 ALTER TABLE local_profiles DROP COLUMN introduction_seen;
+                DROP TABLE repertoire_review_stats;
                 DROP TABLE board_aids;
                 DROP TABLE review_notes;
                 DROP TABLE personal_puzzles;

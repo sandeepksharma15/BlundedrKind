@@ -2488,4 +2488,16 @@ El motor no está disponible.</value>
   <data name="BoardAidHangingSquare" xml:space="preserve">
     <value>, pieza en el aire</value>
   </data>
+  <data name="RepertoirePlayingReply" xml:space="preserve">
+    <value>Reproduciendo la jugada del rival…</value>
+  </data>
+  <data name="RepertoireOpponentPlayed" xml:space="preserve">
+    <value>Tu rival jugó {0}.</value>
+  </data>
+  <data name="RepertoireFirstTryAccuracy" xml:space="preserve">
+    <value>Aciertos al primer intento · {0} de {1}</value>
+  </data>
+  <data name="RepertoireOutOfBook" xml:space="preserve">
+    <value>Esa jugada no está en tu repertorio. {0}</value>
+  </data>
 </root>

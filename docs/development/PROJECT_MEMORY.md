@@ -47,3 +47,7 @@ Appearance stores independent heatmap and hanging-piece toggles, both off by def
 ## Stockfish personalities
 
 The bundled JSON roster retains the existing opponent IDs, portrait mappings, Elo labels and search settings. Practice personalities that favor tactics or aggression can prefer a verified checking move inside their existing score tolerance. Rated games and the explicit Stockfish Elo setting retain their existing selection behavior.
+
+## Opening repertoire practice
+
+Cards keep their existing position-and-reply keys, so the app honors previously scheduled due dates. New reviews use the same SM-2 intervals as My Mistakes and record first-try accuracy per card. A card can replay the preceding booked opponent move before prompting for the player's reply. Corrections show the saved alternatives and any notes on them. Legacy intervals remain the starting point for cards scheduled before this change.

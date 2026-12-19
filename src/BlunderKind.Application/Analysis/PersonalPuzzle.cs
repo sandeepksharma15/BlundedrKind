@@ -30,9 +30,4 @@ public sealed record PersonalPuzzle(Guid Id, Guid GameId, int Ply, ChessPosition
     }
 }
 
-public sealed record PersonalPuzzleSchedule(double EaseFactor, int IntervalDays, int Repetitions, DateTimeOffset DueAt)
-{
-    public static PersonalPuzzleSchedule New(DateTimeOffset now) => new(2.5, 0, 0, now);
-}
-
-public sealed record PersonalPuzzleReview(PersonalPuzzle Puzzle, PersonalPuzzleSchedule Schedule, int Revision);
+public sealed record PersonalPuzzleReview(PersonalPuzzle Puzzle, SpacedReviewSchedule Schedule, int Revision);

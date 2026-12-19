@@ -66,6 +66,7 @@ public sealed class AnalysisLibraryTests
                     ALTER TABLE appearance_settings DROP COLUMN gameplay_sounds_muted;
                     ALTER TABLE appearance_settings DROP COLUMN piece_input;
                     ALTER TABLE appearance_settings DROP COLUMN animate_piece_moves;
+                    DROP TABLE repertoire_review_stats;
                     DROP TABLE board_aids;
                     DROP TABLE review_notes;
                     DROP TABLE personal_puzzles;

@@ -31,7 +31,7 @@ public sealed partial class SqliteChessGameStore
             return puzzles;
         }, cancellationToken);
 
-    public Task<bool> UpdatePersonalPuzzleAsync(Guid profileId, PersonalPuzzleReview previous, PersonalPuzzleSchedule schedule,
+    public Task<bool> UpdatePersonalPuzzleAsync(Guid profileId, PersonalPuzzleReview previous, SpacedReviewSchedule schedule,
         CancellationToken cancellationToken = default)
         => RunAsync(() =>
         {

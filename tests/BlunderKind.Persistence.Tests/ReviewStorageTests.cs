@@ -139,11 +139,11 @@ public sealed class ReviewStorageTests
             });
             Assert.False(new ReviewWeaknessKey(ReviewGamePhase.Opening, null).Matches(due.Puzzle));
             Assert.False(new ReviewWeaknessKey(null, ReviewMotif.MissedMate).Matches(due.Puzzle));
-            Assert.Equal(PersonalPuzzleSchedule.New(due.Schedule.DueAt), due.Schedule);
+            Assert.Equal(SpacedReviewSchedule.New(due.Schedule.DueAt), due.Schedule);
             Assert.True(due.Schedule.DueAt <= DateTimeOffset.UtcNow);
             Assert.Empty(await reopened.ReadPersonalPuzzlesAsync(other, cancellation));
 
-            PersonalPuzzleSchedule tomorrow = due.Schedule with { Repetitions = 1, IntervalDays = 1, DueAt = due.Schedule.DueAt.AddDays(1) };
+            SpacedReviewSchedule tomorrow = due.Schedule with { Repetitions = 1, IntervalDays = 1, DueAt = due.Schedule.DueAt.AddDays(1) };
             Assert.False(await reopened.UpdatePersonalPuzzleAsync(other, due, tomorrow, cancellation));
             Assert.True(await reopened.UpdatePersonalPuzzleAsync(owner, due, tomorrow, cancellation));
             Assert.False(await reopened.UpdatePersonalPuzzleAsync(owner, due, tomorrow, cancellation));

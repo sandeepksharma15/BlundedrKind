@@ -2,9 +2,9 @@ using BlunderKind.Application;
 
 namespace BlunderKind.Training;
 
-public static class PersonalPuzzleTraining
+public static class SpacedReviewScheduler
 {
-    public static PersonalPuzzleSchedule Schedule(PersonalPuzzleSchedule current, bool recalled, DateTimeOffset now)
+    public static SpacedReviewSchedule Schedule(SpacedReviewSchedule current, bool recalled, DateTimeOffset now)
     {
         int quality = recalled ? 5 : 2;
         int error = 5 - quality;

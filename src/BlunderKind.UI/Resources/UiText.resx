@@ -2488,4 +2488,16 @@ The engine is unavailable.</value>
   <data name="BoardAidHangingSquare" xml:space="preserve">
     <value>, hanging piece</value>
   </data>
+  <data name="RepertoirePlayingReply" xml:space="preserve">
+    <value>Replaying the opponent’s move…</value>
+  </data>
+  <data name="RepertoireOpponentPlayed" xml:space="preserve">
+    <value>Your opponent played {0}.</value>
+  </data>
+  <data name="RepertoireFirstTryAccuracy" xml:space="preserve">
+    <value>Correct on the first try · {0} of {1}</value>
+  </data>
+  <data name="RepertoireOutOfBook" xml:space="preserve">
+    <value>That move is outside your repertoire. {0}</value>
+  </data>
 </root>

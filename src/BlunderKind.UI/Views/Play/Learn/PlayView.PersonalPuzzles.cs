@@ -120,7 +120,7 @@ public sealed partial class PlayView
         int index = session.Index;
         _lastPersonalPuzzle = index;
         PersonalPuzzleReview previous = cards[index];
-        PersonalPuzzleSchedule schedule = PersonalPuzzleTraining.Schedule(previous.Schedule, recalled, DateTimeOffset.UtcNow);
+        SpacedReviewSchedule schedule = SpacedReviewScheduler.Schedule(previous.Schedule, recalled, DateTimeOffset.UtcNow);
         string status;
         try
         {

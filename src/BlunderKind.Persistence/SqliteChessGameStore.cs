@@ -9,7 +9,7 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
 {
     #region Fields
 
-    private const int _databaseVersion = 19;
+    private const int _databaseVersion = 20;
     private const string _defaultProfileId = "00000000-0000-0000-0000-000000000001";
     private readonly string _path = Path.GetFullPath(path);
     private readonly SemaphoreSlim _operations = new(1);
@@ -430,6 +430,12 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore,
                 """;
             command.ExecuteNonQuery();
             version = 19;
+        }
+
+        if (version == 19)
+        {
+            MigrateRepertoireReviewStats(command);
+            version = 20;
         }
 
         if (version != _databaseVersion)
