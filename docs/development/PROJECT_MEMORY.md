@@ -19,3 +19,7 @@ The authored lesson catalog keeps its English text in the training project. Upda
 ## Personal puzzle scheduling
 
 Learn's My Mistakes queue is local to the active profile. A completed review seeds a card when the player's move lost at least 1.80 pawns and the best numerically scored alternative led the next candidate by at least 1.20 pawns. Practice uses the recorded best line for one or three plies. Re-reviewing a game preserves the existing card and its schedule. A clean solve advances the SM-2 interval. The first incorrect attempt or a reveal makes the card due again in ten minutes. Manually saved practice remains available through its existing workflow.
+
+## Review weaknesses
+
+Progress calculates weaknesses from completed, compatible reviews for the active profile on entry. It uses the player's moves graded inaccuracy or worse. Positions with at most ten non-pawn pieces including kings are endgames. Otherwise, moves 1–12 are opening and later moves are middlegame. A move can contribute to a phase and to an engine-supported motif. Numeric loss determines rank and averages use positions with centipawn scores. Drill This filters My Mistakes and shares its schedule. Endgames, hanging pieces and missed mates can use the corresponding authored lessons when there is no matching personal card.

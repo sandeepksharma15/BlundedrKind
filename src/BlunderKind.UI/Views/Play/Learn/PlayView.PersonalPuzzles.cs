@@ -11,31 +11,48 @@ namespace BlunderKind.UI;
 public sealed partial class PlayView
 {
     private CancellationTokenSource? _loadingPersonalPuzzles;
+    private Button? _loadingPersonalPuzzleButton;
     private PersonalPuzzleReview[]? _personalPuzzleSession;
     private Guid _personalPuzzleProfile;
     private int _lastPersonalPuzzle = -1;
 
     private async void PersonalPuzzles_Click(object? sender, RoutedEventArgs e)
+        => await OpenPersonalPuzzlesAsync(HomeDestinationPage.PersonalPuzzlesButton,
+            HomeDestinationPage.PersonalPuzzleStatus, "Learn");
+
+    private async Task OpenPersonalPuzzlesAsync(Button button, TextBlock status, string destination, ReviewWeaknessKey? filter = null)
     {
         if (_loadingPersonalPuzzles is not null || Model.Profile is not { } profile)
             return;
 
         using CancellationTokenSource loading = new();
         _loadingPersonalPuzzles = loading;
-        HomeDestinationPage.PersonalPuzzlesButton.IsEnabled = false;
-        ShowPersonalPuzzleStatus(Translate("PersonalPuzzlesLoading"));
+        _loadingPersonalPuzzleButton = button;
+        button.IsEnabled = false;
+        ShowPersonalPuzzleStatus(status, Translate("PersonalPuzzlesLoading"));
         try
         {
             IReadOnlyList<PersonalPuzzleReview> all = await Model.ReadPersonalPuzzlesAsync(profile.Id, loading.Token);
             if (loading.IsCancellationRequested || Model.Profile?.Id != profile.Id
-                || _homeDestination != "Learn" || _lessonSession is not null)
+                || _homeDestination != destination || _lessonSession is not null)
                 return;
+
+            if (filter is { } key)
+                all = [.. all.Where(item => key.Matches(item.Puzzle))];
+
+            if (all.Count == 0 && filter is { } weakness && CuratedWeaknessLessons(weakness) is { Count: > 0 } curated)
+            {
+                ShowPersonalPuzzleStatus(status, null);
+                OpenLessonTrack(WeaknessTitle(weakness), curated, button);
+                return;
+            }
 
             DateTimeOffset now = DateTimeOffset.UtcNow;
             PersonalPuzzleReview[] due = [.. all.TakeWhile(item => item.Schedule.DueAt <= now)];
             if (due.Length == 0)
             {
-                ShowPersonalPuzzleStatus(all.Count == 0 ? Translate("PersonalPuzzlesEmpty")
+                ShowPersonalPuzzleStatus(status, all.Count == 0
+                    ? Translate(filter is null ? "PersonalPuzzlesEmpty" : "ReviewWeaknessNoPuzzles")
                     : Translate("PersonalPuzzleNextReview", all[0].Schedule.DueAt.ToLocalTime()));
                 return;
             }
@@ -43,11 +60,11 @@ public sealed partial class PlayView
             _personalPuzzleProfile = profile.Id;
             _personalPuzzleSession = due;
             _lastPersonalPuzzle = -1;
-            ShowPersonalPuzzleStatus(null);
+            ShowPersonalPuzzleStatus(status, null);
             ChessLesson lesson = new(Translate("PersonalPuzzles"), Translate("PersonalPuzzleFindMove"),
                 [.. due.Select(item => new LessonPuzzle(Translate("PersonalPuzzleFindMove"),
                     Translate("PersonalPuzzleLineFinished"), item.Puzzle.Position.Fen, item.Puzzle.Solution, EndsInMate: false))]);
-            OpenLessonTrack(Translate("PersonalPuzzles"), [lesson], HomeDestinationPage.PersonalPuzzlesButton);
+            OpenLessonTrack(Translate("PersonalPuzzles"), [lesson], button);
         }
         catch (OperationCanceledException) when (loading.IsCancellationRequested)
         {
@@ -56,32 +73,43 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (!loading.IsCancellationRequested && Model.Profile?.Id == profile.Id)
-                ShowPersonalPuzzleStatus(Translate("PersonalPuzzlesLoadFailed"));
+                ShowPersonalPuzzleStatus(status, Translate("PersonalPuzzlesLoadFailed"));
         }
         finally
         {
             if (_loadingPersonalPuzzles == loading)
             {
                 _loadingPersonalPuzzles = null;
-                HomeDestinationPage.PersonalPuzzlesButton.IsEnabled = true;
+                _loadingPersonalPuzzleButton = null;
+                button.IsEnabled = true;
             }
         }
     }
+
+    private static IReadOnlyList<ChessLesson> CuratedWeaknessLessons(ReviewWeaknessKey key) => (key.Phase, key.Motif) switch
+    {
+        (ReviewGamePhase.Endgame, _) => PawnEndgameLessons.All,
+        (_, ReviewMotif.HangingPiece) => [.. TacticalChessDrills.ForPiece().Where(lesson => lesson.Title == "Move to safety")],
+        (_, ReviewMotif.MissedMate) => [.. TacticalChessDrills.ForPiece().Where(lesson => lesson.Title == "Mate in one")],
+        _ => []
+    };
 
     private void CancelPersonalPuzzleLoad()
     {
         _loadingPersonalPuzzles?.Cancel();
         _loadingPersonalPuzzles = null;
-        HomeDestinationPage.PersonalPuzzlesButton.IsEnabled = true;
-        ShowPersonalPuzzleStatus(null);
+        if (_loadingPersonalPuzzleButton is { } button)
+            button.IsEnabled = true;
+        _loadingPersonalPuzzleButton = null;
+        ShowPersonalPuzzleStatus(HomeDestinationPage.PersonalPuzzleStatus, null);
     }
 
-    private void ShowPersonalPuzzleStatus(string? message)
+    private static void ShowPersonalPuzzleStatus(TextBlock status, string? message)
     {
-        HomeDestinationPage.PersonalPuzzleStatus.Text = message;
-        HomeDestinationPage.PersonalPuzzleStatus.IsVisible = message is not null;
+        status.Text = message;
+        status.IsVisible = message is not null;
         if (message is not null)
-            Dispatcher.UIThread.Post(() => HomeDestinationPage.PersonalPuzzleStatus.BringIntoView(), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() => status.BringIntoView(), DispatcherPriority.Background);
     }
 
     private async Task GradePersonalPuzzleAsync(ChessLessonSession session, bool recalled)

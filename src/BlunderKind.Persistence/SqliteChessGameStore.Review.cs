@@ -30,6 +30,36 @@ public sealed partial class SqliteChessGameStore
             }
         }, cancellationToken);
 
+    public Task<IReadOnlyList<ReviewWeakness>> ReadReviewWeaknessesAsync(Guid profileId, CancellationToken cancellationToken = default)
+        => RunAsync(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                SELECT g.data, r.data FROM game_reviews AS r JOIN chess_saves AS g ON g.id = r.game_id
+                WHERE g.profile_id = $profile AND g.finished = 1
+                """;
+            command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
+            using SqliteDataReader rows = command.ExecuteReader();
+            ReviewWeaknesses weaknesses = new();
+            while (rows.Read())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    if (JsonSerializer.Deserialize(rows.GetString(0), GameSaveJsonContext.Default.ChessGameSave) is { } game
+                        && JsonSerializer.Deserialize(rows.GetString(1), GameSaveJsonContext.Default.GameReview) is { } review)
+                        weaknesses.Add(game, review);
+                }
+                catch (JsonException)
+                {
+                    // A damaged cached review should not hide results from other games.
+                }
+            }
+
+            return weaknesses.Summarize();
+        }, cancellationToken);
+
     public Task SaveReviewAsync(Guid profileId, Guid gameId, GameReview review, CancellationToken cancellationToken = default)
         => RunAsync(() =>
         {

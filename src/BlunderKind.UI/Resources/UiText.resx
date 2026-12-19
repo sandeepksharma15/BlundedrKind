@@ -2254,4 +2254,61 @@ The engine is unavailable.</value>
   <data name="PersonalPuzzleAlreadyScheduled" xml:space="preserve">
     <value>This position already has an updated review date.</value>
   </data>
+  <data name="BackToProgress" xml:space="preserve">
+    <value>Back to Progress</value>
+  </data>
+  <data name="ReviewWeaknessTop" xml:space="preserve">
+    <value>Top weaknesses</value>
+  </data>
+  <data name="ReviewWeaknessDetails" xml:space="preserve">
+    <value>Breakdown by phase and motif</value>
+  </data>
+  <data name="ReviewWeaknessLoading" xml:space="preserve">
+    <value>Reading saved reviews…</value>
+  </data>
+  <data name="ReviewWeaknessEmpty" xml:space="preserve">
+    <value>Analyze a completed game to start tracking your weaknesses.</value>
+  </data>
+  <data name="ReviewWeaknessOrder" xml:space="preserve">
+    <value>Ranked by total evaluation loss. A move can count toward both a phase and a motif.</value>
+  </data>
+  <data name="ReviewWeaknessLoadFailed" xml:space="preserve">
+    <value>Saved reviews could not be read.</value>
+  </data>
+  <data name="ReviewWeaknessDrill" xml:space="preserve">
+    <value>Drill this</value>
+  </data>
+  <data name="ReviewWeaknessDrillNamed" xml:space="preserve">
+    <value>Practice {0}</value>
+  </data>
+  <data name="ReviewWeaknessNoPuzzles" xml:space="preserve">
+    <value>My Mistakes has no puzzles for this weakness yet.</value>
+  </data>
+  <data name="ReviewWeaknessMiddlegame" xml:space="preserve">
+    <value>Middlegame</value>
+  </data>
+  <data name="ReviewWeaknessEndgame" xml:space="preserve">
+    <value>Endgame</value>
+  </data>
+  <data name="ReviewWeaknessHanging" xml:space="preserve">
+    <value>Hanging pieces</value>
+  </data>
+  <data name="ReviewWeaknessAllowedMate" xml:space="preserve">
+    <value>Allowed mate</value>
+  </data>
+  <data name="ReviewWeaknessMissedMate" xml:space="preserve">
+    <value>Missed mate</value>
+  </data>
+  <data name="ReviewWeaknessAverage" xml:space="preserve">
+    <value>{0} · {1} · {2:N2} pawns lost on average</value>
+  </data>
+  <data name="ReviewWeaknessCount" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="ReviewWeaknessOneMove" xml:space="preserve">
+    <value>1 move</value>
+  </data>
+  <data name="ReviewWeaknessMoveCount" xml:space="preserve">
+    <value>{0:N0} moves</value>
+  </data>
 </root>

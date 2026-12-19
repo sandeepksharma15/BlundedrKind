@@ -22,6 +22,9 @@ internal sealed partial class PlayBoardViewModel
         => Profile is { } profile ? _store.ReadCompletedAsync(profile.Id, cancellationToken)
             : Task.FromResult<IReadOnlyList<ChessGameSave>>([]);
 
+    public Task<IReadOnlyList<ReviewWeakness>> ReadReviewWeaknessesAsync(Guid profile, CancellationToken cancellationToken)
+        => _store.ReadReviewWeaknessesAsync(profile, cancellationToken);
+
     public async Task<(GameReview Review, bool FromCache)> ReviewCompletedGameAsync(ChessGameSave game, int depth,
         IProgress<(int Done, int Total)> progress)
     {

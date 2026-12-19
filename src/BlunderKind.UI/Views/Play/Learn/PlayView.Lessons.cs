@@ -71,7 +71,7 @@ public sealed partial class PlayView
     {
         if (returnButton != HomeDestinationPage.RepertoireTrainingButton)
             CancelRepertoireTrainingLoad();
-        if (returnButton != HomeDestinationPage.PersonalPuzzlesButton)
+        if (_personalPuzzleSession is null)
             CancelPersonalPuzzleLoad();
 
         if (_lessonSquares.Count == 0)
@@ -81,13 +81,14 @@ public sealed partial class PlayView
         _trackedLessonKey = TrackKey(returnButton);
         LessonPage.LessonTrackTitle.Text = title;
         LessonPage.LessonPicker.IsVisible = returnButton != HomeDestinationPage.RepertoireTrainingButton
-            && returnButton != HomeDestinationPage.PersonalPuzzlesButton;
+            && _personalPuzzleSession is null;
         LessonPage.TacticalPiecePicker.IsVisible = returnButton == HomeDestinationPage.TacticalDrillsButton;
         LessonPage.FenChallengeSetup.IsVisible = returnButton == HomeDestinationPage.FenChallengesButton;
         SelectLessonList(lessons, selected);
 
         LessonPage.Offset = default;
         Refresh();
+        LessonPage.CloseLessonButton.Content = Translate(_homeDestination == "Progress" ? "BackToProgress" : "BackToLearn");
         LessonPage.CloseLessonButton.Focus();
     }
 

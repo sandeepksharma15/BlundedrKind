@@ -89,6 +89,13 @@
                 <TextBlock x:Name="HomeProgressSummary" FontFamily="Georgia, serif" FontSize="23"
                            TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                            AutomationProperties.AutomationId="progress-summary" />
+                <TextBlock Text="{local:Localized ReviewWeaknessTop}" FontFamily="Georgia, serif" FontSize="21" />
+                <TextBlock x:Name="WeaknessStatus" TextWrapping="Wrap" Foreground="#BDCBBC" AutomationProperties.LiveSetting="Polite"
+                           AutomationProperties.AutomationId="progress-weakness-status" />
+                <StackPanel x:Name="WeaknessEntries" Spacing="8" />
+                <Expander x:Name="WeaknessDetails" Header="{local:Localized ReviewWeaknessDetails}" IsVisible="False">
+                    <StackPanel x:Name="WeaknessBreakdown" Spacing="6" />
+                </Expander>
                 <StackPanel x:Name="HomeProgressHistory" Spacing="10" />
             </StackPanel>
         </Border>

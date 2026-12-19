@@ -61,6 +61,10 @@ public sealed class ReviewStorageTests
             await Assert.ThrowsAsync<InvalidOperationException>(() => reopened.SetSavedPracticeAsync(other, item, true, cancellation));
 
             Assert.Empty(await reopened.ReadPersonalPuzzlesAsync(owner, cancellation));
+            IReadOnlyList<ReviewWeakness> mateOnly = await reopened.ReadReviewWeaknessesAsync(owner, cancellation);
+            Assert.Equal(2, mateOnly.Count);
+            Assert.All(mateOnly, weakness => Assert.Null(weakness.AverageLoss));
+            Assert.Empty(await reopened.ReadReviewWeaknessesAsync(other, cancellation));
             GameReview scored = review with
             {
                 Analysis = [analysis with
@@ -69,7 +73,8 @@ public sealed class ReviewStorageTests
                     Alternative = new("g2g4", 80, null, ["g2g4"]),
                     PlayedCentipawns = 20,
                     PlayedMateIn = null,
-                    CentipawnLoss = 179
+                    CentipawnLoss = 179,
+                    Motif = ReviewMotif.HangingPiece
                 }]
             };
             Assert.Empty(PersonalPuzzle.FromReview(game, scored));
@@ -84,6 +89,17 @@ public sealed class ReviewStorageTests
             await reopened.SaveReviewAsync(owner, game.Id, scored, cancellation);
             PersonalPuzzleReview due = Assert.Single(await reopened.ReadPersonalPuzzlesAsync(owner, cancellation));
             Assert.Equal(["g2g3", "e8e7", "e1e2"], due.Puzzle.Solution);
+            IReadOnlyList<ReviewWeakness> weaknesses = await reopened.ReadReviewWeaknessesAsync(owner, cancellation);
+            Assert.Equal(new(ReviewGamePhase.Endgame, null), weaknesses[0].Key);
+            Assert.Equal(new(null, ReviewMotif.HangingPiece), weaknesses[1].Key);
+            Assert.All(weaknesses, weakness =>
+            {
+                Assert.Equal(1, weakness.Count);
+                Assert.Equal(180d, weakness.AverageLoss);
+                Assert.True(weakness.Key.Matches(due.Puzzle));
+            });
+            Assert.False(new ReviewWeaknessKey(ReviewGamePhase.Opening, null).Matches(due.Puzzle));
+            Assert.False(new ReviewWeaknessKey(null, ReviewMotif.MissedMate).Matches(due.Puzzle));
             Assert.Equal(PersonalPuzzleSchedule.New(due.Schedule.DueAt), due.Schedule);
             Assert.True(due.Schedule.DueAt <= DateTimeOffset.UtcNow);
             Assert.Empty(await reopened.ReadPersonalPuzzlesAsync(other, cancellation));

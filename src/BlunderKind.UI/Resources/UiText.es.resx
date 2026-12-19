@@ -2254,4 +2254,61 @@ El motor no está disponible.</value>
   <data name="PersonalPuzzleAlreadyScheduled" xml:space="preserve">
     <value>Esta posición ya tiene una fecha de revisión actualizada.</value>
   </data>
+  <data name="BackToProgress" xml:space="preserve">
+    <value>Volver a Progreso</value>
+  </data>
+  <data name="ReviewWeaknessTop" xml:space="preserve">
+    <value>Principales puntos débiles</value>
+  </data>
+  <data name="ReviewWeaknessDetails" xml:space="preserve">
+    <value>Desglose por fase y motivo</value>
+  </data>
+  <data name="ReviewWeaknessLoading" xml:space="preserve">
+    <value>Leyendo los análisis guardados…</value>
+  </data>
+  <data name="ReviewWeaknessEmpty" xml:space="preserve">
+    <value>Analiza una partida terminada para empezar a registrar tus puntos débiles.</value>
+  </data>
+  <data name="ReviewWeaknessOrder" xml:space="preserve">
+    <value>Ordenados por pérdida total en la evaluación. Una jugada puede contar en una fase y en un motivo.</value>
+  </data>
+  <data name="ReviewWeaknessLoadFailed" xml:space="preserve">
+    <value>No se pudieron leer los análisis guardados.</value>
+  </data>
+  <data name="ReviewWeaknessDrill" xml:space="preserve">
+    <value>Practicar</value>
+  </data>
+  <data name="ReviewWeaknessDrillNamed" xml:space="preserve">
+    <value>Practicar {0}</value>
+  </data>
+  <data name="ReviewWeaknessNoPuzzles" xml:space="preserve">
+    <value>Mis errores aún no tiene ejercicios para este punto débil.</value>
+  </data>
+  <data name="ReviewWeaknessMiddlegame" xml:space="preserve">
+    <value>Medio juego</value>
+  </data>
+  <data name="ReviewWeaknessEndgame" xml:space="preserve">
+    <value>Final</value>
+  </data>
+  <data name="ReviewWeaknessHanging" xml:space="preserve">
+    <value>Piezas en el aire</value>
+  </data>
+  <data name="ReviewWeaknessAllowedMate" xml:space="preserve">
+    <value>Mates permitidos</value>
+  </data>
+  <data name="ReviewWeaknessMissedMate" xml:space="preserve">
+    <value>Mates desaprovechados</value>
+  </data>
+  <data name="ReviewWeaknessAverage" xml:space="preserve">
+    <value>{0} · {1} · {2:N2} peones perdidos de media</value>
+  </data>
+  <data name="ReviewWeaknessCount" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="ReviewWeaknessOneMove" xml:space="preserve">
+    <value>1 jugada</value>
+  </data>
+  <data name="ReviewWeaknessMoveCount" xml:space="preserve">
+    <value>{0:N0} jugadas</value>
+  </data>
 </root>
