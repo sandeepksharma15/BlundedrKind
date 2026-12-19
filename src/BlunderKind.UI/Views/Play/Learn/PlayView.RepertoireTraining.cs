@@ -24,7 +24,7 @@ public sealed partial class PlayView
 
         using CancellationTokenSource loading = new();
         _loadingRepertoireTraining = loading;
-        RepertoireTrainingButton.IsEnabled = false;
+        HomeDestinationPage.RepertoireTrainingButton.IsEnabled = false;
         ShowRepertoireTrainingStatus(Translate("LoadingRepertoire"));
         try
         {
@@ -55,7 +55,7 @@ public sealed partial class PlayView
             ShowRepertoireTrainingStatus(null);
             ChessLesson lesson = new(Translate("RepertoirePractice"), Translate("RecallSavedMoves"),
                 [.. due.Select(item => item.Card.Exercise)]);
-            OpenLessonTrack(Translate("RepertoirePractice"), [lesson], RepertoireTrainingButton);
+            OpenLessonTrack(Translate("RepertoirePractice"), [lesson], HomeDestinationPage.RepertoireTrainingButton);
         }
         catch (OperationCanceledException) when (loading.IsCancellationRequested)
         {
@@ -71,7 +71,7 @@ public sealed partial class PlayView
             if (_loadingRepertoireTraining == loading)
             {
                 _loadingRepertoireTraining = null;
-                RepertoireTrainingButton.IsEnabled = true;
+                HomeDestinationPage.RepertoireTrainingButton.IsEnabled = true;
             }
         }
     }
@@ -80,16 +80,16 @@ public sealed partial class PlayView
     {
         _loadingRepertoireTraining?.Cancel();
         _loadingRepertoireTraining = null;
-        RepertoireTrainingButton.IsEnabled = true;
+        HomeDestinationPage.RepertoireTrainingButton.IsEnabled = true;
         ShowRepertoireTrainingStatus(null);
     }
 
     private void ShowRepertoireTrainingStatus(string? message)
     {
-        RepertoireTrainingStatus.Text = message;
-        RepertoireTrainingStatus.IsVisible = message is not null;
+        HomeDestinationPage.RepertoireTrainingStatus.Text = message;
+        HomeDestinationPage.RepertoireTrainingStatus.IsVisible = message is not null;
         if (message is not null)
-            Dispatcher.UIThread.Post(() => RepertoireTrainingStatus.BringIntoView(), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() => HomeDestinationPage.RepertoireTrainingStatus.BringIntoView(), DispatcherPriority.Background);
     }
 
     private async Task GradeRepertoireCardAsync(ChessLessonSession session, bool recalled)
@@ -114,6 +114,6 @@ public sealed partial class PlayView
         }
 
         if (_lessonSession == session && session.Index == index)
-            RepertoireReviewStatus.Text = status;
+            LessonPage.RepertoireReviewStatus.Text = status;
     }
 }

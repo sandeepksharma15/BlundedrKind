@@ -41,34 +41,34 @@ public sealed partial class PlayView
 
     private void ConfigureSettings()
     {
-        BoardThemeChoice.ItemsSource = Themes.Boards;
-        PieceThemeChoice.ItemsSource = Themes.PieceSets;
-        LastMoveIndicatorChoice.ItemsSource = _lastMoveIndicatorOptions;
-        MuteGameplaySounds.IsVisible = Model.SupportsGameplaySounds;
-        PieceInputChoice.ItemsSource = _pieceInputOptions;
-        PieceInputChoice.SelectionChanged += (_, _) => AppearanceEdited();
-        AnimatePieceMoves.IsCheckedChanged += (_, _) => AppearanceEdited();
-        MuteGameplaySounds.IsCheckedChanged += (_, _) => AppearanceEdited();
-        LastMoveIndicatorChoice.SelectionChanged += (_, _) => AppearanceEdited();
-        BoardThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
-        PieceThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
+        SettingsPage.BoardThemeChoice.ItemsSource = Themes.Boards;
+        SettingsPage.PieceThemeChoice.ItemsSource = Themes.PieceSets;
+        SettingsPage.LastMoveIndicatorChoice.ItemsSource = _lastMoveIndicatorOptions;
+        SettingsPage.MuteGameplaySounds.IsVisible = Model.SupportsGameplaySounds;
+        SettingsPage.PieceInputChoice.ItemsSource = _pieceInputOptions;
+        SettingsPage.PieceInputChoice.SelectionChanged += (_, _) => AppearanceEdited();
+        SettingsPage.AnimatePieceMoves.IsCheckedChanged += (_, _) => AppearanceEdited();
+        SettingsPage.MuteGameplaySounds.IsCheckedChanged += (_, _) => AppearanceEdited();
+        SettingsPage.LastMoveIndicatorChoice.SelectionChanged += (_, _) => AppearanceEdited();
+        SettingsPage.BoardThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
+        SettingsPage.PieceThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
     }
 
     private void RefreshEngineSettings()
     {
-        EngineAvailability.Text = Model.Engines.Count == 0 ? Translate("NoEnginesAreInstalled")
+        SettingsPage.EngineAvailability.Text = Model.Engines.Count == 0 ? Translate("NoEnginesAreInstalled")
             : Translate("EnginesAvailable", string.Join(", ", Model.Engines.Select(engine => engine.Name)));
-        DownloadStockfishButton.IsVisible = Model.CanInstallStockfish || _downloadingStockfish is not null;
-        DownloadStockfishButton.Content = _downloadingStockfish is null ? Translate("DownloadStockfish") : Translate("CancelDownload");
-        DownloadStockfishButton.IsEnabled = _checkingEngines is null && _addingEngine is null;
-        CheckEnginesButton.IsEnabled = _checkingEngines is null && _downloadingStockfish is null && _addingEngine is null;
-        AddEngineButton.IsVisible = Model.CanAddEngine;
-        AddEngineButton.IsEnabled = CheckEnginesButton.IsEnabled;
-        EngineExecutablePath.IsVisible = Model.CanAddEngine && OperatingSystem.IsLinux();
-        EngineExecutablePath.IsEnabled = AddEngineButton.IsEnabled;
-        AddEngineButton.Content = EngineExecutablePath.IsVisible ? Translate("AddUCIEngine") : Translate("BrowseForUciEngine");
-        GetBerserkLink.IsVisible = OperatingSystem.IsWindows() && Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
-        EngineUpdateHelp.Text = OperatingSystem.IsAndroid()
+        SettingsPage.DownloadStockfishButton.IsVisible = Model.CanInstallStockfish || _downloadingStockfish is not null;
+        SettingsPage.DownloadStockfishButton.Content = _downloadingStockfish is null ? Translate("DownloadStockfish") : Translate("CancelDownload");
+        SettingsPage.DownloadStockfishButton.IsEnabled = _checkingEngines is null && _addingEngine is null;
+        SettingsPage.CheckEnginesButton.IsEnabled = _checkingEngines is null && _downloadingStockfish is null && _addingEngine is null;
+        SettingsPage.AddEngineButton.IsVisible = Model.CanAddEngine;
+        SettingsPage.AddEngineButton.IsEnabled = SettingsPage.CheckEnginesButton.IsEnabled;
+        SettingsPage.EngineExecutablePath.IsVisible = Model.CanAddEngine && OperatingSystem.IsLinux();
+        SettingsPage.EngineExecutablePath.IsEnabled = SettingsPage.AddEngineButton.IsEnabled;
+        SettingsPage.AddEngineButton.Content = SettingsPage.EngineExecutablePath.IsVisible ? Translate("AddUCIEngine") : Translate("BrowseForUciEngine");
+        SettingsPage.GetBerserkLink.IsVisible = OperatingSystem.IsWindows() && Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
+        SettingsPage.EngineUpdateHelp.Text = OperatingSystem.IsAndroid()
             ? Translate("EngineInstallAndroid")
             : Model.CanInstallStockfish ? Translate("EngineInstallWindows")
                 : Model.CanAddEngine ? Translate("EngineInstallLocal")
@@ -91,38 +91,38 @@ public sealed partial class PlayView
         if (pieces != _pieceTheme)
         {
             _pieceTheme = pieces;
-            BrandPiece.Source = PieceImage('n');
+            Header.BrandPiece.Source = PieceImage('n');
         }
     }
 
     private void RefreshThemePreview()
     {
-        if (BoardThemeChoice.SelectedItem is not BoardTheme board || PieceThemeChoice.SelectedItem is not PieceTheme pieces)
+        if (SettingsPage.BoardThemeChoice.SelectedItem is not BoardTheme board || SettingsPage.PieceThemeChoice.SelectedItem is not PieceTheme pieces)
             return;
 
-        PreviewLight.Background = PreviewLightSecond.Background = TileBrush(board.Light);
-        PreviewDark.Background = PreviewDarkSecond.Background = TileBrush(board.Dark);
-        PreviewBlack.Source = PieceImage(pieces, 'n');
-        PreviewWhite.Source = PieceImage(pieces, 'N');
+        SettingsPage.PreviewLight.Background = SettingsPage.PreviewLightSecond.Background = TileBrush(board.Light);
+        SettingsPage.PreviewDark.Background = SettingsPage.PreviewDarkSecond.Background = TileBrush(board.Dark);
+        SettingsPage.PreviewBlack.Source = PieceImage(pieces, 'n');
+        SettingsPage.PreviewWhite.Source = PieceImage(pieces, 'N');
         AppearanceEdited();
     }
 
     private void AppearanceEdited()
     {
-        AppearanceMessage.IsVisible = false;
+        SettingsPage.AppearanceMessage.IsVisible = false;
         UpdateAppearanceSave();
     }
 
     private void UpdateAppearanceSave()
     {
-        SaveAppearanceButton.IsEnabled = Model.IsSettingsOpen && !_savingAppearance
-            && BoardThemeChoice.SelectedItem is BoardTheme board && PieceThemeChoice.SelectedItem is PieceTheme pieces
-            && LastMoveIndicatorChoice.SelectedItem is LastMoveIndicatorOption indicator
-            && PieceInputChoice.SelectedItem is PieceInputOption input
+        SettingsPage.SaveAppearanceButton.IsEnabled = Model.IsSettingsOpen && !_savingAppearance
+            && SettingsPage.BoardThemeChoice.SelectedItem is BoardTheme board && SettingsPage.PieceThemeChoice.SelectedItem is PieceTheme pieces
+            && SettingsPage.LastMoveIndicatorChoice.SelectedItem is LastMoveIndicatorOption indicator
+            && SettingsPage.PieceInputChoice.SelectedItem is PieceInputOption input
             && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance)
                 || indicator.Value != CurrentLastMoveIndicator || input.Value != CurrentPieceInput
-                || (AnimatePieceMoves.IsChecked == true) != PieceSlidesEnabled
-                || (MuteGameplaySounds.IsChecked == true) != Model.GameplaySoundsMuted);
+                || (SettingsPage.AnimatePieceMoves.IsChecked == true) != PieceSlidesEnabled
+                || (SettingsPage.MuteGameplaySounds.IsChecked == true) != Model.GameplaySoundsMuted);
     }
 
     private LastMoveIndicator CurrentLastMoveIndicator
@@ -163,7 +163,7 @@ public sealed partial class PlayView
     private void Settings_Click(object? sender, RoutedEventArgs e)
     {
         Model.SetSettingsOpen(true);
-        CloseSettingsButton.Focus();
+        SettingsPage.CloseSettingsButton.Focus();
     }
 
     private void OpenEngineSettings_Click(object? sender, RoutedEventArgs e)
@@ -173,7 +173,7 @@ public sealed partial class PlayView
         Dispatcher.UIThread.Post(() =>
         {
             if (Model.IsSettingsOpen)
-                (DownloadStockfishButton.IsVisible ? DownloadStockfishButton : CheckEnginesButton).BringIntoView();
+                (SettingsPage.DownloadStockfishButton.IsVisible ? SettingsPage.DownloadStockfishButton : SettingsPage.CheckEnginesButton).BringIntoView();
         }, DispatcherPriority.Background);
     }
 
@@ -188,7 +188,7 @@ public sealed partial class PlayView
         if (Model.IsSettingsOpen)
         {
             LoadAppearanceSettings();
-            BackupStatus.Text = "";
+            SettingsPage.BackupStatus.Text = "";
             SettingsPage.Offset = default;
         }
         else
@@ -199,13 +199,13 @@ public sealed partial class PlayView
 
     private void LoadAppearanceSettings()
     {
-        BoardThemeChoice.SelectedItem = Themes.Board(Model.Appearance);
-        PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
-        LastMoveIndicatorChoice.SelectedItem = _lastMoveIndicatorOptions.First(option => option.Value == CurrentLastMoveIndicator);
-        MuteGameplaySounds.IsChecked = Model.GameplaySoundsMuted;
-        PieceInputChoice.SelectedItem = _pieceInputOptions.First(option => option.Value == CurrentPieceInput);
-        AnimatePieceMoves.IsChecked = PieceSlidesEnabled;
-        AppearanceMessage.IsVisible = false;
+        SettingsPage.BoardThemeChoice.SelectedItem = Themes.Board(Model.Appearance);
+        SettingsPage.PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
+        SettingsPage.LastMoveIndicatorChoice.SelectedItem = _lastMoveIndicatorOptions.First(option => option.Value == CurrentLastMoveIndicator);
+        SettingsPage.MuteGameplaySounds.IsChecked = Model.GameplaySoundsMuted;
+        SettingsPage.PieceInputChoice.SelectedItem = _pieceInputOptions.First(option => option.Value == CurrentPieceInput);
+        SettingsPage.AnimatePieceMoves.IsChecked = PieceSlidesEnabled;
+        SettingsPage.AppearanceMessage.IsVisible = false;
         UpdateAppearanceSave();
     }
 
@@ -233,43 +233,43 @@ public sealed partial class PlayView
         _downloadingStockfish?.Cancel();
         _addingEngine?.Cancel();
         Model.SetSettingsOpen(false);
-        (Model.IsHome ? HomeSettingsButton : SettingsButton).Focus();
+        (Model.IsHome ? HomePage.HomeSettingsButton : Header.SettingsButton).Focus();
     }
 
     private async void SaveAppearance_Click(object? sender, RoutedEventArgs e)
     {
-        if (!SaveAppearanceButton.IsEnabled || BoardThemeChoice.SelectedItem is not BoardTheme board
-            || PieceThemeChoice.SelectedItem is not PieceTheme pieces
-            || LastMoveIndicatorChoice.SelectedItem is not LastMoveIndicatorOption indicator
-            || PieceInputChoice.SelectedItem is not PieceInputOption input)
+        if (!SettingsPage.SaveAppearanceButton.IsEnabled || SettingsPage.BoardThemeChoice.SelectedItem is not BoardTheme board
+            || SettingsPage.PieceThemeChoice.SelectedItem is not PieceTheme pieces
+            || SettingsPage.LastMoveIndicatorChoice.SelectedItem is not LastMoveIndicatorOption indicator
+            || SettingsPage.PieceInputChoice.SelectedItem is not PieceInputOption input)
             return;
 
         _savingAppearance = true;
         RefreshBackupSettings();
-        CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = SaveAppearanceButton.IsEnabled = false;
-        AppearanceMessage.IsVisible = false;
+        SettingsPage.CloseSettingsButton.IsEnabled = SettingsPage.SettingsHomeButton.IsEnabled = SettingsPage.SaveAppearanceButton.IsEnabled = false;
+        SettingsPage.AppearanceMessage.IsVisible = false;
         SetAppearanceControlsEnabled(false);
         try
         {
             await Model.SaveAppearanceAsync(new(board.Id, pieces.Id)
             {
                 LastMoveIndicator = indicator.Value,
-                GameplaySoundsMuted = MuteGameplaySounds.IsChecked == true,
+                GameplaySoundsMuted = SettingsPage.MuteGameplaySounds.IsChecked == true,
                 PieceInput = input.Value,
-                AnimatePieceMoves = AnimatePieceMoves.IsChecked == true
+                AnimatePieceMoves = SettingsPage.AnimatePieceMoves.IsChecked == true
             });
         }
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            AppearanceMessage.Text = Translate("AppearanceSaveError");
-            AppearanceMessage.IsVisible = true;
+            SettingsPage.AppearanceMessage.Text = Translate("AppearanceSaveError");
+            SettingsPage.AppearanceMessage.IsVisible = true;
         }
         finally
         {
             _savingAppearance = false;
             RefreshBackupSettings();
-            CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = true;
+            SettingsPage.CloseSettingsButton.IsEnabled = SettingsPage.SettingsHomeButton.IsEnabled = true;
             SetAppearanceControlsEnabled(true);
             UpdateAppearanceSave();
         }
@@ -277,8 +277,8 @@ public sealed partial class PlayView
 
     private void SetAppearanceControlsEnabled(bool enabled)
     {
-        BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = enabled;
-        PieceInputChoice.IsEnabled = AnimatePieceMoves.IsEnabled = MuteGameplaySounds.IsEnabled = enabled;
+        SettingsPage.BoardThemeChoice.IsEnabled = SettingsPage.PieceThemeChoice.IsEnabled = SettingsPage.LastMoveIndicatorChoice.IsEnabled = enabled;
+        SettingsPage.PieceInputChoice.IsEnabled = SettingsPage.AnimatePieceMoves.IsEnabled = SettingsPage.MuteGameplaySounds.IsEnabled = enabled;
     }
 
     private sealed record PieceInputOption(PieceInputMode Value, string Label)
@@ -288,7 +288,7 @@ public sealed partial class PlayView
 
     private async void AddEngine_Click(object? sender, RoutedEventArgs e)
     {
-        if (!AddEngineButton.IsEnabled)
+        if (!SettingsPage.AddEngineButton.IsEnabled)
             return;
 
         using CancellationTokenSource registration = new();
@@ -296,12 +296,12 @@ public sealed partial class PlayView
         RefreshEngineSettings();
         try
         {
-            string? path = EngineExecutablePath.IsVisible ? EngineExecutablePath.Text?.Trim() : null;
-            if (EngineExecutablePath.IsVisible)
+            string? path = SettingsPage.EngineExecutablePath.IsVisible ? SettingsPage.EngineExecutablePath.Text?.Trim() : null;
+            if (SettingsPage.EngineExecutablePath.IsVisible)
             {
                 if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path))
                 {
-                    EngineUpdateMessage.Text = Translate("EngineFullPathRequired");
+                    SettingsPage.EngineUpdateMessage.Text = Translate("EngineFullPathRequired");
                     return;
                 }
             }
@@ -323,10 +323,10 @@ public sealed partial class PlayView
             if (path is null || registration.IsCancellationRequested)
                 return;
 
-            EngineUpdateMessage.Text = Translate("EngineCheckingUci");
+            SettingsPage.EngineUpdateMessage.Text = Translate("EngineCheckingUci");
             ComputerEngine engine = await Model.AddEngineAsync(path, registration.Token);
-            EngineExecutablePath.Text = null;
-            EngineUpdateMessage.Text = Translate("EngineReady", engine.Name);
+            SettingsPage.EngineExecutablePath.Text = null;
+            SettingsPage.EngineUpdateMessage.Text = Translate("EngineReady", engine.Name);
         }
         catch (OperationCanceledException) when (registration.IsCancellationRequested)
         {
@@ -334,7 +334,7 @@ public sealed partial class PlayView
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            EngineUpdateMessage.Text = Translate("EngineStartFailed");
+            SettingsPage.EngineUpdateMessage.Text = Translate("EngineStartFailed");
         }
         finally
         {
@@ -357,20 +357,20 @@ public sealed partial class PlayView
         using CancellationTokenSource download = new();
         _downloadingStockfish = download;
         RefreshEngineSettings();
-        EngineUpdateMessage.Text = Translate("StockfishDownloadProgress");
+        SettingsPage.EngineUpdateMessage.Text = Translate("StockfishDownloadProgress");
         try
         {
             await Model.InstallStockfishAsync(download.Token);
-            EngineUpdateMessage.Text = Translate("StockfishDownloadComplete");
+            SettingsPage.EngineUpdateMessage.Text = Translate("StockfishDownloadComplete");
         }
         catch (OperationCanceledException) when (download.IsCancellationRequested)
         {
-            EngineUpdateMessage.Text = Translate("StockfishDownloadCancelled");
+            SettingsPage.EngineUpdateMessage.Text = Translate("StockfishDownloadCancelled");
         }
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            EngineUpdateMessage.Text = Translate("StockfishInstallFailed");
+            SettingsPage.EngineUpdateMessage.Text = Translate("StockfishInstallFailed");
         }
         finally
         {
@@ -392,17 +392,17 @@ public sealed partial class PlayView
         using CancellationTokenSource check = new();
         _checkingEngines = check;
         RefreshEngineSettings();
-        EngineUpdateMessage.Text = Translate("EngineCheckingReleases");
+        SettingsPage.EngineUpdateMessage.Text = Translate("EngineCheckingReleases");
         try
         {
             string[] results = await Task.WhenAll(
                 EngineRelease.Stockfish.CheckAsync(Model.FindEngine(ComputerEngine.StockfishId), check.Token),
                 EngineRelease.Berserk.CheckAsync(Model.FindEngine(ComputerEngine.BerserkId), check.Token));
-            EngineUpdateMessage.Text = string.Join(Environment.NewLine, results);
+            SettingsPage.EngineUpdateMessage.Text = string.Join(Environment.NewLine, results);
         }
         catch (OperationCanceledException) when (check.IsCancellationRequested)
         {
-            EngineUpdateMessage.Text = string.Empty;
+            SettingsPage.EngineUpdateMessage.Text = string.Empty;
         }
         finally
         {

@@ -11,36 +11,36 @@ public sealed partial class PlayView
 
     private void FenChallenges_Click(object? sender, RoutedEventArgs e)
     {
-        FenChallengeInput.Text = null;
-        FenChallengeStatus.Text = null;
-        OpenLessonTrack(Translate("FenChallenges"), FenMateChallenge.Examples, FenChallengesButton);
+        LessonPage.FenChallengeInput.Text = null;
+        LessonPage.FenChallengeStatus.Text = null;
+        OpenLessonTrack(Translate("FenChallenges"), FenMateChallenge.Examples, HomeDestinationPage.FenChallengesButton);
     }
 
     private void ShowFenExamples_Click(object? sender, RoutedEventArgs e)
     {
         CancelFenChallengeImport();
-        FenChallengeStatus.Text = null;
+        LessonPage.FenChallengeStatus.Text = null;
         SelectLessonList(FenMateChallenge.Examples);
     }
 
     private async void LoadFenChallenge_Click(object? sender, RoutedEventArgs e)
     {
-        if (_lessonReturnButton != FenChallengesButton || _fenChallengeImport is not null)
+        if (_lessonReturnButton != HomeDestinationPage.FenChallengesButton || _fenChallengeImport is not null)
             return;
 
         using CancellationTokenSource import = new();
         _fenChallengeImport = import;
-        FenChallengeInput.IsEnabled = LoadFenChallengeButton.IsEnabled = false;
-        FenChallengeStatus.Text = Translate("CheckingPosition");
+        LessonPage.FenChallengeInput.IsEnabled = LessonPage.LoadFenChallengeButton.IsEnabled = false;
+        LessonPage.FenChallengeStatus.Text = Translate("CheckingPosition");
 
         try
         {
-            ChessLesson lesson = await Model.ImportFenChallengeAsync(FenChallengeInput.Text?.Trim() ?? "", import.Token);
+            ChessLesson lesson = await Model.ImportFenChallengeAsync(LessonPage.FenChallengeInput.Text?.Trim() ?? "", import.Token);
             if (_fenChallengeImport != import)
                 return;
 
             SelectLessonList([lesson]);
-            FenChallengeStatus.Text = null;
+            LessonPage.FenChallengeStatus.Text = null;
             _lessonSquares[0].Button.Focus();
         }
         catch (OperationCanceledException) when (import.IsCancellationRequested)
@@ -49,20 +49,20 @@ public sealed partial class PlayView
         catch (FormatException error)
         {
             if (_fenChallengeImport == import)
-                FenChallengeStatus.Text = LessonText.Translate(error.Message);
+                LessonPage.FenChallengeStatus.Text = LessonText.Translate(error.Message);
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
             if (_fenChallengeImport == import)
-                FenChallengeStatus.Text = Translate("CouldNotVerifyChallenge");
+                LessonPage.FenChallengeStatus.Text = Translate("CouldNotVerifyChallenge");
         }
         finally
         {
             if (_fenChallengeImport == import)
             {
                 _fenChallengeImport = null;
-                FenChallengeInput.IsEnabled = LoadFenChallengeButton.IsEnabled = true;
+                LessonPage.FenChallengeInput.IsEnabled = LessonPage.LoadFenChallengeButton.IsEnabled = true;
             }
         }
     }
@@ -72,6 +72,6 @@ public sealed partial class PlayView
         CancellationTokenSource? import = _fenChallengeImport;
         _fenChallengeImport = null;
         import?.Cancel();
-        FenChallengeInput.IsEnabled = LoadFenChallengeButton.IsEnabled = true;
+        LessonPage.FenChallengeInput.IsEnabled = LessonPage.LoadFenChallengeButton.IsEnabled = true;
     }
 }

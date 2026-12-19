@@ -17,10 +17,10 @@ public sealed partial class PlayView
 
     private void BuildReviewTimeline(GameReview review)
     {
-        ReviewTimelineRows.Children.Clear();
+        ReviewPage.ReviewTimelineRows.Children.Clear();
         _timelineMoves.Clear();
         _selectedTimelineMove = null;
-        ReviewTimelineScroll.Offset = default;
+        ReviewPage.ReviewTimelineScroll.Offset = default;
         Dictionary<int, ReviewMistake> mistakes = review.Mistakes.ToDictionary(mistake => mistake.Ply);
         ChessPosition start = review.Positions[0];
         int firstColumn = start.SideToMove == ChessColor.Black ? 1 : 0;
@@ -64,7 +64,7 @@ public sealed partial class PlayView
                 _timelineMoves.Add(move);
             }
 
-            ReviewTimelineRows.Children.Add(row);
+            ReviewPage.ReviewTimelineRows.Children.Add(row);
         }
     }
 
@@ -91,13 +91,13 @@ public sealed partial class PlayView
         ResetReviewPractice();
         _reviewIndex = -1;
         SelectTimelinePly(ply);
-        ReviewBackButton.Content = Translate("Back");
+        ReviewPage.ReviewBackButton.Content = Translate("Back");
         ChessPosition before = review.Positions[ply - 1];
-        ReviewCount.Text = Translate("ReviewMoveAndSide", before.FullmoveNumber, ColorName(before.SideToMove));
-        ReviewReason.IsVisible = ReviewPlayedMove.IsVisible = ReviewBetterMove.IsVisible = false;
-        ReviewCompareButtons.IsVisible = ReviewMistakeNavigation.IsVisible = ReviewPracticeStatus.IsVisible = false;
-        ReviewPromotionChoices.IsVisible = ReviewPracticeButton.IsVisible = ReviewRevealButton.IsVisible = false;
-        ReviewTimelinePanel.IsVisible = true;
+        ReviewPage.ReviewCount.Text = Translate("ReviewMoveAndSide", before.FullmoveNumber, ColorName(before.SideToMove));
+        ReviewPage.ReviewReason.IsVisible = ReviewPage.ReviewPlayedMove.IsVisible = ReviewPage.ReviewBetterMove.IsVisible = false;
+        ReviewPage.ReviewCompareButtons.IsVisible = ReviewPage.ReviewMistakeNavigation.IsVisible = ReviewPage.ReviewPracticeStatus.IsVisible = false;
+        ReviewPage.ReviewPromotionChoices.IsVisible = ReviewPage.ReviewPracticeButton.IsVisible = ReviewPage.ReviewRevealButton.IsVisible = false;
+        ReviewPage.ReviewTimelinePanel.IsVisible = true;
         RefreshSavePracticeButton();
         PaintReviewPosition(review.Positions[ply], review.Moves[ply - 1], Translate("ReviewAfterPlayedMove", review.Notation[ply - 1]));
     }

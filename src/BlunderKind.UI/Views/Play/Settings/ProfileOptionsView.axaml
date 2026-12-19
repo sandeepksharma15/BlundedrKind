@@ -1,0 +1,46 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="using:BlunderKind.UI"
+            x:Class="BlunderKind.UI.ProfileOptionsView" IsVisible="False" Spacing="10" MinWidth="225">
+    <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="ProfileChoices" Spacing="6" />
+    </ScrollViewer>
+    <StackPanel x:Name="AvatarOptions" Spacing="8">
+        <TextBlock x:Name="AvatarProfileName" FontWeight="SemiBold" />
+        <Grid ColumnDefinitions="72,*" ColumnSpacing="10">
+            <Border Width="72" Height="72" CornerRadius="8" ClipToBounds="True"
+                    Background="#344A3A" VerticalAlignment="Top">
+                <Image x:Name="AvatarPreview" Stretch="UniformToFill"
+                       AutomationProperties.AutomationId="profile-avatar-preview" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="6">
+                <ComboBox x:Name="AvatarChoice" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{local:Localized ProfileAvatar}" AutomationProperties.AutomationId="profile-avatar-choice" />
+                <Button x:Name="ImportAvatarButton" Classes="tool" Content="{local:Localized ImportPhoto}" AutomationProperties.AutomationId="import-avatar" />
+            </StackPanel>
+        </Grid>
+        <Grid x:Name="AvatarCropControls" IsVisible="False" ColumnDefinitions="Auto,*"
+              RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Text="{local:Localized Zoom}" VerticalAlignment="Center" />
+            <Slider x:Name="AvatarZoom" Grid.Column="1" Minimum="1" Maximum="3" Value="1"
+                    AutomationProperties.Name="{local:Localized CropZoom}" AutomationProperties.AutomationId="avatar-zoom" />
+            <TextBlock Grid.Row="1" Text="{local:Localized Horizontal}" VerticalAlignment="Center" />
+            <Slider x:Name="AvatarHorizontal" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1" Value="0.5"
+                    AutomationProperties.Name="{local:Localized HorizontalCropPosition}" AutomationProperties.AutomationId="avatar-horizontal" />
+            <TextBlock Grid.Row="2" Text="{local:Localized Vertical}" VerticalAlignment="Center" />
+            <Slider x:Name="AvatarVertical" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="1" Value="0.5"
+                    AutomationProperties.Name="{local:Localized VerticalCropPosition}" AutomationProperties.AutomationId="avatar-vertical" />
+        </Grid>
+        <Button x:Name="SaveAvatarButton" Classes="tool" Content="{local:Localized SaveAvatar}"
+                IsEnabled="False" AutomationProperties.AutomationId="save-avatar" />
+        <TextBlock x:Name="AvatarStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,Auto">
+        <TextBox x:Name="ProfileName" PlaceholderText="{local:Localized NewProfileName}" MaxLength="40"
+                 AutomationProperties.Name="{local:Localized NewProfileName}"
+                 AutomationProperties.AutomationId="profile-name" Height="42" />
+        <Button x:Name="CreateProfileButton" Grid.Column="1" Classes="tool primary" Content="{local:Localized Add}" Margin="8,0,0,0" AutomationProperties.AutomationId="create-profile" />
+    </Grid>
+    <TextBlock x:Name="ProfileError" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False"
+               AutomationProperties.LiveSetting="Polite" />
+</StackPanel>

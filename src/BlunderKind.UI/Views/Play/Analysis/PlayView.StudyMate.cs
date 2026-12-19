@@ -19,19 +19,19 @@ public sealed partial class PlayView
 
     private void InitializeMateSearch()
     {
-        if (StudyMateLimit.ItemsSource is not null)
+        if (AnalysisPage.StudyMateLimit.ItemsSource is not null)
             return;
 
         List<MateLimit> options = [new(ForcedMateSearch.MaximumMoves, Translate("ShortestForcedMate"))];
         options.AddRange(Enumerable.Range(1, ForcedMateSearch.MaximumMoves)
             .Select(moves => new MateLimit(moves, moves == 1 ? Translate("MateWithinOneMove") : Translate("MateWithinMoves", moves))));
-        StudyMateLimit.ItemsSource = options;
-        StudyMateLimit.SelectedIndex = 0;
+        AnalysisPage.StudyMateLimit.ItemsSource = options;
+        AnalysisPage.StudyMateLimit.SelectedIndex = 0;
     }
 
     private void RefreshMateSearch(AnalysisNode? node)
     {
-        StudyMatePanel.IsVisible = node is not null;
+        AnalysisPage.StudyMatePanel.IsVisible = node is not null;
         if (_matePosition == node)
             return;
 
@@ -50,8 +50,8 @@ public sealed partial class PlayView
         CancellationTokenSource? search = _mateSearch;
         _mateSearch = null;
         search?.Cancel();
-        StudyMateSearchButton.Content = Translate("FindMate");
-        StudyMateStatus.Text = null;
+        AnalysisPage.StudyMateSearchButton.Content = Translate("FindMate");
+        AnalysisPage.StudyMateStatus.Text = null;
     }
 
     private async void StudyMateSearch_Click(object? sender, RoutedEventArgs e)
@@ -59,18 +59,18 @@ public sealed partial class PlayView
         if (_mateSearch is not null)
         {
             ClearMateSearch();
-            StudyMateStatus.Text = Translate("SearchCancelled");
+            AnalysisPage.StudyMateStatus.Text = Translate("SearchCancelled");
             return;
         }
 
         if (_matePosition is not { } position || _study is not { } study
-            || StudyMateLimit.SelectedItem is not MateLimit limit)
+            || AnalysisPage.StudyMateLimit.SelectedItem is not MateLimit limit)
             return;
 
         using CancellationTokenSource search = new();
         _mateSearch = search;
-        StudyMateSearchButton.Content = Translate("CancelSearch");
-        StudyMateStatus.Text = Translate("CheckingLegalReplies");
+        AnalysisPage.StudyMateSearchButton.Content = Translate("CancelSearch");
+        AnalysisPage.StudyMateStatus.Text = Translate("CheckingLegalReplies");
         try
         {
             MateSearchResult result = await Model.FindForcedMateAsync(position.Position.Fen, limit.Moves, search.Token);
@@ -78,7 +78,7 @@ public sealed partial class PlayView
                 return;
 
             int moves = (result.Line.Count + 1) / 2;
-            StudyMateStatus.Text = result.Status switch
+            AnalysisPage.StudyMateStatus.Text = result.Status switch
             {
                 MateSearchStatus.Found => Translate("ProvenMate", moves,
                     string.Join(' ', study.PreviewLine(result.Line).Select(node => node.Notation))),
@@ -93,20 +93,20 @@ public sealed partial class PlayView
         catch (FormatException error)
         {
             if (_mateSearch == search)
-                StudyMateStatus.Text = LessonText.Translate(error.Message);
+                AnalysisPage.StudyMateStatus.Text = LessonText.Translate(error.Message);
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
             if (_mateSearch == search)
-                StudyMateStatus.Text = Translate("MateSearchFailed");
+                AnalysisPage.StudyMateStatus.Text = Translate("MateSearchFailed");
         }
         finally
         {
             if (_mateSearch == search)
             {
                 _mateSearch = null;
-                StudyMateSearchButton.Content = Translate("FindMate");
+                AnalysisPage.StudyMateSearchButton.Content = Translate("FindMate");
             }
         }
     }

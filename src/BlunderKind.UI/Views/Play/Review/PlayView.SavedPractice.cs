@@ -20,12 +20,12 @@ public sealed partial class PlayView
     {
         CancelRepertoireTrainingLoad();
         _homeDestination = "Saved practice";
-        HomeDestinationTitle.Text = Translate("SavedPractice");
-        HomeLearnActions.IsVisible = false;
-        SavedPracticeLibrary.IsVisible = true;
-        CloseHomeDestinationButton.Content = Translate("BackToLearn");
+        HomeDestinationPage.HomeDestinationTitle.Text = Translate("SavedPractice");
+        HomeDestinationPage.HomeLearnActions.IsVisible = false;
+        HomeDestinationPage.SavedPracticeLibrary.IsVisible = true;
+        HomeDestinationPage.CloseHomeDestinationButton.Content = Translate("BackToLearn");
         HomeDestinationPage.Offset = default;
-        CloseHomeDestinationButton.Focus();
+        HomeDestinationPage.CloseHomeDestinationButton.Focus();
         await LoadSavedPracticeAsync();
     }
 
@@ -34,15 +34,15 @@ public sealed partial class PlayView
         _loadingSavedPractice?.Cancel();
         using CancellationTokenSource loading = new();
         _loadingSavedPractice = loading;
-        SavedPracticeEntries.Children.Clear();
-        SavedPracticeStatus.Text = Translate("LoadingSavedPositions");
+        HomeDestinationPage.SavedPracticeEntries.Children.Clear();
+        HomeDestinationPage.SavedPracticeStatus.Text = Translate("LoadingSavedPositions");
         try
         {
             IReadOnlyList<SavedPractice> entries = await Model.ReadSavedPracticeAsync(cancellationToken: loading.Token);
             if (loading.IsCancellationRequested)
                 return;
 
-            SavedPracticeStatus.Text = entries.Count == 0 ? Translate("SavedPracticeEmpty") : null;
+            HomeDestinationPage.SavedPracticeStatus.Text = entries.Count == 0 ? Translate("SavedPracticeEmpty") : null;
             foreach (SavedPractice item in entries)
             {
                 ReviewMistake mistake = item.Mistake;
@@ -59,7 +59,7 @@ public sealed partial class PlayView
                 practice.Classes.Add("home-action");
                 AutomationProperties.SetAutomationId(practice, $"saved-practice-item-{item.GameId:N}-{mistake.Ply}");
                 practice.Click += (_, _) => OpenSavedPractice(item);
-                SavedPracticeEntries.Children.Add(practice);
+                HomeDestinationPage.SavedPracticeEntries.Children.Add(practice);
             }
         }
         catch (OperationCanceledException) when (loading.IsCancellationRequested)
@@ -69,7 +69,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (!loading.IsCancellationRequested)
-                SavedPracticeStatus.Text = Translate("SavedPracticeLoadFailed");
+                HomeDestinationPage.SavedPracticeStatus.Text = Translate("SavedPracticeLoadFailed");
         }
         finally
         {
@@ -87,11 +87,11 @@ public sealed partial class PlayView
         _reviewMistakes = [item.Mistake];
         _savedPracticePlies.Clear();
         _savedPracticePlies.Add(item.Mistake.Ply);
-        ReviewPageTitle.Text = Translate("SavedPractice");
-        ReviewGameDetail.Text = LessonText.Translate(item.Mistake.Reason);
-        ReviewStatus.Text = null;
-        ReviewProgress.IsVisible = ReviewRetryButton.IsVisible = false;
-        ReviewLayout.IsVisible = true;
+        ReviewPage.ReviewPageTitle.Text = Translate("SavedPractice");
+        ReviewPage.ReviewGameDetail.Text = LessonText.Translate(item.Mistake.Reason);
+        ReviewPage.ReviewStatus.Text = null;
+        ReviewPage.ReviewProgress.IsVisible = ReviewPage.ReviewRetryButton.IsVisible = false;
+        ReviewPage.ReviewLayout.IsVisible = true;
         ReviewPage.Offset = default;
         ShowMistake(0);
         Refresh();
@@ -125,14 +125,14 @@ public sealed partial class PlayView
 
     private void RefreshSavePracticeButton()
     {
-        SavePracticeButton.IsVisible = IsReviewOpen && _reviewIndex >= 0 && _mistakePractice is null;
-        SavePracticeStatus.IsVisible = false;
-        if (!SavePracticeButton.IsVisible)
+        ReviewPage.SavePracticeButton.IsVisible = IsReviewOpen && _reviewIndex >= 0 && _mistakePractice is null;
+        ReviewPage.SavePracticeStatus.IsVisible = false;
+        if (!ReviewPage.SavePracticeButton.IsVisible)
             return;
 
         bool saved = _savedPracticePlies.Contains(_reviewMistakes[_reviewIndex].Ply);
-        SavePracticeButton.Content = saved ? Translate("RemoveFromSavedPractice") : Translate("SaveForLater");
-        SavePracticeButton.IsEnabled = !_changingSavedPractice && _readingSavedPracticeRun != _reviewRun;
+        ReviewPage.SavePracticeButton.Content = saved ? Translate("RemoveFromSavedPractice") : Translate("SaveForLater");
+        ReviewPage.SavePracticeButton.IsEnabled = !_changingSavedPractice && _readingSavedPracticeRun != _reviewRun;
     }
 
     private async void SavePractice_Click(object? sender, RoutedEventArgs e)
@@ -145,9 +145,9 @@ public sealed partial class PlayView
         ReviewMistake mistake = _reviewMistakes[_reviewIndex];
         bool save = !_savedPracticePlies.Contains(mistake.Ply);
         _changingSavedPractice = true;
-        SavePracticeButton.IsEnabled = false;
-        SavePracticeStatus.Text = null;
-        SavePracticeStatus.IsVisible = false;
+        ReviewPage.SavePracticeButton.IsEnabled = false;
+        ReviewPage.SavePracticeStatus.Text = null;
+        ReviewPage.SavePracticeStatus.IsVisible = false;
         try
         {
             await Model.SetSavedPracticeAsync(new(id, DateTimeOffset.UtcNow, mistake), save);
@@ -163,7 +163,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (_reviewRun == run)
-                SavePracticeStatus.Text = Translate("SavedPracticeUpdateFailed");
+                ReviewPage.SavePracticeStatus.Text = Translate("SavedPracticeUpdateFailed");
         }
         finally
         {
@@ -171,7 +171,7 @@ public sealed partial class PlayView
             if (IsReviewOpen)
             {
                 RefreshSavePracticeButton();
-                SavePracticeStatus.IsVisible = _reviewRun == run && SavePracticeStatus.Text is not null;
+                ReviewPage.SavePracticeStatus.IsVisible = _reviewRun == run && ReviewPage.SavePracticeStatus.Text is not null;
             }
         }
     }

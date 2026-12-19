@@ -1,0 +1,73 @@
+<ScrollViewer xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="using:BlunderKind.UI"
+            x:Class="BlunderKind.UI.GameReviewView" IsVisible="False" Background="#14241C"
+              HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="1030" Margin="18" Spacing="12">
+        <Button x:Name="ReviewBackButton" Classes="tool" Content="{local:Localized Back}"
+                AutomationProperties.AutomationId="review-back" />
+        <TextBlock x:Name="ReviewPageTitle" Text="{local:Localized GameReview}" FontFamily="Georgia, serif" FontSize="30"
+                   AutomationProperties.AutomationId="review-page-title" />
+        <TextBlock x:Name="ReviewGameDetail" TextWrapping="Wrap" Foreground="#D6C6A5" />
+        <TextBlock x:Name="ReviewStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
+                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-status" />
+        <ProgressBar x:Name="ReviewProgress" Minimum="0" Maximum="100" IsVisible="False" />
+        <Button x:Name="ReviewRetryButton" Classes="tool" Content="{local:Localized RunReview}"
+                IsVisible="False" AutomationProperties.AutomationId="run-review" />
+        <Grid x:Name="ReviewLayout" IsVisible="False" ColumnSpacing="14" RowSpacing="12">
+            <Border x:Name="ReviewBoardFrame" Classes="panel" Padding="7" Background="#35251A"
+                    HorizontalAlignment="Center" VerticalAlignment="Top">
+                <UniformGrid x:Name="ReviewBoard" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+            </Border>
+            <StackPanel x:Name="ReviewDetail" Spacing="10">
+                <Border Classes="panel" VerticalAlignment="Top">
+                    <StackPanel Spacing="10">
+                        <TextBlock x:Name="ReviewCount" Foreground="#E1B87C" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="review-count" />
+                        <TextBlock x:Name="ReviewReason" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="review-reason" />
+                        <TextBlock x:Name="ReviewPlayedMove" Foreground="#F2C4AB" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="review-played-move" />
+                        <TextBlock x:Name="ReviewBetterMove" Foreground="#C9E4BC" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="review-better-move" />
+                        <TextBlock x:Name="ReviewBoardCaption" Foreground="#BDCBBC" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="review-board-caption" />
+                        <WrapPanel x:Name="ReviewCompareButtons" ItemSpacing="6" LineSpacing="6">
+                            <Button x:Name="ReviewBeforeButton" Classes="tool" Content="{local:Localized ReviewBefore}" Tag="Before" AutomationProperties.AutomationId="review-before" />
+                            <Button x:Name="ReviewPlayedButton" Classes="tool" Content="{local:Localized ReviewPlayed}" Tag="Played" AutomationProperties.AutomationId="review-played" />
+                            <Button x:Name="ReviewBetterButton" Classes="tool" Content="{local:Localized ReviewBetter}" Tag="Better" IsVisible="False" AutomationProperties.AutomationId="review-better" />
+                        </WrapPanel>
+                        <TextBlock x:Name="ReviewPracticeStatus" TextWrapping="Wrap" Foreground="#F0DDB9" IsVisible="False"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-practice-status" />
+                        <WrapPanel x:Name="ReviewPromotionChoices" ItemSpacing="6" LineSpacing="6" IsVisible="False">
+                            <Button x:Name="ReviewPromoteButton" Classes="tool" Content="{local:Localized PromoteQueenChoice}" Tag="q" />
+                            <Button x:Name="ReviewPromoteButton2" Classes="tool" Content="{local:Localized PromoteRookChoice}" Tag="r" />
+                            <Button x:Name="ReviewPromoteButton3" Classes="tool" Content="{local:Localized PromoteBishopChoice}" Tag="b" />
+                            <Button x:Name="ReviewPromoteButton4" Classes="tool" Content="{local:Localized PromoteKnightChoice}" Tag="n" />
+                        </WrapPanel>
+                        <WrapPanel ItemSpacing="6" LineSpacing="6">
+                            <Button x:Name="ReviewPracticeButton" Classes="tool primary" Content="{local:Localized PracticeMistake}" AutomationProperties.AutomationId="review-practice" />
+                            <Button x:Name="ReviewRevealButton" Classes="tool" Content="{local:Localized RevealStockfishMove}" AutomationProperties.AutomationId="review-reveal" />
+                        </WrapPanel>
+                        <Button x:Name="SavePracticeButton" Classes="tool" Content="{local:Localized SaveForLater}"
+                                AutomationProperties.AutomationId="save-review-practice" />
+                        <TextBlock x:Name="SavePracticeStatus" IsVisible="False" Foreground="#F2C4AB"
+                                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <WrapPanel x:Name="ReviewMistakeNavigation" ItemSpacing="6" LineSpacing="6">
+                            <Button x:Name="ReviewPreviousButton" Classes="tool" Content="{local:Localized PreviousMistake}" AutomationProperties.AutomationId="review-previous" />
+                            <Button x:Name="ReviewNextButton" Classes="tool" Content="{local:Localized NextMistake}" AutomationProperties.AutomationId="review-next" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="ReviewTimelinePanel" Classes="panel" Padding="12" IsVisible="False">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{local:Localized MoveTimeline}" FontFamily="Georgia, serif" FontSize="18" Foreground="#E1B87C" />
+                        <ScrollViewer x:Name="ReviewTimelineScroll" MaxHeight="172" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="ReviewTimelineRows" Spacing="3" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</ScrollViewer>

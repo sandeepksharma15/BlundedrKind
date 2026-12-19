@@ -12,7 +12,7 @@ public sealed partial class PlayView
     #region Methods
 
     private void ImportStudyText_Click(object? sender, RoutedEventArgs e)
-        => ImportStudyText(StudyText.Text ?? "", StudyFormat.SelectedIndex == 1);
+        => ImportStudyText(AnalysisPage.StudyText.Text ?? "", AnalysisPage.StudyFormat.SelectedIndex == 1);
 
     private void ImportStudyText(string text, bool fen)
     {
@@ -20,18 +20,18 @@ public sealed partial class PlayView
         {
             SetStudy(fen ? Model.OpenAnalysisFen(text) : Model.OpenAnalysisPgn(text));
             ClearStudySelection();
-            StudyFormat.SelectedIndex = fen ? 1 : 0;
-            StudyText.Text = text;
-            StudyTransferStatus.Text = fen ? Translate("FenPositionOpened") : Translate("PgnStudyOpened");
+            AnalysisPage.StudyFormat.SelectedIndex = fen ? 1 : 0;
+            AnalysisPage.StudyText.Text = text;
+            AnalysisPage.StudyTransferStatus.Text = fen ? Translate("FenPositionOpened") : Translate("PgnStudyOpened");
             PaintStudy();
         }
         catch (IllegalPgnMoveException error)
         {
-            StudyTransferStatus.Text = Translate("IllegalPgnMove", error.Notation, error.MoveNumber);
+            AnalysisPage.StudyTransferStatus.Text = Translate("IllegalPgnMove", error.Notation, error.MoveNumber);
         }
         catch (FormatException error)
         {
-            StudyTransferStatus.Text = LessonText.Translate(error.Message);
+            AnalysisPage.StudyTransferStatus.Text = LessonText.Translate(error.Message);
         }
     }
 
@@ -39,12 +39,12 @@ public sealed partial class PlayView
     {
         try
         {
-            StudyText.Text = ExportStudy(StudyFormat.SelectedIndex == 1);
-            StudyTransferStatus.Text = Translate("NotationReadyToCopy");
+            AnalysisPage.StudyText.Text = ExportStudy(AnalysisPage.StudyFormat.SelectedIndex == 1);
+            AnalysisPage.StudyTransferStatus.Text = Translate("NotationReadyToCopy");
         }
         catch (InvalidOperationException error)
         {
-            StudyTransferStatus.Text = LessonText.Translate(error.Message);
+            AnalysisPage.StudyTransferStatus.Text = LessonText.Translate(error.Message);
         }
     }
 
@@ -55,7 +55,7 @@ public sealed partial class PlayView
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
         {
-            StudyTransferStatus.Text = Translate("NotationFileBrowsingUnavailable");
+            AnalysisPage.StudyTransferStatus.Text = Translate("NotationFileBrowsingUnavailable");
             return;
         }
 
@@ -72,7 +72,7 @@ public sealed partial class PlayView
             int length = await reader.ReadBlockAsync(buffer.AsMemory());
             if (length == buffer.Length)
             {
-                StudyTransferStatus.Text = Translate("NotationFileTooLarge");
+                AnalysisPage.StudyTransferStatus.Text = Translate("NotationFileTooLarge");
                 return;
             }
 
@@ -80,14 +80,14 @@ public sealed partial class PlayView
             {
                 ".fen" => true,
                 ".pgn" => false,
-                _ => StudyFormat.SelectedIndex == 1
+                _ => AnalysisPage.StudyFormat.SelectedIndex == 1
             };
             ImportStudyText(new string(buffer, 0, length), fen);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             Debug.WriteLine(error);
-            StudyTransferStatus.Text = Translate("NotationFileOpenFailed");
+            AnalysisPage.StudyTransferStatus.Text = Translate("NotationFileOpenFailed");
         }
     }
 
@@ -95,11 +95,11 @@ public sealed partial class PlayView
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanSave: true } storage)
         {
-            StudyTransferStatus.Text = Translate("NotationFileSavingUnavailable");
+            AnalysisPage.StudyTransferStatus.Text = Translate("NotationFileSavingUnavailable");
             return;
         }
 
-        bool fen = StudyFormat.SelectedIndex == 1;
+        bool fen = AnalysisPage.StudyFormat.SelectedIndex == 1;
         string extension = fen ? "fen" : "pgn";
         FilePickerFileType format = new(fen ? Translate("FenPosition") : Translate("PgnStudy"))
         {
@@ -123,12 +123,12 @@ public sealed partial class PlayView
             await using (StreamWriter writer = new(stream))
                 await writer.WriteAsync(notation);
 
-            StudyTransferStatus.Text = Translate("NotationFileSaved", file.Name);
+            AnalysisPage.StudyTransferStatus.Text = Translate("NotationFileSaved", file.Name);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             Debug.WriteLine(error);
-            StudyTransferStatus.Text = Translate("NotationFileSaveFailed");
+            AnalysisPage.StudyTransferStatus.Text = Translate("NotationFileSaveFailed");
         }
     }
 

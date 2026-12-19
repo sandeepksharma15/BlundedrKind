@@ -25,16 +25,16 @@ public sealed partial class PlayView
         _study = study;
         _studyProfile = Model.Profile?.Id;
         _savedStudy = entry;
-        StudyName.Text = entry?.Name;
-        StudyCollection.SelectedIndex = entry?.RepertoireSide switch
+        AnalysisPage.StudyName.Text = entry?.Name;
+        AnalysisPage.StudyCollection.SelectedIndex = entry?.RepertoireSide switch
         {
             ChessColor.White => 1,
             ChessColor.Black => 2,
             _ => 0
         };
-        StudySaveStatus.Text = null;
-        StudyText.Text = null;
-        StudyTransferStatus.Text = null;
+        AnalysisPage.StudySaveStatus.Text = null;
+        AnalysisPage.StudyText.Text = null;
+        AnalysisPage.StudyTransferStatus.Text = null;
         ShowKeptLineStatus(null);
     }
 
@@ -50,8 +50,8 @@ public sealed partial class PlayView
             return;
 
         SetStudy(Model.OpenAnalysisFen());
-        StudyCollection.SelectedIndex = side == "White" ? 1 : 2;
-        StudyOpeningExplorer.IsExpanded = true;
+        AnalysisPage.StudyCollection.SelectedIndex = side == "White" ? 1 : 2;
+        AnalysisPage.StudyOpeningExplorer.IsExpanded = true;
         OpenStudy();
     }
 
@@ -63,17 +63,17 @@ public sealed partial class PlayView
         _loadingStudyLibrary?.Cancel();
         using CancellationTokenSource loading = new();
         _loadingStudyLibrary = loading;
-        StudyLibraryEntries.Children.Clear();
-        WhiteRepertoireEntries.Children.Clear();
-        BlackRepertoireEntries.Children.Clear();
-        StudyLibraryStatus.Text = Translate("LoadingStudies");
+        HomeDestinationPage.StudyLibraryEntries.Children.Clear();
+        HomeDestinationPage.WhiteRepertoireEntries.Children.Clear();
+        HomeDestinationPage.BlackRepertoireEntries.Children.Clear();
+        HomeDestinationPage.StudyLibraryStatus.Text = Translate("LoadingStudies");
         try
         {
             IReadOnlyList<AnalysisStudyEntry> entries = await Model.ReadAnalysisLibraryAsync(profile.Id, loading.Token);
             if (loading.IsCancellationRequested || Model.Profile?.Id != profile.Id)
                 return;
 
-            StudyLibraryStatus.Text = entries.All(entry => entry.RepertoireSide is not null) ? Translate("SavedStudiesHere") : null;
+            HomeDestinationPage.StudyLibraryStatus.Text = entries.All(entry => entry.RepertoireSide is not null) ? Translate("SavedStudiesHere") : null;
             for (int index = 0; index < entries.Count; index++)
             {
                 AnalysisStudyEntry entry = entries[index];
@@ -84,9 +84,9 @@ public sealed partial class PlayView
                 button.Click += OpenSavedStudy_Click;
                 StackPanel collection = entry.RepertoireSide switch
                 {
-                    ChessColor.White => WhiteRepertoireEntries,
-                    ChessColor.Black => BlackRepertoireEntries,
-                    _ => StudyLibraryEntries
+                    ChessColor.White => HomeDestinationPage.WhiteRepertoireEntries,
+                    ChessColor.Black => HomeDestinationPage.BlackRepertoireEntries,
+                    _ => HomeDestinationPage.StudyLibraryEntries
                 };
                 collection.Children.Add(button);
             }
@@ -98,7 +98,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (!loading.IsCancellationRequested)
-                StudyLibraryStatus.Text = Translate("StudyLibraryLoadFailed");
+                HomeDestinationPage.StudyLibraryStatus.Text = Translate("StudyLibraryLoadFailed");
         }
         finally
         {
@@ -120,7 +120,7 @@ public sealed partial class PlayView
 
             if (pgn is null)
             {
-                StudyLibraryStatus.Text = Translate("StudyUnavailable");
+                HomeDestinationPage.StudyLibraryStatus.Text = Translate("StudyUnavailable");
                 return;
             }
 
@@ -131,20 +131,20 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (_homeDestination == "Analyze" && !_studyOpen && Model.Profile?.Id == profile.Id)
-                StudyLibraryStatus.Text = Translate("StudyOpenFailed");
+                HomeDestinationPage.StudyLibraryStatus.Text = Translate("StudyOpenFailed");
         }
     }
 
     private async void SaveStudy_Click(object? sender, RoutedEventArgs e)
     {
-        string name = (StudyName.Text ?? "").Trim();
+        string name = (AnalysisPage.StudyName.Text ?? "").Trim();
         if (name.Length == 0 || name.Any(char.IsControl))
         {
-            StudySaveStatus.Text = Translate("StudyNameRequired");
+            AnalysisPage.StudySaveStatus.Text = Translate("StudyNameRequired");
             return;
         }
 
-        ChessColor? side = StudyCollection.SelectedIndex switch
+        ChessColor? side = AnalysisPage.StudyCollection.SelectedIndex switch
         {
             1 => ChessColor.White,
             2 => ChessColor.Black,
@@ -152,7 +152,7 @@ public sealed partial class PlayView
         };
         if (side is ChessColor color && _study is { } study && !study.HasOpeningLineFor(color))
         {
-            StudySaveStatus.Text = study.Root.Position.Fen == AnalysisStudy.InitialFen
+            AnalysisPage.StudySaveStatus.Text = study.Root.Position.Fen == AnalysisStudy.InitialFen
                 ? Translate("RepertoireMoveRequired", SideName(color))
                 : Translate("RepertoireStandardStartRequired");
             return;
@@ -160,7 +160,7 @@ public sealed partial class PlayView
 
         AnalysisStudyEntry entry = new(_savedStudy?.Id ?? Guid.NewGuid(), name) { RepertoireSide = side };
         if (await SaveCurrentStudyAsync(entry))
-            StudySaveStatus.Text = side is null ? Translate("StudySaved") : Translate("SavedToRepertoire", SideName(side.Value));
+            AnalysisPage.StudySaveStatus.Text = side is null ? Translate("StudySaved") : Translate("SavedToRepertoire", SideName(side.Value));
     }
 
     private async void KeepStudyLine_Click(object? sender, RoutedEventArgs e)
@@ -189,8 +189,8 @@ public sealed partial class PlayView
             return false;
 
         _savingStudy = true;
-        SaveStudyButton.IsEnabled = KeepStudyLineButton.IsEnabled = ApplyStudyAnnotationButton.IsEnabled = false;
-        StudySaveStatus.Text = null;
+        AnalysisPage.SaveStudyButton.IsEnabled = AnalysisPage.KeepStudyLineButton.IsEnabled = AnalysisPage.ApplyStudyAnnotationButton.IsEnabled = false;
+        AnalysisPage.StudySaveStatus.Text = null;
         try
         {
             await Model.SaveAnalysisStudyAsync(profile, entry, study.ToPgn());
@@ -204,20 +204,20 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (_study == study)
-                StudySaveStatus.Text = Translate("StudySaveFailed");
+                AnalysisPage.StudySaveStatus.Text = Translate("StudySaveFailed");
             return false;
         }
         finally
         {
             _savingStudy = false;
-            SaveStudyButton.IsEnabled = KeepStudyLineButton.IsEnabled = ApplyStudyAnnotationButton.IsEnabled = true;
+            AnalysisPage.SaveStudyButton.IsEnabled = AnalysisPage.KeepStudyLineButton.IsEnabled = AnalysisPage.ApplyStudyAnnotationButton.IsEnabled = true;
         }
     }
 
     private void ShowKeptLineStatus(string? message)
     {
-        StudyKeepStatus.Text = message;
-        StudyKeepStatus.IsVisible = message is not null;
+        AnalysisPage.StudyKeepStatus.Text = message;
+        AnalysisPage.StudyKeepStatus.IsVisible = message is not null;
     }
 
     #endregion

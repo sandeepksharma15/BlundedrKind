@@ -33,7 +33,7 @@ public sealed partial class PlayView
         ResetReviewPractice();
         _reviewPosition = ReviewPosition.Before;
         _mistakePractice = Model.CreateMistakePractice(_reviewMistakes[_reviewIndex]);
-        ReviewPracticeStatus.Text = Translate("SelectPieceAndDestination");
+        ReviewPage.ReviewPracticeStatus.Text = Translate("SelectPieceAndDestination");
         RefreshReviewPractice();
 
         if (Bounds.Width < 760)
@@ -52,9 +52,9 @@ public sealed partial class PlayView
         ResetReviewPractice();
         _reviewRevealed = true;
         _reviewPosition = ReviewPosition.Better;
-        ReviewBetterMove.Text = Translate("ReviewBetterMove", _reviewMistakes[_reviewIndex].BetterNotation);
+        ReviewPage.ReviewBetterMove.Text = Translate("ReviewBetterMove", _reviewMistakes[_reviewIndex].BetterNotation);
         RefreshReviewPractice();
-        ReviewBetterButton.Focus();
+        ReviewPage.ReviewBetterButton.Focus();
     }
 
     private void ReviewSquare_Click(object? sender, RoutedEventArgs e)
@@ -79,16 +79,16 @@ public sealed partial class PlayView
             if (moves.Length > 1)
             {
                 _practicePromotions = moves;
-                ReviewPracticeStatus.Text = Translate("ChoosePromotionPiece");
+                ReviewPage.ReviewPracticeStatus.Text = Translate("ChoosePromotionPiece");
                 RefreshReviewPractice();
-                ReviewPromotionChoices.Children[0].Focus();
+                ReviewPage.ReviewPromotionChoices.Children[0].Focus();
                 return;
             }
         }
 
         _practiceSource = _practiceSource != target && practice.LegalMoves.Any(move => move.Uci.StartsWith(target, StringComparison.Ordinal))
             ? target : null;
-        ReviewPracticeStatus.Text = _practiceSource is null ? Translate("ChoosePieceThatCanMove") : Translate("ChooseDestination", target);
+        ReviewPage.ReviewPracticeStatus.Text = _practiceSource is null ? Translate("ChoosePieceThatCanMove") : Translate("ChooseDestination", target);
         PaintReviewBoard(_reviewMistakes[_reviewIndex]);
     }
 
@@ -115,28 +115,28 @@ public sealed partial class PlayView
         _practiceSource = null;
         _practicePromotions = [];
         ReviewMistake mistake = _reviewMistakes[_reviewIndex];
-        ReviewPracticeStatus.Text = practice.MatchesRecommendation
+        ReviewPage.ReviewPracticeStatus.Text = practice.MatchesRecommendation
             ? Translate("PracticeMatchedStockfish", practice.AttemptNotation!)
             : move.Uci == mistake.Played ? Translate("PracticeRepeatedMistake", practice.AttemptNotation!)
             : Translate("PracticeAnotherMove", practice.AttemptNotation!);
         RefreshReviewPractice();
-        ReviewRevealButton.Focus();
+        ReviewPage.ReviewRevealButton.Focus();
     }
 
     private void RefreshReviewPractice()
     {
         bool practicing = _mistakePractice is not null;
-        ReviewBackButton.Content = _savedPracticeItem is not null ? Translate("BackToSavedPractice") : practicing ? Translate("BackToReview") : Translate("Back");
-        ReviewTimelinePanel.IsVisible = _finishedReview is not null && !practicing;
+        ReviewPage.ReviewBackButton.Content = _savedPracticeItem is not null ? Translate("BackToSavedPractice") : practicing ? Translate("BackToReview") : Translate("Back");
+        ReviewPage.ReviewTimelinePanel.IsVisible = _finishedReview is not null && !practicing;
         RefreshSavePracticeButton();
-        ReviewReason.IsVisible = ReviewPlayedMove.IsVisible = ReviewCompareButtons.IsVisible = ReviewMistakeNavigation.IsVisible = !practicing;
-        ReviewMistakeNavigation.IsVisible = !practicing && _reviewMistakes.Length > 1;
-        ReviewPracticeStatus.IsVisible = practicing;
-        ReviewPromotionChoices.IsVisible = _practicePromotions.Length > 0;
-        ReviewBetterButton.IsVisible = ReviewBetterMove.IsVisible = _reviewRevealed && !practicing;
-        ReviewRevealButton.IsVisible = !_reviewRevealed;
-        ReviewPracticeButton.IsVisible = !practicing || _mistakePractice?.Attempt is not null;
-        ReviewPracticeButton.Content = practicing ? Translate("RetryMistake") : Translate("PracticeMistake");
+        ReviewPage.ReviewReason.IsVisible = ReviewPage.ReviewPlayedMove.IsVisible = ReviewPage.ReviewCompareButtons.IsVisible = ReviewPage.ReviewMistakeNavigation.IsVisible = !practicing;
+        ReviewPage.ReviewMistakeNavigation.IsVisible = !practicing && _reviewMistakes.Length > 1;
+        ReviewPage.ReviewPracticeStatus.IsVisible = practicing;
+        ReviewPage.ReviewPromotionChoices.IsVisible = _practicePromotions.Length > 0;
+        ReviewPage.ReviewBetterButton.IsVisible = ReviewPage.ReviewBetterMove.IsVisible = _reviewRevealed && !practicing;
+        ReviewPage.ReviewRevealButton.IsVisible = !_reviewRevealed;
+        ReviewPage.ReviewPracticeButton.IsVisible = !practicing || _mistakePractice?.Attempt is not null;
+        ReviewPage.ReviewPracticeButton.Content = practicing ? Translate("RetryMistake") : Translate("PracticeMistake");
         PaintReviewBoard(_reviewMistakes[_reviewIndex]);
     }
 }

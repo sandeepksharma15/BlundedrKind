@@ -36,7 +36,7 @@ public sealed partial class PlayView
             SetStudy(Model.OpenAnalysisFen());
 
         OpenStudy();
-        if ((sender == CustomMateButton || sender == CustomPositionGameButton) && _studyDraft is null)
+        if ((sender == HomeDestinationPage.CustomMateButton || sender == HomeDestinationPage.CustomPositionGameButton) && _studyDraft is null)
             EditStudy_Click(sender, e);
     }
 
@@ -46,7 +46,7 @@ public sealed partial class PlayView
             CreateStudySquares();
 
         _studyOpen = true;
-        CloseStudyButton.Content = _homeDestination switch
+        AnalysisPage.CloseStudyButton.Content = _homeDestination switch
         {
             "Learn" => Translate("BackToLearn"),
             "Play" => Translate("BackToPlay"),
@@ -71,12 +71,12 @@ public sealed partial class PlayView
         ClearStudySelection();
         Refresh();
         if (_homeDestination == "Learn")
-            CustomMateButton.Focus();
+            HomeDestinationPage.CustomMateButton.Focus();
         else if (_homeDestination == "Play")
-            CustomPositionGameButton.Focus();
+            HomeDestinationPage.CustomPositionGameButton.Focus();
         else
         {
-            OpenStudyButton.Focus();
+            HomeDestinationPage.OpenStudyButton.Focus();
             _ = LoadStudyLibraryAsync();
         }
     }
@@ -85,11 +85,11 @@ public sealed partial class PlayView
     {
         bool wide = width >= 760;
         double size = Math.Clamp(wide ? width - 352 : width - 36, 1, 530);
-        StudyBoardFrame.Width = StudyBoardFrame.Height = size;
-        StudyLayout.ColumnDefinitions = [with(wide ? "Auto,*" : "*")];
-        StudyLayout.RowDefinitions = [with(wide ? "Auto" : "Auto,Auto")];
-        Grid.SetColumn(StudyDetails, wide ? 1 : 0);
-        Grid.SetRow(StudyDetails, wide ? 0 : 1);
+        AnalysisPage.StudyBoardFrame.Width = AnalysisPage.StudyBoardFrame.Height = size;
+        AnalysisPage.StudyLayout.ColumnDefinitions = [with(wide ? "Auto,*" : "*")];
+        AnalysisPage.StudyLayout.RowDefinitions = [with(wide ? "Auto" : "Auto,Auto")];
+        Grid.SetColumn(AnalysisPage.StudyDetails, wide ? 1 : 0);
+        Grid.SetRow(AnalysisPage.StudyDetails, wide ? 0 : 1);
     }
 
     private void CreateStudySquares()
@@ -111,7 +111,7 @@ public sealed partial class PlayView
             Button button = new() { Theme = (ControlTheme)Resources["ChessSquare"]!, Content = cell, Tag = index };
             button.Click += StudySquare_Click;
             AutomationProperties.SetAutomationId(button, $"study-square-{name}");
-            StudySquares.Children.Add(button);
+            AnalysisPage.StudySquares.Children.Add(button);
             _studySquares.Add(new(name, light, button, highlight, piece));
         }
     }
@@ -152,47 +152,47 @@ public sealed partial class PlayView
         }
 
         string turn = Translate("ToMove", SideName(node.Position.SideToMove));
-        StudyPosition.Text = editing ? Translate("EditingPosition") : node.Move.HasValue ? Translate("PositionAfterMove", AnnotatedMove(node), turn) : turn;
-        StudyNavigation.IsVisible = !editing && !marking;
-        StudyDetails.IsVisible = !marking;
-        StudyVariationPanel.IsVisible = StudyTransferPanel.IsVisible = !editing && !previewing;
-        StudyEditor.IsVisible = editing;
-        EditStudyButton.IsVisible = !editing && !previewing;
-        StudyPromotions.IsVisible = _studyPromotions.Length > 0;
-        StudyReturnFromLine.IsVisible = KeepStudyLineButton.IsVisible = previewing;
-        StudySavePanel.IsVisible = !editing && !previewing;
-        PlayStudyPositionButton.IsVisible = !editing && !previewing && !marking;
-        StudyPlayError.IsVisible = false;
+        AnalysisPage.StudyPosition.Text = editing ? Translate("EditingPosition") : node.Move.HasValue ? Translate("PositionAfterMove", AnnotatedMove(node), turn) : turn;
+        AnalysisPage.StudyNavigation.IsVisible = !editing && !marking;
+        AnalysisPage.StudyDetails.IsVisible = !marking;
+        AnalysisPage.StudyVariationPanel.IsVisible = AnalysisPage.StudyTransferPanel.IsVisible = !editing && !previewing;
+        AnalysisPage.StudyEditor.IsVisible = editing;
+        AnalysisPage.EditStudyButton.IsVisible = !editing && !previewing;
+        AnalysisPage.StudyPromotions.IsVisible = _studyPromotions.Length > 0;
+        AnalysisPage.StudyReturnFromLine.IsVisible = AnalysisPage.KeepStudyLineButton.IsVisible = previewing;
+        AnalysisPage.StudySavePanel.IsVisible = !editing && !previewing;
+        AnalysisPage.PlayStudyPositionButton.IsVisible = !editing && !previewing && !marking;
+        AnalysisPage.StudyPlayError.IsVisible = false;
         RefreshMateSearch(!editing && !previewing && !marking ? node : null);
         if (_studyLine is { } selectedLine)
         {
             int move = _studyLinePly + 1;
             string step = move == 0 ? Translate("StartingPosition") : Translate("EnginePreviewMove", move, selectedLine.Positions.Count);
-            StudyPosition.Text = Translate("StockfishPreviewPosition", selectedLine.Rank, step, StudyPosition.Text ?? "");
-            StudyStart.IsEnabled = StudyPrevious.IsEnabled = move > 0;
-            StudyNext.IsEnabled = move < selectedLine.Positions.Count;
+            AnalysisPage.StudyPosition.Text = Translate("StockfishPreviewPosition", selectedLine.Rank, step, AnalysisPage.StudyPosition.Text ?? "");
+            AnalysisPage.StudyStart.IsEnabled = AnalysisPage.StudyPrevious.IsEnabled = move > 0;
+            AnalysisPage.StudyNext.IsEnabled = move < selectedLine.Positions.Count;
         }
         else
         {
-            StudyStart.IsEnabled = StudyPrevious.IsEnabled = node.Parent is not null;
-            StudyNext.IsEnabled = node.Next is not null;
+            AnalysisPage.StudyStart.IsEnabled = AnalysisPage.StudyPrevious.IsEnabled = node.Parent is not null;
+            AnalysisPage.StudyNext.IsEnabled = node.Next is not null;
         }
 
         RefreshStudyAnnotation(!editing && !previewing && node.Move.HasValue ? node : null);
         RefreshStudyAnalysis(study);
         RefreshOpeningExplorer(!editing && !previewing && !marking && _studyPromotions.Length == 0 ? node : null);
 
-        StudyBranches.Children.Clear();
+        AnalysisPage.StudyBranches.Children.Clear();
         if (previewing)
             return;
 
-        StudyVariationHelp.IsVisible = node.Variations.Count == 0;
+        AnalysisPage.StudyVariationHelp.IsVisible = node.Variations.Count == 0;
         foreach (AnalysisNode branch in node.Variations)
         {
             Button button = new() { Content = AnnotatedMove(branch), Tag = branch, Classes = { "tool" } };
-            AutomationProperties.SetAutomationId(button, $"study-branch-{StudyBranches.Children.Count + 1}");
+            AutomationProperties.SetAutomationId(button, $"study-branch-{AnalysisPage.StudyBranches.Children.Count + 1}");
             button.Click += StudyBranch_Click;
-            StudyBranches.Children.Add(button);
+            AnalysisPage.StudyBranches.Children.Add(button);
         }
     }
 
@@ -208,7 +208,7 @@ public sealed partial class PlayView
         else if (_studyDraft is { } draft)
         {
             draft[index] = _studyBrush;
-            StudyEditError.Text = null;
+            AnalysisPage.StudyEditError.Text = null;
         }
         else
         {
@@ -225,7 +225,7 @@ public sealed partial class PlayView
                 _studyPromotions = candidates;
                 _studySource = null;
                 PaintStudy();
-                StudyPromotions.Children[0].Focus(NavigationMethod.Tab);
+                AnalysisPage.StudyPromotions.Children[0].Focus(NavigationMethod.Tab);
                 return;
             }
             else
@@ -304,9 +304,9 @@ public sealed partial class PlayView
         _studyDraft = study.Current.Position.ReadPieces();
         _studyBrush = '\0';
         ClearStudySelection();
-        StudyEditError.Text = null;
-        StudyBlackToMove.IsChecked = study.Current.Position.SideToMove == ChessColor.Black;
-        StudyPalette.Children.Clear();
+        AnalysisPage.StudyEditError.Text = null;
+        AnalysisPage.StudyBlackToMove.IsChecked = study.Current.Position.SideToMove == ChessColor.Black;
+        AnalysisPage.StudyPalette.Children.Clear();
         foreach (char piece in "KQRBNPkqrbnp\0")
         {
             Button button = new()
@@ -319,7 +319,7 @@ public sealed partial class PlayView
                 : $"study-palette-{(char.IsUpper(piece) ? "white" : "black")}-{char.ToLowerInvariant(piece)}");
             AutomationProperties.SetName(button, piece == '\0' ? Translate("Erase") : PieceName(piece));
             button.Click += StudyPalette_Click;
-            StudyPalette.Children.Add(button);
+            AnalysisPage.StudyPalette.Children.Add(button);
         }
 
         PaintStudy();
@@ -331,7 +331,7 @@ public sealed partial class PlayView
             return;
 
         _studyBrush = piece;
-        foreach (Button button in StudyPalette.Children.OfType<Button>())
+        foreach (Button button in AnalysisPage.StudyPalette.Children.OfType<Button>())
         {
             button.Classes.Set("primary", button == selected);
             button.Classes.Set("tool", button != selected);
@@ -341,7 +341,7 @@ public sealed partial class PlayView
     private void ClearStudyEdit_Click(object? sender, RoutedEventArgs e)
     {
         _studyDraft = new char[64];
-        StudyEditError.Text = null;
+        AnalysisPage.StudyEditError.Text = null;
         PaintStudy();
     }
 
@@ -350,7 +350,7 @@ public sealed partial class PlayView
     private void CloseStudyEditor()
     {
         _studyDraft = null;
-        StudyEditError.Text = null;
+        AnalysisPage.StudyEditError.Text = null;
         PaintStudy();
     }
 
@@ -383,19 +383,19 @@ public sealed partial class PlayView
                 fen.Append(empty);
         }
 
-        fen.Append(StudyBlackToMove.IsChecked == true ? " b - - 0 1" : " w - - 0 1");
+        fen.Append(AnalysisPage.StudyBlackToMove.IsChecked == true ? " b - - 0 1" : " w - - 0 1");
         try
         {
             SetStudy(Model.OpenAnalysisFen(fen.ToString()));
             CloseStudyEditor();
             if (_homeDestination == "Learn")
-                StudyMatePanel.BringIntoView();
+                AnalysisPage.StudyMatePanel.BringIntoView();
             else if (_homeDestination == "Play")
-                PlayStudyPositionButton.BringIntoView();
+                AnalysisPage.PlayStudyPositionButton.BringIntoView();
         }
         catch (FormatException error)
         {
-            StudyEditError.Text = LessonText.Translate(error.Message);
+            AnalysisPage.StudyEditError.Text = LessonText.Translate(error.Message);
         }
     }
 

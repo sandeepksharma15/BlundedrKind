@@ -10,6 +10,7 @@ public sealed partial class GameWindow : Window
     public GameWindow()
     {
         InitializeComponent();
+        WindowState = WindowState.Maximized;
     }
 
     private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

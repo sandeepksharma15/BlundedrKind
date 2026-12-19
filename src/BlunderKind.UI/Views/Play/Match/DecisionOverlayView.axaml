@@ -1,0 +1,40 @@
+<Grid xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="using:BlunderKind.UI"
+            x:Class="BlunderKind.UI.DecisionOverlayView" Background="#D00D1812" IsVisible="False"
+      KeyboardNavigation.TabNavigation="Cycle">
+    <Border x:Name="DecisionPanel" Classes="panel" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Margin="16" MaxWidth="380" Padding="20">
+        <ScrollViewer x:Name="DecisionScroll" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="15">
+                <TextBlock x:Name="DecisionTitle" FontFamily="Georgia, serif" FontSize="26" />
+                <TextBlock x:Name="DecisionMessage" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                <local:NewGameOptionsView x:Name="GameOptions" />
+                <ScrollViewer x:Name="SavedGamesScroll" IsVisible="False" MaxHeight="260">
+                    <StackPanel x:Name="SavedGameChoices" Spacing="6" />
+                </ScrollViewer>
+                <local:ProfileOptionsView x:Name="ProfileOptions" />
+                <UniformGrid x:Name="PromotionChoices" Rows="1" Columns="4">
+                    <Button x:Name="QueenButton" Classes="tool" Tag="q"
+                            Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{local:Localized PromoteToQueen}" AutomationProperties.AutomationId="promote-q" />
+                    <Button x:Name="RookButton" Classes="tool" Tag="r"
+                            Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{local:Localized PromoteToRook}" AutomationProperties.AutomationId="promote-r" />
+                    <Button x:Name="BishopButton" Classes="tool" Tag="b"
+                            Margin="0,0,4,0" Padding="6" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{local:Localized PromoteToBishop}" AutomationProperties.AutomationId="promote-b" />
+                    <Button x:Name="KnightButton" Classes="tool" Tag="n"
+                            Padding="6" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{local:Localized PromoteToKnight}" AutomationProperties.AutomationId="promote-n" />
+                </UniformGrid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                    <Button x:Name="CancelDecisionButton" Classes="tool" Content="{local:Localized Cancel}"
+                            AutomationProperties.AutomationId="cancel-decision" />
+                    <Button x:Name="ConfirmNewGameButton" Classes="tool primary" Content="{local:Localized StartNewGame}" AutomationProperties.AutomationId="confirm-new-game" />
+                    <Button x:Name="ConfirmMatchDecisionButton" Classes="tool primary" IsVisible="False" AutomationProperties.AutomationId="confirm-match-decision" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</Grid>

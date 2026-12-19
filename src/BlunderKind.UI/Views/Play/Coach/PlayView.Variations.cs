@@ -76,13 +76,13 @@ public sealed partial class PlayView
         panel.Children.Add(caption);
 
         _variationBoards.Add(new(panel, frame, pieces, arrows, candidate, reply));
-        VariationBoards.Children.Add(panel);
+        PlayScroll.VariationBoards.Children.Add(panel);
     }
 
     private void ClearVariationBoards()
     {
         _variationBoards.Clear();
-        VariationBoards.Children.Clear();
+        PlayScroll.VariationBoards.Children.Clear();
     }
 
     private void SizeVariationBoards(bool wide, double sidebarWidth)
@@ -102,12 +102,12 @@ public sealed partial class PlayView
     {
         int count = _variationBoards.Count;
         bool showBoth = _showBothVariations && count > 1;
-        VariationBoards.IsVisible = PracticeAnalysisPanel.IsVisible && count > 0;
-        VariationPicker.IsVisible = VariationBoards.IsVisible && !showBoth && count > 1;
-        VariationBoards.ColumnDefinitions = [with(showBoth ? "*,*" : "*")];
+        PlayScroll.VariationBoards.IsVisible = PlayScroll.PracticeAnalysisPanel.IsVisible && count > 0;
+        PlayScroll.VariationPicker.IsVisible = PlayScroll.VariationBoards.IsVisible && !showBoth && count > 1;
+        PlayScroll.VariationBoards.ColumnDefinitions = [with(showBoth ? "*,*" : "*")];
         int selected = Math.Min(_selectedVariation, count - 1);
-        FirstVariationButton.Classes.Set("primary", selected == 0);
-        SecondVariationButton.Classes.Set("primary", selected == 1);
+        PlayScroll.FirstVariationButton.Classes.Set("primary", selected == 0);
+        PlayScroll.SecondVariationButton.Classes.Set("primary", selected == 1);
         for (int index = 0; index < count; index++)
         {
             VariationBoard variation = _variationBoards[index];
@@ -125,7 +125,7 @@ public sealed partial class PlayView
 
     private void PaintVariationBoards()
     {
-        if (_variationBoards.Count == 0 || !PracticeAnalysisPanel.IsVisible || _boardTheme is not { } theme)
+        if (_variationBoards.Count == 0 || !PlayScroll.PracticeAnalysisPanel.IsVisible || _boardTheme is not { } theme)
             return;
 
         IBrush light = TileBrush(theme.Light);

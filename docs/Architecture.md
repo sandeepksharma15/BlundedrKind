@@ -22,7 +22,7 @@ Tests cover rules and session adjudication, Domain dependencies and SQLite. The 
 
 - **Application** groups game sessions and saves under Games, studies and reviews under Analysis, engine contracts and opponent settings under Engines, and repertoire and explorer logic under Openings.
 - **Training** groups authored content under Lessons, retry and assessment workflows under Practice, FEN mate tasks under Challenges, and the licensed puzzle catalog under Puzzles. The training test project mirrors those folders.
-- **UI** keeps Avalonia startup at the project root, state and commands under ViewModels, localization helpers under Localization, catalogs and theme lookup under Resources, and paired views and code-behind under Views. Partials for analysis, board interaction, coaching, learning, matches, review, and settings live under Views/Play.
+- **UI** keeps Avalonia startup at the project root, state and commands under ViewModels, localization helpers under Localization, catalogs and theme lookup under Resources, and paired views and code-behind under Views. The PlayView shell keeps shared styles and screen navigation. Feature folders under Views/Play contain the markup for each screen alongside its event handlers, with board interaction and coaching in their own folders.
 
 Folders group related source while existing assembly namespaces, localization resources, and asset identifiers stay stable. Engine process verification uses the [Stockfish smoke test](StockfishSmoke.md).
 

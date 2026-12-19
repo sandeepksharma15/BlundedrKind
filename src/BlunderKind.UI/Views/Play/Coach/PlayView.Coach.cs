@@ -15,37 +15,37 @@ public sealed partial class PlayView
     private void RefreshMatchCommands()
     {
         bool practice = Model.IsPractice;
-        CoachModeText.Text = practice ? Translate("Practice") : Model.Settings.EngineMatch is null ? Translate("Unassisted") : Translate("EngineMatch");
-        CoachOptions.IsVisible = practice;
-        LegalMarkersButton.IsChecked = Model.ShowLegalMarkers;
-        BlunderAlertsButton.IsChecked = Model.BlunderAlertsEnabled;
-        BlunderAlertsButton.IsEnabled = Model.CanUseBlunderAlerts;
-        PracticeAnalysisToggle.IsChecked = Model.PracticeAnalysisEnabled;
-        PracticeAnalysisToggle.IsEnabled = Model.CanAnalyzePractice;
+        PlayScroll.CoachModeText.Text = practice ? Translate("Practice") : Model.Settings.EngineMatch is null ? Translate("Unassisted") : Translate("EngineMatch");
+        PlayScroll.CoachOptions.IsVisible = practice;
+        PlayScroll.LegalMarkersButton.IsChecked = Model.ShowLegalMarkers;
+        PlayScroll.BlunderAlertsButton.IsChecked = Model.BlunderAlertsEnabled;
+        PlayScroll.BlunderAlertsButton.IsEnabled = Model.CanUseBlunderAlerts;
+        PlayScroll.PracticeAnalysisToggle.IsChecked = Model.PracticeAnalysisEnabled;
+        PlayScroll.PracticeAnalysisToggle.IsEnabled = Model.CanAnalyzePractice;
         RefreshPracticeLines();
-        BlunderAlertText.Text = Model.BlunderAlert;
-        BlunderAlertPanel.IsVisible = Model.BlunderAlert is not null;
-        QuickHintButton.IsEnabled = Model.CanAskCoach;
-        AdviceButton.IsEnabled = Model.CanAskAdvice;
-        CoachStatus.Text = Model.CoachMessage ?? (practice
+        PlayScroll.BlunderAlertText.Text = Model.BlunderAlert;
+        PlayScroll.BlunderAlertPanel.IsVisible = Model.BlunderAlert is not null;
+        PlayScroll.QuickHintButton.IsEnabled = Model.CanAskCoach;
+        PlayScroll.AdviceButton.IsEnabled = Model.CanAskAdvice;
+        PlayScroll.CoachStatus.Text = Model.CoachMessage ?? (practice
             ? Translate("CoachPrompt")
             : Translate("CoachingDisabled"));
 
-        TakeBackButton.IsVisible = practice && Model.Settings.TimeControl == ChessTimeControl.Untimed;
-        TakeBackButton.IsEnabled = Model.CanTakeBack;
-        SwapSidesButton.IsVisible = TakeBackButton.IsVisible && Model.Settings.ComputerOpponent;
-        SwapSidesButton.IsEnabled = Model.CanSwapSides;
-        ChooseComputerMoveButton.IsVisible = practice && Model.Settings.ComputerOpponent && !Model.IsFinished;
-        ChooseComputerMoveButton.IsEnabled = Model.CanRequestComputerMove;
-        ChooseComputerMoveButton.Content = Model.IsComputerMoveRequested ? Translate("LetComputerChoose") : Translate("ChooseComputerMove");
-        ResignButton.IsVisible = Model.CanResign;
-        OfferDrawButton.IsVisible = Model.CanResign;
-        OfferDrawButton.IsEnabled = Model.CanOfferDraw;
-        ClaimDrawButton.IsVisible = Model.CanClaimDraw;
-        AssessDestinationsButton.IsVisible = Model.HasAssistedAnalysis && !Model.IsFinished;
-        AssessDestinationsButton.IsEnabled = Model.CanAssessDestinations;
-        DestinationFeedbackText.Text = Model.DestinationStatus;
-        DestinationFeedbackText.IsVisible = Model.DestinationStatus is not null;
+        PlayScroll.TakeBackButton.IsVisible = practice && Model.Settings.TimeControl == ChessTimeControl.Untimed;
+        PlayScroll.TakeBackButton.IsEnabled = Model.CanTakeBack;
+        PlayScroll.SwapSidesButton.IsVisible = PlayScroll.TakeBackButton.IsVisible && Model.Settings.ComputerOpponent;
+        PlayScroll.SwapSidesButton.IsEnabled = Model.CanSwapSides;
+        PlayScroll.ChooseComputerMoveButton.IsVisible = practice && Model.Settings.ComputerOpponent && !Model.IsFinished;
+        PlayScroll.ChooseComputerMoveButton.IsEnabled = Model.CanRequestComputerMove;
+        PlayScroll.ChooseComputerMoveButton.Content = Model.IsComputerMoveRequested ? Translate("LetComputerChoose") : Translate("ChooseComputerMove");
+        PlayScroll.ResignButton.IsVisible = Model.CanResign;
+        PlayScroll.OfferDrawButton.IsVisible = Model.CanResign;
+        PlayScroll.OfferDrawButton.IsEnabled = Model.CanOfferDraw;
+        PlayScroll.ClaimDrawButton.IsVisible = Model.CanClaimDraw;
+        PlayScroll.AssessDestinationsButton.IsVisible = Model.HasAssistedAnalysis && !Model.IsFinished;
+        PlayScroll.AssessDestinationsButton.IsEnabled = Model.CanAssessDestinations;
+        PlayScroll.DestinationFeedbackText.Text = Model.DestinationStatus;
+        PlayScroll.DestinationFeedbackText.IsVisible = Model.DestinationStatus is not null;
     }
 
     private void ChooseComputerMove_Click(object? sender, RoutedEventArgs e) => Model.ToggleComputerMoveRequest();
@@ -54,20 +54,20 @@ public sealed partial class PlayView
 
     private async void Advice_Click(object? sender, RoutedEventArgs e) => await Model.AskCoachAsync(showMove: true);
 
-    private void LegalMarkers_Click(object? sender, RoutedEventArgs e) => Model.SetLegalMarkers(LegalMarkersButton.IsChecked == true);
+    private void LegalMarkers_Click(object? sender, RoutedEventArgs e) => Model.SetLegalMarkers(PlayScroll.LegalMarkersButton.IsChecked == true);
 
-    private void BlunderAlerts_Click(object? sender, RoutedEventArgs e) => Model.SetBlunderAlerts(BlunderAlertsButton.IsChecked == true);
+    private void BlunderAlerts_Click(object? sender, RoutedEventArgs e) => Model.SetBlunderAlerts(PlayScroll.BlunderAlertsButton.IsChecked == true);
 
     private void PracticeAnalysis_Click(object? sender, RoutedEventArgs e)
-        => Model.SetPracticeAnalysis(PracticeAnalysisToggle.IsChecked == true);
+        => Model.SetPracticeAnalysis(PlayScroll.PracticeAnalysisToggle.IsChecked == true);
 
     private void RefreshPracticeLines()
     {
-        PracticeAnalysisPanel.IsVisible = Model.PracticeAnalysisEnabled && !Model.IsFinished;
+        PlayScroll.PracticeAnalysisPanel.IsVisible = Model.PracticeAnalysisEnabled && !Model.IsFinished;
         IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
-        PracticeEvaluation.Text = lines.Count > 0 ? FormatEvaluation(lines[0])
+        PlayScroll.PracticeEvaluation.Text = lines.Count > 0 ? FormatEvaluation(lines[0])
             : Model.IsAnalyzingPractice ? Translate("EvaluatingPosition") : Translate("EvaluationUnavailable");
-        if (!PracticeAnalysisPanel.IsVisible)
+        if (!PlayScroll.PracticeAnalysisPanel.IsVisible)
             _selectedVariation = 0;
 
         if (ReferenceEquals(_shownPracticeLines, lines))
@@ -77,7 +77,7 @@ public sealed partial class PlayView
         }
 
         _shownPracticeLines = lines;
-        PracticeVariations.Children.Clear();
+        PlayScroll.PracticeVariations.Children.Clear();
         ClearVariationBoards();
         for (int index = 0; index < lines.Count; index++)
         {
@@ -94,7 +94,7 @@ public sealed partial class PlayView
                 FontSize = 13
             };
             AutomationProperties.SetAutomationId(line, $"practice-line-{index + 1}");
-            PracticeVariations.Children.Add(line);
+            PlayScroll.PracticeVariations.Children.Add(line);
         }
 
         LayoutVariationBoards();

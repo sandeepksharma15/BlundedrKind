@@ -28,8 +28,8 @@ public sealed partial class PlayView
 
     private void RefreshStudyAnalysis(AnalysisStudy study)
     {
-        StudyEnginePanel.IsVisible = _studyDraft is null;
-        if (!StudyEnginePanel.IsVisible)
+        AnalysisPage.StudyEnginePanel.IsVisible = _studyDraft is null;
+        if (!AnalysisPage.StudyEnginePanel.IsVisible)
         {
             CancelStudyAnalysis();
             return;
@@ -46,12 +46,12 @@ public sealed partial class PlayView
 
         CancelStudyAnalysis();
         _analyzedStudyNode = node;
-        StudyEngineLines.Children.Clear();
+        AnalysisPage.StudyEngineLines.Children.Clear();
 
         int count = Math.Min(3, study.LegalMoves.Count);
         if (count == 0)
         {
-            StudyEvaluation.Text = study.IsInCheck
+            AnalysisPage.StudyEvaluation.Text = study.IsInCheck
                 ? Translate(node.Position.SideToMove == ChessColor.White ? "BlackWinsByCheckmate" : "WhiteWinsByCheckmate")
                 : Translate("DrawByStalemate");
             return;
@@ -59,11 +59,11 @@ public sealed partial class PlayView
 
         if (Model.StudyAnalysis is not { } analyze)
         {
-            StudyEvaluation.Text = Translate("StockfishStudyUnavailable");
+            AnalysisPage.StudyEvaluation.Text = Translate("StockfishStudyUnavailable");
             return;
         }
 
-        StudyEvaluation.Text = Translate("AnalyzingPosition");
+        AnalysisPage.StudyEvaluation.Text = Translate("AnalyzingPosition");
         CancellationTokenSource search = new();
         _studySearch = search;
         _studySearchJob = AnalyzeStudyAsync(study, node, analyze, count, search, _studySearchJob);
@@ -116,13 +116,13 @@ public sealed partial class PlayView
         catch (OperationCanceledException) when (search.IsCancellationRequested)
         {
             if (_studySearch == search)
-                StudyEvaluation.Text = Translate("StockfishStudyTimeout");
+                AnalysisPage.StudyEvaluation.Text = Translate("StockfishStudyTimeout");
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
             if (_studySearch == search)
-                StudyEvaluation.Text = Translate("StockfishStudyFailed");
+                AnalysisPage.StudyEvaluation.Text = Translate("StockfishStudyFailed");
         }
         finally
         {
@@ -135,7 +135,7 @@ public sealed partial class PlayView
     private void ShowStudyScore()
     {
         string label = Translate(_studyLine is null ? "PositionEvaluation" : "StudyPositionEvaluation");
-        StudyEvaluation.Text = _studyScore is null ? Translate("StockfishNoLines") : $"{label} · {_studyScore}";
+        AnalysisPage.StudyEvaluation.Text = _studyScore is null ? Translate("StockfishNoLines") : $"{label} · {_studyScore}";
     }
 
     private void AddStudyEngineLine(StudyEngineLine line, string evaluation, string moves)
@@ -148,7 +148,7 @@ public sealed partial class PlayView
         AutomationProperties.SetAutomationId(button, $"study-engine-line-{line.Rank}");
         AutomationProperties.SetName(button, $"{title} · {moves}");
         button.Click += StudyEngineLine_Click;
-        StudyEngineLines.Children.Add(button);
+        AnalysisPage.StudyEngineLines.Children.Add(button);
     }
 
     private void StudyEngineLine_Click(object? sender, RoutedEventArgs e)
@@ -160,7 +160,7 @@ public sealed partial class PlayView
         _studyLinePly = 0;
         ClearStudySelection();
         PaintStudy();
-        StudyBoardFrame.BringIntoView();
+        AnalysisPage.StudyBoardFrame.BringIntoView();
     }
 
     private void StudyReturnFromLine_Click(object? sender, RoutedEventArgs e)

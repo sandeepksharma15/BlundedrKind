@@ -28,7 +28,7 @@ public sealed partial class PlayView
     {
         _assessment = Model.CreateAssessment();
         if (_assessmentSquares.Count == 0)
-            CreateTrainingSquares(AssessmentSquares, _assessmentSquares, AssessmentSquare_Click, "assessment");
+            CreateTrainingSquares(IntroductionPage.AssessmentSquares, _assessmentSquares, AssessmentSquare_Click, "assessment");
 
         ShowAssessmentPosition();
     }
@@ -75,13 +75,13 @@ public sealed partial class PlayView
     {
         _introductionStep = IntroductionStep.Assessment;
         _selectedAssessmentSquare = null;
-        AssessmentFeedback.Text = Translate("SelectPieceThenDestination");
+        IntroductionPage.AssessmentFeedback.Text = Translate("SelectPieceThenDestination");
         RefreshIntroduction();
         PaintAssessmentBoard();
         IntroductionPage.Offset = default;
         Dispatcher.UIThread.Post(() =>
         {
-            if (AssessmentPanel.IsVisible)
+            if (IntroductionPage.AssessmentPanel.IsVisible)
                 _assessmentSquares[0].Button.Focus();
         });
     }
@@ -118,18 +118,18 @@ public sealed partial class PlayView
             if (answer != AssessmentAttempt.Invalid)
             {
                 _selectedAssessmentSquare = null;
-                AssessmentFeedback.Text = Translate(answer == AssessmentAttempt.Correct ? "CorrectWithExplanation" : "AssessmentIncorrect",
+                IntroductionPage.AssessmentFeedback.Text = Translate(answer == AssessmentAttempt.Correct ? "CorrectWithExplanation" : "AssessmentIncorrect",
                     LessonText.Translate(assessment.Explanation));
                 PaintAssessmentBoard();
                 RefreshIntroduction();
-                IntroductionNext.Focus();
+                IntroductionPage.IntroductionNext.Focus();
                 return;
             }
         }
 
         _selectedAssessmentSquare = assessment.LegalMoves.Any(move => move.Uci.StartsWith(target, StringComparison.Ordinal))
             ? target : null;
-        AssessmentFeedback.Text = _selectedAssessmentSquare is null
+        IntroductionPage.AssessmentFeedback.Text = _selectedAssessmentSquare is null
             ? Translate("ChooseWhitePieceThatCanMove") : Translate("SelectItsDestination");
         PaintAssessmentBoard();
     }
@@ -160,7 +160,7 @@ public sealed partial class PlayView
         _introductionStep = IntroductionStep.Opponent;
         RefreshIntroduction();
         IntroductionPage.Offset = default;
-        IntroductionNext.Focus();
+        IntroductionPage.IntroductionNext.Focus();
     }
 
     private sealed record TrainingSquare(string Name, bool Light, Button Button, Image Piece, Border Highlight);

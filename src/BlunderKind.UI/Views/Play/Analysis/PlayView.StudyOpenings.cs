@@ -23,17 +23,17 @@ public sealed partial class PlayView
 
     private void RefreshOpeningExplorer(AnalysisNode? node)
     {
-        StudyOpeningExplorer.IsVisible = node is not null;
-        if (node is null || !StudyOpeningExplorer.IsExpanded || node.Position.RepetitionKey == _openingPositionKey)
+        AnalysisPage.StudyOpeningExplorer.IsVisible = node is not null;
+        if (node is null || !AnalysisPage.StudyOpeningExplorer.IsExpanded || node.Position.RepetitionKey == _openingPositionKey)
             return;
 
         _openingPositionKey = node.Position.RepetitionKey;
-        StudyOpeningMoves.Children.Clear();
+        AnalysisPage.StudyOpeningMoves.Children.Clear();
         OpeningExplorerPosition? position = Model.FindOpeningContinuations(node.Position);
-        StudyOpeningName.Text = position is { Openings.Count: > 0 }
+        AnalysisPage.StudyOpeningName.Text = position is { Openings.Count: > 0 }
             ? string.Join(" · ", position.Openings.Select(opening => LessonText.Translate(opening.Name))) : null;
-        StudyOpeningName.IsVisible = StudyOpeningName.Text is not null;
-        StudyOpeningHelp.Text = position switch
+        AnalysisPage.StudyOpeningName.IsVisible = AnalysisPage.StudyOpeningName.Text is not null;
+        AnalysisPage.StudyOpeningHelp.Text = position switch
         {
             null => Translate("OpeningNoLines"),
             { Continuations.Count: 0 } => Translate("OpeningEndOfLine"),
@@ -66,7 +66,7 @@ public sealed partial class PlayView
             AutomationProperties.SetName(button, $"{continuation.Notation}, {names}");
             AutomationProperties.SetAutomationId(button, $"study-opening-{continuation.Move.Uci}");
             button.Click += PlayOpeningMove_Click;
-            StudyOpeningMoves.Children.Add(button);
+            AnalysisPage.StudyOpeningMoves.Children.Add(button);
         }
     }
 
@@ -80,9 +80,9 @@ public sealed partial class PlayView
 
         ClearStudySelection();
         PaintStudy();
-        if (StudyOpeningMoves.Children.FirstOrDefault() is Button next)
+        if (AnalysisPage.StudyOpeningMoves.Children.FirstOrDefault() is Button next)
             next.Focus();
         else
-            StudyPrevious.Focus();
+            AnalysisPage.StudyPrevious.Focus();
     }
 }

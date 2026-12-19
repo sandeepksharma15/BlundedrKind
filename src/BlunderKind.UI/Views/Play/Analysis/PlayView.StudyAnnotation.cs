@@ -19,38 +19,38 @@ public sealed partial class PlayView
 
     private void RefreshStudyAnnotation(AnalysisNode? node)
     {
-        StudyAnnotationPanel.IsVisible = node is not null;
+        AnalysisPage.StudyAnnotationPanel.IsVisible = node is not null;
         if (_annotationNode != node)
         {
             _annotationNode = node;
-            StudyMoveNote.Text = node?.Note;
-            StudyMoveMark.SelectedIndex = node?.MoveMark ?? 0;
-            StudyAnnotationStatus.Text = null;
+            AnalysisPage.StudyMoveNote.Text = node?.Note;
+            AnalysisPage.StudyMoveMark.SelectedIndex = node?.MoveMark ?? 0;
+            AnalysisPage.StudyAnnotationStatus.Text = null;
         }
 
         if (node is not null)
-            StudyAnnotationTitle.Text = Translate("AnnotateMove", AnnotatedMove(node));
+            AnalysisPage.StudyAnnotationTitle.Text = Translate("AnnotateMove", AnnotatedMove(node));
     }
 
     private async void ApplyStudyAnnotation_Click(object? sender, RoutedEventArgs e)
     {
-        if (_savingStudy || _study is not { } study || _annotationNode != study.Current || StudyMoveMark.SelectedIndex < 0)
+        if (_savingStudy || _study is not { } study || _annotationNode != study.Current || AnalysisPage.StudyMoveMark.SelectedIndex < 0)
             return;
 
         AnalysisNode node = study.Current;
-        study.AnnotateCurrentMove(StudyMoveNote.Text, (byte)StudyMoveMark.SelectedIndex);
-        StudyMoveNote.Text = node.Note;
+        study.AnnotateCurrentMove(AnalysisPage.StudyMoveNote.Text, (byte)AnalysisPage.StudyMoveMark.SelectedIndex);
+        AnalysisPage.StudyMoveNote.Text = node.Note;
         PaintStudy();
         if (_savedStudy is not { } entry)
         {
-            StudyAnnotationStatus.Text = Translate("AnnotationAppliedUnsaved");
+            AnalysisPage.StudyAnnotationStatus.Text = Translate("AnnotationAppliedUnsaved");
             return;
         }
 
-        StudyAnnotationStatus.Text = Translate("SavingAnnotation");
+        AnalysisPage.StudyAnnotationStatus.Text = Translate("SavingAnnotation");
         bool saved = await SaveCurrentStudyAsync(entry);
         if (_studyOpen && _study == study && _annotationNode == node)
-            StudyAnnotationStatus.Text = saved ? Translate("AnnotationSaved") : Translate("AnnotationSaveRetry");
+            AnalysisPage.StudyAnnotationStatus.Text = saved ? Translate("AnnotationSaved") : Translate("AnnotationSaveRetry");
     }
 
     #endregion

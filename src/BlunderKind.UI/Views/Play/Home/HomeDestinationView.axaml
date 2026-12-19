@@ -1,0 +1,89 @@
+<ScrollViewer xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="using:BlunderKind.UI"
+            x:Class="BlunderKind.UI.HomeDestinationView" IsVisible="False"
+              Background="#14241C" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="650" Margin="24" Spacing="16">
+        <Button x:Name="CloseHomeDestinationButton" Classes="tool" Content="{local:Localized BackToHome}" AutomationProperties.AutomationId="destination-home" />
+        <TextBlock x:Name="HomeDestinationTitle" FontFamily="Georgia, serif" FontSize="32"
+                   AutomationProperties.AutomationId="destination-title" />
+        <StackPanel x:Name="HomePlayActions" Spacing="10" IsVisible="False">
+            <Button x:Name="PlayNewGameButton" Classes="home-action primary" Content="{local:Localized StartANewGame}"
+                    AutomationProperties.AutomationId="play-new-game" />
+            <Button x:Name="HomeSavedGamesButton" Classes="home-action" Content="{local:Localized SavedGames}"
+                    AutomationProperties.AutomationId="home-saved-games" />
+            <Button x:Name="CustomPositionGameButton" Classes="home-action" Content="{local:Localized CustomPosition}" AutomationProperties.AutomationId="play-custom-position" />
+        </StackPanel>
+        <StackPanel x:Name="HomeLearnActions" Spacing="10" IsVisible="False">
+            <Button x:Name="LearnIntroductionButton" Classes="home-action" Content="{local:Localized GuidedIntroduction}"
+                    AutomationProperties.AutomationId="learn-introduction" />
+            <Button x:Name="LearnAssessmentButton" Classes="home-action" Content="{local:Localized SkillAssessment}"
+                    AutomationProperties.AutomationId="learn-assessment" />
+            <Button x:Name="HomeFirstGameButton" Classes="home-action" Content="{local:Localized ChooseFirstGame}"
+                    AutomationProperties.AutomationId="home-first-game" />
+            <Button x:Name="FirstChessLessonsButton" Classes="home-action" Content="{local:Localized FirstChessLessons}" AutomationProperties.AutomationId="learn-first-chess-lessons" />
+            <Button x:Name="RulesChessLessonsButton" Classes="home-action" Content="{local:Localized RulesChessLessons}" AutomationProperties.AutomationId="learn-rules-chess-lessons" />
+            <Button x:Name="BeginningStrategyButton" Classes="home-action" Content="{local:Localized BeginningStrategy}" AutomationProperties.AutomationId="learn-beginning-strategy" />
+            <Button x:Name="PuzzlePacksButton" Classes="home-action" Content="{local:Localized PuzzlePacks}"
+                    AutomationProperties.AutomationId="learn-puzzle-packs" />
+            <Button x:Name="TacticalDrillsButton" Classes="home-action" Content="{local:Localized TacticalDrills}" AutomationProperties.AutomationId="learn-tactical-drills" />
+            <Button x:Name="PawnEndgamesButton" Classes="home-action" Content="{local:Localized PawnEndgames}"
+                    AutomationProperties.AutomationId="learn-pawn-endgames" />
+            <Button x:Name="MatingVisualizationButton" Classes="home-action" Content="{local:Localized MatingVisualization}" AutomationProperties.AutomationId="learn-mating-and-visualization" />
+            <Button x:Name="FenChallengesButton" Classes="home-action" Content="{local:Localized FenChallenges}" AutomationProperties.AutomationId="learn-fen-challenges" />
+            <Button x:Name="CustomMateButton" Classes="home-action" Content="{local:Localized CustomMatePuzzle}"
+                    AutomationProperties.AutomationId="learn-custom-mate" />
+            <Button x:Name="RepertoireTrainingButton" Classes="home-action" Content="{local:Localized RepertoirePractice}" AutomationProperties.AutomationId="learn-repertoire-practice" />
+            <TextBlock x:Name="RepertoireTrainingStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#BDCBBC"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="repertoire-training-status" />
+            <Button x:Name="SavedPracticeButton" Classes="home-action" Content="{local:Localized SavedPractice}" AutomationProperties.AutomationId="learn-saved-practice" />
+        </StackPanel>
+        <StackPanel x:Name="SavedPracticeLibrary" IsVisible="False" Spacing="8">
+            <TextBlock x:Name="SavedPracticeStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
+                       AutomationProperties.AutomationId="saved-practice-status" />
+            <StackPanel x:Name="SavedPracticeEntries" Spacing="8" />
+        </StackPanel>
+        <StackPanel x:Name="ReviewLibrary" IsVisible="False" Spacing="10">
+            <TextBlock Text="{local:Localized AnalysisLibrary}" FontFamily="Georgia, serif" FontSize="21" />
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                <Button x:Name="OpenStudyButton" Classes="primary" Content="{local:Localized AnalysisBoard}"
+                        AutomationProperties.AutomationId="analysis-board" />
+                <Button x:Name="StudyNewButton" Classes="tool" Content="{local:Localized NewStudy}"
+                        AutomationProperties.AutomationId="study-new" />
+            </WrapPanel>
+            <TextBlock x:Name="StudyLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="study-library-status" />
+            <StackPanel x:Name="StudyLibraryEntries" Spacing="6" />
+            <TextBlock Text="{local:Localized OpeningRepertoire}" FontFamily="Georgia, serif" FontSize="21" />
+            <Border Classes="panel">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{local:Localized WhiteRepertoire}" FontWeight="SemiBold" />
+                    <Button x:Name="RepertoireNewWhiteButton" Classes="tool" Content="{local:Localized NewWhiteLine}" Tag="White"
+                            AutomationProperties.AutomationId="repertoire-new-white" />
+                    <StackPanel x:Name="WhiteRepertoireEntries" Spacing="6" />
+                </StackPanel>
+            </Border>
+            <Border Classes="panel">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{local:Localized BlackRepertoire}" FontWeight="SemiBold" />
+                    <Button x:Name="RepertoireNewBlackButton" Classes="tool" Content="{local:Localized NewBlackLine}" Tag="Black"
+                            AutomationProperties.AutomationId="repertoire-new-black" />
+                    <StackPanel x:Name="BlackRepertoireEntries" Spacing="6" />
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{local:Localized CompletedGames}" FontFamily="Georgia, serif" FontSize="21" />
+            <TextBlock x:Name="ReviewLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
+                       AutomationProperties.AutomationId="review-library-status" />
+            <StackPanel x:Name="ReviewLibraryGames" Spacing="8" />
+        </StackPanel>
+        <Border x:Name="HomeProgressPanel" Classes="panel" IsVisible="False">
+            <StackPanel Spacing="8">
+                <TextBlock x:Name="HomeProgressProfile" Foreground="#E0B97F" FontWeight="SemiBold"
+                           AutomationProperties.AutomationId="progress-profile" />
+                <TextBlock x:Name="HomeProgressSummary" FontFamily="Georgia, serif" FontSize="23"
+                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                           AutomationProperties.AutomationId="progress-summary" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</ScrollViewer>

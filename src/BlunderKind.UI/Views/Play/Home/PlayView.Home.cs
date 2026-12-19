@@ -20,12 +20,12 @@ public sealed partial class PlayView
             return;
 
         _wideHome = wide;
-        HomeLayout.ColumnDefinitions = [with(wide ? "5*,3*" : "*")];
-        HomeLayout.RowDefinitions = [with(wide ? "Auto" : "Auto,Auto")];
-        Grid.SetColumn(HomeResumePanel, wide ? 1 : 0);
-        Grid.SetRow(HomeResumePanel, wide ? 0 : 1);
-        HomeHero.Height = wide ? 224 : 156;
-        HomeDestinations.Columns = wide ? 4 : 2;
+        HomePage.HomeLayout.ColumnDefinitions = [with(wide ? "5*,3*" : "*")];
+        HomePage.HomeLayout.RowDefinitions = [with(wide ? "Auto" : "Auto,Auto")];
+        Grid.SetColumn(HomePage.HomeResumePanel, wide ? 1 : 0);
+        Grid.SetRow(HomePage.HomeResumePanel, wide ? 0 : 1);
+        HomePage.HomeHero.Height = wide ? 224 : 156;
+        HomePage.HomeDestinations.Columns = wide ? 4 : 2;
     }
 
     private void RefreshHome()
@@ -37,18 +37,18 @@ public sealed partial class PlayView
         if (!home)
             return;
 
-        HomeArtworkImage.Source ??= Artwork("Home/chess-study.jpg");
+        HomePage.HomeArtworkImage.Source ??= Artwork("Home/chess-study.jpg");
 
         bool available = !Model.IsLoading && Model.Profile is not null;
-        HomeActions.IsEnabled = HomeDestinations.IsEnabled = available;
-        HomeContinueButton.IsEnabled = available && Model.CanContinue;
-        HomeContinueButton.Classes.Set("primary", Model.CanContinue);
-        HomeNewGameButton.Classes.Set("primary", !Model.CanContinue);
-        HomeProfileButton.IsEnabled = available;
-        HomeProfileButton.Content = Model.Profile?.Name ?? Translate("Profile");
-        HomeContinueDetail.Text = Model.CanContinue ? Model.DescribeGameMode(Model.Settings) : Translate("NoGameToResume");
-        HomeNotice.Text = Model.Notice;
-        HomeNotice.IsVisible = Model.Notice is not null;
+        HomePage.HomeActions.IsEnabled = HomePage.HomeDestinations.IsEnabled = available;
+        HomePage.HomeContinueButton.IsEnabled = available && Model.CanContinue;
+        HomePage.HomeContinueButton.Classes.Set("primary", Model.CanContinue);
+        HomePage.HomeNewGameButton.Classes.Set("primary", !Model.CanContinue);
+        HomePage.HomeProfileButton.IsEnabled = available;
+        HomePage.HomeProfileButton.Content = Model.Profile?.Name ?? Translate("Profile");
+        HomePage.HomeContinueDetail.Text = Model.CanContinue ? Model.DescribeGameMode(Model.Settings) : Translate("NoGameToResume");
+        HomePage.HomeNotice.Text = Model.Notice;
+        HomePage.HomeNotice.IsVisible = Model.Notice is not null;
     }
 
     private async void ReturnHome_Click(object? sender, RoutedEventArgs e)
@@ -63,7 +63,7 @@ public sealed partial class PlayView
     private void HomeContinue_Click(object? sender, RoutedEventArgs e)
     {
         Model.ContinueGame();
-        NewGameButton.Focus();
+        Header.NewGameButton.Focus();
     }
 
     private void HomeIntroduction_Click(object? sender, RoutedEventArgs e) => Model.OpenIntroduction();
@@ -92,19 +92,19 @@ public sealed partial class PlayView
 
         _homeDestination = destination;
         _homeDestinationButton = button;
-        HomeDestinationTitle.Text = Translate(destination);
-        HomePlayActions.IsVisible = destination == "Play";
-        HomeLearnActions.IsVisible = destination == "Learn";
-        SavedPracticeLibrary.IsVisible = false;
-        ReviewLibrary.IsVisible = destination == "Analyze";
-        HomeProgressPanel.IsVisible = destination == "Progress";
+        HomeDestinationPage.HomeDestinationTitle.Text = Translate(destination);
+        HomeDestinationPage.HomePlayActions.IsVisible = destination == "Play";
+        HomeDestinationPage.HomeLearnActions.IsVisible = destination == "Learn";
+        HomeDestinationPage.SavedPracticeLibrary.IsVisible = false;
+        HomeDestinationPage.ReviewLibrary.IsVisible = destination == "Analyze";
+        HomeDestinationPage.HomeProgressPanel.IsVisible = destination == "Progress";
         HomeDestinationPage.Offset = default;
         RefreshHome();
-        CloseHomeDestinationButton.Content = Translate("BackToHome");
-        CloseHomeDestinationButton.Focus();
-        if (ReviewLibrary.IsVisible)
+        HomeDestinationPage.CloseHomeDestinationButton.Content = Translate("BackToHome");
+        HomeDestinationPage.CloseHomeDestinationButton.Focus();
+        if (HomeDestinationPage.ReviewLibrary.IsVisible)
             await Task.WhenAll(LoadReviewLibraryAsync(), LoadStudyLibraryAsync());
-        else if (HomeProgressPanel.IsVisible)
+        else if (HomeDestinationPage.HomeProgressPanel.IsVisible)
             await LoadHomeProgressAsync();
     }
 
@@ -116,12 +116,12 @@ public sealed partial class PlayView
         {
             _loadingSavedPractice?.Cancel();
             _homeDestination = "Learn";
-            HomeDestinationTitle.Text = Translate("Learn");
-            HomeLearnActions.IsVisible = true;
-            SavedPracticeLibrary.IsVisible = false;
-            CloseHomeDestinationButton.Content = Translate("BackToHome");
+            HomeDestinationPage.HomeDestinationTitle.Text = Translate("Learn");
+            HomeDestinationPage.HomeLearnActions.IsVisible = true;
+            HomeDestinationPage.SavedPracticeLibrary.IsVisible = false;
+            HomeDestinationPage.CloseHomeDestinationButton.Content = Translate("BackToHome");
             HomeDestinationPage.Offset = default;
-            SavedPracticeButton.Focus();
+            HomeDestinationPage.SavedPracticeButton.Focus();
             return;
         }
 
@@ -139,21 +139,21 @@ public sealed partial class PlayView
         _homeDestinationButton = null;
     }
 
-    private void FocusHomeAction() => (Model.CanContinue ? HomeContinueButton : HomeNewGameButton).Focus();
+    private void FocusHomeAction() => (Model.CanContinue ? HomePage.HomeContinueButton : HomePage.HomeNewGameButton).Focus();
 
     private async Task LoadHomeProgressAsync()
     {
         _loadingHomeProgress?.Cancel();
         using CancellationTokenSource loading = new();
         _loadingHomeProgress = loading;
-        HomeProgressProfile.Text = Model.Profile?.Name;
-        HomeProgressSummary.Text = Translate("LoadingCompletedGames");
+        HomeDestinationPage.HomeProgressProfile.Text = Model.Profile?.Name;
+        HomeDestinationPage.HomeProgressSummary.Text = Translate("LoadingCompletedGames");
         try
         {
             IReadOnlyList<ChessGameSave> games = await Model.ReadCompletedGamesAsync(loading.Token);
             if (!loading.IsCancellationRequested)
             {
-                HomeProgressSummary.Text = games.Count switch
+                HomeDestinationPage.HomeProgressSummary.Text = games.Count switch
                 {
                     0 => Translate("NoCompletedGamesYet"),
                     1 => Translate("OneCompletedGame"),
@@ -168,7 +168,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (!loading.IsCancellationRequested)
-                HomeProgressSummary.Text = Translate("CompletedGamesCouldNotBeCounted");
+                HomeDestinationPage.HomeProgressSummary.Text = Translate("CompletedGamesCouldNotBeCounted");
         }
         finally
         {

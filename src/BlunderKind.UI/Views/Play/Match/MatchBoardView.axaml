@@ -1,0 +1,178 @@
+<ScrollViewer xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="using:BlunderKind.UI"
+            x:Class="BlunderKind.UI.MatchBoardView" HorizontalScrollBarVisibility="Disabled">
+    <Grid x:Name="Workspace" MaxWidth="1600" Margin="12,15,12,18">
+        <Grid x:Name="BoardColumn" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto" VerticalAlignment="Top">
+            <Border x:Name="BlackClockPanel" Grid.Row="0" Classes="panel" Background="#21372B"
+                    HorizontalAlignment="Center" Padding="9,7"
+                    AutomationProperties.AutomationId="black-seat">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Border Width="44" Height="44" CornerRadius="7" ClipToBounds="True" Background="#50604C">
+                        <Image x:Name="BlackSeatPortrait" Stretch="UniformToFill" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock x:Name="BlackSeatName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   AutomationProperties.AutomationId="black-seat-name" />
+                        <TextBlock x:Name="BlackSeatDetail" Foreground="#D6C6A5" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Border x:Name="BlackClockBadge" Grid.Column="2" Background="#111D18" CornerRadius="6"
+                            Padding="9,4" MinWidth="58" VerticalAlignment="Center">
+                        <TextBlock x:Name="BlackClock" FontFamily="Consolas, monospace" FontSize="20"
+                                   FontWeight="SemiBold" HorizontalAlignment="Center"
+                                   AutomationProperties.AutomationId="black-clock" />
+                    </Border>
+                </Grid>
+            </Border>
+            <Border x:Name="BoardFrame" Grid.Row="2" Padding="8" Background="#35251A" BorderBrush="#967652"
+                    BorderThickness="1" CornerRadius="8" HorizontalAlignment="Center"
+                    VerticalAlignment="Top" BoxShadow="0 8 18 0 #50000000">
+                <Grid>
+                    <UniformGrid x:Name="Squares" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+                    <local:BoardArrows x:Name="MoveArrows" IsHitTestVisible="False" ClipToBounds="True" />
+                    <Border x:Name="BoardTurnMarker" Width="12" Height="12" CornerRadius="6"
+                            BorderThickness="1.5" HorizontalAlignment="Right" Margin="0,1,-6,1"
+                            IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"
+                            AutomationProperties.AutomationId="board-turn-marker" />
+                    <Canvas IsHitTestVisible="False">
+                        <Image x:Name="SlidingPiece" IsVisible="False" Stretch="Uniform" />
+                        <Image x:Name="DraggedPiece" IsVisible="False" Stretch="Uniform" Opacity="0.92" />
+                    </Canvas>
+                </Grid>
+            </Border>
+            <Border x:Name="WhiteClockPanel" Grid.Row="4" Classes="panel" Background="#21372B"
+                    HorizontalAlignment="Center" Padding="9,7"
+                    AutomationProperties.AutomationId="white-seat">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Border Width="44" Height="44" CornerRadius="7" ClipToBounds="True" Background="#50604C">
+                        <Image x:Name="WhiteSeatPortrait" Stretch="UniformToFill" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock x:Name="WhiteSeatName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   AutomationProperties.AutomationId="white-seat-name" />
+                        <TextBlock x:Name="WhiteSeatDetail" Foreground="#D6C6A5" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Border x:Name="WhiteClockBadge" Grid.Column="2" Background="#111D18" CornerRadius="6"
+                            Padding="9,4" MinWidth="58" VerticalAlignment="Center">
+                        <TextBlock x:Name="WhiteClock" FontFamily="Consolas, monospace" FontSize="20"
+                                   FontWeight="SemiBold" HorizontalAlignment="Center"
+                                   AutomationProperties.AutomationId="white-clock" />
+                    </Border>
+                </Grid>
+            </Border>
+            <StackPanel Grid.Row="6" Spacing="8">
+                <Border x:Name="BlunderAlertPanel" Classes="panel" Padding="12,8"
+                        Background="#3D2C22" BorderBrush="#BF8257" IsVisible="False">
+                    <TextBlock x:Name="BlunderAlertText" Foreground="#FFE0B8" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="blunder-alert" />
+                </Border>
+                <TextBlock x:Name="DestinationFeedbackText" IsVisible="False" Foreground="#F0DDB9" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="destination-feedback" />
+                <Border Classes="panel" Padding="8" Background="#21352B">
+                    <WrapPanel x:Name="MatchCommands" ItemSpacing="6" LineSpacing="6">
+                        <Button x:Name="ReviewCompletedButton" Classes="tool primary" Content="{local:Localized ReviewGame}" IsVisible="False"
+                                AutomationProperties.AutomationId="review-completed" />
+                        <Button x:Name="FlipButton" Classes="tool" Content="{local:Localized FlipBoard}"
+                                AutomationProperties.AutomationId="flip-board" />
+                        <Button x:Name="TakeBackButton" Classes="tool" Content="{local:Localized TakeBack}"
+                                AutomationProperties.AutomationId="take-back" />
+                        <Button x:Name="SwapSidesButton" Classes="tool" Content="{local:Localized SwapSides}"
+                                AutomationProperties.AutomationId="swap-sides" />
+                        <Button x:Name="ChooseComputerMoveButton" Classes="tool" Content="{local:Localized ChooseComputerMove}" AutomationProperties.AutomationId="choose-computer-move" />
+                        <Button x:Name="AssessDestinationsButton" Classes="tool" Content="{local:Localized AssessMoves}" ToolTip.Tip="{local:Localized AssessMovesHelp}"
+                                AutomationProperties.AutomationId="assess-destinations" />
+                        <Button x:Name="OfferDrawButton" Classes="tool" Content="{local:Localized OfferDraw}"
+                                AutomationProperties.AutomationId="offer-draw" />
+                        <Button x:Name="ClaimDrawButton" Classes="tool" Content="{local:Localized ClaimDraw}"
+                                AutomationProperties.AutomationId="claim-draw" />
+                        <Button x:Name="ResignButton" Classes="tool" Content="{local:Localized Resign}" Foreground="#F2C4AB" AutomationProperties.AutomationId="resign" />
+                    </WrapPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <Border x:Name="CoachPanel" Classes="panel" Padding="9" Background="#21352B" VerticalAlignment="Top">
+            <Expander x:Name="CoachExpander" Header="{local:Localized ChessCoach}" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Stretch" Padding="8" Background="#1B2B23"
+                      AutomationProperties.AutomationId="coach-panel">
+                <StackPanel Spacing="8">
+                    <TextBlock x:Name="CoachModeText" Foreground="#E1B87C" FontSize="12" FontWeight="SemiBold"
+                               AutomationProperties.AutomationId="coach-mode" />
+                    <StackPanel x:Name="CoachOptions" Spacing="7">
+                        <CheckBox x:Name="LegalMarkersButton" Classes="coach-option" Content="{local:Localized LegalMoves}" AutomationProperties.AutomationId="legal-markers" />
+                        <CheckBox x:Name="BlunderAlertsButton" Classes="coach-option" Content="{local:Localized BlunderAlerts}" AutomationProperties.AutomationId="blunder-alerts" />
+                        <CheckBox x:Name="PracticeAnalysisToggle" Classes="coach-option" Content="{local:Localized StockfishAnalysis}" AutomationProperties.AutomationId="practice-analysis" />
+                        <Button x:Name="QuickHintButton" Classes="tool" Content="{local:Localized QuickHint}"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="quick-hint" />
+                        <Button x:Name="AdviceButton" Classes="tool" Content="{local:Localized Advice}"
+                                HorizontalAlignment="Stretch"
+                                ToolTip.Tip="{local:Localized ShowAMoveSuggestedByStockfish}"
+                                AutomationProperties.AutomationId="advice" />
+                    </StackPanel>
+                    <TextBlock x:Name="CoachStatus" TextWrapping="Wrap" Foreground="#F9E8C8" FontSize="13"
+                               AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="coach-status" />
+                </StackPanel>
+            </Expander>
+        </Border>
+
+        <StackPanel x:Name="Sidebar" Spacing="10">
+            <Border x:Name="PracticeAnalysisPanel" Classes="panel" Padding="13" IsVisible="False">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{local:Localized StockfishAnalysis}" FontFamily="Georgia, serif" FontSize="18" Foreground="#E1B87C" />
+                    <TextBlock x:Name="PracticeEvaluation" TextWrapping="Wrap" FontWeight="SemiBold"
+                               AutomationProperties.AutomationId="practice-evaluation" />
+                    <StackPanel x:Name="VariationPicker" IsVisible="False" Orientation="Horizontal" Spacing="6">
+                        <Button x:Name="FirstVariationButton" Classes="tool" Content="{local:Localized Line1}" Tag="0" AutomationProperties.AutomationId="variation-select-1" />
+                        <Button x:Name="SecondVariationButton" Classes="tool" Content="{local:Localized Line2}" Tag="1" AutomationProperties.AutomationId="variation-select-2" />
+                    </StackPanel>
+                    <Grid x:Name="VariationBoards" ColumnSpacing="10" IsVisible="False" />
+                    <StackPanel x:Name="PracticeVariations" Spacing="6" />
+                </StackPanel>
+            </Border>
+            <Border Classes="panel" Padding="13">
+                <StackPanel Spacing="10">
+                    <StackPanel Spacing="3">
+                        <TextBlock x:Name="GameStatus" FontFamily="Georgia, serif" FontSize="21" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="game-status" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="GameHint" FontSize="12" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                        <TextBlock x:Name="LastMoveStatus" FontSize="12" Foreground="#D6C6A5" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="last-move-status" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <TextBlock Text="{local:Localized MoveRecord}" FontFamily="Georgia, serif" FontSize="17" Foreground="#E1B87C" />
+                    <Grid x:Name="HistoryHeading" ColumnDefinitions="34,*,*">
+                        <TextBlock Text="{local:Localized MoveNumberHeading}" Foreground="#D6C6A5" FontSize="11" />
+                        <TextBlock Grid.Column="1" Text="{local:Localized White}" Foreground="#D6C6A5" FontSize="11" Margin="7,0" />
+                        <TextBlock Grid.Column="2" Text="{local:Localized Black}" Foreground="#D6C6A5" FontSize="11" Margin="7,0" />
+                    </Grid>
+                    <TextBlock x:Name="EmptyHistory" Text="{local:Localized MovesWillAppearHere}"
+                               Foreground="#BDCBBC" FontSize="13" />
+                    <ScrollViewer x:Name="HistoryScroll" MaxHeight="244"
+                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="MoveRows" Spacing="2" />
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+            <Border Classes="panel" Padding="13">
+                <StackPanel Spacing="8">
+                    <TextBlock x:Name="GameNotice" AutomationProperties.AutomationId="game-notice" Foreground="#F0BF9D" TextWrapping="Wrap" IsVisible="False" />
+                    <Button x:Name="RetryEngineButton" Classes="tool" Content="{local:Localized RetryEngine}"
+                            HorizontalAlignment="Stretch" IsVisible="False" />
+                    <Button x:Name="PauseEngineMatchButton" Classes="tool" Content="{local:Localized PauseMatch}"
+                            HorizontalAlignment="Stretch" IsVisible="False"
+                            AutomationProperties.AutomationId="pause-engine-match" />
+                    <UniformGrid Rows="1" Columns="2">
+                        <Button x:Name="ProfilesButton" Classes="tool" Content="{local:Localized Profiles}" Margin="0,0,4,0"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="profiles" />
+                        <Button x:Name="SavedGamesButton" Classes="tool" Content="{local:Localized SavedGames}" Margin="4,0,0,0"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="saved-games" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</ScrollViewer>

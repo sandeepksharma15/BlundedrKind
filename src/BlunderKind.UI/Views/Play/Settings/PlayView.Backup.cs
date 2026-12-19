@@ -20,20 +20,20 @@ public sealed partial class PlayView
     private void RefreshBackupSettings()
     {
         IStorageProvider? storage = TopLevel.GetTopLevel(this)?.StorageProvider;
-        BackupSettings.IsVisible = Model.SupportsBackups && storage is not null;
-        ExportBackupButton.IsEnabled = !_transferringBackup && !_savingAppearance && storage?.CanSave == true;
-        ChooseBackupButton.IsEnabled = !_transferringBackup && !_savingAppearance && storage?.CanOpen == true;
-        ApplyBackupButton.IsEnabled = CancelBackupButton.IsEnabled = !_transferringBackup && !_savingAppearance;
+        SettingsPage.BackupSettings.IsVisible = Model.SupportsBackups && storage is not null;
+        SettingsPage.ExportBackupButton.IsEnabled = !_transferringBackup && !_savingAppearance && storage?.CanSave == true;
+        SettingsPage.ChooseBackupButton.IsEnabled = !_transferringBackup && !_savingAppearance && storage?.CanOpen == true;
+        SettingsPage.ApplyBackupButton.IsEnabled = SettingsPage.CancelBackupButton.IsEnabled = !_transferringBackup && !_savingAppearance;
     }
 
     private async void ExportBackup_Click(object? sender, RoutedEventArgs e)
     {
-        if (!ExportBackupButton.IsEnabled || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanSave: true } storage)
+        if (!SettingsPage.ExportBackupButton.IsEnabled || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanSave: true } storage)
             return;
 
         DiscardBackupSelection();
         SetBackupTransferActive(true);
-        BackupStatus.Text = "";
+        SettingsPage.BackupStatus.Text = "";
         try
         {
             using IStorageFile? file = await storage.SaveFilePickerAsync(new()
@@ -47,19 +47,19 @@ public sealed partial class PlayView
                 return;
             if (!file.Name.EndsWith(".bkbackup", StringComparison.OrdinalIgnoreCase))
             {
-                BackupStatus.Text = Translate("BackupExtensionRequired");
+                SettingsPage.BackupStatus.Text = Translate("BackupExtensionRequired");
                 return;
             }
 
             await using (Stream destination = await file.OpenWriteAsync())
                 await Model.WriteBackupAsync(destination);
 
-            BackupStatus.Text = Translate("BackupSavedTo", file.Name);
+            SettingsPage.BackupStatus.Text = Translate("BackupSavedTo", file.Name);
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
-            BackupStatus.Text = Translate("BackupSaveFailed");
+            SettingsPage.BackupStatus.Text = Translate("BackupSaveFailed");
         }
         finally
         {
@@ -69,12 +69,12 @@ public sealed partial class PlayView
 
     private async void ChooseBackup_Click(object? sender, RoutedEventArgs e)
     {
-        if (!ChooseBackupButton.IsEnabled || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
+        if (!SettingsPage.ChooseBackupButton.IsEnabled || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
             return;
 
         DiscardBackupSelection();
         SetBackupTransferActive(true);
-        BackupStatus.Text = "";
+        SettingsPage.BackupStatus.Text = "";
         try
         {
             IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new()
@@ -86,13 +86,13 @@ public sealed partial class PlayView
                 return;
 
             _pendingBackup = files[0];
-            BackupStatus.Text = Translate("BackupRestoreConfirm", files[0].Name);
-            BackupConfirmation.IsVisible = true;
+            SettingsPage.BackupStatus.Text = Translate("BackupRestoreConfirm", files[0].Name);
+            SettingsPage.BackupConfirmation.IsVisible = true;
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
-            BackupStatus.Text = Translate("BackupOpenFailed");
+            SettingsPage.BackupStatus.Text = Translate("BackupOpenFailed");
         }
         finally
         {
@@ -100,19 +100,19 @@ public sealed partial class PlayView
         }
 
         if (_pendingBackup is not null)
-            CancelBackupButton.Focus();
+            SettingsPage.CancelBackupButton.Focus();
     }
 
     private async void ApplyBackup_Click(object? sender, RoutedEventArgs e)
     {
-        if (!ApplyBackupButton.IsEnabled || _pendingBackup is null)
+        if (!SettingsPage.ApplyBackupButton.IsEnabled || _pendingBackup is null)
             return;
 
         using IStorageFile backup = _pendingBackup;
         _pendingBackup = null;
-        BackupConfirmation.IsVisible = false;
+        SettingsPage.BackupConfirmation.IsVisible = false;
         SetBackupTransferActive(true);
-        BackupStatus.Text = Translate("BackupRestoreProgress");
+        SettingsPage.BackupStatus.Text = Translate("BackupRestoreProgress");
         try
         {
             await using Stream source = await backup.OpenReadAsync();
@@ -120,17 +120,17 @@ public sealed partial class PlayView
             _homeDestination = null;
             _homeDestinationButton = null;
             LoadAppearanceSettings();
-            BackupStatus.Text = Model.Notice ?? Translate("BackupRestored");
+            SettingsPage.BackupStatus.Text = Model.Notice ?? Translate("BackupRestored");
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
-            BackupStatus.Text = error is InvalidDataException ? BackupValidationMessage(error.Message) : Translate("BackupRestoreFailed");
+            SettingsPage.BackupStatus.Text = error is InvalidDataException ? BackupValidationMessage(error.Message) : Translate("BackupRestoreFailed");
         }
         finally
         {
             SetBackupTransferActive(false);
-            ChooseBackupButton.Focus();
+            SettingsPage.ChooseBackupButton.Focus();
         }
     }
 
@@ -148,15 +148,15 @@ public sealed partial class PlayView
     private void CancelBackup_Click(object? sender, RoutedEventArgs e)
     {
         DiscardBackupSelection();
-        BackupStatus.Text = "";
-        ChooseBackupButton.Focus();
+        SettingsPage.BackupStatus.Text = "";
+        SettingsPage.ChooseBackupButton.Focus();
     }
 
     private void DiscardBackupSelection()
     {
         _pendingBackup?.Dispose();
         _pendingBackup = null;
-        BackupConfirmation.IsVisible = false;
+        SettingsPage.BackupConfirmation.IsVisible = false;
     }
 
     private void SetBackupTransferActive(bool active)

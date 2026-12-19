@@ -1,0 +1,56 @@
+<ScrollViewer xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="using:BlunderKind.UI"
+            x:Class="BlunderKind.UI.LessonsView" Background="#14241C" IsVisible="False"
+              HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="860" Margin="16" Spacing="12">
+        <Button x:Name="CloseLessonButton" Classes="tool" Content="{local:Localized BackToLearn}"
+                AutomationProperties.AutomationId="lesson-back" />
+        <TextBlock x:Name="LessonTrackTitle" FontFamily="Georgia, serif" FontSize="30" TextWrapping="Wrap" />
+        <WrapPanel ItemSpacing="8" LineSpacing="6">
+            <ComboBox x:Name="LessonPicker" MinHeight="42"
+                      AutomationProperties.Name="{local:Localized Lesson}" AutomationProperties.AutomationId="lesson-picker" />
+            <ComboBox x:Name="TacticalPiecePicker" MinHeight="42" IsVisible="False" AutomationProperties.Name="{local:Localized MovingPiece}"
+                      AutomationProperties.AutomationId="tactical-moving-piece" />
+        </WrapPanel>
+        <StackPanel x:Name="FenChallengeSetup" IsVisible="False" Spacing="6">
+            <TextBlock Text="{local:Localized FenChallengeHelp}" TextWrapping="Wrap" />
+            <TextBox x:Name="FenChallengeInput" PlaceholderText="{local:Localized PasteFen}" MaxLength="128" MinHeight="40"
+                     AutomationProperties.Name="{local:Localized FenPosition}" AutomationProperties.AutomationId="fen-challenge-input" />
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Button x:Name="LoadFenChallengeButton" Classes="tool" Content="{local:Localized LoadChallenge}" AutomationProperties.AutomationId="load-fen-challenge" />
+                <Button x:Name="ShowFenExamplesButton" Classes="tool" Content="{local:Localized ShowExamples}" AutomationProperties.AutomationId="show-fen-examples" />
+            </WrapPanel>
+            <TextBlock x:Name="FenChallengeStatus" TextWrapping="Wrap" Foreground="#D6C6A5"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="fen-challenge-status" />
+        </StackPanel>
+        <TextBlock x:Name="LessonInstruction" Foreground="#D6C6A5" TextWrapping="Wrap" />
+        <TextBlock x:Name="LessonPrompt" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"
+                   AutomationProperties.AutomationId="lesson-prompt" AutomationProperties.LiveSetting="Polite" />
+        <Grid x:Name="LessonLayout" ColumnSpacing="14" RowSpacing="10">
+            <Border x:Name="LessonBoardFrame" BorderBrush="#967652" BorderThickness="1" CornerRadius="5"
+                    ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <UniformGrid x:Name="LessonSquares" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+            </Border>
+            <StackPanel x:Name="LessonActions" Spacing="8">
+                <TextBlock x:Name="VisualizationMoves" IsVisible="False" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="visualization-moves" />
+                <Button x:Name="ToggleLessonDiagram" Classes="tool" IsVisible="False"
+                        AutomationProperties.AutomationId="lesson-toggle-diagram" />
+                <StackPanel x:Name="LessonChoices" Spacing="5" />
+                <WrapPanel x:Name="LessonPromotionChoices" ItemSpacing="6" LineSpacing="6" IsVisible="False"
+                           AutomationProperties.AutomationId="lesson-promotion-choices" />
+                <TextBlock x:Name="LessonFeedback" TextWrapping="Wrap"
+                           AutomationProperties.AutomationId="lesson-feedback" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="RepertoireReviewStatus" TextWrapping="Wrap" IsVisible="False" Foreground="#BDCBBC"
+                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="repertoire-review-status" />
+                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                    <Button x:Name="RevealLessonAnswer" Classes="tool" Content="{local:Localized ShowAnswer}"
+                            AutomationProperties.AutomationId="lesson-reveal" />
+                    <Button x:Name="NextLessonExercise" Classes="tool primary" Content="{local:Localized NextQuestion}"
+                            AutomationProperties.AutomationId="lesson-next" />
+                </WrapPanel>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</ScrollViewer>

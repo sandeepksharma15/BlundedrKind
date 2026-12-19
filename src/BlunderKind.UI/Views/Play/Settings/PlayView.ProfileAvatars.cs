@@ -46,9 +46,9 @@ public sealed partial class PlayView
         {
             CloseAvatarEditor();
             _avatarProfile = profile.Id;
-            AvatarProfileName.Text = $"{profile.Name}’s avatar";
-            AvatarChoice.ItemsSource = _avatarOptions;
-            AvatarChoice.SelectedItem = _avatarOptions.First(option => option.Kind == profile.Avatar.Kind);
+            DecisionOverlay.ProfileOptions.AvatarProfileName.Text = $"{profile.Name}’s avatar";
+            DecisionOverlay.ProfileOptions.AvatarChoice.ItemsSource = _avatarOptions;
+            DecisionOverlay.ProfileOptions.AvatarChoice.SelectedItem = _avatarOptions.First(option => option.Kind == profile.Avatar.Kind);
         }
 
         PaintAvatarPreview();
@@ -60,15 +60,15 @@ public sealed partial class PlayView
         _avatarImport = null;
         import?.Cancel();
         _avatarProfile = null;
-        AvatarPreview.Source = null;
+        DecisionOverlay.ProfileOptions.AvatarPreview.Source = null;
         _avatarDraft?.Dispose();
         _avatarDraft = null;
-        AvatarStatus.Text = null;
+        DecisionOverlay.ProfileOptions.AvatarStatus.Text = null;
     }
 
     private void AvatarChoice_Changed(object? sender, SelectionChangedEventArgs e)
     {
-        AvatarStatus.Text = null;
+        DecisionOverlay.ProfileOptions.AvatarStatus.Text = null;
         PaintAvatarPreview();
     }
 
@@ -77,21 +77,21 @@ public sealed partial class PlayView
     private void PaintAvatarPreview()
     {
         if (_avatarProfile is not { } id || Model.Profile is not { } profile || profile.Id != id
-            || AvatarChoice.SelectedItem is not AvatarOption choice)
+            || DecisionOverlay.ProfileOptions.AvatarChoice.SelectedItem is not AvatarOption choice)
         {
             return;
         }
 
         bool importing = choice.Kind == ProfileAvatarKind.Imported;
         bool cropping = importing && _avatarDraft is not null;
-        AvatarOptions.IsEnabled = !_savingAvatar && _avatarImport is null;
-        AvatarCropControls.IsVisible = cropping;
+        DecisionOverlay.ProfileOptions.AvatarOptions.IsEnabled = !_savingAvatar && _avatarImport is null;
+        DecisionOverlay.ProfileOptions.AvatarCropControls.IsVisible = cropping;
         ProfileAvatar preview = importing && profile.Avatar.Kind == ProfileAvatarKind.Imported
             ? profile.Avatar : new(choice.Kind);
-        AvatarPreview.Source = cropping && _avatarDraft is { } draft
+        DecisionOverlay.ProfileOptions.AvatarPreview.Source = cropping && _avatarDraft is { } draft
             ? new CroppedBitmap(draft, GetCrop(draft))
             : ProfileAvatarSource(preview) ?? PieceImage('K');
-        SaveAvatarButton.IsEnabled = AvatarOptions.IsEnabled && (cropping
+        DecisionOverlay.ProfileOptions.SaveAvatarButton.IsEnabled = DecisionOverlay.ProfileOptions.AvatarOptions.IsEnabled && (cropping
             || !importing && choice.Kind != profile.Avatar.Kind);
     }
 
@@ -131,9 +131,9 @@ public sealed partial class PlayView
     private PixelRect GetCrop(Bitmap image)
     {
         PixelSize size = image.PixelSize;
-        int side = Math.Max(1, (int)(Math.Min(size.Width, size.Height) / AvatarZoom.Value));
-        int x = (int)Math.Round((size.Width - side) * AvatarHorizontal.Value);
-        int y = (int)Math.Round((size.Height - side) * AvatarVertical.Value);
+        int side = Math.Max(1, (int)(Math.Min(size.Width, size.Height) / DecisionOverlay.ProfileOptions.AvatarZoom.Value));
+        int x = (int)Math.Round((size.Width - side) * DecisionOverlay.ProfileOptions.AvatarHorizontal.Value);
+        int y = (int)Math.Round((size.Height - side) * DecisionOverlay.ProfileOptions.AvatarVertical.Value);
         return new(x, y, side, side);
     }
 
@@ -147,7 +147,7 @@ public sealed partial class PlayView
 
         using CancellationTokenSource import = new();
         _avatarImport = import;
-        AvatarStatus.Text = null;
+        DecisionOverlay.ProfileOptions.AvatarStatus.Text = null;
         PaintAvatarPreview();
         try
         {
@@ -186,10 +186,10 @@ public sealed partial class PlayView
 
             _avatarDraft?.Dispose();
             _avatarDraft = draft;
-            AvatarZoom.Value = 1;
-            AvatarHorizontal.Value = AvatarVertical.Value = 0.5;
-            AvatarChoice.SelectedItem = _avatarOptions[^1];
-            AvatarStatus.Text = "Adjust the crop, then save your avatar.";
+            DecisionOverlay.ProfileOptions.AvatarZoom.Value = 1;
+            DecisionOverlay.ProfileOptions.AvatarHorizontal.Value = DecisionOverlay.ProfileOptions.AvatarVertical.Value = 0.5;
+            DecisionOverlay.ProfileOptions.AvatarChoice.SelectedItem = _avatarOptions[^1];
+            DecisionOverlay.ProfileOptions.AvatarStatus.Text = "Adjust the crop, then save your avatar.";
         }
         catch (OperationCanceledException) when (import.IsCancellationRequested)
         {
@@ -198,7 +198,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (_avatarImport == import)
-                AvatarStatus.Text = error is InvalidDataException ? error.Message : "This photo could not be opened.";
+                DecisionOverlay.ProfileOptions.AvatarStatus.Text = error is InvalidDataException ? error.Message : "This photo could not be opened.";
         }
         finally
         {
@@ -212,7 +212,7 @@ public sealed partial class PlayView
 
     private async void SaveAvatar_Click(object? sender, RoutedEventArgs e)
     {
-        if (!SaveAvatarButton.IsEnabled || _avatarProfile is not { } id || AvatarChoice.SelectedItem is not AvatarOption choice)
+        if (!DecisionOverlay.ProfileOptions.SaveAvatarButton.IsEnabled || _avatarProfile is not { } id || DecisionOverlay.ProfileOptions.AvatarChoice.SelectedItem is not AvatarOption choice)
             return;
 
         _savingAvatar = true;
@@ -225,14 +225,14 @@ public sealed partial class PlayView
             {
                 _avatarDraft?.Dispose();
                 _avatarDraft = null;
-                AvatarStatus.Text = "Avatar saved.";
+                DecisionOverlay.ProfileOptions.AvatarStatus.Text = "Avatar saved.";
             }
         }
         catch (Exception error)
         {
             Debug.WriteLine(error);
             if (_avatarProfile == id)
-                AvatarStatus.Text = "The avatar could not be saved. Try again.";
+                DecisionOverlay.ProfileOptions.AvatarStatus.Text = "The avatar could not be saved. Try again.";
         }
         finally
         {

@@ -44,6 +44,7 @@ public sealed partial class PlayView : UserControl
     public PlayView()
     {
         InitializeComponent();
+        ConnectFeatureViews();
     }
 
     internal PlayView(PlayBoardViewModel model) : this()
@@ -54,10 +55,10 @@ public sealed partial class PlayView : UserControl
         ConfigureSettings();
         SizeChanged += View_SizeChanged;
         AddHandler(KeyDownEvent, View_KeyDown, RoutingStrategies.Tunnel);
-        Squares.AddHandler(PointerPressedEvent, Board_PointerPressed, RoutingStrategies.Tunnel);
-        Squares.AddHandler(PointerMovedEvent, Board_PointerMoved, RoutingStrategies.Tunnel);
-        Squares.AddHandler(PointerReleasedEvent, Board_PointerReleased, RoutingStrategies.Tunnel);
-        Squares.PointerCaptureLost += Board_PointerCaptureLost;
+        PlayScroll.Squares.AddHandler(PointerPressedEvent, Board_PointerPressed, RoutingStrategies.Tunnel);
+        PlayScroll.Squares.AddHandler(PointerMovedEvent, Board_PointerMoved, RoutingStrategies.Tunnel);
+        PlayScroll.Squares.AddHandler(PointerReleasedEvent, Board_PointerReleased, RoutingStrategies.Tunnel);
+        PlayScroll.Squares.PointerCaptureLost += Board_PointerCaptureLost;
         Refresh();
     }
 
@@ -115,7 +116,7 @@ public sealed partial class PlayView : UserControl
                 Cursor = new Cursor(StandardCursorType.Hand)
             };
             button.Click += Square_Click;
-            Squares.Children.Add(button);
+            PlayScroll.Squares.Children.Add(button);
             _squares[index] = new(button, piece, rank, file, marker, highlight, feedbackBadge, feedback);
         }
     }
@@ -147,9 +148,9 @@ public sealed partial class PlayView : UserControl
 
     private void SizeBoard(Size size)
     {
-        DecisionPanel.MaxHeight = Math.Max(0, size.Height - 32);
+        DecisionOverlay.DecisionPanel.MaxHeight = Math.Max(0, size.Height - 32);
         LayoutNewGame(size.Width);
-        AssessmentSquares.Width = AssessmentSquares.Height = Math.Clamp(size.Width - 86, 170, 296);
+        IntroductionPage.AssessmentSquares.Width = IntroductionPage.AssessmentSquares.Height = Math.Clamp(size.Width - 86, 170, 296);
         SizeHome(size.Width);
         SizeLesson(size.Width);
         SizeReview(size.Width);
@@ -167,29 +168,29 @@ public sealed partial class PlayView : UserControl
         if (_layoutColumns != layoutColumns || _matchSidebarWidth != rightWidth)
         {
             if (_layoutColumns != layoutColumns)
-                CoachExpander.IsExpanded = coachOnLeft;
+                PlayScroll.CoachExpander.IsExpanded = coachOnLeft;
 
             _layoutColumns = layoutColumns;
             _matchSidebarWidth = rightWidth;
-            Workspace.ColumnDefinitions = [with(coachOnLeft ? $"209,14,*,16,{rightWidth}"
+            PlayScroll.Workspace.ColumnDefinitions = [with(coachOnLeft ? $"209,14,*,16,{rightWidth}"
                 : wide ? $"*,16,{rightWidth}" : "*")];
-            Workspace.RowDefinitions = [with(coachOnLeft ? "Auto" : wide ? "Auto,10,Auto" : "Auto,10,Auto,10,Auto")];
-            Grid.SetColumn(BoardColumn, coachOnLeft ? 2 : 0);
-            Grid.SetColumn(CoachPanel, 0);
-            Grid.SetRow(CoachPanel, coachOnLeft ? 0 : 2);
-            Grid.SetColumn(Sidebar, coachOnLeft ? 4 : wide ? 2 : 0);
-            Grid.SetRow(Sidebar, wide ? 0 : 4);
-            HistoryScroll.MaxHeight = wide ? 280 : 140;
+            PlayScroll.Workspace.RowDefinitions = [with(coachOnLeft ? "Auto" : wide ? "Auto,10,Auto" : "Auto,10,Auto,10,Auto")];
+            Grid.SetColumn(PlayScroll.BoardColumn, coachOnLeft ? 2 : 0);
+            Grid.SetColumn(PlayScroll.CoachPanel, 0);
+            Grid.SetRow(PlayScroll.CoachPanel, coachOnLeft ? 0 : 2);
+            Grid.SetColumn(PlayScroll.Sidebar, coachOnLeft ? 4 : wide ? 2 : 0);
+            Grid.SetRow(PlayScroll.Sidebar, wide ? 0 : 4);
+            PlayScroll.HistoryScroll.MaxHeight = wide ? 280 : 140;
 
         }
 
         int sidebarWidth = coachWidth + (wide ? 16 + rightWidth : 0);
         double availableWidth = Math.Min(1600, usableWidth) - sidebarWidth;
         double boardSize = Math.Max(0, Math.Min(availableWidth, limit));
-        Workspace.Width = boardSize + sidebarWidth;
-        BoardFrame.Width = boardSize;
-        BoardFrame.Height = boardSize;
-        WhiteClockPanel.Width = BlackClockPanel.Width = boardSize;
+        PlayScroll.Workspace.Width = boardSize + sidebarWidth;
+        PlayScroll.BoardFrame.Width = boardSize;
+        PlayScroll.BoardFrame.Height = boardSize;
+        PlayScroll.WhiteClockPanel.Width = PlayScroll.BlackClockPanel.Width = boardSize;
         SizeVariationBoards(wide, wide ? rightWidth : boardSize);
         double pieceSize = Math.Max(0, Math.Floor((boardSize - 18) / 8.0 * 0.94));
         if (_pieceSize == pieceSize)
@@ -203,8 +204,8 @@ public sealed partial class PlayView : UserControl
             square.Piece.Height = pieceSize;
         }
 
-        DraggedPiece.Width = DraggedPiece.Height = pieceSize;
-        SlidingPiece.Width = SlidingPiece.Height = pieceSize;
+        PlayScroll.DraggedPiece.Width = PlayScroll.DraggedPiece.Height = pieceSize;
+        PlayScroll.SlidingPiece.Width = PlayScroll.SlidingPiece.Height = pieceSize;
 
         RefreshSquares();
     }
@@ -219,49 +220,49 @@ public sealed partial class PlayView : UserControl
         LessonPage.IsVisible = _lessonSession is not null;
         Header.IsVisible = PlayScroll.IsVisible = !Model.IsHome && !Model.IsSettingsOpen
             && !Model.IsIntroductionOpen && !ReviewPage.IsVisible;
-        ReviewCompletedButton.IsVisible = Model.CanReviewCompletedGame;
+        PlayScroll.ReviewCompletedButton.IsVisible = Model.CanReviewCompletedGame;
         RefreshHome();
         Header.IsEnabled = !Model.IsStarting;
         RefreshSettings();
         ApplyAppearance();
         RefreshIntroduction();
-        GameStatus.Text = Model.Status;
-        GameHint.Text = Model.Hint;
+        PlayScroll.GameStatus.Text = Model.Status;
+        PlayScroll.GameHint.Text = Model.Hint;
 
         RefreshMatchCommands();
-        SavedGamesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
-        ProfilesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
+        PlayScroll.SavedGamesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
+        PlayScroll.ProfilesButton.IsEnabled = !Model.IsLoading && Model.Profile is not null;
 
-        GameMode.Text = Model.DescribeGameMode(Model.Settings);
+        Header.GameMode.Text = Model.DescribeGameMode(Model.Settings);
         RefreshMatchSeats();
-        PauseEngineMatchButton.IsVisible = Model.CanPauseEngineMatch;
-        PauseEngineMatchButton.Content = Model.IsEngineMatchPaused ? Translate("ResumeMatch") : Translate("PauseMatch");
-        GameNotice.Text = Model.Notice;
-        GameNotice.IsVisible = Model.Notice is not null;
-        RetryEngineButton.IsVisible = Model.CanRetryComputer;
+        PlayScroll.PauseEngineMatchButton.IsVisible = Model.CanPauseEngineMatch;
+        PlayScroll.PauseEngineMatchButton.Content = Model.IsEngineMatchPaused ? Translate("ResumeMatch") : Translate("PauseMatch");
+        PlayScroll.GameNotice.Text = Model.Notice;
+        PlayScroll.GameNotice.IsVisible = Model.Notice is not null;
+        PlayScroll.RetryEngineButton.IsVisible = Model.CanRetryComputer;
         RefreshClocks();
         RefreshSquares();
         RefreshLastMoveStatus();
         RefreshHistory();
         RefreshDecision();
-        SettingsButton.IsEnabled = !Model.IsLoading && !DecisionOverlay.IsVisible;
+        Header.SettingsButton.IsEnabled = !Model.IsLoading && !DecisionOverlay.IsVisible;
         HomePage.IsEnabled = HomeDestinationPage.IsEnabled = !DecisionOverlay.IsVisible;
         PlayScroll.IsEnabled = !Model.IsStarting && !DecisionOverlay.IsVisible && !Model.IsSettingsOpen && !Model.IsIntroductionOpen;
     }
 
     private void RefreshSquares()
     {
-        BoardTurnMarker.IsVisible = !Model.IsFinished;
-        BoardTurnMarker.VerticalAlignment = Model.IsWhiteTurn != Model.IsFlipped
+        PlayScroll.BoardTurnMarker.IsVisible = !Model.IsFinished;
+        PlayScroll.BoardTurnMarker.VerticalAlignment = Model.IsWhiteTurn != Model.IsFlipped
             ? VerticalAlignment.Bottom : VerticalAlignment.Top;
-        BoardTurnMarker.Background = Model.IsWhiteTurn ? _parchment : _ink;
-        BoardTurnMarker.BorderBrush = Model.IsWhiteTurn ? _ink : _parchment;
+        PlayScroll.BoardTurnMarker.Background = Model.IsWhiteTurn ? _parchment : _ink;
+        PlayScroll.BoardTurnMarker.BorderBrush = Model.IsWhiteTurn ? _ink : _parchment;
 
         string? last = Model.LastMove?.Uci;
         IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
         LastMoveIndicator indicator = CurrentLastMoveIndicator;
         bool shadeLastMove = indicator is LastMoveIndicator.Squares or LastMoveIndicator.SquaresAndArrow;
-        MoveArrows.SetMoves(Model.IsFlipped, last, lines.Count > 0 ? lines[0].Move : null,
+        PlayScroll.MoveArrows.SetMoves(Model.IsFlipped, last, lines.Count > 0 ? lines[0].Move : null,
             lines.Count > 1 ? lines[1].Move : null, indicator);
         for (int index = 0; index < _squares.Length; index++)
         {
@@ -343,12 +344,12 @@ public sealed partial class PlayView : UserControl
         IReadOnlyList<string> moves = Model.Moves;
         if (_shownGame != Model.GameId)
         {
-            MoveRows.Children.Clear();
+            PlayScroll.MoveRows.Children.Clear();
             _shownMoves = 0;
             _latestMoveCell = null;
             _shownGame = Model.GameId;
-            EmptyHistory.IsVisible = moves.Count == 0;
-            HistoryHeading.IsVisible = HistoryScroll.IsVisible = moves.Count != 0;
+            PlayScroll.EmptyHistory.IsVisible = moves.Count == 0;
+            PlayScroll.HistoryHeading.IsVisible = PlayScroll.HistoryScroll.IsVisible = moves.Count != 0;
         }
 
         if (moves.Count == _shownMoves)
@@ -356,7 +357,7 @@ public sealed partial class PlayView : UserControl
 
         if (moves.Count < _shownMoves)
         {
-            MoveRows.Children.Clear();
+            PlayScroll.MoveRows.Children.Clear();
             _shownMoves = 0;
             _latestMoveCell = null;
         }
@@ -371,13 +372,13 @@ public sealed partial class PlayView : UserControl
                 Grid row = new()
                 {
                     ColumnDefinitions = [with("34,*,*")],
-                    Background = Brush.Parse(MoveRows.Children.Count % 2 == 0 ? "#26352C" : "#1C2923")
+                    Background = Brush.Parse(PlayScroll.MoveRows.Children.Count % 2 == 0 ? "#26352C" : "#1C2923")
                 };
                 AddHistoryCell(row, 0, $"{start.FullmoveNumber + (long)offset / 2}.", _parchment, null);
-                MoveRows.Children.Add(row);
+                PlayScroll.MoveRows.Children.Add(row);
             }
 
-            Grid current = (Grid)MoveRows.Children[^1];
+            Grid current = (Grid)PlayScroll.MoveRows.Children[^1];
             if (_latestMoveCell is { } previous)
             {
                 previous.Foreground = _parchment;
@@ -389,10 +390,10 @@ public sealed partial class PlayView : UserControl
             _shownMoves++;
         }
 
-        EmptyHistory.IsVisible = moves.Count == 0;
-        HistoryHeading.IsVisible = HistoryScroll.IsVisible = moves.Count != 0;
+        PlayScroll.EmptyHistory.IsVisible = moves.Count == 0;
+        PlayScroll.HistoryHeading.IsVisible = PlayScroll.HistoryScroll.IsVisible = moves.Count != 0;
         if (moves.Count != 0)
-            Dispatcher.UIThread.Post(HistoryScroll.ScrollToEnd);
+            Dispatcher.UIThread.Post(PlayScroll.HistoryScroll.ScrollToEnd);
     }
 
     private static TextBlock AddHistoryCell(Grid row, int column, string text, IBrush color, string? automationId)
@@ -432,7 +433,7 @@ public sealed partial class PlayView : UserControl
         DecisionOverlay.IsVisible = visible;
         LayoutNewGame(Bounds.Width);
 
-        NewGameButton.IsEnabled = !visible;
+        Header.NewGameButton.IsEnabled = !visible;
 
         if (!visible)
         {
@@ -451,47 +452,47 @@ public sealed partial class PlayView : UserControl
             return;
         }
 
-        DecisionScroll.Offset = default;
+        DecisionOverlay.DecisionScroll.Offset = default;
 
-        DecisionTitle.Text = decision switch
+        DecisionOverlay.DecisionTitle.Text = decision switch
         {
             MatchDecision.Draw => Translate("OfferDraw"),
             MatchDecision.Resign => Translate("Resign"),
             _ => promotion ? Translate("PromotePawn") : savedGames ? Translate("SavedGames") : profiles ? Translate("LocalProfiles")
                 : _pendingStartingFen is null ? Translate("NewGame") : Translate("PlayCustomPosition")
         };
-        DecisionMessage.Text = decision == MatchDecision.Draw
+        DecisionOverlay.DecisionMessage.Text = decision == MatchDecision.Draw
             ? (Model.Settings.ComputerOpponent ? Translate("AskYourOpponentToEndTheGameAsADraw") : Translate("BothPlayersMustAgreeToEndTheGameInADraw"))
             : decision == MatchDecision.Resign ? Translate("ResigningEndsThisMatchAreYouSure")
             : promotion ? Translate("ChooseThePieceYourPawnBecomes")
             : savedGames ? Translate("SelectAGameToResume") : profiles ? Translate("EachProfileHasItsOwnSavedGames")
             : _pendingStartingFen is null ? Translate("UnfinishedGamesCanBeResumedLater")
             : Translate("CustomGameHelp");
-        PromotionChoices.IsVisible = promotion;
-        ProfileOptions.IsVisible = profiles;
-        CancelDecisionButton.IsEnabled = !profiles || !Model.IsLoading;
+        DecisionOverlay.PromotionChoices.IsVisible = promotion;
+        DecisionOverlay.ProfileOptions.IsVisible = profiles;
+        DecisionOverlay.CancelDecisionButton.IsEnabled = !profiles || !Model.IsLoading;
         if (profiles)
-            ProfileName.Text = string.Empty;
-        ConfirmNewGameButton.IsVisible = Model.IsNewGamePending;
-        ConfirmMatchDecisionButton.IsVisible = decision is not null;
-        ConfirmMatchDecisionButton.Content = decision == MatchDecision.Draw
+            DecisionOverlay.ProfileOptions.ProfileName.Text = string.Empty;
+        DecisionOverlay.ConfirmNewGameButton.IsVisible = Model.IsNewGamePending;
+        DecisionOverlay.ConfirmMatchDecisionButton.IsVisible = decision is not null;
+        DecisionOverlay.ConfirmMatchDecisionButton.Content = decision == MatchDecision.Draw
             ? (Model.Settings.ComputerOpponent ? Translate("SendOffer") : Translate("AcceptDraw")) : Translate("Resign");
-        GameOptions.IsVisible = Model.IsNewGamePending;
-        SavedGamesScroll.IsVisible = savedGames;
+        DecisionOverlay.GameOptions.IsVisible = Model.IsNewGamePending;
+        DecisionOverlay.SavedGamesScroll.IsVisible = savedGames;
         if (Model.IsNewGamePending)
             SetGameOptions();
         if (promotion)
         {
-            SetPromotionPiece(QueenButton, 'q');
-            SetPromotionPiece(RookButton, 'r');
-            SetPromotionPiece(BishopButton, 'b');
-            SetPromotionPiece(KnightButton, 'n');
+            SetPromotionPiece(DecisionOverlay.QueenButton, 'q');
+            SetPromotionPiece(DecisionOverlay.RookButton, 'r');
+            SetPromotionPiece(DecisionOverlay.BishopButton, 'b');
+            SetPromotionPiece(DecisionOverlay.KnightButton, 'n');
         }
 
         Dispatcher.UIThread.Post(() =>
         {
             if (DecisionOverlay.IsVisible)
-                (promotion ? QueenButton : CancelDecisionButton).Focus();
+                (promotion ? DecisionOverlay.QueenButton : DecisionOverlay.CancelDecisionButton).Focus();
         });
     }
 
@@ -548,13 +549,13 @@ public sealed partial class PlayView : UserControl
     {
         if (_lessonSession is not null)
         {
-            if (e.Key == Key.Escape && !LessonPicker.IsDropDownOpen && !TacticalPiecePicker.IsDropDownOpen)
+            if (e.Key == Key.Escape && !LessonPage.LessonPicker.IsDropDownOpen && !LessonPage.TacticalPiecePicker.IsDropDownOpen)
             {
                 CloseLesson();
                 e.Handled = true;
             }
             else
-                NavigateBoard(LessonSquares, e);
+                NavigateBoard(LessonPage.LessonSquares, e);
 
             return;
         }
@@ -569,9 +570,9 @@ public sealed partial class PlayView : UserControl
                     e.Handled = true;
                 }
                 else
-                    NavigateBoard(AssessmentSquares, e);
+                    NavigateBoard(IntroductionPage.AssessmentSquares, e);
             }
-            else if (e.Key == Key.Escape && !IntroductionExperience.IsDropDownOpen)
+            else if (e.Key == Key.Escape && !IntroductionPage.IntroductionExperience.IsDropDownOpen)
             {
                 _ = CloseIntroductionAsync(setUpGame: false);
                 e.Handled = true;
@@ -582,8 +583,8 @@ public sealed partial class PlayView : UserControl
 
         if (Model.IsSettingsOpen)
         {
-            if (e.Key == Key.Escape && !BoardThemeChoice.IsDropDownOpen && !PieceThemeChoice.IsDropDownOpen
-                && !LastMoveIndicatorChoice.IsDropDownOpen && !PieceInputChoice.IsDropDownOpen)
+            if (e.Key == Key.Escape && !SettingsPage.BoardThemeChoice.IsDropDownOpen && !SettingsPage.PieceThemeChoice.IsDropDownOpen
+                && !SettingsPage.LastMoveIndicatorChoice.IsDropDownOpen && !SettingsPage.PieceInputChoice.IsDropDownOpen)
             {
                 CloseSettings();
                 e.Handled = true;
@@ -594,7 +595,7 @@ public sealed partial class PlayView : UserControl
 
         if (_studyOpen)
         {
-            if (e.Key == Key.Escape && !StudyFormat.IsDropDownOpen && !StudyMarkColorChoice.IsDropDownOpen)
+            if (e.Key == Key.Escape && !AnalysisPage.StudyFormat.IsDropDownOpen && !AnalysisPage.StudyMarkColorChoice.IsDropDownOpen)
             {
                 if (_studyMarkDraft is not null)
                     CancelStudyMarks();
@@ -604,7 +605,7 @@ public sealed partial class PlayView : UserControl
             }
             else
             {
-                NavigateBoard(StudySquares, e);
+                NavigateBoard(AnalysisPage.StudySquares, e);
             }
 
             return;
@@ -619,7 +620,7 @@ public sealed partial class PlayView : UserControl
             }
             else
             {
-                NavigateBoard(ReviewBoard, e);
+                NavigateBoard(ReviewPage.ReviewBoard, e);
             }
 
             return;
@@ -634,13 +635,13 @@ public sealed partial class PlayView : UserControl
 
         if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null || Model.IsComputerMoveRequested))
         {
-            if (Model.IsNewGamePending && (StartingPositionPicker.IsDropDownOpen || OddsPiecePicker.IsDropDownOpen
-                || OddsSidePicker.IsDropDownOpen || OpeningPositionPicker.IsDropDownOpen))
+            if (Model.IsNewGamePending && (DecisionOverlay.GameOptions.StartingPositionPicker.IsDropDownOpen || DecisionOverlay.GameOptions.OddsPiecePicker.IsDropDownOpen
+                || DecisionOverlay.GameOptions.OddsSidePicker.IsDropDownOpen || DecisionOverlay.GameOptions.OpeningPositionPicker.IsDropDownOpen))
             {
                 return;
             }
 
-            if (Model.IsProfilesOpen && AvatarChoice.IsDropDownOpen)
+            if (Model.IsProfilesOpen && DecisionOverlay.ProfileOptions.AvatarChoice.IsDropDownOpen)
                 return;
 
             Model.Cancel();
@@ -648,7 +649,7 @@ public sealed partial class PlayView : UserControl
             return;
         }
 
-        NavigateBoard(Squares, e);
+        NavigateBoard(PlayScroll.Squares, e);
     }
 
     private void Square_Click(object? sender, RoutedEventArgs e)

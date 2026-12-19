@@ -23,18 +23,18 @@ public sealed partial class PlayView
         if (_studyMarkNode != node)
         {
             _studyMarkNode = node;
-            StudyMarksStatus.Text = null;
+            AnalysisPage.StudyMarksStatus.Text = null;
         }
 
         bool marking = _studyMarkDraft is not null;
-        OpenStudyMarksButton.IsVisible = available && !marking;
-        StudyMarksTools.IsVisible = marking;
-        StudyMarksStatus.IsVisible = available && !string.IsNullOrEmpty(StudyMarksStatus.Text);
-        StudyArrowTool.Classes.Set("primary", _studyArrowMode);
-        StudyArrowTool.Classes.Set("tool", !_studyArrowMode);
-        StudyHighlightTool.Classes.Set("primary", !_studyArrowMode);
-        StudyHighlightTool.Classes.Set("tool", _studyArrowMode);
-        StudyMarksOverlay.SetStudyMarks(marks);
+        AnalysisPage.OpenStudyMarksButton.IsVisible = available && !marking;
+        AnalysisPage.StudyMarksTools.IsVisible = marking;
+        AnalysisPage.StudyMarksStatus.IsVisible = available && !string.IsNullOrEmpty(AnalysisPage.StudyMarksStatus.Text);
+        AnalysisPage.StudyArrowTool.Classes.Set("primary", _studyArrowMode);
+        AnalysisPage.StudyArrowTool.Classes.Set("tool", !_studyArrowMode);
+        AnalysisPage.StudyHighlightTool.Classes.Set("primary", !_studyArrowMode);
+        AnalysisPage.StudyHighlightTool.Classes.Set("tool", _studyArrowMode);
+        AnalysisPage.StudyMarksOverlay.SetStudyMarks(marks);
     }
 
     private void OpenStudyMarks_Click(object? sender, RoutedEventArgs e)
@@ -46,7 +46,7 @@ public sealed partial class PlayView
         _studyArrowMode = true;
         _studyMarkStart = null;
         ClearStudySelection();
-        StudyMarksStatus.Text = Translate("ArrowStartSquare");
+        AnalysisPage.StudyMarksStatus.Text = Translate("ArrowStartSquare");
         PaintStudy();
     }
 
@@ -57,7 +57,7 @@ public sealed partial class PlayView
 
         _studyArrowMode = tool == "arrow";
         _studyMarkStart = null;
-        StudyMarksStatus.Text = _studyArrowMode ? Translate("ArrowStartSquare") : Translate("HighlightSelectSquare");
+        AnalysisPage.StudyMarksStatus.Text = _studyArrowMode ? Translate("ArrowStartSquare") : Translate("HighlightSelectSquare");
         PaintStudy();
     }
 
@@ -66,18 +66,18 @@ public sealed partial class PlayView
         if (_studyMarkDraft is not { } marks)
             return;
 
-        StudyMarkColor color = (StudyMarkColor)Math.Max(0, StudyMarkColorChoice.SelectedIndex);
+        StudyMarkColor color = (StudyMarkColor)Math.Max(0, AnalysisPage.StudyMarkColorChoice.SelectedIndex);
         if (!_studyArrowMode)
         {
             ToggleStudyMark(marks, new(color, square));
-            StudyMarksStatus.Text = Translate("HighlightToggleSquare");
+            AnalysisPage.StudyMarksStatus.Text = Translate("HighlightToggleSquare");
             return;
         }
 
         if (_studyMarkStart is not { } start)
         {
             _studyMarkStart = square;
-            StudyMarksStatus.Text = Translate("ArrowDestinationSquare", square);
+            AnalysisPage.StudyMarksStatus.Text = Translate("ArrowDestinationSquare", square);
             return;
         }
 
@@ -85,7 +85,7 @@ public sealed partial class PlayView
             ToggleStudyMark(marks, new(color, start, square));
 
         _studyMarkStart = null;
-        StudyMarksStatus.Text = Translate("AnotherArrowOrApply");
+        AnalysisPage.StudyMarksStatus.Text = Translate("AnotherArrowOrApply");
     }
 
     private static void ToggleStudyMark(List<AnalysisBoardMark> marks, AnalysisBoardMark mark)
@@ -103,7 +103,7 @@ public sealed partial class PlayView
     {
         _studyMarkDraft?.Clear();
         _studyMarkStart = null;
-        StudyMarksStatus.Text = Translate("MarksCleared");
+        AnalysisPage.StudyMarksStatus.Text = Translate("MarksCleared");
         PaintStudy();
     }
 
@@ -119,7 +119,7 @@ public sealed partial class PlayView
     {
         _studyMarkDraft = null;
         _studyMarkStart = null;
-        StudyMarksStatus.Text = null;
+        AnalysisPage.StudyMarksStatus.Text = null;
     }
 
     private async void ApplyStudyMarks_Click(object? sender, RoutedEventArgs e)
@@ -133,17 +133,17 @@ public sealed partial class PlayView
 
         if (_savedStudy is not { } entry)
         {
-            StudyMarksStatus.Text = Translate("MarksAppliedUnsaved");
+            AnalysisPage.StudyMarksStatus.Text = Translate("MarksAppliedUnsaved");
             PaintStudy();
             return;
         }
 
-        StudyMarksStatus.Text = Translate("SavingMarks");
+        AnalysisPage.StudyMarksStatus.Text = Translate("SavingMarks");
         PaintStudy();
         bool saved = await SaveCurrentStudyAsync(entry);
         if (_studyOpen && _study == study && study.Current == node)
         {
-            StudyMarksStatus.Text = saved ? Translate("MarksSaved") : Translate("MarksSaveRetry");
+            AnalysisPage.StudyMarksStatus.Text = saved ? Translate("MarksSaved") : Translate("MarksSaveRetry");
             PaintStudy();
         }
     }

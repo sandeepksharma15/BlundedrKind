@@ -44,7 +44,7 @@ public sealed partial class PlayView
                 : Translate("MoveBetweenSquares", uci[..2], uci[2..4]);
         }
 
-        LastMoveStatus.IsVisible = description is not null;
-        LastMoveStatus.Text = description is null ? null : Translate("LastMoveDescription", description);
+        PlayScroll.LastMoveStatus.IsVisible = description is not null;
+        PlayScroll.LastMoveStatus.Text = description is null ? null : Translate("LastMoveDescription", description);
     }
 }

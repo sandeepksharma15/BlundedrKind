@@ -80,7 +80,7 @@ public sealed partial class PlayView
 
     private void ConfigureMatchControls()
     {
-        TimeControlPicker.ItemsSource = _timeOptions;
+        DecisionOverlay.GameOptions.TimeControlPicker.ItemsSource = _timeOptions;
         ConfigureNewGameControls();
         _clockTimer.Tick += (_, _) => Model.Tick();
     }
@@ -89,10 +89,10 @@ public sealed partial class PlayView
 
     private void RefreshMatchSeats()
     {
-        Grid.SetRow(WhiteClockPanel, Model.IsFlipped ? 0 : 4);
-        Grid.SetRow(BlackClockPanel, Model.IsFlipped ? 4 : 0);
-        SetSeat(ChessColor.White, WhiteSeatPortrait, WhiteSeatName, WhiteSeatDetail);
-        SetSeat(ChessColor.Black, BlackSeatPortrait, BlackSeatName, BlackSeatDetail);
+        Grid.SetRow(PlayScroll.WhiteClockPanel, Model.IsFlipped ? 0 : 4);
+        Grid.SetRow(PlayScroll.BlackClockPanel, Model.IsFlipped ? 4 : 0);
+        SetSeat(ChessColor.White, PlayScroll.WhiteSeatPortrait, PlayScroll.WhiteSeatName, PlayScroll.WhiteSeatDetail);
+        SetSeat(ChessColor.Black, PlayScroll.BlackSeatPortrait, PlayScroll.BlackSeatName, PlayScroll.BlackSeatDetail);
     }
 
     private void SetSeat(ChessColor color, Image portrait, TextBlock name, TextBlock detail)
@@ -149,13 +149,13 @@ public sealed partial class PlayView
     private void RefreshClocks()
     {
         ClockReading? clock = Model.Clock;
-        WhiteClockBadge.IsVisible = BlackClockBadge.IsVisible = clock is not null;
-        WhiteClockPanel.BorderBrush = !Model.IsFinished && Model.IsWhiteTurn ? _accent : null;
-        BlackClockPanel.BorderBrush = !Model.IsFinished && !Model.IsWhiteTurn ? _accent : null;
+        PlayScroll.WhiteClockBadge.IsVisible = PlayScroll.BlackClockBadge.IsVisible = clock is not null;
+        PlayScroll.WhiteClockPanel.BorderBrush = !Model.IsFinished && Model.IsWhiteTurn ? _accent : null;
+        PlayScroll.BlackClockPanel.BorderBrush = !Model.IsFinished && !Model.IsWhiteTurn ? _accent : null;
         if (clock is not null)
         {
-            WhiteClock.Text = FormatClock(clock.White);
-            BlackClock.Text = FormatClock(clock.Black);
+            PlayScroll.WhiteClock.Text = FormatClock(clock.White);
+            PlayScroll.BlackClock.Text = FormatClock(clock.Black);
         }
     }
 
@@ -171,10 +171,10 @@ public sealed partial class PlayView
             return;
 
         _shownSaves = Model.SavedGames;
-        SavedGameChoices.Children.Clear();
+        DecisionOverlay.SavedGameChoices.Children.Clear();
         if (_shownSaves.Count == 0)
         {
-            SavedGameChoices.Children.Add(new TextBlock { Text = Translate("NoUnfinishedGames"), Foreground = _parchment });
+            DecisionOverlay.SavedGameChoices.Children.Add(new TextBlock { Text = Translate("NoUnfinishedGames"), Foreground = _parchment });
             return;
         }
 
@@ -195,7 +195,7 @@ public sealed partial class PlayView
             resume.Classes.Add("tool");
             AutomationProperties.SetAutomationId(resume, $"resume-{save.Id:N}");
             resume.Click += (_, _) => Model.ResumeGame(save);
-            SavedGameChoices.Children.Add(resume);
+            DecisionOverlay.SavedGameChoices.Children.Add(resume);
         }
     }
 
@@ -209,12 +209,12 @@ public sealed partial class PlayView
     {
         PieceInputMode input = CurrentPieceInput;
         if (input == PieceInputMode.ClickOrTap || (e.Pointer.Type == PointerType.Mouse
-            && e.GetCurrentPoint(Squares).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed))
+            && e.GetCurrentPoint(PlayScroll.Squares).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed))
         {
             return;
         }
 
-        Point position = e.GetPosition(Squares);
+        Point position = e.GetPosition(PlayScroll.Squares);
         int index = SquareAt(position);
         if (_dragPointer is not null || index < 0 || !Model.CanStartDrag(SquareName(index)))
         {
@@ -229,7 +229,7 @@ public sealed partial class PlayView
         _dragOrigin = position;
         _dragIndex = index;
         _squares[index].Button.Focus(NavigationMethod.Pointer);
-        e.Pointer.Capture(Squares);
+        e.Pointer.Capture(PlayScroll.Squares);
         e.Handled = true;
     }
 
@@ -238,7 +238,7 @@ public sealed partial class PlayView
         if (_dragPointer != e.Pointer)
             return;
 
-        Point position = e.GetPosition(Squares);
+        Point position = e.GetPosition(PlayScroll.Squares);
         if (!_dragging)
         {
             Vector motion = position - _dragOrigin;
@@ -248,13 +248,13 @@ public sealed partial class PlayView
             _dragging = true;
             string source = SquareName(_dragIndex);
             Model.BeginDrag(source);
-            DraggedPiece.Source = PieceImage(Model.PieceAt(source));
-            DraggedPiece.IsVisible = true;
+            PlayScroll.DraggedPiece.Source = PieceImage(Model.PieceAt(source));
+            PlayScroll.DraggedPiece.IsVisible = true;
             _squares[_dragIndex].Piece.Opacity = 0.35;
         }
 
-        Canvas.SetLeft(DraggedPiece, position.X - _pieceSize / 2);
-        Canvas.SetTop(DraggedPiece, position.Y - _pieceSize / 2);
+        Canvas.SetLeft(PlayScroll.DraggedPiece, position.X - _pieceSize / 2);
+        Canvas.SetTop(PlayScroll.DraggedPiece, position.Y - _pieceSize / 2);
         e.Handled = true;
     }
 
@@ -263,7 +263,7 @@ public sealed partial class PlayView
         if (_dragPointer != e.Pointer)
             return;
 
-        int target = SquareAt(e.GetPosition(Squares));
+        int target = SquareAt(e.GetPosition(PlayScroll.Squares));
         string source = SquareName(_dragIndex);
         bool dragging = _dragging;
         ClearDrag();
@@ -302,13 +302,13 @@ public sealed partial class PlayView
     {
         _dragPointer = null;
         _dragging = false;
-        DraggedPiece.IsVisible = false;
+        PlayScroll.DraggedPiece.IsVisible = false;
         _squares[_dragIndex].Piece.Opacity = 1;
     }
 
     private int SquareAt(Point position)
     {
-        Size size = Squares.Bounds.Size;
+        Size size = PlayScroll.Squares.Bounds.Size;
         if (position.X < 0 || position.Y < 0 || position.X >= size.Width || position.Y >= size.Height)
             return -1;
 

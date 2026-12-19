@@ -1,0 +1,72 @@
+<ScrollViewer xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="using:BlunderKind.UI"
+            x:Class="BlunderKind.UI.IntroductionView" Background="#14221B" IsVisible="False"
+              KeyboardNavigation.TabNavigation="Cycle" HorizontalScrollBarVisibility="Disabled">
+    <Border Classes="panel" MaxWidth="490" Margin="18" Padding="22"
+            HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="15">
+            <TextBlock x:Name="IntroductionTitle" FontFamily="Georgia, serif" FontSize="26" TextWrapping="Wrap"
+                       AutomationProperties.AutomationId="intro-title" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock x:Name="IntroductionDescription" Foreground="#BDCBBC" TextWrapping="Wrap" MaxWidth="410" />
+            <Image x:Name="IntroductionWizard" Stretch="UniformToFill" Height="160" Width="160"
+                   HorizontalAlignment="Left" Source="avares://BlunderKind.UI/Assets/Startup/wizard.jpg" />
+            <StackPanel x:Name="IntroductionPractice" Spacing="10" IsVisible="False">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                    <StackPanel>
+                        <Button x:Name="PracticeE4" Width="58" Height="58" Theme="{DynamicResource ChessSquare}" AutomationProperties.Name="e4"
+                                AutomationProperties.AutomationId="intro-e4">
+                            <Grid IsHitTestVisible="False">
+                                <Image x:Name="PracticeDestinationPiece" Width="39" Height="39" />
+                                <TextBlock Text="e4" FontSize="10" Foreground="#302016" Margin="4,2" />
+                            </Grid>
+                        </Button>
+                        <Border x:Name="PracticeE3" Width="58" Height="58">
+                            <TextBlock Text="e3" FontSize="10" Foreground="#FBF0D4" Margin="4,2" />
+                        </Border>
+                        <Button x:Name="PracticeE2" Width="58" Height="58" Theme="{DynamicResource ChessSquare}" AutomationProperties.Name="{local:Localized IntroductionPawnSquare}"
+                                AutomationProperties.AutomationId="intro-e2">
+                            <Grid IsHitTestVisible="False">
+                                <Image x:Name="PracticeStartPiece" Width="39" Height="39" />
+                                <TextBlock Text="e2" FontSize="10" Foreground="#302016" Margin="4,2" />
+                                <Border x:Name="PracticeSelection" IsVisible="False" BorderThickness="3" BorderBrush="#E1B87C" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock x:Name="PracticeHint" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"
+                               AutomationProperties.AutomationId="intro-practice-hint" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+            </StackPanel>
+            <StackPanel x:Name="AssessmentPanel" Spacing="10" IsVisible="False">
+                <UniformGrid x:Name="AssessmentSquares" Rows="8" Columns="8" Width="288" Height="288"
+                             HorizontalAlignment="Center" KeyboardNavigation.TabNavigation="Once" />
+                <TextBlock x:Name="AssessmentFeedback" TextWrapping="Wrap" Foreground="#E1B87C"
+                           AutomationProperties.AutomationId="assessment-feedback" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <TextBlock x:Name="AssessmentSummary" IsVisible="False" TextWrapping="Wrap"
+                       AutomationProperties.AutomationId="assessment-summary" AutomationProperties.LiveSetting="Polite" />
+            <StackPanel x:Name="IntroductionRecommendation" Spacing="8" IsVisible="False">
+                <TextBlock x:Name="IntroductionExperienceLabel" Text="{local:Localized ChessExperience}" />
+                <ComboBox x:Name="IntroductionExperience" HorizontalAlignment="Stretch" MinHeight="44"
+                          AutomationProperties.Name="{local:Localized ChessExperience}" AutomationProperties.AutomationId="intro-experience" />
+                <Border Classes="panel" Background="#26352C" Padding="10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Image x:Name="RecommendedPortrait" Width="60" Height="60" Stretch="UniformToFill" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                            <TextBlock x:Name="RecommendedName" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="intro-opponent" />
+                            <TextBlock x:Name="RecommendedDifficulty" Foreground="#BDCBBC" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+            <Button x:Name="StartAssessment" Classes="tool" Content="{local:Localized TrySkillAssessment}" IsVisible="False"
+                    AutomationProperties.AutomationId="start-assessment" />
+            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                <Button x:Name="IntroductionSkip" Classes="tool" Content="{local:Localized SkipIntroduction}" AutomationProperties.AutomationId="intro-skip" />
+                <Button x:Name="IntroductionBack" Classes="tool" Content="{local:Localized Back}" AutomationProperties.AutomationId="intro-back" />
+                <Button x:Name="IntroductionNext" Classes="tool primary" Content="{local:Localized Next}" AutomationProperties.AutomationId="intro-next" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</ScrollViewer>

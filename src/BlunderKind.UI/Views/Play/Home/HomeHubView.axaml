@@ -1,0 +1,78 @@
+<ScrollViewer xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="using:BlunderKind.UI"
+            x:Class="BlunderKind.UI.HomeHubView" IsVisible="False" HorizontalScrollBarVisibility="Disabled"
+              AutomationProperties.AutomationId="home-page">
+    <StackPanel MaxWidth="1120" Margin="16,14,16,22" Spacing="13">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Button x:Name="HomeProfileButton" Classes="tool" HorizontalAlignment="Left" AutomationProperties.AutomationId="home-profile" />
+            <Button x:Name="HomeSettingsButton" Grid.Column="1" Classes="tool" Content="{local:Localized Settings}" AutomationProperties.AutomationId="home-settings" />
+        </Grid>
+        <Grid x:Name="HomeLayout" ColumnSpacing="18" RowSpacing="16">
+            <Grid x:Name="HomeHero" Height="224">
+                <Border CornerRadius="16" Background="#182C23" ClipToBounds="True" Margin="1">
+                    <Grid>
+                        <Image x:Name="HomeArtworkImage" Stretch="UniformToFill" />
+                        <Border>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Color="#00101914" Offset="0.2" />
+                                    <GradientStop Color="#E8101914" Offset="0.92" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <TextBlock Text="BlunderKind" FontFamily="Georgia, serif" FontSize="41" Foreground="#FFEAC8"
+                                   VerticalAlignment="Bottom" Margin="22,0,18,17"
+                                   AutomationProperties.AutomationId="home-title" />
+                    </Grid>
+                </Border>
+                <Border CornerRadius="16" BorderThickness="1.5" BorderBrush="#B48B5D" IsHitTestVisible="False" />
+            </Grid>
+            <Border x:Name="HomeResumePanel" Classes="panel" Background="#20362A" BorderBrush="#977549" Padding="11">
+                <StackPanel x:Name="HomeActions" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Name="HomeContinueButton" Classes="home-action primary"
+                            MinHeight="62" AutomationProperties.AutomationId="home-continue">
+                        <StackPanel Spacing="3" IsHitTestVisible="False">
+                            <TextBlock Text="{local:Localized ContinuePreviousGame}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="HomeContinueDetail" FontSize="12" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="home-continue-detail" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="HomeNewGameButton" Classes="home-action" Content="{local:Localized StartANewGame}" AutomationProperties.AutomationId="home-new-game" />
+                </StackPanel>
+            </Border>
+        </Grid>
+        <UniformGrid x:Name="HomeDestinations" Columns="4" Margin="-5,0">
+            <Button x:Name="HomePlayButton" Classes="home-action home-tile" Tag="Play"
+                    AutomationProperties.Name="{local:Localized Play}" AutomationProperties.AutomationId="home-play">
+                <StackPanel Spacing="5">
+                    <TextBlock Classes="hub-title" Text="{local:Localized Play}" />
+                    <TextBlock Classes="hub-detail" Text="{local:Localized NewAndSavedGames}" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="HomeLearnButton" Classes="home-action home-tile" Tag="Learn"
+                    AutomationProperties.Name="{local:Localized Learn}" AutomationProperties.AutomationId="home-learn">
+                <StackPanel Spacing="5">
+                    <TextBlock Classes="hub-title" Text="{local:Localized Learn}" />
+                    <TextBlock Classes="hub-detail" Text="{local:Localized IntroductionAndSkillAssessment}" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="HomeAnalyzeButton" Classes="home-action home-tile" Tag="Analyze"
+                    AutomationProperties.Name="{local:Localized Analyze}" AutomationProperties.AutomationId="home-analyze">
+                <StackPanel Spacing="5">
+                    <TextBlock Classes="hub-title" Text="{local:Localized Analyze}" />
+                    <TextBlock Classes="hub-detail" Text="{local:Localized GameReviewAndMistakePractice}" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="HomeProgressButton" Classes="home-action home-tile" Tag="Progress"
+                    AutomationProperties.Name="{local:Localized Progress}" AutomationProperties.AutomationId="home-progress">
+                <StackPanel Spacing="5">
+                    <TextBlock Classes="hub-title" Text="{local:Localized Progress}" />
+                    <TextBlock Classes="hub-detail" Text="{local:Localized GamesCompletedOnThisProfile}" />
+                </StackPanel>
+            </Button>
+        </UniformGrid>
+        <TextBlock x:Name="HomeNotice" Foreground="#F0BF9D" TextWrapping="Wrap"
+                   IsVisible="False" AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+</ScrollViewer>

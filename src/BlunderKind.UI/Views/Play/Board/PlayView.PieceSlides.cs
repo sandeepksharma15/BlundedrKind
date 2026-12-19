@@ -31,7 +31,7 @@ public sealed partial class PlayView
             || (ChessPosition.HasChess960CastlingRights(Model.Settings.StartingFen)
                 && Model.Moves.Count > 0
                 && Model.Moves[^1].StartsWith("O-O", StringComparison.Ordinal))
-            || Squares.Bounds.Width <= 0 || Squares.Bounds.Height <= 0)
+            || PlayScroll.Squares.Bounds.Width <= 0 || PlayScroll.Squares.Bounds.Height <= 0)
         {
             return;
         }
@@ -52,16 +52,16 @@ public sealed partial class PlayView
         _pieceSlide = slide;
         _slideDestination = piece;
 
-        double cellWidth = Squares.Bounds.Width / 8;
-        double cellHeight = Squares.Bounds.Height / 8;
+        double cellWidth = PlayScroll.Squares.Bounds.Width / 8;
+        double cellHeight = PlayScroll.Squares.Bounds.Height / 8;
         double startX = (origin % 8 + 0.5) * cellWidth - _pieceSize / 2;
         double startY = (origin / 8 + 0.5) * cellHeight - _pieceSize / 2;
         double endX = (destination % 8 + 0.5) * cellWidth - _pieceSize / 2;
         double endY = (destination / 8 + 0.5) * cellHeight - _pieceSize / 2;
-        SlidingPiece.Source = piece.Source;
-        Canvas.SetLeft(SlidingPiece, startX);
-        Canvas.SetTop(SlidingPiece, startY);
-        SlidingPiece.IsVisible = true;
+        PlayScroll.SlidingPiece.Source = piece.Source;
+        Canvas.SetLeft(PlayScroll.SlidingPiece, startX);
+        Canvas.SetTop(PlayScroll.SlidingPiece, startY);
+        PlayScroll.SlidingPiece.IsVisible = true;
         piece.Opacity = 0;
 
         Animation animation = new()
@@ -76,7 +76,7 @@ public sealed partial class PlayView
 
         try
         {
-            await animation.RunAsync(SlidingPiece, slide.Token);
+            await animation.RunAsync(PlayScroll.SlidingPiece, slide.Token);
         }
         catch (OperationCanceledException) when (slide.IsCancellationRequested)
         {
@@ -108,7 +108,7 @@ public sealed partial class PlayView
             piece.Opacity = 1;
 
         _slideDestination = null;
-        SlidingPiece.IsVisible = false;
-        SlidingPiece.Source = null;
+        PlayScroll.SlidingPiece.IsVisible = false;
+        PlayScroll.SlidingPiece.Source = null;
     }
 }
