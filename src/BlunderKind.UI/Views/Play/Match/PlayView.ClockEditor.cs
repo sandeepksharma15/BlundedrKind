@@ -65,6 +65,8 @@ public sealed partial class PlayView
         bool computer = _gameModeChoice == GameModeChoice.Computer;
         bool separate = computer && DecisionOverlay.SeparateClocks.IsChecked == true;
         DecisionOverlay.CustomClockOptions.IsVisible = DecisionOverlay.TimeControlPicker.SelectedItem is TimeOption { Control: ChessTimeControl.Custom };
+        DecisionOverlay.TournamentClockHelp.IsVisible = DecisionOverlay.TimeControlPicker.SelectedItem
+            is TimeOption { Control: ChessTimeControl.ClassicalTournament };
         DecisionOverlay.SeparateClocks.IsVisible = computer;
         DecisionOverlay.PrimaryClockLabel.Text = Translate(separate ? "NewGameYourClock" : "TimeControl");
         DecisionOverlay.ComputerClockOptions.IsVisible = separate;

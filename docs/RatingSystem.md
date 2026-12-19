@@ -10,7 +10,7 @@ Choose **Rated** in New Game for standard chess against a built-in Stockfish per
 | --- | --- |
 | Blitz | 3+2 and 5+3 |
 | Rapid | 10+0, 10+5, 15+10, and 15 minutes with a 5-second delay |
-| Classical | 30+0 |
+| Classical | 30+0 and Classical Tournament |
 
 Existing rated 10+5 games stay in Rapid. Chess Coach, legal-move markers, takebacks, and side swaps are disabled in Rated. Bullet, untimed, custom clocks, custom opponents, custom Elo, other engines, variants, Practice, and Unassisted are outside the pilot. A finished game counts once both players have moved. Unfinished games never change the rating. Each eligible result is recorded once in the same database transaction as the game save, with the opponent reference, rating pool, and pilot version. Profile backups carry the ordered result history.
 

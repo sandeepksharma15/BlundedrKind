@@ -27,6 +27,7 @@ public sealed partial class PlayView
         new(ChessTimeControl.LongRapidWithIncrement, Translate("NewGameRapid1510")),
         new(ChessTimeControl.RapidWithDelay, Translate("Rapid15Min5SecDelay")),
         new(ChessTimeControl.Classical, Translate("Classical30Min")),
+        new(ChessTimeControl.ClassicalTournament, Translate("ClassicalTournament")),
         new(ChessTimeControl.Custom, Translate("Custom"))
     ];
 

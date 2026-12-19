@@ -142,6 +142,8 @@ New Game puts illustrated Game type and Play mode choices above the match detail
 
 Choose **Custom** beside the quick clock presets to open a separate editor. The editor lists all presets in minutes-plus-increment notation and labels delay separately. Custom clocks support independent starting time and increment or delay for the human and computer. **Apply clock** returns to the match setup with the chosen settings. **Cancel** returns with the previous clock choice. The per-move thinking limit can also be enabled with equal clocks or in an untimed game. It limits UCI search time. Engine startup and delivery of the move can add overhead. These settings stay with the saved game.
 
+**Classical Tournament** starts both sides at 90 minutes. Each side gets 30 minutes added to its remaining time when it completes its 40th move. A 30-second increment starts on its 41st move. The clock keeps the move count through save and resume. In Rated, this preset uses Classical Elo.
+
 Each side has a panel directly above or below the board with its name, portrait or king symbol, and clock for timed games. The highlighted border follows the side to move. Flipping the board moves both panels with their respective colors. The move record sits beside the board on wide screens and directly below it on phones. It labels each color and highlights the latest move.
 
 The Windows and Android phone checks exercised portrait browsing, style descriptions, timed computer play, the move record, seat placement after flipping the board, and restoration after restart. Windows also exercised custom strength, a custom clock, playing Black, and an untimed Stockfish/Berserk match.

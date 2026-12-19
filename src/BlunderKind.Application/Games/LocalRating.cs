@@ -41,7 +41,7 @@ public static class LocalRating
         ChessTimeControl.Blitz or ChessTimeControl.BlitzWithIncrement => LocalRatingPool.Blitz,
         ChessTimeControl.Rapid or ChessTimeControl.RapidWithIncrement or ChessTimeControl.LongRapidWithIncrement
             or ChessTimeControl.RapidWithDelay => LocalRatingPool.Rapid,
-        ChessTimeControl.Classical => LocalRatingPool.Classical,
+        ChessTimeControl.Classical or ChessTimeControl.ClassicalTournament => LocalRatingPool.Classical,
         _ => null
     };
 

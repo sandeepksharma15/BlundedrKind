@@ -47,6 +47,7 @@ public sealed class LocalRatingTests
     [InlineData(ChessTimeControl.RapidWithDelay, LocalRatingPool.Rapid)]
     [InlineData(ChessTimeControl.LongRapidWithIncrement, LocalRatingPool.Rapid)]
     [InlineData(ChessTimeControl.Classical, LocalRatingPool.Classical)]
+    [InlineData(ChessTimeControl.ClassicalTournament, LocalRatingPool.Classical)]
     [InlineData(ChessTimeControl.Bullet, null)]
     [InlineData(ChessTimeControl.Untimed, null)]
     [InlineData(ChessTimeControl.Custom, null)]

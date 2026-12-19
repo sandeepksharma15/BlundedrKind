@@ -113,6 +113,64 @@ public sealed class ChessClockTests
     }
 
     [Theory]
+    [InlineData(ChessColor.White)]
+    [InlineData(ChessColor.Black)]
+    public void ClassicalTournament_MoveForty_PerSideTimeAndIncrementSurviveResume(ChessColor first)
+    {
+        TestTime time = new();
+        ChessClock clock = new(ChessTimeControl.ClassicalTournament, first, time: time);
+        Assert.Equal(TimeSpan.FromMinutes(90), clock.Reading.White);
+        Assert.Equal(TimeSpan.FromMinutes(90), clock.Reading.Black);
+        clock.Start();
+        for (int ply = 0; ply < 78; ply++)
+        {
+            time.Advance(1);
+            clock.CompleteTurn();
+        }
+
+        ChessColor second = clock.Turn == ChessColor.White ? ChessColor.Black : ChessColor.White;
+        Assert.Equal(TimeSpan.FromSeconds(5361), clock.Reading.White);
+        Assert.Equal(TimeSpan.FromSeconds(5361), clock.Reading.Black);
+        ChessClock beforeBoundary = new(ChessTimeControl.ClassicalTournament, first, clock.Reading, time);
+        beforeBoundary.Start();
+        time.Advance(1);
+        beforeBoundary.CompleteTurn();
+
+        Assert.Equal(TimeSpan.FromSeconds(7160), first == ChessColor.White ? beforeBoundary.Reading.White : beforeBoundary.Reading.Black);
+        Assert.Equal(TimeSpan.FromSeconds(5361), second == ChessColor.White ? beforeBoundary.Reading.White : beforeBoundary.Reading.Black);
+        ChessClock afterBoundary = new(ChessTimeControl.ClassicalTournament, second, beforeBoundary.Reading, time);
+        afterBoundary.Start();
+        time.Advance(1);
+        afterBoundary.CompleteTurn();
+        Assert.Equal(TimeSpan.FromSeconds(7160), afterBoundary.Reading.White);
+        Assert.Equal(TimeSpan.FromSeconds(7160), afterBoundary.Reading.Black);
+
+        time.Advance(1);
+        afterBoundary.CompleteTurn();
+        time.Advance(1);
+        afterBoundary.CompleteTurn();
+
+        Assert.Equal(TimeSpan.FromSeconds(7189), afterBoundary.Reading.White);
+        Assert.Equal(TimeSpan.FromSeconds(7189), afterBoundary.Reading.Black);
+    }
+
+    [Fact]
+    public void ClassicalTournament_FlagsOnMoveForty_ReceivesNoExtraTime()
+    {
+        TestTime time = new();
+        ClockReading reading = new(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(10), TimeSpan.Zero) { TournamentPlies = 78 };
+        ChessClock clock = new(ChessTimeControl.ClassicalTournament, ChessColor.White, reading, time);
+        clock.Start();
+        time.Advance(1);
+
+        clock.CompleteTurn();
+
+        Assert.True(clock.HasFlagged);
+        Assert.Equal(78, clock.Reading.TournamentPlies);
+        Assert.Equal(TimeSpan.Zero, clock.Reading.White);
+    }
+
+    [Theory]
     [InlineData(0, 0, 0)]
     [InlineData(10801, 0, 0)]
     [InlineData(60, 121, 0)]

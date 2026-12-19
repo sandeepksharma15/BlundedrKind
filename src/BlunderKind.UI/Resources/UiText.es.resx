@@ -2086,4 +2086,10 @@ El motor no está disponible.</value>
   <data name="HomeRecommendedPoolElo" xml:space="preserve">
     <value>{0} · Elo sugerido {1}</value>
   </data>
+  <data name="ClassicalTournament" xml:space="preserve">
+    <value>Torneo clásico</value>
+  </data>
+  <data name="ClassicalTournamentDetails" xml:space="preserve">
+    <value>90 min para 40 jugadas y luego se añaden 30 min. El incremento de 30 segundos empieza en la jugada 41.</value>
+  </data>
 </root>

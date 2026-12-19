@@ -30,7 +30,8 @@ public sealed partial class PlayView
     [
         (ChessTimeControl.Untimed, Translate("Untimed")), (ChessTimeControl.BlitzWithIncrement, "3+2"),
         (ChessTimeControl.Blitz, "5+3"), (ChessTimeControl.RapidWithIncrement, "10+5"),
-        (ChessTimeControl.LongRapidWithIncrement, "15+10"), (ChessTimeControl.Custom, Translate("Custom"))
+        (ChessTimeControl.LongRapidWithIncrement, "15+10"),
+        (ChessTimeControl.ClassicalTournament, Translate("ClassicalTournament")), (ChessTimeControl.Custom, Translate("Custom"))
     ];
 
     private void ConfigureNewGameControls()
@@ -275,7 +276,6 @@ public sealed partial class PlayView
         GameOptions.RatedAvailability.IsVisible = !CanChooseRated;
         GameOptions.TimePresets.IsVisible = SelectedRules != PlayRules.Rated;
         GameOptions.RatedTimeControlPicker.IsVisible = SelectedRules == PlayRules.Rated;
-        GameOptions.ClockHelp.IsVisible = SelectedRules != PlayRules.Rated;
 
         RefreshOpponentPreview();
         RefreshRatingProjection();
@@ -291,8 +291,11 @@ public sealed partial class PlayView
         foreach (Button preset in GameOptions.TimePresets.Children.OfType<Button>())
             preset.Classes.Set("primary", preset.Tag is ChessTimeControl control && control == _newGameClock.TimeControl);
 
-        string clock = DescribeTimeControl(EffectiveNewGameClock());
-        GameOptions.ClockHelp.Text = clock;
+        NewGameClockChoice selectedClock = EffectiveNewGameClock();
+        string clock = DescribeTimeControl(selectedClock);
+        bool tournament = selectedClock.TimeControl == ChessTimeControl.ClassicalTournament;
+        GameOptions.ClockHelp.IsVisible = tournament || SelectedRules != PlayRules.Rated;
+        GameOptions.ClockHelp.Text = tournament ? Translate("ClassicalTournamentDetails") : clock;
         string color = SelectedColor == ComputerColorChoice.Random ? Translate("Random") : Translate(SelectedColor.ToString());
         string rules = Translate(SelectedRules == PlayRules.Rated ? "NewGameRated" : SelectedRules.ToString());
         GameOptions.SetupSummary.Text = string.Join(" · ", new[]

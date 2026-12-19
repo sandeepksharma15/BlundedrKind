@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using BlunderKind.Domain;
 
 namespace BlunderKind.Application;
@@ -13,10 +14,15 @@ public enum ChessTimeControl
     Custom,
     BlitzWithIncrement,
     RapidWithIncrement,
-    LongRapidWithIncrement
+    LongRapidWithIncrement,
+    ClassicalTournament
 }
 
-public sealed record ClockReading(TimeSpan White, TimeSpan Black, TimeSpan DelayLeft);
+public sealed record ClockReading(TimeSpan White, TimeSpan Black, TimeSpan DelayLeft)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int TournamentPlies { get; init; }
+}
 
 public sealed record CustomClockSettings
 {
@@ -50,9 +56,13 @@ public sealed class ChessClock
 {
     #region Fields
 
+    private const int _tournamentMovesInFirstPeriod = 40;
+    private const int _tournamentExtraSeconds = 30 * 60;
+    private const int _tournamentIncrementSeconds = 30;
     private readonly TimeProvider _time;
     private readonly CustomClockSettings _white;
     private readonly CustomClockSettings _black;
+    private readonly bool _classicalTournament;
     private ClockReading _remaining;
     private long? _startedAt;
     private ChessColor _turn;
@@ -75,11 +85,13 @@ public sealed class ChessClock
             ChessTimeControl.BlitzWithIncrement => new(180, 2),
             ChessTimeControl.RapidWithIncrement => new(600, 5),
             ChessTimeControl.LongRapidWithIncrement => new(900, 10),
+            ChessTimeControl.ClassicalTournament => new(90 * 60),
             ChessTimeControl.Custom => custom ?? throw new ArgumentNullException(nameof(custom)),
             _ => throw new ArgumentOutOfRangeException(nameof(control))
         };
 
         _time = time ?? TimeProvider.System;
+        _classicalTournament = control == ChessTimeControl.ClassicalTournament;
         other = control == ChessTimeControl.Custom ? other ?? primary : primary;
         _white = primaryColor == ChessColor.White ? primary : other;
         _black = primaryColor == ChessColor.Black ? primary : other;
@@ -131,10 +143,23 @@ public sealed class ChessClock
         bool running = IsRunning;
         Pause();
 
+        if (_classicalTournament && HasFlagged)
+            return;
+
+        int bonus = _turn == ChessColor.White ? _white.IncrementSeconds : _black.IncrementSeconds;
+        if (_classicalTournament)
+        {
+            int moveNumber = _remaining.TournamentPlies / 2 + 1;
+            bonus = moveNumber == _tournamentMovesInFirstPeriod ? _tournamentExtraSeconds
+                : moveNumber > _tournamentMovesInFirstPeriod ? _tournamentIncrementSeconds : 0;
+            _remaining = _remaining with { TournamentPlies = _remaining.TournamentPlies + 1 };
+        }
+
+        TimeSpan addedTime = TimeSpan.FromSeconds(bonus);
         _remaining = _turn == ChessColor.White
-            ? _remaining with { White = _remaining.White + TimeSpan.FromSeconds(_white.IncrementSeconds),
+            ? _remaining with { White = _remaining.White + addedTime,
                 DelayLeft = TimeSpan.FromSeconds(_black.DelaySeconds) }
-            : _remaining with { Black = _remaining.Black + TimeSpan.FromSeconds(_black.IncrementSeconds),
+            : _remaining with { Black = _remaining.Black + addedTime,
                 DelayLeft = TimeSpan.FromSeconds(_white.DelaySeconds) };
         _turn = _turn == ChessColor.White ? ChessColor.Black : ChessColor.White;
 

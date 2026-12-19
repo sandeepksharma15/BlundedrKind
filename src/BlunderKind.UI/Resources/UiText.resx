@@ -2086,4 +2086,10 @@ The engine is unavailable.</value>
   <data name="HomeRecommendedPoolElo" xml:space="preserve">
     <value>{0} · Suggested Elo {1}</value>
   </data>
+  <data name="ClassicalTournament" xml:space="preserve">
+    <value>Classical Tournament</value>
+  </data>
+  <data name="ClassicalTournamentDetails" xml:space="preserve">
+    <value>90 min for 40 moves, then add 30 min. A 30-second increment starts on move 41.</value>
+  </data>
 </root>

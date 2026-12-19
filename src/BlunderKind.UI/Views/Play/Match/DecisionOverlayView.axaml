@@ -49,6 +49,8 @@
                             <TextBlock Text="{local:Localized TimeControl}" />
                             <ComboBox x:Name="TimeControlPicker" HorizontalAlignment="Stretch"
                                       AutomationProperties.Name="{local:Localized TimeControl}" AutomationProperties.AutomationId="time-control" />
+                            <TextBlock x:Name="TournamentClockHelp" Text="{local:Localized ClassicalTournamentDetails}"
+                                       TextWrapping="Wrap" Foreground="#BDCBBC" IsVisible="False" />
                         </StackPanel>
                         <StackPanel x:Name="CustomClockOptions" Spacing="8">
                             <CheckBox x:Name="SeparateClocks" Content="{local:Localized NewGameSeparateClocks}"
