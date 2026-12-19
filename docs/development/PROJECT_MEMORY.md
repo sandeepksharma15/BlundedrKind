@@ -27,3 +27,7 @@ Progress calculates weaknesses from completed, compatible reviews for the active
 ## Review reflection
 
 Reviewing a game directly from the finished board opens Reflect First. The Analyze library also lets players choose this route before opening a saved game. Reflection replays the game locally without engine analysis or a cached grade. Notes belong to a completed game's individual plies and can be saved before running or exporting a review. Game PGN export uses the existing study writer and preserves the recorded result and notes.
+
+## Custom-position sparring
+
+Play's Custom Position screen accepts FEN, endgame presets, or edits to the board. A completed game's review can also start from a displayed game position. Reuse the custom-start validation and the unrated match setup. In Stockfish practice games with a starting FEN, the sparring opponent picker updates the existing game's opponent while preserving its position, move history and clock.

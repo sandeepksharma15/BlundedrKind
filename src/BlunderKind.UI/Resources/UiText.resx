@@ -2341,4 +2341,40 @@ The engine is unavailable.</value>
   <data name="ReviewEngineReady" xml:space="preserve">
     <value>Run engine review when you’re ready to compare your notes.</value>
   </data>
+  <data name="SparringSetupTitle" xml:space="preserve">
+    <value>Set up sparring</value>
+  </data>
+  <data name="SparringPasteFen" xml:space="preserve">
+    <value>Paste a FEN position</value>
+  </data>
+  <data name="SparringLoadFen" xml:space="preserve">
+    <value>Load FEN</value>
+  </data>
+  <data name="SparringPreset" xml:space="preserve">
+    <value>Endgame preset</value>
+  </data>
+  <data name="SparringLoadPreset" xml:space="preserve">
+    <value>Load endgame</value>
+  </data>
+  <data name="SparringPlayFromHere" xml:space="preserve">
+    <value>Play from here vs engine</value>
+  </data>
+  <data name="SparringQueenEndgame" xml:space="preserve">
+    <value>King and queen vs king</value>
+  </data>
+  <data name="SparringLucena" xml:space="preserve">
+    <value>Lucena position</value>
+  </data>
+  <data name="SparringPhilidor" xml:space="preserve">
+    <value>Philidor position</value>
+  </data>
+  <data name="SparringStrength" xml:space="preserve">
+    <value>Sparring opponent</value>
+  </data>
+  <data name="SparringChooseStrength" xml:space="preserve">
+    <value>Change opponent strength</value>
+  </data>
+  <data name="SparringApplyStrength" xml:space="preserve">
+    <value>Apply opponent</value>
+  </data>
 </root>

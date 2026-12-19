@@ -364,6 +364,10 @@ public sealed partial class PlayView
 
     private void PaintReviewPosition(ChessPosition position, string? move, string caption, bool better = false)
     {
+        _reviewSparringPosition = position.Fen;
+        ReviewPage.SparReviewPositionButton.IsVisible = _reviewGame is not null && !better && _refutation is null && _mistakePractice is null
+            && Model.Engines.Any(engine => engine.FromPosition is not null);
+        ReviewPage.SparReviewStatus.IsVisible = false;
         if (_reviewSquares.Count == 0)
             CreateReviewSquares();
         if (_boardTheme is not { } theme)

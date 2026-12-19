@@ -90,6 +90,15 @@
                         <Button x:Name="ResignButton" Classes="tool" Content="{local:Localized Resign}" Foreground="#F2C4AB" AutomationProperties.AutomationId="resign" />
                     </WrapPanel>
                 </Border>
+                <StackPanel x:Name="SparringStrengthPanel" Spacing="4" IsVisible="False">
+                    <TextBlock Text="{local:Localized SparringStrength}" />
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                        <ComboBox x:Name="SparringOpponentPicker" PlaceholderText="{local:Localized SparringChooseStrength}"
+                                  AutomationProperties.Name="{local:Localized SparringStrength}" AutomationProperties.AutomationId="sparring-strength" />
+                        <Button x:Name="ApplySparringOpponentButton" Classes="tool" Content="{local:Localized SparringApplyStrength}"
+                                AutomationProperties.AutomationId="sparring-apply-strength" />
+                    </WrapPanel>
+                </StackPanel>
             </StackPanel>
         </Grid>
 

@@ -2341,4 +2341,40 @@ El motor no está disponible.</value>
   <data name="ReviewEngineReady" xml:space="preserve">
     <value>Inicia el análisis con el motor cuando quieras comparar tus notas.</value>
   </data>
+  <data name="SparringSetupTitle" xml:space="preserve">
+    <value>Preparar una práctica</value>
+  </data>
+  <data name="SparringPasteFen" xml:space="preserve">
+    <value>Pega una posición FEN</value>
+  </data>
+  <data name="SparringLoadFen" xml:space="preserve">
+    <value>Cargar FEN</value>
+  </data>
+  <data name="SparringPreset" xml:space="preserve">
+    <value>Posición de final</value>
+  </data>
+  <data name="SparringLoadPreset" xml:space="preserve">
+    <value>Cargar final</value>
+  </data>
+  <data name="SparringPlayFromHere" xml:space="preserve">
+    <value>Jugar desde aquí contra el motor</value>
+  </data>
+  <data name="SparringQueenEndgame" xml:space="preserve">
+    <value>Rey y dama contra rey</value>
+  </data>
+  <data name="SparringLucena" xml:space="preserve">
+    <value>Posición de Lucena</value>
+  </data>
+  <data name="SparringPhilidor" xml:space="preserve">
+    <value>Posición de Philidor</value>
+  </data>
+  <data name="SparringStrength" xml:space="preserve">
+    <value>Rival de práctica</value>
+  </data>
+  <data name="SparringChooseStrength" xml:space="preserve">
+    <value>Cambiar la fuerza del rival</value>
+  </data>
+  <data name="SparringApplyStrength" xml:space="preserve">
+    <value>Aplicar rival</value>
+  </data>
 </root>

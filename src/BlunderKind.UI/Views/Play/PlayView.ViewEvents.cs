@@ -1,3 +1,5 @@
+using BlunderKind.Application;
+
 namespace BlunderKind.UI;
 
 public sealed partial class PlayView
@@ -24,6 +26,9 @@ public sealed partial class PlayView
         PlayScroll.FlipButton.Click += Flip_Click;
         PlayScroll.TakeBackButton.Click += TakeBack_Click;
         PlayScroll.SwapSidesButton.Click += SwapSides_Click;
+        PlayScroll.SparringOpponentPicker.ItemsSource = StockfishOpponent.All;
+        PlayScroll.SparringOpponentPicker.SelectionChanged += (_, _) => RefreshApplySparringOpponent();
+        PlayScroll.ApplySparringOpponentButton.Click += ApplySparringOpponent_Click;
         PlayScroll.ChooseComputerMoveButton.Click += ChooseComputerMove_Click;
         PlayScroll.AssessDestinationsButton.Click += AssessDestinations_Click;
         PlayScroll.OfferDrawButton.Click += OfferDraw_Click;
@@ -124,6 +129,9 @@ public sealed partial class PlayView
 
         ReviewPage.ReviewBackButton.Click += CloseReview_Click;
         ReviewPage.ReviewRetryButton.Click += RetryReview_Click;
+        ReviewPage.SparReviewPositionButton.Click += SparReviewPosition_Click;
+        AnalysisPage.LoadSparringFenButton.Click += LoadSparringFen_Click;
+        AnalysisPage.LoadSparringPresetButton.Click += LoadSparringPreset_Click;
         ReviewPage.ReflectFirstCheckBox.Click += ReflectFirst_Click;
         ReviewPage.SaveReviewNoteButton.Click += async (_, _) => await SaveCurrentReviewNoteAsync(showStatus: true);
         ReviewPage.ExportReviewPgnButton.Click += ExportReviewPgn_Click;

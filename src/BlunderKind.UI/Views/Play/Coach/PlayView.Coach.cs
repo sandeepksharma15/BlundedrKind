@@ -15,6 +15,7 @@ public sealed partial class PlayView
     private void RefreshMatchCommands()
     {
         bool practice = Model.IsPractice;
+        RefreshSparringStrength();
         PlayScroll.CoachModeText.Text = practice ? Translate("Practice") : Model.Settings.EngineMatch is null ? Translate("Unassisted") : Translate("EngineMatch");
         PlayScroll.CoachOptions.IsVisible = practice;
         PlayScroll.LegalMarkersButton.IsChecked = Model.ShowLegalMarkers;

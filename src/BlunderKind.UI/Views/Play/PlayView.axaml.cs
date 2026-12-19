@@ -454,6 +454,7 @@ public sealed partial class PlayView : UserControl
                 });
             }
             _pendingStartingFen = null;
+            _pendingSparring = false;
             return;
         }
 

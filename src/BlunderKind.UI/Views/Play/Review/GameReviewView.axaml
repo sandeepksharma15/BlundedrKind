@@ -66,6 +66,10 @@
                             <Button x:Name="ReviewPlayedButton" Classes="tool" Content="{local:Localized ReviewPlayed}" Tag="Played" AutomationProperties.AutomationId="review-played" />
                             <Button x:Name="ReviewBetterButton" Classes="tool" Content="{local:Localized ReviewBetter}" Tag="Better" IsVisible="False" AutomationProperties.AutomationId="review-better" />
                         </WrapPanel>
+                        <Button x:Name="SparReviewPositionButton" Classes="tool" Content="{local:Localized SparringPlayFromHere}"
+                                IsVisible="False" AutomationProperties.AutomationId="review-spar-position" />
+                        <TextBlock x:Name="SparReviewStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#F2C4AB"
+                                   AutomationProperties.LiveSetting="Polite" />
                         <TextBlock x:Name="ReviewPracticeStatus" TextWrapping="Wrap" Foreground="#F0DDB9" IsVisible="False"
                                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-practice-status" />
                         <TextBlock x:Name="BetterMoveHint" IsVisible="False" Foreground="#C9E4BC" TextWrapping="Wrap"
