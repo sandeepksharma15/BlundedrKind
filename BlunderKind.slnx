@@ -14,13 +14,16 @@
     <File Path="docs/EnginePackaging.md" />
     <File Path="docs/EngineStrategy.md" />
     <File Path="docs/GameplayAudio.md" />
+    <File Path="docs/iOS.md" />
     <File Path="docs/Licensing.md" />
     <File Path="docs/M1Packaging.md" />
     <File Path="docs/Opponents.md" />
+    <File Path="docs/PuzzlePacks.md" />
     <File Path="docs/RatingSystem.md" />
     <File Path="docs/Requirements.md" />
     <File Path="docs/Roadmap.md" />
     <File Path="docs/StockfishSmoke.md" />
+    <File Path="docs/SyncDesign.md" />
     <File Path="docs/ThemeAssets.md" />
     <File Path="docs/UX.md" />
     <File Path="docs/Vision.md" />
@@ -51,7 +54,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/BlunderKind.Application.Tests/BlunderKind.Application.Tests.csproj" />
     <Project Path="tests/BlunderKind.Domain.Tests/BlunderKind.Domain.Tests.csproj" />
-    <Project Path="tests/BlunderKind.Engine.Tests/BlunderKind.Engine.Tests.csproj" />
     <Project Path="tests/BlunderKind.Intelligence.Tests/BlunderKind.Intelligence.Tests.csproj" />
     <Project Path="tests/BlunderKind.Persistence.Tests/BlunderKind.Persistence.Tests.csproj" />
     <Project Path="tests/BlunderKind.Rules.Tests/BlunderKind.Rules.Tests.csproj" />

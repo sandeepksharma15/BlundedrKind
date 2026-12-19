@@ -289,3 +289,6 @@ dotnet_style_qualification_for_property = false:silent
 dotnet_style_qualification_for_method = false:silent
 dotnet_style_qualification_for_event = false:silent
 
+# Feature folders in these projects keep the existing assembly namespaces.
+[{src/BlunderKind.Application,src/BlunderKind.Training,src/BlunderKind.UI,tests/BlunderKind.Training.Tests}/**/*.cs]
+dotnet_style_namespace_match_folder = false

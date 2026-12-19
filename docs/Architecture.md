@@ -11,12 +11,20 @@ BlunderKind is a local modular monolith. The stable baseline uses .NET 11, C# 15
 | Intelligence | Candidate selection, opponent behaviour, coach and game analysis | Application |
 | Training | Lessons, puzzles, assessment and personalized practice | Application |
 | Persistence | SQLite storage, repositories and migrations | Application |
-| UI | Shared Avalonia views, ViewModels, theme, custom board and navigation | Application |
-| Desktop | Windows entry point and platform composition | UI, Rules, Engine |
+| UI | Shared Avalonia views, view models, themes, custom board and navigation | Application, Intelligence, Training |
+| Desktop | Windows entry point and platform composition | UI, Rules, Engine, Persistence |
 | Android | Android application, activity and platform composition | UI, Rules, Engine, Persistence |
-| iOS | iPhone and iPad entry point, lifecycle and local storage | UI, Rules, Persistence |
+| iOS | iPhone and iPad entry point, lifecycle and local storage | UI, Intelligence, Rules, Persistence |
 
 Tests cover rules and session adjudication, Domain dependencies and SQLite. The hosts compose the rules diagnostic and own platform services, including app-data paths, lifecycle hooks and engine execution. View models use application contracts.
+
+## Source layout
+
+- **Application** groups game sessions and saves under Games, studies and reviews under Analysis, engine contracts and opponent settings under Engines, and repertoire and explorer logic under Openings.
+- **Training** groups authored content under Lessons, retry and assessment workflows under Practice, FEN mate tasks under Challenges, and the licensed puzzle catalog under Puzzles. The training test project mirrors those folders.
+- **UI** keeps Avalonia startup at the project root, state and commands under ViewModels, localization helpers under Localization, catalogs and theme lookup under Resources, and paired views and code-behind under Views. Partials for analysis, board interaction, coaching, learning, matches, review, and settings live under Views/Play.
+
+Folders group related source while existing assembly namespaces, localization resources, and asset identifiers stay stable. Engine process verification uses the [Stockfish smoke test](StockfishSmoke.md).
 
 ## Data and rules
 

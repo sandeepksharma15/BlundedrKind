@@ -51,6 +51,7 @@ public sealed class AnalysisLibraryTests
         }
         finally
         {
+            connection.Close();
             SqliteConnection.ClearPool(connection);
             File.Delete(path);
         }
@@ -64,7 +65,8 @@ public sealed class AnalysisLibraryTests
         Guid owner = Guid.NewGuid();
         Guid other = Guid.NewGuid();
         AnalysisStudyEntry existing = new(Guid.NewGuid(), "Existing study");
-        using SqliteConnection connection = new($"Data Source={path}");
+        SqliteConnectionStringBuilder settings = new() { DataSource = path, ForeignKeys = true };
+        using SqliteConnection connection = new(settings.ToString());
 
         try
         {
@@ -117,6 +119,7 @@ public sealed class AnalysisLibraryTests
         }
         finally
         {
+            connection.Close();
             SqliteConnection.ClearPool(connection);
             File.Delete(path);
         }
