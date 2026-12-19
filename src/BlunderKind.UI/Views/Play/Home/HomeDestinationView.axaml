@@ -74,6 +74,8 @@
             <TextBlock Text="{local:Localized CompletedGames}" FontFamily="Georgia, serif" FontSize="21" />
             <TextBlock x:Name="ReviewLibraryStatus" TextWrapping="Wrap" Foreground="#BDCBBC"
                        AutomationProperties.AutomationId="review-library-status" />
+            <CheckBox x:Name="OpenReviewInPractice" Content="{local:Localized OpenReviewInPractice}"
+                      AutomationProperties.AutomationId="open-review-in-practice" />
             <StackPanel x:Name="ReviewLibraryGames" Spacing="8" />
         </StackPanel>
         <Border x:Name="HomeProgressPanel" Classes="panel" IsVisible="False">

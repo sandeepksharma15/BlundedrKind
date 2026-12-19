@@ -97,6 +97,7 @@ public sealed partial class PlayView
         }
 
         ResetReviewPractice();
+        RefreshBetterMoveButtons();
         _reviewIndex = -1;
         SelectTimelinePly(ply);
         ReviewPage.ReviewBackButton.Content = Translate("Back");

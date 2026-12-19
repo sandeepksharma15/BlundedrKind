@@ -40,7 +40,10 @@ public static class UciComputerEngines
                 : null)
         {
             FromPosition = initialFen => Create(id, name, path, initialFen),
-            FindTimedMove = (moves, limit, cancellationToken) => FindTimedMoveAsync(path, fen, moves, limit, cancellationToken)
+            FindTimedMove = (moves, limit, cancellationToken) => FindTimedMoveAsync(path, fen, moves, limit, cancellationToken),
+            AnalyzeMoves = id == ComputerEngine.StockfishId
+                ? (position, depth, moves, cancellationToken) => AnalyzePositionAsync(path, position, depth, moves.Count, cancellationToken, moves)
+                : null
         };
 
     private static void AddIfPresent(List<ComputerEngine> engines, string id, string name, string path)
@@ -75,13 +78,13 @@ public static class UciComputerEngines
         }, cancellationToken);
 
     private static Task<ComputerMoveCandidates> AnalyzePositionAsync(string path, ChessPosition position,
-        int depth, int count, CancellationToken cancellationToken)
+        int depth, int count, CancellationToken cancellationToken, IReadOnlyList<string>? searchMoves = null)
         => Task.Run(async () =>
         {
             await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, null, null, count, ChessPosition.HasChess960CastlingRights(position.Fen), cancellationToken)
                 .ConfigureAwait(false);
-            UciCandidates candidates = new();
-            string best = await engine.FindPositionMoveAsync(position.Fen, depth, candidates.Read, cancellationToken)
+            UciCandidates candidates = new(latestIterationOnly: searchMoves is not null);
+            string best = await engine.FindPositionMoveAsync(position.Fen, depth, candidates.Read, searchMoves, cancellationToken)
                 .ConfigureAwait(false);
             return new ComputerMoveCandidates(best, candidates.Moves);
         }, cancellationToken);

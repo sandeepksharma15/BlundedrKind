@@ -74,7 +74,7 @@ public sealed partial class PlayView
                 };
                 review.Classes.Add("home-action");
                 AutomationProperties.SetAutomationId(review, $"review-game-{game.Id:N}");
-                review.Click += async (_, _) => await OpenReviewAsync(game);
+                review.Click += async (_, _) => await OpenReviewAsync(game, findBetterMoves: HomeDestinationPage.OpenReviewInPractice.IsChecked == true);
                 HomeDestinationPage.ReviewLibraryGames.Children.Add(review);
             }
 
@@ -106,7 +106,7 @@ public sealed partial class PlayView
             await OpenReviewAsync(game);
     }
 
-    private async Task OpenReviewAsync(ChessGameSave game, int? practicePly = null)
+    private async Task OpenReviewAsync(ChessGameSave game, int? practicePly = null, bool findBetterMoves = false)
     {
         _reviewGame = game;
         _savedPracticeItem = null;
@@ -118,7 +118,7 @@ public sealed partial class PlayView
         ReviewPage.Offset = default;
         Refresh();
         ReviewPage.ReviewBackButton.Focus();
-        await RunReviewAsync(game, practicePly);
+        await RunReviewAsync(game, practicePly, findBetterMoves);
     }
 
     private async void RetryReview_Click(object? sender, RoutedEventArgs e)
@@ -127,7 +127,7 @@ public sealed partial class PlayView
             await RunReviewAsync(game);
     }
 
-    private async Task RunReviewAsync(ChessGameSave game, int? practicePly = null)
+    private async Task RunReviewAsync(ChessGameSave game, int? practicePly = null, bool findBetterMoves = false)
     {
         int run = ++_reviewRun;
         _reviewMistakes = [];
@@ -136,6 +136,7 @@ public sealed partial class PlayView
         _savedPracticePlies.Clear();
         ResetReviewPractice();
         ReviewPage.ReviewLayout.IsVisible = ReviewPage.ReviewSearchOptions.IsVisible = ReviewPage.ReviewProgress.IsVisible = false;
+        ReviewPage.FindBetterMovesButton.IsVisible = false;
         ReviewPage.ReviewStatus.Text = Translate("OpeningReview");
         ReviewPage.ReviewProgress.Value = 0;
         Progress<(int Done, int Total)> progress = new(value =>
@@ -165,9 +166,17 @@ public sealed partial class PlayView
             if (review.Mistakes.Length > 0)
             {
                 int index = Array.FindIndex(_reviewMistakes, mistake => mistake.Ply == practicePly);
-                ShowMistake(Math.Max(index, 0));
-                if (index >= 0)
-                    StartReviewPractice();
+                int turningPoint = findBetterMoves ? FindTurningPoint(0) : -1;
+                if (turningPoint >= 0)
+                {
+                    StartTurningPoint(turningPoint);
+                }
+                else
+                {
+                    ShowMistake(Math.Max(index, 0));
+                    if (index >= 0)
+                        StartReviewPractice();
+                }
 
                 await LoadSavedPracticeMarkersAsync(game.Id, run);
             }
@@ -314,20 +323,24 @@ public sealed partial class PlayView
             return;
 
         ReviewPage.ReviewBoardCaption.Text = caption;
+        string? solution = _betterMoveSession && _reviewRevealed && _reviewIndex >= 0 ? _reviewMistakes[_reviewIndex].Better : null;
+        ReviewPage.ReviewArrows.SetMoves(false, null, solution, null);
         char[] pieces = position.ReadPieces();
+        string? hintedSquare = BetterMoveHintSquare;
         for (int index = 0; index < _reviewSquares.Count; index++)
         {
             ReviewSquare square = _reviewSquares[index];
-            square.Button.IsHitTestVisible = _mistakePractice is { Attempt: null } && _practicePromotions.Length == 0;
-            square.Button.IsEnabled = _practicePromotions.Length == 0;
+            square.Button.IsHitTestVisible = CanSubmitReviewMove;
+            square.Button.IsEnabled = _practicePromotions.Length == 0 && _betterMoveSearch is null;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
             square.Piece.Source = PieceImage(pieces[index]);
             bool selected = square.Name == _practiceSource;
+            bool hinted = square.Name == hintedSquare;
             square.Highlight.Background = selected ? _selectedTint
                 : move is not null && (square.Name == move[..2] || square.Name == move[2..4])
                     ? better ? _coachTint : _previousMoveTint
-                    : null;
-            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(pieces[index])}{(selected ? Translate("SelectedSquare") : "")}");
+                    : hinted ? _coachTint : null;
+            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(pieces[index])}{(selected ? Translate("SelectedSquare") : "")}{(hinted ? Translate("BetterMoveSquareLabel") : "")}");
         }
     }
 

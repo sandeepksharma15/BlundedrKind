@@ -14,3 +14,6 @@ public delegate Task<ComputerMoveCandidates> FindComputerCandidates(IReadOnlyLis
 
 public delegate Task<IReadOnlyList<ComputerMoveCandidates?>> AnalyzeGamePositions(string[] moves, int positionCount, int depth,
     IProgress<(int Done, int Total)> progress, CancellationToken cancellationToken);
+
+public delegate Task<ComputerMoveCandidates> AnalyzeChessMoves(ChessPosition position, int depth,
+    IReadOnlyList<string> moves, CancellationToken cancellationToken);

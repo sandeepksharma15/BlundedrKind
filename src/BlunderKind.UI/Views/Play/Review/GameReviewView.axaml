@@ -19,10 +19,15 @@
             <Button x:Name="ReviewRetryButton" Classes="tool" Content="{local:Localized RunReview}"
                     AutomationProperties.AutomationId="run-review" />
         </WrapPanel>
+        <Button x:Name="FindBetterMovesButton" Classes="tool" Content="{local:Localized FindBetterMoves}"
+                IsVisible="False" AutomationProperties.AutomationId="find-better-moves" />
         <Grid x:Name="ReviewLayout" IsVisible="False" ColumnSpacing="14" RowSpacing="12">
             <Border x:Name="ReviewBoardFrame" Classes="panel" Padding="7" Background="#35251A"
                     HorizontalAlignment="Center" VerticalAlignment="Top">
-                <UniformGrid x:Name="ReviewBoard" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+                <Grid>
+                    <UniformGrid x:Name="ReviewBoard" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+                    <local:BoardArrows x:Name="ReviewArrows" IsHitTestVisible="False" ClipToBounds="True" />
+                </Grid>
             </Border>
             <StackPanel x:Name="ReviewDetail" Spacing="10">
                 <Border Classes="panel" VerticalAlignment="Top">
@@ -55,6 +60,10 @@
                         </WrapPanel>
                         <TextBlock x:Name="ReviewPracticeStatus" TextWrapping="Wrap" Foreground="#F0DDB9" IsVisible="False"
                                    AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="review-practice-status" />
+                        <TextBlock x:Name="BetterMoveHint" IsVisible="False" Foreground="#C9E4BC" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="better-move-hint" />
+                        <Button x:Name="BetterMoveContinueButton" Classes="tool primary" IsVisible="False"
+                                AutomationProperties.AutomationId="better-move-continue" />
                         <WrapPanel x:Name="ReviewPromotionChoices" ItemSpacing="6" LineSpacing="6" IsVisible="False">
                             <Button x:Name="ReviewPromoteButton" Classes="tool" Content="{local:Localized PromoteQueenChoice}" Tag="q" />
                             <Button x:Name="ReviewPromoteButton2" Classes="tool" Content="{local:Localized PromoteRookChoice}" Tag="r" />

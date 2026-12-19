@@ -17,6 +17,7 @@ public sealed partial class PlayView
 
     private void ResetReviewPractice()
     {
+        ResetBetterMoveSession();
         _mistakePractice = null;
         _practiceSource = null;
         _practicePromotions = [];
@@ -49,6 +50,12 @@ public sealed partial class PlayView
 
     private void RevealReviewMove_Click(object? sender, RoutedEventArgs e)
     {
+        if (_betterMoveSession)
+        {
+            RevealBetterMove(Translate("BetterMoveRevealed"));
+            return;
+        }
+
         ResetReviewPractice();
         _reviewRevealed = true;
         _reviewPosition = ReviewPosition.Better;
@@ -57,9 +64,9 @@ public sealed partial class PlayView
         ReviewPage.ReviewBetterButton.Focus();
     }
 
-    private void ReviewSquare_Click(object? sender, RoutedEventArgs e)
+    private async void ReviewSquare_Click(object? sender, RoutedEventArgs e)
     {
-        if (_mistakePractice is not { Attempt: null } practice || _practicePromotions.Length > 0
+        if (!CanSubmitReviewMove || _mistakePractice is not { } practice
             || sender is not Button { Tag: int index })
         {
             return;
@@ -72,7 +79,7 @@ public sealed partial class PlayView
             ChessMove[] moves = [.. practice.LegalMoves.Where(move => move.Uci.StartsWith(coordinates, StringComparison.Ordinal))];
             if (moves.Length == 1)
             {
-                SubmitReviewMove(practice, moves[0]);
+                await SubmitReviewMoveAsync(practice, moves[0]);
                 return;
             }
 
@@ -92,7 +99,7 @@ public sealed partial class PlayView
         PaintReviewBoard(_reviewMistakes[_reviewIndex]);
     }
 
-    private void ReviewPromote_Click(object? sender, RoutedEventArgs e)
+    private async void ReviewPromote_Click(object? sender, RoutedEventArgs e)
     {
         if (_mistakePractice is not { Attempt: null } practice || sender is not Button { Tag: string piece })
             return;
@@ -101,13 +108,13 @@ public sealed partial class PlayView
         {
             if (move.Uci[^1] == piece[0])
             {
-                SubmitReviewMove(practice, move);
+                await SubmitReviewMoveAsync(practice, move);
                 return;
             }
         }
     }
 
-    private void SubmitReviewMove(MistakePractice practice, ChessMove move)
+    private async Task SubmitReviewMoveAsync(MistakePractice practice, ChessMove move)
     {
         if (!practice.TrySubmit(move))
             return;
@@ -115,6 +122,12 @@ public sealed partial class PlayView
         _practiceSource = null;
         _practicePromotions = [];
         ReviewMistake mistake = _reviewMistakes[_reviewIndex];
+        if (_betterMoveSession)
+        {
+            await AssessBetterMoveAttemptAsync(practice, mistake, move);
+            return;
+        }
+
         ReviewPage.ReviewPracticeStatus.Text = practice.MatchesRecommendation
             ? Translate("PracticeMatchedStockfish", practice.AttemptNotation!)
             : move.Uci == mistake.Played ? Translate("PracticeRepeatedMistake", practice.AttemptNotation!)
@@ -136,8 +149,10 @@ public sealed partial class PlayView
         ReviewPage.ReviewPromotionChoices.IsVisible = _practicePromotions.Length > 0;
         ReviewPage.ReviewBetterButton.IsVisible = ReviewPage.ReviewBetterMove.IsVisible = _reviewRevealed && !practicing;
         ReviewPage.ReviewRevealButton.IsVisible = !_reviewRevealed;
-        ReviewPage.ReviewPracticeButton.IsVisible = !practicing || _mistakePractice?.Attempt is not null;
+        ReviewPage.ReviewRevealButton.Content = Translate(_betterMoveSession ? "BetterMoveShowSolution" : "RevealStockfishMove");
+        ReviewPage.ReviewPracticeButton.IsVisible = !_betterMoveSession && (!practicing || _mistakePractice?.Attempt is not null);
         ReviewPage.ReviewPracticeButton.Content = practicing ? Translate("RetryMistake") : Translate("PracticeMistake");
+        RefreshBetterMoveButtons();
         PaintReviewBoard(_reviewMistakes[_reviewIndex]);
     }
 }

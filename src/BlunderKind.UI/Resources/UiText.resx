@@ -2140,4 +2140,61 @@ The engine is unavailable.</value>
   <data name="ReviewWorsensPosition" xml:space="preserve">
     <value>This move worsens the position. Stockfish prefers {0}.</value>
   </data>
+  <data name="FindBetterMoves" xml:space="preserve">
+    <value>Find better moves</value>
+  </data>
+  <data name="BetterMovePrompt" xml:space="preserve">
+    <value>Find a stronger move from this position.</value>
+  </data>
+  <data name="BetterMoveChecking" xml:space="preserve">
+    <value>Checking your move…</value>
+  </data>
+  <data name="BetterMoveSolved" xml:space="preserve">
+    <value>Solved. {0} is a strong move.</value>
+  </data>
+  <data name="BetterMoveTryAgain" xml:space="preserve">
+    <value>{0} leaves a better move available. Try again.</value>
+  </data>
+  <data name="BetterMoveScoreUnavailable" xml:space="preserve">
+    <value>Could not assess that move. Try again or show the solution.</value>
+  </data>
+  <data name="BetterMoveShowSolution" xml:space="preserve">
+    <value>Show solution</value>
+  </data>
+  <data name="BetterMoveRevealed" xml:space="preserve">
+    <value>Solution revealed.</value>
+  </data>
+  <data name="BetterMoveSolutionLine" xml:space="preserve">
+    <value>Stockfish line: {0}</value>
+  </data>
+  <data name="BetterMoveNextPosition" xml:space="preserve">
+    <value>Next position</value>
+  </data>
+  <data name="BetterMoveFinish" xml:space="preserve">
+    <value>Finish practice</value>
+  </data>
+  <data name="BetterMoveRevealHint" xml:space="preserve">
+    <value>Try another move or choose Show solution to see the arrow.</value>
+  </data>
+  <data name="BetterMovePieceHint" xml:space="preserve">
+    <value>Look for a move with the highlighted piece on {0}.</value>
+  </data>
+  <data name="BetterMoveDefenseHint" xml:space="preserve">
+    <value>Look for a way to stop the mating threat.</value>
+  </data>
+  <data name="BetterMoveMateHint" xml:space="preserve">
+    <value>Look for checks that lead to mate.</value>
+  </data>
+  <data name="BetterMoveMaterialHint" xml:space="preserve">
+    <value>Check which of your pieces the opponent can capture.</value>
+  </data>
+  <data name="BetterMoveGeneralHint" xml:space="preserve">
+    <value>Before choosing, look for the opponent’s strongest reply.</value>
+  </data>
+  <data name="BetterMoveSquareLabel" xml:space="preserve">
+    <value>, suggested piece to examine</value>
+  </data>
+  <data name="OpenReviewInPractice" xml:space="preserve">
+    <value>Start completed games in Find better moves</value>
+  </data>
 </root>

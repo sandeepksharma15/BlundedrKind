@@ -1,4 +1,5 @@
 using BlunderKind.Application;
+using BlunderKind.Domain;
 using BlunderKind.Intelligence;
 using BlunderKind.Training;
 
@@ -73,6 +74,37 @@ internal sealed partial class PlayBoardViewModel
 
     public MistakePractice CreateMistakePractice(ReviewMistake mistake)
         => new(_loadPosition(mistake.Before.Fen), new(mistake.Better));
+
+    public async Task<bool?> AssessBetterMoveAsync(ReviewMistake mistake, ReviewMoveAnalysis analysis, ChessMove move,
+        int depth, CancellationToken cancellationToken)
+    {
+        if (move.Uci == analysis.Best.Move)
+            return true;
+        if (analysis.Alternative is { } alternative && move.Uci == alternative.Move)
+            return BetterMovePractice.IsComparable(analysis.Best, alternative);
+        if (FindEngine(ComputerEngine.StockfishId)?.AnalyzeMoves is not { } assess)
+            return null;
+
+        ComputerMoveCandidates scores = await assess(mistake.Before, depth, [analysis.Best.Move, move.Uci], cancellationToken);
+        ComputerMoveCandidate? best = scores.Candidates.FirstOrDefault(candidate => candidate.Move == analysis.Best.Move);
+        ComputerMoveCandidate? attempt = scores.Candidates.FirstOrDefault(candidate => candidate.Move == move.Uci);
+        return best is not null && attempt is not null ? BetterMovePractice.IsComparable(best, attempt) : null;
+    }
+
+    public string DescribeReviewSolution(ReviewMistake mistake, ReviewMoveAnalysis analysis)
+    {
+        IChessGame board = _loadPosition(mistake.Before.Fen);
+        List<string> notation = [];
+        foreach (string uci in (analysis.Best.Continuation ?? [analysis.Best.Move]).Take(5))
+        {
+            if (!board.TryPlay(new(uci)))
+                break;
+
+            notation.Add(board.LastMoveNotation ?? uci);
+        }
+
+        return notation.Count == 0 ? mistake.BetterNotation : string.Join(' ', notation);
+    }
 
     public Task<IReadOnlyList<SavedPractice>> ReadSavedPracticeAsync(Guid? gameId = null, CancellationToken cancellationToken = default)
         => Profile is { } profile ? _store.ReadSavedPracticeAsync(profile.Id, gameId, cancellationToken)

@@ -106,7 +106,9 @@ Open **Learn → Puzzle packs** and choose a pack from the list. Play a move on 
 
 Open a completed game in **Analyze → Game review**. The timeline shows a grade wherever Stockfish supplies a usable score. Review compares the move with Stockfish’s preferred move from the mover’s perspective. The strongest engine move is **Best**. Other moves are graded by estimated loss in centipawns, with separate handling for giving up or allowing forced mate. For inaccuracies and worse, select the move to read the reason and see an available legal reply line. **Show evaluation** enables the numerical score and bar. Change **Search depth** and choose **Run review** to redo the analysis.
 
-Practice from the same review keeps the answer, grade and evaluation off the board until you leave the attempt or explicitly reveal the move. Existing saved practice positions still open without Stockfish. Old cached reviews can still be read when the engine is unavailable.
+Choose **Find better moves** inside a review, or enable **Start completed games in Find better moves** in the Analyze library to start without seeing the review first. The mode steps through mistakes and blunders with the evaluation and timeline hidden. Moves within 40 centipawns of the recommendation count as solved. Forced mates use mate scores. On the first miss, look for the motif or strongest reply. The second miss highlights a piece and the third offers to reveal the answer. Solving or choosing **Show solution** shows the engine line and arrow. Continue to the next position when ready.
+
+Existing saved practice positions still open without Stockfish. Old cached reviews can still be read when the engine is unavailable.
 
 ## Standalone Analysis Board
 

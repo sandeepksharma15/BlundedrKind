@@ -2140,4 +2140,61 @@ El motor no está disponible.</value>
   <data name="ReviewWorsensPosition" xml:space="preserve">
     <value>Esta jugada empeora la posición. Stockfish prefiere {0}.</value>
   </data>
+  <data name="FindBetterMoves" xml:space="preserve">
+    <value>Encuentra mejores jugadas</value>
+  </data>
+  <data name="BetterMovePrompt" xml:space="preserve">
+    <value>Encuentra una jugada más fuerte en esta posición.</value>
+  </data>
+  <data name="BetterMoveChecking" xml:space="preserve">
+    <value>Comprobando tu jugada…</value>
+  </data>
+  <data name="BetterMoveSolved" xml:space="preserve">
+    <value>Resuelto. {0} es una jugada fuerte.</value>
+  </data>
+  <data name="BetterMoveTryAgain" xml:space="preserve">
+    <value>Hay una jugada mejor que {0}. Inténtalo de nuevo.</value>
+  </data>
+  <data name="BetterMoveScoreUnavailable" xml:space="preserve">
+    <value>No se pudo evaluar esa jugada. Inténtalo de nuevo o muestra la solución.</value>
+  </data>
+  <data name="BetterMoveShowSolution" xml:space="preserve">
+    <value>Mostrar solución</value>
+  </data>
+  <data name="BetterMoveRevealed" xml:space="preserve">
+    <value>Solución mostrada.</value>
+  </data>
+  <data name="BetterMoveSolutionLine" xml:space="preserve">
+    <value>Línea de Stockfish: {0}</value>
+  </data>
+  <data name="BetterMoveNextPosition" xml:space="preserve">
+    <value>Siguiente posición</value>
+  </data>
+  <data name="BetterMoveFinish" xml:space="preserve">
+    <value>Terminar la práctica</value>
+  </data>
+  <data name="BetterMoveRevealHint" xml:space="preserve">
+    <value>Prueba otra jugada o elige Mostrar solución para ver la flecha.</value>
+  </data>
+  <data name="BetterMovePieceHint" xml:space="preserve">
+    <value>Busca una jugada con la pieza resaltada en {0}.</value>
+  </data>
+  <data name="BetterMoveDefenseHint" xml:space="preserve">
+    <value>Busca una forma de detener la amenaza de mate.</value>
+  </data>
+  <data name="BetterMoveMateHint" xml:space="preserve">
+    <value>Busca jaques que lleven al mate.</value>
+  </data>
+  <data name="BetterMoveMaterialHint" xml:space="preserve">
+    <value>Comprueba cuáles de tus piezas puede capturar el rival.</value>
+  </data>
+  <data name="BetterMoveGeneralHint" xml:space="preserve">
+    <value>Antes de elegir, busca la respuesta más fuerte del rival.</value>
+  </data>
+  <data name="BetterMoveSquareLabel" xml:space="preserve">
+    <value>, pieza que conviene examinar</value>
+  </data>
+  <data name="OpenReviewInPractice" xml:space="preserve">
+    <value>Abrir las partidas terminadas en Encuentra mejores jugadas</value>
+  </data>
 </root>

@@ -21,6 +21,7 @@ public sealed record ComputerEngine(string Id, string Name, FindComputerMove Fin
     public const string BerserkId = "berserk";
 
     public FindTimedComputerMove? FindTimedMove { get; init; }
+    public AnalyzeChessMoves? AnalyzeMoves { get; init; }
     public Func<string, ComputerEngine>? FromPosition { get; init; }
 
     public override string ToString() => Name;
