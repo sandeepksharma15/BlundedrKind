@@ -18,7 +18,10 @@ public sealed class ChessDataBackupTests : IDisposable
         LocalProfile player = await original.CreateProfileAsync("Riley", cancellation);
         await original.SelectProfileAsync(player.Id, cancellation);
         await original.SaveProfileAvatarAsync(player.Id, new(ProfileAvatarKind.Imported, [1, 2, 3]), cancellation);
-        AppearanceSettings appearance = new("ivory-plum", "workshop") { GameplaySoundsMuted = true };
+        AppearanceSettings appearance = new("ivory-plum", "workshop")
+        {
+            GameplaySoundsMuted = true, ShowAttackHeatmap = true, ShowHangingPieces = true
+        };
         await original.SaveAppearanceAsync(appearance, cancellation);
         StockfishOpponent opponent = StockfishOpponent.All[0] with
         {
@@ -59,11 +62,12 @@ public sealed class ChessDataBackupTests : IDisposable
     }
 
     [Theory]
-    [InlineData("DROP TABLE review_notes; DROP TABLE personal_puzzles; DROP TABLE local_rating_results; DROP TABLE lesson_progress; DROP TABLE custom_opponents; PRAGMA user_version = 12;")]
-    [InlineData("DROP TABLE review_notes; DROP TABLE personal_puzzles; DROP TABLE local_rating_results; DROP TABLE custom_opponents; PRAGMA user_version = 13;")]
-    [InlineData("DROP TABLE review_notes; DROP TABLE personal_puzzles; DROP TABLE local_rating_results; PRAGMA user_version = 14;")]
-    [InlineData("DROP TABLE review_notes; DROP TABLE personal_puzzles; PRAGMA user_version = 16;")]
-    [InlineData("DROP TABLE review_notes; PRAGMA user_version = 17;")]
+    [InlineData("DROP TABLE board_aids; DROP TABLE review_notes; DROP TABLE personal_puzzles; DROP TABLE local_rating_results; DROP TABLE lesson_progress; DROP TABLE custom_opponents; PRAGMA user_version = 12;")]
+    [InlineData("DROP TABLE board_aids; DROP TABLE review_notes; DROP TABLE personal_puzzles; DROP TABLE local_rating_results; DROP TABLE custom_opponents; PRAGMA user_version = 13;")]
+    [InlineData("DROP TABLE board_aids; DROP TABLE review_notes; DROP TABLE personal_puzzles; DROP TABLE local_rating_results; PRAGMA user_version = 14;")]
+    [InlineData("DROP TABLE board_aids; DROP TABLE review_notes; DROP TABLE personal_puzzles; PRAGMA user_version = 16;")]
+    [InlineData("DROP TABLE board_aids; DROP TABLE review_notes; PRAGMA user_version = 17;")]
+    [InlineData("DROP TABLE board_aids; PRAGMA user_version = 18;")]
     public async Task RestoreBackupAsync_PrePersonalitiesSnapshot_UpgradesAndPreservesProfiles(string downgrade)
     {
         CancellationToken cancellation = TestContext.Current.CancellationToken;
@@ -121,6 +125,7 @@ public sealed class ChessDataBackupTests : IDisposable
                 INSERT INTO local_rating_results SELECT sequence, game_id, opponent_elo, half_points, version FROM migrated_local_rating_results;
                 DROP TABLE migrated_local_rating_results;
                 UPDATE chess_saves SET data = json_remove(data, '$.Settings.RatedMatch.Pool');
+                DROP TABLE board_aids;
                 DROP TABLE review_notes;
                 DROP TABLE personal_puzzles;
                 PRAGMA user_version = 15;

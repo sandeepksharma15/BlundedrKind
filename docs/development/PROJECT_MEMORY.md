@@ -39,3 +39,7 @@ Analyze imports a single PGN game or a file with several games into the existing
 ## Pre-move Blunder Guard
 
 Blunder Guard is optional and saves with the practice game. In computer practice, it holds the selected move before changing the board or recording a ply. A loss greater than 200 centipawns or a newly allowed forced mate offers a retry or override without showing the engine's reply. If the engine cannot finish the check, the move proceeds. Timed games keep their clock running. The existing post-move alerts and unlimited untimed practice takebacks remain available.
+
+## Board visualization
+
+Appearance stores independent heatmap and hanging-piece toggles, both off by default. Automatic overlays render only in practice. The map counts geometric attacks and defense, including the first occupied square on a sliding ray. It leaves king check to the ordinary check marker. Right-drag arrows are manual, work in every play mode, and clear on the next board position or on right-click.

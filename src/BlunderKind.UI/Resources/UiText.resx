@@ -2473,4 +2473,19 @@ The engine is unavailable.</value>
   <data name="GuardPlayAnyway" xml:space="preserve">
     <value>Play it anyway</value>
   </data>
+  <data name="BoardAidHeatmap" xml:space="preserve">
+    <value>Attack and defense heatmap</value>
+  </data>
+  <data name="BoardAidHanging" xml:space="preserve">
+    <value>Outline hanging pieces</value>
+  </data>
+  <data name="BoardAidPracticeHelp" xml:space="preserve">
+    <value>In practice, blue squares are controlled by White, red by Black, and purple by both.</value>
+  </data>
+  <data name="BoardAidManualHelp" xml:space="preserve">
+    <value>Right-drag to draw an arrow. Right-click to clear the arrows.</value>
+  </data>
+  <data name="BoardAidHangingSquare" xml:space="preserve">
+    <value>, hanging piece</value>
+  </data>
 </root>

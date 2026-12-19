@@ -2473,4 +2473,19 @@ El motor no está disponible.</value>
   <data name="GuardPlayAnyway" xml:space="preserve">
     <value>Jugarla de todos modos</value>
   </data>
+  <data name="BoardAidHeatmap" xml:space="preserve">
+    <value>Mapa de ataque y defensa</value>
+  </data>
+  <data name="BoardAidHanging" xml:space="preserve">
+    <value>Resaltar piezas en el aire</value>
+  </data>
+  <data name="BoardAidPracticeHelp" xml:space="preserve">
+    <value>En práctica, las blancas controlan las casillas azules, las negras las rojas y ambos bandos las moradas.</value>
+  </data>
+  <data name="BoardAidManualHelp" xml:space="preserve">
+    <value>Arrastra con el botón derecho para dibujar una flecha. Haz clic derecho para borrarlas.</value>
+  </data>
+  <data name="BoardAidHangingSquare" xml:space="preserve">
+    <value>, pieza en el aire</value>
+  </data>
 </root>

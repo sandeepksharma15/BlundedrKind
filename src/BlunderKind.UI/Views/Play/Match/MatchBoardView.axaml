@@ -30,6 +30,8 @@
                     VerticalAlignment="Top" BoxShadow="0 8 18 0 #50000000">
                 <Grid>
                     <UniformGrid x:Name="Squares" Rows="8" Columns="8" KeyboardNavigation.TabNavigation="Once" />
+                    <local:BoardVisionOverlay x:Name="VisionOverlay" IsHitTestVisible="False" ClipToBounds="True" />
+                    <local:BoardArrows x:Name="CandidateArrows" IsHitTestVisible="False" ClipToBounds="True" />
                     <local:BoardArrows x:Name="MoveArrows" IsHitTestVisible="False" ClipToBounds="True" />
                     <Border x:Name="BoardTurnMarker" Width="12" Height="12" CornerRadius="6"
                             BorderThickness="1.5" HorizontalAlignment="Right" Margin="0,1,-6,1"

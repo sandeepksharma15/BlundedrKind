@@ -138,6 +138,10 @@ public sealed record AppearanceSettings(string BoardId, string PieceSetId)
     public PieceInputMode PieceInput { get; init; }
 
     public bool AnimatePieceMoves { get; init; }
+
+    public bool ShowAttackHeatmap { get; init; }
+
+    public bool ShowHangingPieces { get; init; }
 }
 
 public sealed record AnalysisStudyEntry(Guid Id, string Name)

@@ -35,6 +35,7 @@ internal sealed partial class PlayBoardViewModel
     private IReadOnlyList<ChessMove> _legalMoves = [];
     private ChessMove[] _promotionMoves = [];
     private char[] _pieces = [];
+    private BoardVision? _boardVision;
     private ChessColor _turn;
 
     #endregion
@@ -124,6 +125,10 @@ internal sealed partial class PlayBoardViewModel
     public bool IsWhiteTurn => _turn == ChessColor.White;
 
     public ChessPosition StartingPosition { get; private set; }
+
+    public int PositionRevision { get; private set; }
+
+    public BoardVision CurrentBoardVision => _boardVision ??= BoardVision.FromPieces(_pieces);
 
     public GameSettings Settings => _settings;
 
@@ -1091,6 +1096,8 @@ internal sealed partial class PlayBoardViewModel
         ChessPosition position = _game.Position;
         _turn = position.SideToMove;
         _pieces = position.ReadPieces();
+        _boardVision = null;
+        PositionRevision++;
 
         _legalMoves = _game.GetLegalMoves();
     }
