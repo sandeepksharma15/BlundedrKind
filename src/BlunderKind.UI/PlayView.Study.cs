@@ -2,12 +2,14 @@ using System.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -34,6 +36,8 @@ public sealed partial class PlayView
             SetStudy(Model.OpenAnalysisFen());
 
         OpenStudy();
+        if ((sender == CustomMateButton || sender == CustomPositionGameButton) && _studyDraft is null)
+            EditStudy_Click(sender, e);
     }
 
     private void OpenStudy()
@@ -42,6 +46,13 @@ public sealed partial class PlayView
             CreateStudySquares();
 
         _studyOpen = true;
+        CloseStudyButton.Content = _homeDestination switch
+        {
+            "Learn" => Translate("BackToLearn"),
+            "Play" => Translate("BackToPlay"),
+            _ => Translate("BackToAnalyze")
+        };
+        InitializeMateSearch();
         AnalysisPage.Offset = default;
         Refresh();
         PaintStudy();
@@ -53,13 +64,21 @@ public sealed partial class PlayView
     {
         _studyOpen = false;
         CancelStudyAnalysis();
+        ClearMateSearch();
         _studyLine = null;
         _studyDraft = null;
         ResetStudyMarks();
         ClearStudySelection();
         Refresh();
-        OpenStudyButton.Focus();
-        _ = LoadStudyLibraryAsync();
+        if (_homeDestination == "Learn")
+            CustomMateButton.Focus();
+        else if (_homeDestination == "Play")
+            CustomPositionGameButton.Focus();
+        else
+        {
+            OpenStudyButton.Focus();
+            _ = LoadStudyLibraryAsync();
+        }
     }
 
     private void SizeStudy(double width)
@@ -120,20 +139,20 @@ public sealed partial class PlayView
         {
             ReviewSquare square = _studySquares[index];
             square.Button.IsEnabled = _studyPromotions.Length == 0;
-            square.Button.IsHitTestVisible = square.Button.Focusable = square.Button.IsTabStop = !previewing;
+            square.Button.IsHitTestVisible = !previewing;
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
             square.Piece.Source = PieceImage(pieces[index]);
             bool selected = square.Name == _studySource || square.Name == _studyMarkStart;
             bool legal = destinations.Contains(square.Name);
             bool previous = lastMove is not null && (square.Name == lastMove[..2] || square.Name == lastMove[2..4]);
             square.Highlight.Background = selected ? _selectedTint : legal ? _coachTint : previous ? _previousMoveTint : null;
-            string description = selected ? ", selected" : legal ? ", legal destination" : "";
+            string description = selected ? Translate("SelectedSquare") : legal ? Translate("LegalDestination") : "";
             AutomationProperties.SetName(square.Button,
                 $"{square.Name}, {PieceName(pieces[index])}{description}{DescribeStudyMarks(square.Name, marks)}");
         }
 
-        string turn = $"{node.Position.SideToMove} to move";
-        StudyPosition.Text = editing ? "Editing position" : node.Move.HasValue ? $"After {AnnotatedMove(node)} · {turn}" : turn;
+        string turn = Translate("ToMove", SideName(node.Position.SideToMove));
+        StudyPosition.Text = editing ? Translate("EditingPosition") : node.Move.HasValue ? Translate("PositionAfterMove", AnnotatedMove(node), turn) : turn;
         StudyNavigation.IsVisible = !editing && !marking;
         StudyDetails.IsVisible = !marking;
         StudyVariationPanel.IsVisible = StudyTransferPanel.IsVisible = !editing && !previewing;
@@ -142,11 +161,14 @@ public sealed partial class PlayView
         StudyPromotions.IsVisible = _studyPromotions.Length > 0;
         StudyReturnFromLine.IsVisible = KeepStudyLineButton.IsVisible = previewing;
         StudySavePanel.IsVisible = !editing && !previewing;
+        PlayStudyPositionButton.IsVisible = !editing && !previewing && !marking;
+        StudyPlayError.IsVisible = false;
+        RefreshMateSearch(!editing && !previewing && !marking ? node : null);
         if (_studyLine is { } selectedLine)
         {
             int move = _studyLinePly + 1;
-            string step = move == 0 ? "Starting position" : $"Move {move} of {selectedLine.Positions.Count}";
-            StudyPosition.Text = $"Stockfish line {selectedLine.Rank} · {step} · {StudyPosition.Text}";
+            string step = move == 0 ? Translate("StartingPosition") : Translate("EnginePreviewMove", move, selectedLine.Positions.Count);
+            StudyPosition.Text = Translate("StockfishPreviewPosition", selectedLine.Rank, step, StudyPosition.Text ?? "");
             StudyStart.IsEnabled = StudyPrevious.IsEnabled = move > 0;
             StudyNext.IsEnabled = move < selectedLine.Positions.Count;
         }
@@ -158,6 +180,7 @@ public sealed partial class PlayView
 
         RefreshStudyAnnotation(!editing && !previewing && node.Move.HasValue ? node : null);
         RefreshStudyAnalysis(study);
+        RefreshOpeningExplorer(!editing && !previewing && !marking && _studyPromotions.Length == 0 ? node : null);
 
         StudyBranches.Children.Clear();
         if (previewing)
@@ -175,7 +198,7 @@ public sealed partial class PlayView
 
     private void StudySquare_Click(object? sender, RoutedEventArgs e)
     {
-        if (_study is not { } study || sender is not Button { Tag: int index })
+        if (_study is not { } study || _studyLine is not null || sender is not Button { Tag: int index })
             return;
 
         if (_studyMarkDraft is not null)
@@ -201,6 +224,9 @@ public sealed partial class PlayView
             {
                 _studyPromotions = candidates;
                 _studySource = null;
+                PaintStudy();
+                StudyPromotions.Children[0].Focus(NavigationMethod.Tab);
+                return;
             }
             else
             {
@@ -213,11 +239,15 @@ public sealed partial class PlayView
 
     private void StudyPromote_Click(object? sender, RoutedEventArgs e)
     {
-        if (_study is { } study && sender is Button { Tag: string promotion })
-            study.TryPlay(_studyPromotions.Single(move => move.Uci.EndsWith(promotion, StringComparison.Ordinal)));
+        if (_study is not { } study || sender is not Button { Tag: string promotion })
+            return;
 
+        ChessMove move = _studyPromotions.Single(move => move.Uci.EndsWith(promotion, StringComparison.Ordinal));
+        study.TryPlay(move);
         ClearStudySelection();
         PaintStudy();
+        int index = ('8' - move.Uci[3]) * 8 + move.Uci[2] - 'a';
+        _studySquares[index].Button.Focus(NavigationMethod.Tab);
     }
 
     private void StudyStep_Click(object? sender, RoutedEventArgs e)
@@ -283,11 +313,11 @@ public sealed partial class PlayView
             {
                 Classes = { piece == '\0' ? "primary" : "tool" },
                 Tag = piece,
-                Content = piece == '\0' ? "Erase" : new Image { Source = PieceImage(piece), Width = 23, Height = 23 }
+                Content = piece == '\0' ? Translate("Erase") : new Image { Source = PieceImage(piece), Width = 23, Height = 23 }
             };
             AutomationProperties.SetAutomationId(button, piece == '\0' ? "study-palette-erase"
                 : $"study-palette-{(char.IsUpper(piece) ? "white" : "black")}-{char.ToLowerInvariant(piece)}");
-            AutomationProperties.SetName(button, piece == '\0' ? "Erase" : PieceName(piece));
+            AutomationProperties.SetName(button, piece == '\0' ? Translate("Erase") : PieceName(piece));
             button.Click += StudyPalette_Click;
             StudyPalette.Children.Add(button);
         }
@@ -358,10 +388,14 @@ public sealed partial class PlayView
         {
             SetStudy(Model.OpenAnalysisFen(fen.ToString()));
             CloseStudyEditor();
+            if (_homeDestination == "Learn")
+                StudyMatePanel.BringIntoView();
+            else if (_homeDestination == "Play")
+                PlayStudyPositionButton.BringIntoView();
         }
         catch (FormatException error)
         {
-            StudyEditError.Text = error.Message;
+            StudyEditError.Text = LessonText.Translate(error.Message);
         }
     }
 

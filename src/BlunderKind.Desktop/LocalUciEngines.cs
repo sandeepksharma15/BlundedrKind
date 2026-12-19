@@ -19,10 +19,11 @@ internal sealed class LocalUciEngines(string directory)
             try
             {
                 EngineRegistration? engine = JsonSerializer.Deserialize<EngineRegistration>(File.ReadAllText(metadata));
+                string id = Path.GetFileNameWithoutExtension(metadata);
                 if (engine is not null && !string.IsNullOrWhiteSpace(engine.Name) && File.Exists(engine.Path)
-                    && Path.GetFileNameWithoutExtension(metadata) == GetId(engine.Name, engine.Path))
+                    && (id == GetId(engine.Name, engine.Path) || id == GetLegacyId(engine)))
                 {
-                    engines.Add(UciComputerEngines.Create(GetId(engine.Name, engine.Path), engine.Name, engine.Path));
+                    engines.Add(UciComputerEngines.Create(id, engine.Name, engine.Path));
                 }
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
@@ -37,8 +38,8 @@ internal sealed class LocalUciEngines(string directory)
     public async Task<ComputerEngine> RegisterAsync(string path, CancellationToken cancellationToken)
     {
         path = Path.GetFullPath(path);
-        if (!Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
-            throw new InvalidDataException("Choose a Windows UCI engine executable.");
+        if (!File.Exists(path) || (OperatingSystem.IsWindows() && !IsWindowsExecutable(path)))
+            throw new InvalidDataException("Choose a local UCI engine executable.");
 
         string name;
         await using (UciEngineProcess process = await UciEngineProcess.StartAsync(path, null, null, 1, cancellationToken).ConfigureAwait(false))
@@ -47,13 +48,14 @@ internal sealed class LocalUciEngines(string directory)
         if (name.Length == 0)
             throw new InvalidDataException("The engine did not identify itself.");
 
+        EngineRegistration engine = new(name, path);
         string id = GetId(name, path);
         Directory.CreateDirectory(directory);
         string registration = Path.Combine(directory, $"{id}.json");
         string staging = Path.Combine(directory, $"{Guid.NewGuid():N}.tmp");
         try
         {
-            string json = JsonSerializer.Serialize(new EngineRegistration(name, path));
+            string json = JsonSerializer.Serialize(engine);
             await File.WriteAllTextAsync(staging, json, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             File.Move(staging, registration, overwrite: true);
@@ -71,9 +73,17 @@ internal sealed class LocalUciEngines(string directory)
         if (name.Equals("Berserk", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Berserk ", StringComparison.OrdinalIgnoreCase))
             return ComputerEngine.BerserkId;
 
-        string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(path.ToUpperInvariant())));
-        return $"uci-{hash}";
+        return PathId(OperatingSystem.IsWindows() ? path.ToUpperInvariant() : path);
     }
+
+    private static string? GetLegacyId(EngineRegistration engine)
+        => !OperatingSystem.IsWindows() && IsWindowsExecutable(engine.Path) ? PathId(engine.Path.ToUpperInvariant()) : null;
+
+    private static bool IsWindowsExecutable(string path)
+        => Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase);
+
+    private static string PathId(string path)
+        => $"uci-{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(path)))}";
 
     private sealed record EngineRegistration(string Name, string Path);
 }

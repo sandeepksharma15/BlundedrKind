@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Avalonia.Platform;
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -26,7 +27,15 @@ internal sealed record ThemeCatalog(ThemeDefaults Defaults, BoardTheme[] Boards,
 internal sealed record ThemeDefaults(string Board, string PieceSet);
 internal sealed record BoardTheme(string Id, string Name, string Light, string Dark)
 {
-    public override string ToString() => Name;
+    public override string ToString() => Id switch
+    {
+        "maple-walnut" => Translate("ThemeMapleWalnut"),
+        "sapphire" => Translate("ThemeSapphire"),
+        "olivine" => Translate("ThemeOlivine"),
+        "parchment-slate" => Translate("ThemeParchmentSlate"),
+        "ivory-plum" => Translate("ThemeIvoryPlum"),
+        _ => Name
+    };
 }
 
 internal sealed record PieceTheme(string Id, string Name, string Directory, string FilePattern)
@@ -34,7 +43,13 @@ internal sealed record PieceTheme(string Id, string Name, string Directory, stri
     public string Artwork(string color, string piece) => $"{Directory}/{FilePattern
         .Replace("{color}", color, StringComparison.Ordinal).Replace("{piece}", piece, StringComparison.Ordinal)}";
 
-    public override string ToString() => Name;
+    public override string ToString() => Id switch
+    {
+        "tournament-staunton" => Translate("ThemeTournamentStaunton"),
+        "classic-2d" => Translate("ThemeClassic2D"),
+        "workshop" => Translate("ThemeWorkshop"),
+        _ => Name
+    };
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

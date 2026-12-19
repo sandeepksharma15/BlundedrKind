@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using BlunderKind.Application;
+using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -20,18 +22,21 @@ public sealed partial class PlayView
         _selectedTimelineMove = null;
         ReviewTimelineScroll.Offset = default;
         Dictionary<int, ReviewMistake> mistakes = review.Mistakes.ToDictionary(mistake => mistake.Ply);
-        for (int index = 0; index < review.Moves.Length; index += 2)
+        ChessPosition start = review.Positions[0];
+        int firstColumn = start.SideToMove == ChessColor.Black ? 1 : 0;
+        for (int index = 0; index < review.Moves.Length;)
         {
             Grid row = new() { ColumnDefinitions = [with("34,*,*")], ColumnSpacing = 4 };
             row.Children.Add(new TextBlock
             {
-                Text = $"{index / 2 + 1}.",
+                Text = $"{start.FullmoveNumber + ((long)index + firstColumn) / 2}.",
                 Foreground = _parchment,
                 VerticalAlignment = VerticalAlignment.Center
             });
-            for (int offset = 0; offset < 2 && index + offset < review.Moves.Length; offset++)
+            int firstOffset = index == 0 ? firstColumn : 0;
+            for (int offset = firstOffset; offset < 2 && index < review.Moves.Length; offset++)
             {
-                int ply = index + offset + 1;
+                int ply = ++index;
                 string notation = review.Notation[ply - 1];
                 mistakes.TryGetValue(ply, out ReviewMistake? mistake);
                 Button move = new()
@@ -44,13 +49,13 @@ public sealed partial class PlayView
                     Tag = ply
                 };
                 move.Classes.Add("tool");
-                string side = offset == 0 ? "White" : "Black";
-                AutomationProperties.SetName(move, mistake is null ? $"{side} {notation}" : $"{side} {notation}, {mistake.Reason}");
+                string side = ColorName(offset == 0 ? ChessColor.White : ChessColor.Black);
+                AutomationProperties.SetName(move, mistake is null ? $"{side} {notation}" : $"{side} {notation}, {LessonText.Translate(mistake.Reason)}");
                 AutomationProperties.SetAutomationId(move, $"review-ply-{ply}");
                 if (mistake is not null)
                 {
                     move.Classes.Add("review-mistake");
-                    ToolTip.SetTip(move, mistake.Reason);
+                    ToolTip.SetTip(move, LessonText.Translate(mistake.Reason));
                 }
 
                 move.Click += TimelineMove_Click;
@@ -86,14 +91,15 @@ public sealed partial class PlayView
         ResetReviewPractice();
         _reviewIndex = -1;
         SelectTimelinePly(ply);
-        ReviewBackButton.Content = "Back";
-        ReviewCount.Text = $"Move {(ply + 1) / 2} · {review.Positions[ply - 1].SideToMove}";
+        ReviewBackButton.Content = Translate("Back");
+        ChessPosition before = review.Positions[ply - 1];
+        ReviewCount.Text = Translate("ReviewMoveAndSide", before.FullmoveNumber, ColorName(before.SideToMove));
         ReviewReason.IsVisible = ReviewPlayedMove.IsVisible = ReviewBetterMove.IsVisible = false;
         ReviewCompareButtons.IsVisible = ReviewMistakeNavigation.IsVisible = ReviewPracticeStatus.IsVisible = false;
         ReviewPromotionChoices.IsVisible = ReviewPracticeButton.IsVisible = ReviewRevealButton.IsVisible = false;
         ReviewTimelinePanel.IsVisible = true;
         RefreshSavePracticeButton();
-        PaintReviewPosition(review.Positions[ply], review.Moves[ply - 1], $"After {review.Notation[ply - 1]} in the game");
+        PaintReviewPosition(review.Positions[ply], review.Moves[ply - 1], Translate("ReviewAfterPlayedMove", review.Notation[ply - 1]));
     }
 
     private void SelectTimelinePly(int ply)

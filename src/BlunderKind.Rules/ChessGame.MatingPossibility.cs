@@ -54,7 +54,7 @@ public sealed partial class ChessGame
         return LacksMatingMaterial(fen, ChessColor.White) && LacksMatingMaterial(fen, ChessColor.Black);
     }
 
-    private static bool LacksMatingMaterial(string fen, ChessColor color)
+    internal static bool LacksMatingMaterial(string fen, ChessColor color)
     {
         int square = 0;
         int knights = 0;

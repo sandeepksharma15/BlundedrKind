@@ -4,9 +4,11 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -16,13 +18,13 @@ public sealed partial class PlayView
 
     private static readonly TimeOption[] _timeOptions =
     [
-        new(ChessTimeControl.Untimed, "Untimed"),
-        new(ChessTimeControl.Rapid, "Rapid · 10 min"),
-        new(ChessTimeControl.Blitz, "Blitz · 5 min + 3 sec"),
-        new(ChessTimeControl.Classical, "Classical · 30 min"),
-        new(ChessTimeControl.RapidWithDelay, "Rapid · 15 min + 5 sec delay"),
-        new(ChessTimeControl.Bullet, "Bullet · 1 min"),
-        new(ChessTimeControl.Custom, "Custom")
+        new(ChessTimeControl.Untimed, Translate("Untimed")),
+        new(ChessTimeControl.Rapid, Translate("Rapid10Min")),
+        new(ChessTimeControl.Blitz, Translate("Blitz5Min3Sec")),
+        new(ChessTimeControl.Classical, Translate("Classical30Min")),
+        new(ChessTimeControl.RapidWithDelay, Translate("Rapid15Min5SecDelay")),
+        new(ChessTimeControl.Bullet, Translate("Bullet1Min")),
+        new(ChessTimeControl.Custom, Translate("Custom"))
     ];
 
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
@@ -56,8 +58,13 @@ public sealed partial class PlayView
             Model.Changed -= Model_Changed;
             Model.ClockChanged -= Model_ClockChanged;
             _clockTimer.Stop();
+            StopPieceSlide();
+            CloseAvatarEditor();
             Model.CancelGameReview();
             CancelStudyAnalysis();
+            ClearMateSearch();
+            CancelFenChallengeImport();
+            CancelRepertoireTrainingLoad();
             _loadingStudyLibrary?.Cancel();
             _loadingReviewLibrary?.Cancel();
             _loadingSavedPractice?.Cancel();
@@ -92,8 +99,9 @@ public sealed partial class PlayView
     {
         GameSettings settings = Model.Settings;
         StockfishOpponent? opponent = null;
+        LocalProfile? player = null;
         string? label = null;
-        string subtitle = color.ToString();
+        string subtitle = ColorName(color);
         if (settings.EngineMatch is { } match)
         {
             string id = color == ChessColor.White ? match.WhiteEngineId : match.BlackEngineId;
@@ -103,22 +111,34 @@ public sealed partial class PlayView
         {
             if (settings.PlayerColor == color)
             {
-                label = Model.Profile?.Name;
+                player = Model.Profile;
+                label = player?.Name;
             }
             else
             {
                 opponent = Model.Opponent;
-                label = opponent?.Name ?? "Stockfish";
+                label = opponent?.Name ?? Model.DescribeComputerEngine(settings);
                 if (opponent is not null)
-                    subtitle = $"{color} · {(settings.OpponentVersion == 0 ? opponent.Difficulty : opponent.Description)}";
+                {
+                    string difficulty = settings.OpponentVersion == 0
+                        ? LessonText.Translate(opponent.Difficulty) : LessonText.DescribeOpponent(opponent);
+                    subtitle = $"{ColorName(color)} · {difficulty}";
+                }
                 else if (settings.StockfishElo is { } strength)
-                    subtitle = $"{color} · {strength.TargetElo} Elo";
+                    subtitle = $"{ColorName(color)} · {strength.TargetElo} Elo";
             }
         }
 
-        portrait.Source = opponent is null ? PieceImage(color == ChessColor.White ? 'K' : 'k')
+        else if (color == ChessColor.White && Model.Profile is { Avatar.Kind: not ProfileAvatarKind.Default } active)
+        {
+            player = active;
+            label = active.Name;
+        }
+
+        IImage? avatar = player is null ? null : ProfileAvatarSource(player.Avatar);
+        portrait.Source = opponent is null ? avatar ?? PieceImage(color == ChessColor.White ? 'K' : 'k')
             : Artwork($"Opponents/{opponent.Id}.jpg");
-        portrait.Margin = opponent is null ? new Thickness(7) : default;
+        portrait.Margin = opponent is null && avatar is null ? new Thickness(7) : default;
         name.Text = label ?? subtitle;
         detail.Text = subtitle;
         detail.IsVisible = label is not null;
@@ -154,7 +174,7 @@ public sealed partial class PlayView
         SavedGameChoices.Children.Clear();
         if (_shownSaves.Count == 0)
         {
-            SavedGameChoices.Children.Add(new TextBlock { Text = "No unfinished games.", Foreground = _parchment });
+            SavedGameChoices.Children.Add(new TextBlock { Text = Translate("NoUnfinishedGames"), Foreground = _parchment });
             return;
         }
 
@@ -166,7 +186,7 @@ public sealed partial class PlayView
             {
                 Content = new TextBlock
                 {
-                    Text = $"{mode} · {control}\n{save.Moves.Length} plies · {save.UpdatedAt.LocalDateTime:g}",
+                    Text = $"{mode} · {control}\n{Translate("HalfMoveCount", save.Moves.Length)} · {save.UpdatedAt.LocalDateTime:g}",
                     TextWrapping = Avalonia.Media.TextWrapping.Wrap
                 },
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -187,17 +207,24 @@ public sealed partial class PlayView
 
     private void Board_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (_dragPointer is not null || e.Pointer.Type == PointerType.Mouse
-                && e.GetCurrentPoint(Squares).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+        PieceInputMode input = CurrentPieceInput;
+        if (input == PieceInputMode.ClickOrTap || (e.Pointer.Type == PointerType.Mouse
+            && e.GetCurrentPoint(Squares).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed))
         {
             return;
         }
 
         Point position = e.GetPosition(Squares);
         int index = SquareAt(position);
-        if (index < 0 || !Model.CanStartDrag(SquareName(index)))
-            return;
+        if (_dragPointer is not null || index < 0 || !Model.CanStartDrag(SquareName(index)))
+        {
+            if (input == PieceInputMode.DragOnly)
+                e.Handled = true;
 
+            return;
+        }
+
+        StopPieceSlide();
         _dragPointer = e.Pointer;
         _dragOrigin = position;
         _dragIndex = index;
@@ -242,10 +269,20 @@ public sealed partial class PlayView
         ClearDrag();
         e.Pointer.Capture(null);
         e.Handled = true;
-        if (!dragging && target >= 0 && SquareName(target) == source)
+        if (!dragging && CurrentPieceInput != PieceInputMode.DragOnly && target >= 0 && SquareName(target) == source)
             Model.SelectSquare(source);
         else if (dragging && target >= 0 && Model.IsDestination(SquareName(target)))
-            Model.SelectSquare(SquareName(target));
+        {
+            _droppedPiece = source + SquareName(target);
+            try
+            {
+                Model.SelectSquare(SquareName(target));
+            }
+            finally
+            {
+                _droppedPiece = null;
+            }
+        }
         else if (dragging)
             Model.Cancel();
     }

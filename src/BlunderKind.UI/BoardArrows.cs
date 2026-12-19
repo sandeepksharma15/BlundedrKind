@@ -9,6 +9,7 @@ namespace BlunderKind.UI;
 public sealed class BoardArrows : Control
 {
     private static readonly IBrush _lastMoveBrush = Brush.Parse("#80977346");
+    private static readonly IBrush _lastMoveCircleBrush = Brush.Parse("#90DEBF57");
     private static readonly IBrush _bestMoveBrush = Brush.Parse("#E51B765B");
     private static readonly IBrush _alternateMoveBrush = Brush.Parse("#A8499C8B");
 
@@ -25,16 +26,20 @@ public sealed class BoardArrows : Control
     private IReadOnlyList<AnalysisBoardMark>? _studyMarks;
     private bool _flipped;
     private bool _numbered;
+    private LastMoveIndicator _lastMoveIndicator;
     private string? _last;
     private string? _best;
     private string? _alternate;
 
-    public void SetMoves(bool flipped, string? last, string? best, string? alternate)
+    public void SetMoves(bool flipped, string? last, string? best, string? alternate,
+        LastMoveIndicator lastMoveIndicator = LastMoveIndicator.SquaresAndArrow)
     {
-        if (!_numbered && _flipped == flipped && _last == last && _best == best && _alternate == alternate)
+        if (!_numbered && _flipped == flipped && _last == last && _best == best && _alternate == alternate
+            && _lastMoveIndicator == lastMoveIndicator)
             return;
 
         (_flipped, _last, _best, _alternate) = (flipped, last, best, alternate);
+        _lastMoveIndicator = lastMoveIndicator;
         _numbered = false;
         InvalidateVisual();
     }
@@ -76,7 +81,16 @@ public sealed class BoardArrows : Control
             return;
         }
 
-        DrawArrow(context, _last, cell, 0.11, _lastMoveBrush);
+        if (_lastMoveIndicator is LastMoveIndicator.Arrow or LastMoveIndicator.SquaresAndArrow)
+            DrawArrow(context, _last, cell, 0.11, _lastMoveBrush);
+        else if (_lastMoveIndicator == LastMoveIndicator.Circles && _last is { } move)
+        {
+            Pen outline = new(_lastMoveCircleBrush, cell * 0.065);
+            double radius = cell * 0.39;
+            context.DrawEllipse(null, outline, SquareCenter(move[0], move[1], cell), radius, radius);
+            context.DrawEllipse(null, outline, SquareCenter(move[2], move[3], cell), radius, radius);
+        }
+
         DrawArrow(context, _alternate, cell, 0.09, _alternateMoveBrush);
         DrawArrow(context, _best, cell, 0.17, _bestMoveBrush);
     }

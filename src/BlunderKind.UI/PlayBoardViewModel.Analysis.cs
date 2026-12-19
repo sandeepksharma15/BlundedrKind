@@ -8,6 +8,7 @@ internal sealed partial class PlayBoardViewModel
 {
     #region Fields
 
+    private OpeningExplorer? _openingExplorer;
     private CancellationTokenSource? _practiceSearch;
     private Task _practiceJob = Task.CompletedTask;
     private bool _practiceAnalysisRequested;
@@ -31,6 +32,9 @@ internal sealed partial class PlayBoardViewModel
     #endregion
 
     #region Methods
+
+    public OpeningExplorerPosition? FindOpeningContinuations(ChessPosition position)
+        => (_openingExplorer ??= new OpeningExplorer(_createBoard, OpeningPosition.All)).Find(position);
 
     public AnalysisStudy OpenAnalysisFen(string fen = AnalysisStudy.InitialFen) => new(_loadPosition, fen);
 

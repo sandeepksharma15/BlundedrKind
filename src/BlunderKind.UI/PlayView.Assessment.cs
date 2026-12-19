@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -9,6 +8,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using BlunderKind.Domain;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -16,7 +16,7 @@ public sealed partial class PlayView
 {
     #region Fields
 
-    private readonly List<AssessmentSquare> _assessmentSquares = [];
+    private readonly List<TrainingSquare> _assessmentSquares = [];
     private SkillAssessment? _assessment;
     private string? _selectedAssessmentSquare;
 
@@ -28,12 +28,13 @@ public sealed partial class PlayView
     {
         _assessment = Model.CreateAssessment();
         if (_assessmentSquares.Count == 0)
-            CreateAssessmentSquares();
+            CreateTrainingSquares(AssessmentSquares, _assessmentSquares, AssessmentSquare_Click, "assessment");
 
         ShowAssessmentPosition();
     }
 
-    private void CreateAssessmentSquares()
+    private void CreateTrainingSquares(Panel board, List<TrainingSquare> squares,
+        EventHandler<RoutedEventArgs> onClick, string automationPrefix)
     {
         ControlTheme theme = (ControlTheme)Resources["ChessSquare"]!;
         for (int index = 0; index < 64; index++)
@@ -53,10 +54,10 @@ public sealed partial class PlayView
                 AddAssessmentCoordinate(content, name[..1], HorizontalAlignment.Right, VerticalAlignment.Bottom, light);
 
             Button button = new() { Theme = theme, Content = content, Tag = index };
-            AutomationProperties.SetAutomationId(button, $"assessment-{name}");
-            button.Click += AssessmentSquare_Click;
-            AssessmentSquares.Children.Add(button);
-            _assessmentSquares.Add(new(name, light, button, piece, highlight));
+            AutomationProperties.SetAutomationId(button, $"{automationPrefix}-{name}");
+            button.Click += onClick;
+            board.Children.Add(button);
+            squares.Add(new(name, light, button, piece, highlight));
         }
     }
 
@@ -74,7 +75,7 @@ public sealed partial class PlayView
     {
         _introductionStep = IntroductionStep.Assessment;
         _selectedAssessmentSquare = null;
-        AssessmentFeedback.Text = "Select a piece, then its destination.";
+        AssessmentFeedback.Text = Translate("SelectPieceThenDestination");
         RefreshIntroduction();
         PaintAssessmentBoard();
         IntroductionPage.Offset = default;
@@ -93,14 +94,15 @@ public sealed partial class PlayView
         char[] pieces = assessment.Position.ReadPieces();
         for (int index = 0; index < _assessmentSquares.Count; index++)
         {
-            AssessmentSquare square = _assessmentSquares[index];
+            TrainingSquare square = _assessmentSquares[index];
             char piece = pieces[index];
             square.Button.Background = TileBrush(square.Light ? theme.Light : theme.Dark);
-            square.Button.IsEnabled = !assessment.Answer.HasValue;
+            square.Button.IsHitTestVisible = !assessment.Answer.HasValue;
             square.Piece.Source = PieceImage(piece);
             bool selected = square.Name == _selectedAssessmentSquare;
             square.Highlight.Background = selected ? _selectedTint : null;
-            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(piece)}{(selected ? ", selected" : "")}");
+            string state = selected ? Translate("SelectedSquare") : "";
+            AutomationProperties.SetName(square.Button, $"{square.Name}, {PieceName(piece)}{state}");
         }
     }
 
@@ -116,7 +118,8 @@ public sealed partial class PlayView
             if (answer != AssessmentAttempt.Invalid)
             {
                 _selectedAssessmentSquare = null;
-                AssessmentFeedback.Text = $"{(answer == AssessmentAttempt.Correct ? "Correct." : "That move misses the goal.")} {assessment.Explanation}";
+                AssessmentFeedback.Text = Translate(answer == AssessmentAttempt.Correct ? "CorrectWithExplanation" : "AssessmentIncorrect",
+                    LessonText.Translate(assessment.Explanation));
                 PaintAssessmentBoard();
                 RefreshIntroduction();
                 IntroductionNext.Focus();
@@ -127,7 +130,7 @@ public sealed partial class PlayView
         _selectedAssessmentSquare = assessment.LegalMoves.Any(move => move.Uci.StartsWith(target, StringComparison.Ordinal))
             ? target : null;
         AssessmentFeedback.Text = _selectedAssessmentSquare is null
-            ? "Choose a white piece that can move." : "Select its destination.";
+            ? Translate("ChooseWhitePieceThatCanMove") : Translate("SelectItsDestination");
         PaintAssessmentBoard();
     }
 
@@ -160,28 +163,7 @@ public sealed partial class PlayView
         IntroductionNext.Focus();
     }
 
-    private void NavigateAssessmentBoard(KeyEventArgs e)
-    {
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Button { Tag: int index })
-            return;
-
-        int destination = e.Key switch
-        {
-            Key.Up when index >= 8 => index - 8,
-            Key.Down when index < 56 => index + 8,
-            Key.Left when index % 8 != 0 => index - 1,
-            Key.Right when index % 8 != 7 => index + 1,
-            _ => index
-        };
-
-        if (destination != index)
-        {
-            _assessmentSquares[destination].Button.Focus();
-            e.Handled = true;
-        }
-    }
-
-    private sealed record AssessmentSquare(string Name, bool Light, Button Button, Image Piece, Border Highlight);
+    private sealed record TrainingSquare(string Name, bool Light, Button Button, Image Piece, Border Highlight);
 
     #endregion
 }

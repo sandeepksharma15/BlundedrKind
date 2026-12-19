@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace BlunderKind.Domain;
 
 /// <summary>
-/// A mutable standard chess board, used by one game session at a time.
+/// A mutable chess board, used by one game session at a time.
 /// </summary>
 public interface IChessGame
 {

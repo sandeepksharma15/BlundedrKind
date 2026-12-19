@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using BlunderKind.Application;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -14,7 +15,7 @@ public sealed partial class PlayView
     private void RefreshMatchCommands()
     {
         bool practice = Model.IsPractice;
-        CoachModeText.Text = practice ? "Practice" : Model.Settings.EngineMatch is null ? "Unassisted" : "Engine match";
+        CoachModeText.Text = practice ? Translate("Practice") : Model.Settings.EngineMatch is null ? Translate("Unassisted") : Translate("EngineMatch");
         CoachOptions.IsVisible = practice;
         LegalMarkersButton.IsChecked = Model.ShowLegalMarkers;
         BlunderAlertsButton.IsChecked = Model.BlunderAlertsEnabled;
@@ -27,13 +28,16 @@ public sealed partial class PlayView
         QuickHintButton.IsEnabled = Model.CanAskCoach;
         AdviceButton.IsEnabled = Model.CanAskAdvice;
         CoachStatus.Text = Model.CoachMessage ?? (practice
-            ? "Get a nudge on your turn."
-            : "Coaching is off for this match.");
+            ? Translate("CoachPrompt")
+            : Translate("CoachingDisabled"));
 
         TakeBackButton.IsVisible = practice && Model.Settings.TimeControl == ChessTimeControl.Untimed;
         TakeBackButton.IsEnabled = Model.CanTakeBack;
         SwapSidesButton.IsVisible = TakeBackButton.IsVisible && Model.Settings.ComputerOpponent;
         SwapSidesButton.IsEnabled = Model.CanSwapSides;
+        ChooseComputerMoveButton.IsVisible = practice && Model.Settings.ComputerOpponent && !Model.IsFinished;
+        ChooseComputerMoveButton.IsEnabled = Model.CanRequestComputerMove;
+        ChooseComputerMoveButton.Content = Model.IsComputerMoveRequested ? Translate("LetComputerChoose") : Translate("ChooseComputerMove");
         ResignButton.IsVisible = Model.CanResign;
         OfferDrawButton.IsVisible = Model.CanResign;
         OfferDrawButton.IsEnabled = Model.CanOfferDraw;
@@ -43,6 +47,8 @@ public sealed partial class PlayView
         DestinationFeedbackText.Text = Model.DestinationStatus;
         DestinationFeedbackText.IsVisible = Model.DestinationStatus is not null;
     }
+
+    private void ChooseComputerMove_Click(object? sender, RoutedEventArgs e) => Model.ToggleComputerMoveRequest();
 
     private async void QuickHint_Click(object? sender, RoutedEventArgs e) => await Model.AskCoachAsync(showMove: false);
 
@@ -60,7 +66,7 @@ public sealed partial class PlayView
         PracticeAnalysisPanel.IsVisible = Model.PracticeAnalysisEnabled && !Model.IsFinished;
         IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
         PracticeEvaluation.Text = lines.Count > 0 ? FormatEvaluation(lines[0])
-            : Model.IsAnalyzingPractice ? "Evaluating the position…" : "Evaluation unavailable";
+            : Model.IsAnalyzingPractice ? Translate("EvaluatingPosition") : Translate("EvaluationUnavailable");
         if (!PracticeAnalysisPanel.IsVisible)
             _selectedVariation = 0;
 
@@ -102,9 +108,9 @@ public sealed partial class PlayView
     {
         bool favorsMover = (candidate.MateIn ?? candidate.Centipawns) >= 0;
         ChessColor favored = whiteToMove == favorsMover ? ChessColor.White : ChessColor.Black;
-        return candidate.MateIn is int mate ? $"{favored} mate in {Math.Abs(mate)}"
-            : candidate.Centipawns == 0 ? "Even · 0.00"
-            : $"{favored} +{Math.Abs(candidate.Centipawns) / 100.0:0.00}";
+        return candidate.MateIn is int mate ? Translate("EngineScoreMate", SideName(favored), Math.Abs(mate))
+            : candidate.Centipawns == 0 ? Translate("EngineScoreEven", 0.0)
+            : Translate("EngineScoreAdvantage", ColorName(favored), Math.Abs(candidate.Centipawns) / 100.0);
     }
 
     private async void AssessDestinations_Click(object? sender, RoutedEventArgs e) => await Model.AssessDestinationsAsync();

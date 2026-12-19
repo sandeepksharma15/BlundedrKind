@@ -40,7 +40,9 @@ internal static class Program
 
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.FromFen, store, engines, installStockfish, localEngines.RegisterAsync))
+            .AfterSetup(builder => ((App)builder.Instance!).ConfigureGame(() => new ChessGame(), ChessGame.LoadPosition,
+                store, engines, installStockfish, localEngines.RegisterAsync,
+                OperatingSystem.IsWindows() ? WindowsGameplayAudio.Play : null))
             .StartWithClassicDesktopLifetime(args);
     }
 

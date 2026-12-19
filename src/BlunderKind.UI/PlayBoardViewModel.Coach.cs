@@ -18,6 +18,13 @@ internal sealed partial class PlayBoardViewModel
 
     public bool ShowLegalMarkers => IsPractice && _settings.LegalMarkersEnabled;
 
+    public bool IsComputerMoveRequested { get; private set; }
+
+    public bool IsChoosingComputerMove => IsComputerMoveRequested && IsComputerTurn;
+
+    public bool CanRequestComputerMove => IsPractice && _settings.ComputerOpponent && IsMatchActionAvailable
+        && PendingMatchDecision is null && !_engineFailed && TurnEngine is not null;
+
     public bool CanAskCoach => IsPractice && CanUseBoard && _coachSearch is null && _legalMoves.Count > 0;
 
     public bool CanAskAdvice => CanAskCoach && CanPlayComputer;
@@ -48,6 +55,37 @@ internal sealed partial class PlayBoardViewModel
 
     private int TakeBackPlyCount => _settings.ComputerOpponent && !IsComputerTurn ? 2 : 1;
 
+    public void ToggleComputerMoveRequest()
+    {
+        if (!CanRequestComputerMove || CheckFlag())
+            return;
+
+        if (IsComputerMoveRequested)
+        {
+            ClearComputerMoveRequest();
+            RunCurrentTurn();
+        }
+        else
+        {
+            IsComputerMoveRequested = true;
+            if (IsChoosingComputerMove)
+                CancelComputerSearch();
+        }
+
+        Publish();
+    }
+
+    private void ClearComputerMoveRequest()
+    {
+        if (IsChoosingComputerMove)
+        {
+            SelectedSquare = null;
+            _promotionMoves = [];
+        }
+
+        IsComputerMoveRequested = false;
+    }
+
     public void SetLegalMarkers(bool enabled)
     {
         if (!IsPractice)
@@ -73,7 +111,7 @@ internal sealed partial class PlayBoardViewModel
         Publish();
         try
         {
-            ComputerEngine? engine = FindEngine(ComputerEngine.StockfishId);
+            ComputerEngine? engine = FindMatchEngine(ComputerEngine.StockfishId);
             ChessMove move = engine is null ? _legalMoves[0] : new(await engine.FindMove([.. _played], search.Token));
             if (_coachSearch != search)
                 return;
@@ -148,6 +186,7 @@ internal sealed partial class PlayBoardViewModel
     private void CompleteMatchDecision()
     {
         PauseTurn();
+        PlayOutcomeSound();
         SelectedSquare = null;
         _promotionMoves = [];
         _legalMoves = [];

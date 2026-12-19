@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -30,8 +31,9 @@ public sealed partial class PlayView
     private void RefreshHome()
     {
         bool home = Model.IsHome && !Model.IsStarting && !Model.IsIntroductionOpen && !Model.IsSettingsOpen;
-        HomePage.IsVisible = home && _homeDestination is null && !IsReviewOpen && !_studyOpen;
-        HomeDestinationPage.IsVisible = home && _homeDestination is not null && !IsReviewOpen && !_studyOpen;
+        bool showHome = home && !IsReviewOpen && !_studyOpen && _lessonSession is null;
+        HomePage.IsVisible = showHome && _homeDestination is null;
+        HomeDestinationPage.IsVisible = showHome && _homeDestination is not null;
         if (!home)
             return;
 
@@ -43,8 +45,8 @@ public sealed partial class PlayView
         HomeContinueButton.Classes.Set("primary", Model.CanContinue);
         HomeNewGameButton.Classes.Set("primary", !Model.CanContinue);
         HomeProfileButton.IsEnabled = available;
-        HomeProfileButton.Content = Model.Profile?.Name ?? "Profile";
-        HomeContinueDetail.Text = Model.CanContinue ? Model.DescribeGameMode(Model.Settings) : "No game to resume";
+        HomeProfileButton.Content = Model.Profile?.Name ?? Translate("Profile");
+        HomeContinueDetail.Text = Model.CanContinue ? Model.DescribeGameMode(Model.Settings) : Translate("NoGameToResume");
         HomeNotice.Text = Model.Notice;
         HomeNotice.IsVisible = Model.Notice is not null;
     }
@@ -90,7 +92,7 @@ public sealed partial class PlayView
 
         _homeDestination = destination;
         _homeDestinationButton = button;
-        HomeDestinationTitle.Text = destination;
+        HomeDestinationTitle.Text = Translate(destination);
         HomePlayActions.IsVisible = destination == "Play";
         HomeLearnActions.IsVisible = destination == "Learn";
         SavedPracticeLibrary.IsVisible = false;
@@ -98,7 +100,7 @@ public sealed partial class PlayView
         HomeProgressPanel.IsVisible = destination == "Progress";
         HomeDestinationPage.Offset = default;
         RefreshHome();
-        CloseHomeDestinationButton.Content = "Back to Home";
+        CloseHomeDestinationButton.Content = Translate("BackToHome");
         CloseHomeDestinationButton.Focus();
         if (ReviewLibrary.IsVisible)
             await Task.WhenAll(LoadReviewLibraryAsync(), LoadStudyLibraryAsync());
@@ -114,10 +116,10 @@ public sealed partial class PlayView
         {
             _loadingSavedPractice?.Cancel();
             _homeDestination = "Learn";
-            HomeDestinationTitle.Text = "Learn";
+            HomeDestinationTitle.Text = Translate("Learn");
             HomeLearnActions.IsVisible = true;
             SavedPracticeLibrary.IsVisible = false;
-            CloseHomeDestinationButton.Content = "Back to Home";
+            CloseHomeDestinationButton.Content = Translate("BackToHome");
             HomeDestinationPage.Offset = default;
             SavedPracticeButton.Focus();
             return;
@@ -125,6 +127,7 @@ public sealed partial class PlayView
 
         _loadingReviewLibrary?.Cancel();
         _loadingStudyLibrary?.Cancel();
+        CancelRepertoireTrainingLoad();
         _loadingHomeProgress?.Cancel();
         _homeDestination = null;
         RefreshHome();
@@ -144,7 +147,7 @@ public sealed partial class PlayView
         using CancellationTokenSource loading = new();
         _loadingHomeProgress = loading;
         HomeProgressProfile.Text = Model.Profile?.Name;
-        HomeProgressSummary.Text = "Loading completed games…";
+        HomeProgressSummary.Text = Translate("LoadingCompletedGames");
         try
         {
             IReadOnlyList<ChessGameSave> games = await Model.ReadCompletedGamesAsync(loading.Token);
@@ -152,9 +155,9 @@ public sealed partial class PlayView
             {
                 HomeProgressSummary.Text = games.Count switch
                 {
-                    0 => "No completed games yet.",
-                    1 => "1 completed game",
-                    _ => $"{games.Count} completed games"
+                    0 => Translate("NoCompletedGamesYet"),
+                    1 => Translate("OneCompletedGame"),
+                    _ => Translate("CompletedGameCount", games.Count)
                 };
             }
         }
@@ -165,7 +168,7 @@ public sealed partial class PlayView
         {
             Debug.WriteLine(error);
             if (!loading.IsCancellationRequested)
-                HomeProgressSummary.Text = "Completed games could not be counted.";
+                HomeProgressSummary.Text = Translate("CompletedGamesCouldNotBeCounted");
         }
         finally
         {

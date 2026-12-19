@@ -44,7 +44,14 @@ public static class PersonalityMoveSelector
         bool white = char.IsUpper(piece);
         int homeRank = white ? 0 : 7;
         int advance = white ? toRank - fromRank : fromRank - toRank;
-        bool castling = kind == 'K' && Math.Abs(fromFile - toFile) == 2;
+        bool castlesOntoRook = kind == 'K' && target == (white ? 'R' : 'r');
+        bool castling = kind == 'K' && (castlesOntoRook || Math.Abs(fromFile - toFile) == 2);
+        if (castlesOntoRook)
+        {
+            toFile = toFile > fromFile ? 6 : 2;
+            target = '\0';
+        }
+
         bool development = (kind is 'N' or 'B') && fromRank == homeRank;
         int centerGain = Center(toFile, toRank) - Center(fromFile, fromRank);
         int victim = kind == 'P' && fromFile != toFile && target == '\0' ? 1 : Material(target);

@@ -6,11 +6,27 @@ using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
 public sealed partial class PlayView
 {
+    private static readonly LastMoveIndicatorOption[] _lastMoveIndicatorOptions =
+    [
+        new(LastMoveIndicator.SquaresAndArrow, Translate("SquaresAndArrow")),
+        new(LastMoveIndicator.Squares, Translate("ColoredSquares")),
+        new(LastMoveIndicator.Arrow, Translate("Arrow")),
+        new(LastMoveIndicator.Circles, Translate("FadedCircles"))
+    ];
+
+    private static readonly PieceInputOption[] _pieceInputOptions =
+    [
+        new(PieceInputMode.ClickAndDrag, Translate("ClickTapOrDrag")),
+        new(PieceInputMode.ClickOrTap, Translate("ClickOrTapOnly")),
+        new(PieceInputMode.DragOnly, Translate("DragOnly"))
+    ];
+
     private readonly Dictionary<string, Bitmap> _artwork = [];
     private readonly Dictionary<string, IBrush> _tileBrushes = [];
     private ThemeCatalog? _themes;
@@ -27,25 +43,36 @@ public sealed partial class PlayView
     {
         BoardThemeChoice.ItemsSource = Themes.Boards;
         PieceThemeChoice.ItemsSource = Themes.PieceSets;
+        LastMoveIndicatorChoice.ItemsSource = _lastMoveIndicatorOptions;
+        MuteGameplaySounds.IsVisible = Model.SupportsGameplaySounds;
+        PieceInputChoice.ItemsSource = _pieceInputOptions;
+        PieceInputChoice.SelectionChanged += (_, _) => AppearanceEdited();
+        AnimatePieceMoves.IsCheckedChanged += (_, _) => AppearanceEdited();
+        MuteGameplaySounds.IsCheckedChanged += (_, _) => AppearanceEdited();
+        LastMoveIndicatorChoice.SelectionChanged += (_, _) => AppearanceEdited();
         BoardThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
         PieceThemeChoice.SelectionChanged += (_, _) => RefreshThemePreview();
     }
 
     private void RefreshEngineSettings()
     {
-        EngineAvailability.Text = Model.Engines.Count == 0 ? "No engines are installed."
-            : $"Available: {string.Join(", ", Model.Engines.Select(engine => engine.Name))}";
+        EngineAvailability.Text = Model.Engines.Count == 0 ? Translate("NoEnginesAreInstalled")
+            : Translate("EnginesAvailable", string.Join(", ", Model.Engines.Select(engine => engine.Name)));
         DownloadStockfishButton.IsVisible = Model.CanInstallStockfish || _downloadingStockfish is not null;
-        DownloadStockfishButton.Content = _downloadingStockfish is null ? "Download Stockfish" : "Cancel download";
+        DownloadStockfishButton.Content = _downloadingStockfish is null ? Translate("DownloadStockfish") : Translate("CancelDownload");
         DownloadStockfishButton.IsEnabled = _checkingEngines is null && _addingEngine is null;
         CheckEnginesButton.IsEnabled = _checkingEngines is null && _downloadingStockfish is null && _addingEngine is null;
         AddEngineButton.IsVisible = Model.CanAddEngine;
         AddEngineButton.IsEnabled = CheckEnginesButton.IsEnabled;
-        GetBerserkLink.IsVisible = Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
+        EngineExecutablePath.IsVisible = Model.CanAddEngine && OperatingSystem.IsLinux();
+        EngineExecutablePath.IsEnabled = AddEngineButton.IsEnabled;
+        AddEngineButton.Content = EngineExecutablePath.IsVisible ? Translate("AddUCIEngine") : Translate("BrowseForUciEngine");
+        GetBerserkLink.IsVisible = OperatingSystem.IsWindows() && Model.CanAddEngine && Model.FindEngine(ComputerEngine.BerserkId) is null;
         EngineUpdateHelp.Text = OperatingSystem.IsAndroid()
-            ? "Install or update the BlunderKind APK with engines to get Stockfish and Berserk."
-            : Model.CanInstallStockfish ? "Download Stockfish 19 (about 81 MB) or add a trusted UCI executable."
-                : "Bundled engines update with the app. To add Berserk or another UCI engine, select its executable and keep it in that folder.";
+            ? Translate("EngineInstallAndroid")
+            : Model.CanInstallStockfish ? Translate("EngineInstallWindows")
+                : Model.CanAddEngine ? Translate("EngineInstallLocal")
+                : Translate("EngineInstallHelp");
     }
 
     private void ApplyAppearance()
@@ -77,6 +104,11 @@ public sealed partial class PlayView
         PreviewDark.Background = PreviewDarkSecond.Background = TileBrush(board.Dark);
         PreviewBlack.Source = PieceImage(pieces, 'n');
         PreviewWhite.Source = PieceImage(pieces, 'N');
+        AppearanceEdited();
+    }
+
+    private void AppearanceEdited()
+    {
         AppearanceMessage.IsVisible = false;
         UpdateAppearanceSave();
     }
@@ -85,8 +117,20 @@ public sealed partial class PlayView
     {
         SaveAppearanceButton.IsEnabled = Model.IsSettingsOpen && !_savingAppearance
             && BoardThemeChoice.SelectedItem is BoardTheme board && PieceThemeChoice.SelectedItem is PieceTheme pieces
-            && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance));
+            && LastMoveIndicatorChoice.SelectedItem is LastMoveIndicatorOption indicator
+            && PieceInputChoice.SelectedItem is PieceInputOption input
+            && (board != Themes.Board(Model.Appearance) || pieces != Themes.Pieces(Model.Appearance)
+                || indicator.Value != CurrentLastMoveIndicator || input.Value != CurrentPieceInput
+                || (AnimatePieceMoves.IsChecked == true) != PieceSlidesEnabled
+                || (MuteGameplaySounds.IsChecked == true) != Model.GameplaySoundsMuted);
     }
+
+    private LastMoveIndicator CurrentLastMoveIndicator
+        => Model.Appearance?.LastMoveIndicator ?? LastMoveIndicator.SquaresAndArrow;
+
+    private PieceInputMode CurrentPieceInput => Model.Appearance?.PieceInput ?? PieceInputMode.ClickAndDrag;
+
+    private bool PieceSlidesEnabled => Model.Appearance?.AnimatePieceMoves == true;
 
     private Bitmap? PieceImage(char piece) => _pieceTheme is { } theme && piece != '\0' ? PieceImage(theme, piece) : null;
 
@@ -136,25 +180,40 @@ public sealed partial class PlayView
     private void RefreshSettings()
     {
         RefreshEngineSettings();
+        RefreshBackupSettings();
         if (SettingsPage.IsVisible == Model.IsSettingsOpen)
             return;
 
         SettingsPage.IsVisible = Model.IsSettingsOpen;
         if (Model.IsSettingsOpen)
         {
-            BoardThemeChoice.SelectedItem = Themes.Board(Model.Appearance);
-            PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
-            AppearanceMessage.IsVisible = false;
-            UpdateAppearanceSave();
+            LoadAppearanceSettings();
+            BackupStatus.Text = "";
             SettingsPage.Offset = default;
         }
+        else
+        {
+            DiscardBackupSelection();
+        }
+    }
+
+    private void LoadAppearanceSettings()
+    {
+        BoardThemeChoice.SelectedItem = Themes.Board(Model.Appearance);
+        PieceThemeChoice.SelectedItem = Themes.Pieces(Model.Appearance);
+        LastMoveIndicatorChoice.SelectedItem = _lastMoveIndicatorOptions.First(option => option.Value == CurrentLastMoveIndicator);
+        MuteGameplaySounds.IsChecked = Model.GameplaySoundsMuted;
+        PieceInputChoice.SelectedItem = _pieceInputOptions.First(option => option.Value == CurrentPieceInput);
+        AnimatePieceMoves.IsChecked = PieceSlidesEnabled;
+        AppearanceMessage.IsVisible = false;
+        UpdateAppearanceSave();
     }
 
     private void CloseSettings_Click(object? sender, RoutedEventArgs e) => CloseSettings();
 
     private async void SettingsHome_Click(object? sender, RoutedEventArgs e)
     {
-        if (_savingAppearance)
+        if (_savingAppearance || _transferringBackup)
             return;
 
         _homeDestination = null;
@@ -167,7 +226,7 @@ public sealed partial class PlayView
 
     private void CloseSettings()
     {
-        if (_savingAppearance)
+        if (_savingAppearance || _transferringBackup)
             return;
 
         _checkingEngines?.Cancel();
@@ -180,35 +239,56 @@ public sealed partial class PlayView
     private async void SaveAppearance_Click(object? sender, RoutedEventArgs e)
     {
         if (!SaveAppearanceButton.IsEnabled || BoardThemeChoice.SelectedItem is not BoardTheme board
-            || PieceThemeChoice.SelectedItem is not PieceTheme pieces)
+            || PieceThemeChoice.SelectedItem is not PieceTheme pieces
+            || LastMoveIndicatorChoice.SelectedItem is not LastMoveIndicatorOption indicator
+            || PieceInputChoice.SelectedItem is not PieceInputOption input)
             return;
 
         _savingAppearance = true;
+        RefreshBackupSettings();
         CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = SaveAppearanceButton.IsEnabled = false;
         AppearanceMessage.IsVisible = false;
-        BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = false;
+        SetAppearanceControlsEnabled(false);
         try
         {
-            await Model.SaveAppearanceAsync(new(board.Id, pieces.Id));
+            await Model.SaveAppearanceAsync(new(board.Id, pieces.Id)
+            {
+                LastMoveIndicator = indicator.Value,
+                GameplaySoundsMuted = MuteGameplaySounds.IsChecked == true,
+                PieceInput = input.Value,
+                AnimatePieceMoves = AnimatePieceMoves.IsChecked == true
+            });
         }
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            AppearanceMessage.Text = "Appearance could not be saved. Try again.";
+            AppearanceMessage.Text = Translate("AppearanceSaveError");
             AppearanceMessage.IsVisible = true;
         }
         finally
         {
             _savingAppearance = false;
+            RefreshBackupSettings();
             CloseSettingsButton.IsEnabled = SettingsHomeButton.IsEnabled = true;
-            BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = true;
+            SetAppearanceControlsEnabled(true);
             UpdateAppearanceSave();
         }
     }
 
+    private void SetAppearanceControlsEnabled(bool enabled)
+    {
+        BoardThemeChoice.IsEnabled = PieceThemeChoice.IsEnabled = LastMoveIndicatorChoice.IsEnabled = enabled;
+        PieceInputChoice.IsEnabled = AnimatePieceMoves.IsEnabled = MuteGameplaySounds.IsEnabled = enabled;
+    }
+
+    private sealed record PieceInputOption(PieceInputMode Value, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
     private async void AddEngine_Click(object? sender, RoutedEventArgs e)
     {
-        if (!AddEngineButton.IsEnabled || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
+        if (!AddEngineButton.IsEnabled)
             return;
 
         using CancellationTokenSource registration = new();
@@ -216,17 +296,37 @@ public sealed partial class PlayView
         RefreshEngineSettings();
         try
         {
-            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            string? path = EngineExecutablePath.IsVisible ? EngineExecutablePath.Text?.Trim() : null;
+            if (EngineExecutablePath.IsVisible)
             {
-                Title = "Choose a trusted UCI engine",
-                FileTypeFilter = [new FilePickerFileType("Windows engine") { Patterns = ["*.exe"] }]
-            });
-            if ((files.Count > 0 ? files[0].TryGetLocalPath() : null) is not { } path || registration.IsCancellationRequested)
+                if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path))
+                {
+                    EngineUpdateMessage.Text = Translate("EngineFullPathRequired");
+                    return;
+                }
+            }
+            else
+            {
+                if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
+                    return;
+
+                IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+                {
+                    Title = Translate("EnginePickerTitle"),
+                    FileTypeFilter = OperatingSystem.IsWindows()
+                        ? [new FilePickerFileType(Translate("EnginePickerWindows")) { Patterns = ["*.exe"] }]
+                        : [FilePickerFileTypes.All]
+                });
+                path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+            }
+
+            if (path is null || registration.IsCancellationRequested)
                 return;
 
-            EngineUpdateMessage.Text = "Checking the engine’s UCI support…";
+            EngineUpdateMessage.Text = Translate("EngineCheckingUci");
             ComputerEngine engine = await Model.AddEngineAsync(path, registration.Token);
-            EngineUpdateMessage.Text = $"{engine.Name} is ready in Computer vs computer.";
+            EngineExecutablePath.Text = null;
+            EngineUpdateMessage.Text = Translate("EngineReady", engine.Name);
         }
         catch (OperationCanceledException) when (registration.IsCancellationRequested)
         {
@@ -234,7 +334,7 @@ public sealed partial class PlayView
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            EngineUpdateMessage.Text = "This executable could not be started as a UCI engine.";
+            EngineUpdateMessage.Text = Translate("EngineStartFailed");
         }
         finally
         {
@@ -257,26 +357,31 @@ public sealed partial class PlayView
         using CancellationTokenSource download = new();
         _downloadingStockfish = download;
         RefreshEngineSettings();
-        EngineUpdateMessage.Text = "Downloading and verifying Stockfish…";
+        EngineUpdateMessage.Text = Translate("StockfishDownloadProgress");
         try
         {
             await Model.InstallStockfishAsync(download.Token);
-            EngineUpdateMessage.Text = "Stockfish is ready. Choose Play against Stockfish in New game.";
+            EngineUpdateMessage.Text = Translate("StockfishDownloadComplete");
         }
         catch (OperationCanceledException) when (download.IsCancellationRequested)
         {
-            EngineUpdateMessage.Text = "Stockfish download cancelled.";
+            EngineUpdateMessage.Text = Translate("StockfishDownloadCancelled");
         }
         catch (Exception error)
         {
             System.Diagnostics.Trace.TraceError(error.ToString());
-            EngineUpdateMessage.Text = "Stockfish could not be installed. Check your connection and available storage, then try again.";
+            EngineUpdateMessage.Text = Translate("StockfishInstallFailed");
         }
         finally
         {
             _downloadingStockfish = null;
             RefreshEngineSettings();
         }
+    }
+
+    private sealed record LastMoveIndicatorOption(LastMoveIndicator Value, string Label)
+    {
+        public override string ToString() => Label;
     }
 
     private async void CheckEngines_Click(object? sender, RoutedEventArgs e)
@@ -287,7 +392,7 @@ public sealed partial class PlayView
         using CancellationTokenSource check = new();
         _checkingEngines = check;
         RefreshEngineSettings();
-        EngineUpdateMessage.Text = "Checking official releases…";
+        EngineUpdateMessage.Text = Translate("EngineCheckingReleases");
         try
         {
             string[] results = await Task.WhenAll(

@@ -13,7 +13,7 @@ internal sealed partial class PlayBoardViewModel
     private string? _destinationMessage;
     private Dictionary<string, MoveFeedback> _destinations = [];
 
-    private AnalyzeLegalDestinations? DestinationAnalysis => FindEngine(ComputerEngine.StockfishId)?.AnalyzeDestinations;
+    private AnalyzeLegalDestinations? DestinationAnalysis => FindMatchEngine(ComputerEngine.StockfishId)?.AnalyzeDestinations;
 
     public bool HasAssistedAnalysis => IsPractice && DestinationAnalysis is not null;
 

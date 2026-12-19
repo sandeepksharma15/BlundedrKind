@@ -89,9 +89,23 @@ Choose **Save for later** on a flagged move to add that position to **Home → L
 
 Windows and the Android 16 emulator verified marked and unmarked timeline moves, reopening the saved review after restarting, and retrying and removing a saved mistake. Windows also reopened the saved review and practice position in a build without Stockfish.
 
+## Pawn endgames
+
+Open **Learn → Pawn endgames** for board exercises on opposition, key squares, passed-pawn races, and rook-pawn defense. The lessons cover both sides of the board and show why a pawn push, king move, or underpromotion changes the result. All 18 accepted moves were checked for their game-theoretic outcome with Syzygy tablebases. [Verification tables](https://github.com/niklasf/python-chess/tree/0ae24c0791c05276a67fa1f54b8170f051168ce3/data/syzygy/regular)
+
+## Puzzle packs
+
+Open **Learn → Puzzle packs** and choose a pack from the list. Play a move on the board. In a multi-move puzzle, the recorded reply appears automatically so you can find the next move. **Show answer** plays out the remaining line. [Puzzle sources and selection](PuzzlePacks.md)
+
 ## Standalone Analysis Board
 
 Open **Home → Analyze → Analysis board** to study a position independently of an active match. Select a piece and a legal destination to play a move. Use **Start**, **Previous**, and **Next** to step through the study. At any position, choose a continuation or play a different move to create a branch.
+
+The **Opening explorer** shows continuations from the offline catalog for the current position. Choose a move to add it to the study and see the next replies. The same position can match through different move orders.
+
+Under **Analyze → Opening repertoire**, start a White or Black line. Play your choices and the replies on the board, or select moves in the explorer. A repertoire study starts from the standard position and includes at least one move for your chosen color. Use **Collection** and **Save study** to move an existing entry between the Analysis library and either repertoire. Your profile retains its own studies and branches.
+
+Under **Learn → Repertoire practice**, recall moves from your saved White and Black lines. The exercise accepts any saved reply for that position. A correct first attempt schedules a review after one day, then at progressively longer intervals. A missed or revealed answer becomes due again after ten minutes. Schedule history belongs to the active profile. Changing the saved answers for a position creates a new review.
 
 The **Stockfish analysis** panel evaluates the current study position automatically and shows up to three continuations. Select a line to play its first move in a preview, then use **Previous** and **Next** to step through it. The score stays anchored to the position where Stockfish calculated the line. **Return to position** closes the preview without adding moves. **Add line to study** keeps the full Stockfish continuation as a branch from the position where it was calculated. If the study already has a library entry, the app saves the branch immediately.
 
@@ -128,3 +142,21 @@ The Windows and Android phone checks exercised portrait browsing, style descript
 ## Illustrated opponents
 
 Choose **Play against Stockfish** in **New game** to preview six illustrated opponents. Each shows a fixed difficulty and playing style. The selected opponent also appears on the play screen and in saved games. Stockfish (standard) is available in the same picker. Older Stockfish games resume with that standard configuration.
+
+## Backup and restore
+
+In **Settings → Backup and restore**, choose **Save backup…** to export your profiles, games, studies, progress, and game settings to a `.bkbackup` file. Move that file to the other device using your usual file-sharing method. On the receiving device, choose **Open backup…**, select the file, and confirm **Replace device data**. Restore uses the snapshot in the file, so save a separate backup of the receiving device first if you want to keep its current data.
+
+## Keyboard board controls
+
+Use **Tab** to enter or leave a board and the arrow keys to move one square in the direction shown on screen. **Space** or **Enter** selects a square when the current board accepts moves. The same keys let you inspect read-only boards in review, lessons, and analysis previews. Square accessibility labels include coordinates and piece names. During a match, the status panel also exposes turn changes and the last move as live text.
+
+## Display language
+
+BlunderKind uses the device’s language preference when it launches. Spanish is available for Home, new-game setup, live match controls and status, and Settings, including appearance choices, engine setup and updates, and backup and restore. Guided introduction, skill assessment, the six authored lesson tracks, licensed puzzle packs, imported FEN challenges, custom mate search, the analysis board, opening repertoire practice, game review, and saved mistake practice also provide Spanish instructions and feedback. English is the fallback for content still awaiting translation. You can resume the same saved games after switching the device language.
+
+## Screen reader verification
+
+On Linux X11, Orca 48.1 read the BlunderKind window title. Arrow-key movement through the board produced square and piece speech after an AT-SPI client enumerated the live board. It was silent before that enumeration. Avalonia 12.2.1 attaches accessibility nodes when clients query them. Its focus handler refreshes only the window’s immediate children when the focused node has yet to be attached. [Avalonia X11 focus handler](https://github.com/AvaloniaUI/Avalonia/blob/f82550b9cd828c89a362de308cf57e433b6f147f/src/Avalonia.FreeDesktop.AtSpi/RootAtSpiNode.cs#L48-L60)
+
+After enumeration, moving the white knight from g1 to f3 produced accessible-name changes for “Black to move” and “Last move. g1 to f3.” Orca spoke the focused squares and accepted the move by keyboard. The turn and last move produced no speech. Avalonia added AT-SPI live-region announcements upstream after the latest stable release available during this check, 12.2.2. [Live-region support](https://github.com/AvaloniaUI/Avalonia/pull/22863)

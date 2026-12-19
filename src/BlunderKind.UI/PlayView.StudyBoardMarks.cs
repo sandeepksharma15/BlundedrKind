@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -45,7 +46,7 @@ public sealed partial class PlayView
         _studyArrowMode = true;
         _studyMarkStart = null;
         ClearStudySelection();
-        StudyMarksStatus.Text = "Select the arrow’s starting square.";
+        StudyMarksStatus.Text = Translate("ArrowStartSquare");
         PaintStudy();
     }
 
@@ -56,7 +57,7 @@ public sealed partial class PlayView
 
         _studyArrowMode = tool == "arrow";
         _studyMarkStart = null;
-        StudyMarksStatus.Text = _studyArrowMode ? "Select the arrow’s starting square." : "Select a square to highlight it.";
+        StudyMarksStatus.Text = _studyArrowMode ? Translate("ArrowStartSquare") : Translate("HighlightSelectSquare");
         PaintStudy();
     }
 
@@ -69,14 +70,14 @@ public sealed partial class PlayView
         if (!_studyArrowMode)
         {
             ToggleStudyMark(marks, new(color, square));
-            StudyMarksStatus.Text = "Select a square to add or remove its highlight.";
+            StudyMarksStatus.Text = Translate("HighlightToggleSquare");
             return;
         }
 
         if (_studyMarkStart is not { } start)
         {
             _studyMarkStart = square;
-            StudyMarksStatus.Text = $"Select the arrow’s destination from {square}.";
+            StudyMarksStatus.Text = Translate("ArrowDestinationSquare", square);
             return;
         }
 
@@ -84,7 +85,7 @@ public sealed partial class PlayView
             ToggleStudyMark(marks, new(color, start, square));
 
         _studyMarkStart = null;
-        StudyMarksStatus.Text = "Select another starting square, or apply the marks.";
+        StudyMarksStatus.Text = Translate("AnotherArrowOrApply");
     }
 
     private static void ToggleStudyMark(List<AnalysisBoardMark> marks, AnalysisBoardMark mark)
@@ -102,7 +103,7 @@ public sealed partial class PlayView
     {
         _studyMarkDraft?.Clear();
         _studyMarkStart = null;
-        StudyMarksStatus.Text = "Marks cleared. Apply to keep the change.";
+        StudyMarksStatus.Text = Translate("MarksCleared");
         PaintStudy();
     }
 
@@ -132,17 +133,17 @@ public sealed partial class PlayView
 
         if (_savedStudy is not { } entry)
         {
-            StudyMarksStatus.Text = "Marks applied. Save the study to keep them.";
+            StudyMarksStatus.Text = Translate("MarksAppliedUnsaved");
             PaintStudy();
             return;
         }
 
-        StudyMarksStatus.Text = "Saving marks…";
+        StudyMarksStatus.Text = Translate("SavingMarks");
         PaintStudy();
         bool saved = await SaveCurrentStudyAsync(entry);
         if (_studyOpen && _study == study && study.Current == node)
         {
-            StudyMarksStatus.Text = saved ? "Marks saved." : "Marks applied. Use Save study to retry saving.";
+            StudyMarksStatus.Text = saved ? Translate("MarksSaved") : Translate("MarksSaveRetry");
             PaintStudy();
         }
     }
@@ -155,11 +156,11 @@ public sealed partial class PlayView
         List<string> descriptions = [];
         foreach (AnalysisBoardMark mark in marks)
         {
-            string color = mark.Color.ToString().ToLowerInvariant();
+            string color = Translate(mark.Color.ToString()).ToLower(System.Globalization.CultureInfo.CurrentUICulture);
             if (mark.Start == square)
-                descriptions.Add(mark.End is null ? $"{color} highlight" : $"{color} arrow to {mark.End}");
+                descriptions.Add(mark.End is null ? Translate("StudySquareHighlight", color) : Translate("StudySquareArrowTo", color, mark.End));
             else if (mark.End == square)
-                descriptions.Add($"{color} arrow from {mark.Start}");
+                descriptions.Add(Translate("StudySquareArrowFrom", color, mark.Start));
         }
 
         return descriptions.Count == 0 ? "" : $", {string.Join(", ", descriptions)}";

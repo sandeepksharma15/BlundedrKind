@@ -13,6 +13,34 @@ Maintain an internal estimate per local player. Evaluate Glicko-2 as the initial
 
 Use match results across opponent versions and playing strengths to check ordering, expected score and uncertainty. Compare simulated data and human playtests. Validate implementation against the published Glicko-2 worked example and test boundaries, inactivity, versioning and retries. Decide priors, rating periods, provisional thresholds and inactivity parameters using measured data.
 
-An approximate FIDE-equivalent range is a future display gated on empirical calibration against relevant rated human players. Treat the engine's configured strength as an input to internal calibration.
+### External reference range
+
+Recruit consenting players with an established, recent FIDE rating in the discipline being modeled. Match their FIDE rating date and discipline to the playtest protocol. Collect unassisted BlunderKind results against fixed, versioned opponents. Keep player identities out of calibration artifacts and split the results by participant when fitting and validating the mapping.
+
+Compare the calibrated estimates with the declared reference ratings on held-out players. Report error and interval coverage by skill band, and establish in advance how accurate the mapping must be before it can appear in the app. Display a dated estimate only within the range supported by the data. Cached engine settings, engine ratings, and model Elo labels are inputs to calibration. A FIDE rating comes from the relevant FIDE-rated competition. [FIDE rating regulations](https://handbook.fide.com/chapter/B022024)
+
+### Time-control pools
+
+Start with one fixed clock and one documented opponent clock policy. Keep the exact initial time, increment or delay, opponent calibration version, and outcome reason in each game record used by the pilot. An app preset name does not establish a FIDE time-control category.
+
+To assess another pool, gather paired results from the same players under both clocks. Compare a shared estimate with separate estimates on held-out players and record missing data, time forfeits, and uncertainty. Add a pool when it materially improves calibration and enough games are available to provide a useful uncertainty range. Otherwise keep that control unrated and avoid splitting a small sample.
 
 [Mark Glickman's Glicko-2 worked example](https://glicko.net/glicko/glicko2.pdf)
+
+## Ranked custom positions
+
+The app currently offers custom FEN starts under Practice and Unassisted. It stores the starting FEN and match settings with the game. The first custom-position rating experiment depends on a working, calibrated standard-game rating because that estimate gives a baseline for measuring position effects. A separate provisional custom-position estimate would keep results from the experiment out of the standard pool.
+
+An edited board can be legal and still guarantee an outcome. For example, Stockfish 17.1 at depth 8 found mate in one with White to move from `7k/5K2/6Q1/8/8/8/8/8 w - - 0 1`. With Black to move, the same layout is already stalemate. Positional advantage, who moves first, and the player’s assigned color all affect the result.
+
+### Eligibility for a pilot
+
+- Start with a reviewed, versioned catalog of standard-chess positions with known provenance. Require a legal, reachable position with both sides able to play and verify that the position carries the intended castling, en passant, and draw-counter state. Reject terminal positions, known short forced wins, and positions with little variation in measured outcomes. Exact FEN validation alone cannot establish those properties.
+- Choose the position at random from the eligible catalog and assign the human each color equally often. Use a fixed opponent calibration and one time control. Avoid presenting the exact position or allowing a redraw before the match is committed. Count completed unassisted games only. Track abandoned starts separately so selective quitting is visible.
+- Persist the catalog version and position ID, initial FEN, human color, opponent calibration, time control, eligibility, and final result with the game ID. Apply at most one update per game. Keep imports and arbitrary edited starts eligible for practice. Before supporting player-authored positions in a rated pool, require them to pass the same review and held-out calibration and enter the random assignment pool.
+
+### Calibration and release criteria
+
+Collect paired games from the same positions with the human assigned White and Black in separate matches. Spread measurements across opponent levels and human skill bands. Use engine games to identify forced or highly uneven starts and human playtests to estimate the effect on actual scores.
+
+Compare expected scores from the standard-game model with a model that also accounts for position, player color, and skill band. Fit on a subset of participants and positions. Hold out both players and related positions when checking generalization. Report prediction error, observed and expected scores by side and skill band, and the average rating change for paired results. Before collecting pilot results, agree on acceptable error, uncertainty and rating drift, and how much evidence a position needs. Keep a position unrated when its estimate is too uncertain or predictions remain biased for either color.

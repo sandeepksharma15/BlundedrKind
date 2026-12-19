@@ -8,17 +8,18 @@ namespace BlunderKind.Persistence.Tests;
 public sealed class SqliteChessGameStoreTests
 {
     [Theory]
-    [InlineData(null, 0)]
-    [InlineData(null, 1)]
-    [InlineData(2300, 0)]
-    public async Task SaveAsync_UnfinishedGames_ReopenWithMovesClocksAndComputerStrength(int? targetElo, int opponentVersion)
+    [InlineData(null, 0, null)]
+    [InlineData(null, 1, null)]
+    [InlineData(2300, 0, null)]
+    [InlineData(2300, 0, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 14")]
+    public async Task SaveAsync_UnfinishedGames_ReopenWithMovesClocksAndComputerStrength(int? targetElo, int opponentVersion, string? startingFen)
     {
         string path = Path.Combine(Path.GetTempPath(), $"blunderkind-test-{Guid.NewGuid():N}.db");
         CancellationToken cancellation = TestContext.Current.CancellationToken;
         GameSettings custom = new(ChessTimeControl.Custom, true, ChessColor.Black, new CustomClockSettings(192, 7),
             OpponentId: targetElo is null ? "calder-slate" : null,
             StockfishElo: targetElo is { } elo ? new StockfishEloSettings(elo) : null,
-            OpponentVersion: opponentVersion);
+            OpponentVersion: opponentVersion) { StartingFen = startingFen };
         ChessGameSave first = new(Guid.NewGuid(), DateTimeOffset.UtcNow, custom,
             ["e2e4"], new(TimeSpan.FromSeconds(299), TimeSpan.FromMinutes(5), TimeSpan.Zero), null, true);
         EngineMatchSettings match = new(ComputerEngine.StockfishId, "test-engine");

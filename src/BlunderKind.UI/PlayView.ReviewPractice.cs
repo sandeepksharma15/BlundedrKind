@@ -1,10 +1,10 @@
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using BlunderKind.Application;
 using BlunderKind.Domain;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -33,7 +33,7 @@ public sealed partial class PlayView
         ResetReviewPractice();
         _reviewPosition = ReviewPosition.Before;
         _mistakePractice = Model.CreateMistakePractice(_reviewMistakes[_reviewIndex]);
-        ReviewPracticeStatus.Text = "Choose a piece and its destination.";
+        ReviewPracticeStatus.Text = Translate("SelectPieceAndDestination");
         RefreshReviewPractice();
 
         if (Bounds.Width < 760)
@@ -52,7 +52,7 @@ public sealed partial class PlayView
         ResetReviewPractice();
         _reviewRevealed = true;
         _reviewPosition = ReviewPosition.Better;
-        ReviewBetterMove.Text = $"Better {_reviewMistakes[_reviewIndex].BetterNotation}";
+        ReviewBetterMove.Text = Translate("ReviewBetterMove", _reviewMistakes[_reviewIndex].BetterNotation);
         RefreshReviewPractice();
         ReviewBetterButton.Focus();
     }
@@ -79,7 +79,7 @@ public sealed partial class PlayView
             if (moves.Length > 1)
             {
                 _practicePromotions = moves;
-                ReviewPracticeStatus.Text = "Choose a promotion piece.";
+                ReviewPracticeStatus.Text = Translate("ChoosePromotionPiece");
                 RefreshReviewPractice();
                 ReviewPromotionChoices.Children[0].Focus();
                 return;
@@ -88,7 +88,7 @@ public sealed partial class PlayView
 
         _practiceSource = _practiceSource != target && practice.LegalMoves.Any(move => move.Uci.StartsWith(target, StringComparison.Ordinal))
             ? target : null;
-        ReviewPracticeStatus.Text = _practiceSource is null ? "Choose a piece that can move." : $"Choose a destination for {target}.";
+        ReviewPracticeStatus.Text = _practiceSource is null ? Translate("ChoosePieceThatCanMove") : Translate("ChooseDestination", target);
         PaintReviewBoard(_reviewMistakes[_reviewIndex]);
     }
 
@@ -116,9 +116,9 @@ public sealed partial class PlayView
         _practicePromotions = [];
         ReviewMistake mistake = _reviewMistakes[_reviewIndex];
         ReviewPracticeStatus.Text = practice.MatchesRecommendation
-            ? $"You played {practice.AttemptNotation}. That matches Stockfish’s recommendation."
-            : move.Uci == mistake.Played ? $"You played {practice.AttemptNotation} again. Try a different move or reveal."
-            : $"You played {practice.AttemptNotation}. Try again or reveal Stockfish’s recommendation.";
+            ? Translate("PracticeMatchedStockfish", practice.AttemptNotation!)
+            : move.Uci == mistake.Played ? Translate("PracticeRepeatedMistake", practice.AttemptNotation!)
+            : Translate("PracticeAnotherMove", practice.AttemptNotation!);
         RefreshReviewPractice();
         ReviewRevealButton.Focus();
     }
@@ -126,7 +126,7 @@ public sealed partial class PlayView
     private void RefreshReviewPractice()
     {
         bool practicing = _mistakePractice is not null;
-        ReviewBackButton.Content = _savedPracticeItem is not null ? "Back to saved practice" : practicing ? "Back to review" : "Back";
+        ReviewBackButton.Content = _savedPracticeItem is not null ? Translate("BackToSavedPractice") : practicing ? Translate("BackToReview") : Translate("Back");
         ReviewTimelinePanel.IsVisible = _finishedReview is not null && !practicing;
         RefreshSavePracticeButton();
         ReviewReason.IsVisible = ReviewPlayedMove.IsVisible = ReviewCompareButtons.IsVisible = ReviewMistakeNavigation.IsVisible = !practicing;
@@ -136,30 +136,7 @@ public sealed partial class PlayView
         ReviewBetterButton.IsVisible = ReviewBetterMove.IsVisible = _reviewRevealed && !practicing;
         ReviewRevealButton.IsVisible = !_reviewRevealed;
         ReviewPracticeButton.IsVisible = !practicing || _mistakePractice?.Attempt is not null;
-        ReviewPracticeButton.Content = practicing ? "Try again" : "Practice this mistake";
+        ReviewPracticeButton.Content = practicing ? Translate("RetryMistake") : Translate("PracticeMistake");
         PaintReviewBoard(_reviewMistakes[_reviewIndex]);
-    }
-
-    private void NavigateReviewBoard(KeyEventArgs e)
-    {
-        if (_mistakePractice is not { Attempt: null } || _practicePromotions.Length > 0
-            || TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Button { Tag: int index })
-        {
-            return;
-        }
-
-        int next = e.Key switch
-        {
-            Key.Left when index % 8 > 0 => index - 1,
-            Key.Right when index % 8 < 7 => index + 1,
-            Key.Up when index >= 8 => index - 8,
-            Key.Down when index < 56 => index + 8,
-            _ => index
-        };
-        if (next != index)
-        {
-            _reviewSquares[next].Button.Focus();
-            e.Handled = true;
-        }
     }
 }

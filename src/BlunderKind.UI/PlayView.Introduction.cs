@@ -2,7 +2,9 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using BlunderKind.Application;
+using BlunderKind.Domain;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -18,7 +20,7 @@ public sealed partial class PlayView
         Assessment
     }
 
-    private static readonly string[] _experienceChoices = ["New to chess", "I know the rules", "I play regularly"];
+    private static readonly string[] _experienceChoices = [Translate("NewToChess"), Translate("KnowChessRules"), Translate("PlayChessRegularly")];
     private IntroductionStep _introductionStep;
     private bool _practiceSelected;
     private bool _practiceComplete;
@@ -59,12 +61,12 @@ public sealed partial class PlayView
         IntroductionPractice.IsVisible = practice;
         IntroductionRecommendation.IsVisible = opponent && Model.CanPlayComputer;
         IntroductionBack.IsVisible = !welcome;
-        IntroductionBack.Content = assessing ? "Skip assessment" : "Back";
+        IntroductionBack.Content = assessing ? Translate("SkipAssessment") : Translate("Back");
         IntroductionSkip.IsVisible = !assessing;
         IntroductionSkip.IsEnabled = IntroductionBack.IsEnabled = !Model.IsDismissingIntroduction;
         IntroductionNext.IsEnabled = !Model.IsDismissingIntroduction && (!assessing || _assessment?.Answer is not null);
-        IntroductionNext.Content = opponent ? "Set up a game" : assessing && _assessment?.Number == SkillAssessment.Total
-            ? "See recommendation" : "Next";
+        IntroductionNext.Content = opponent ? Translate("SetUpGame") : assessing && _assessment?.Number == SkillAssessment.Total
+            ? Translate("SeeRecommendation") : Translate("Next");
         AssessmentPanel.IsVisible = assessing;
         AssessmentSummary.IsVisible = opponent && hasResult;
         IntroductionExperience.IsVisible = IntroductionExperienceLabel.IsVisible = !hasResult;
@@ -72,15 +74,17 @@ public sealed partial class PlayView
 
         (IntroductionTitle.Text, IntroductionDescription.Text) = _introductionStep switch
         {
-            IntroductionStep.Welcome => ("Welcome to BlunderKind",
-                "Play a friend on this device or choose an illustrated computer opponent. Your local profile keeps your unfinished games ready to resume."),
-            IntroductionStep.Practice => ("Try your first move",
-                "A pawn can advance two squares on its first move if both are clear. Try it on this practice board."),
-            IntroductionStep.Assessment => ($"Position {_assessment!.Number} of {SkillAssessment.Total}", $"White to move. {_assessment.Prompt}"),
-            _ when hasResult => ("Your assessment result", "Use this result as a starting point for your first game."),
-            _ => ("Choose a first game", Model.CanPlayComputer
-                ? "Tell us how often you play to get a starting recommendation. You can change the opponent in New game."
-                : "You can play someone on this device. For computer opponents, open Settings to see your engine options.")
+            IntroductionStep.Welcome => (Translate("WelcomeToBlunderKind"),
+                Translate("IntroductionWelcome")),
+            IntroductionStep.Practice => (Translate("TryYourFirstMove"),
+                Translate("IntroductionPawnLesson")),
+            IntroductionStep.Assessment => (Translate("PracticePositionCounter", _assessment!.Number, SkillAssessment.Total),
+                Translate("PuzzleSideAndGoal", SideName(ChessColor.White), LessonText.Translate(_assessment.Prompt))),
+            _ when hasResult => (Translate("AssessmentResult"), Translate("AssessmentResultHelp")),
+            _ => (Translate("ChooseFirstGame"), Model.CanPlayComputer
+                ? Translate("IntroductionStockfishHelp")
+                : Model.Engines.Count > 0 ? Translate("IntroductionLocalEngineHelp")
+                : Translate("IntroductionEngineSettingsHelp"))
         };
 
         if (practice)
@@ -88,7 +92,7 @@ public sealed partial class PlayView
         if (opponent)
         {
             if (_assessment is { IsComplete: true } result)
-                AssessmentSummary.Text = $"You solved {result.CorrectCount} of {SkillAssessment.Total} positions.";
+                AssessmentSummary.Text = Translate("AssessmentScore", result.CorrectCount, SkillAssessment.Total);
 
             RefreshRecommendedOpponent();
         }
@@ -107,9 +111,9 @@ public sealed partial class PlayView
         PracticeE2.IsEnabled = !_practiceComplete;
         PracticeE4.IsEnabled = _practiceSelected && !_practiceComplete;
         PracticeSelection.IsVisible = _practiceSelected && !_practiceComplete;
-        PracticeHint.Text = _practiceComplete ? "The pawn moved to e4. You’re ready for the next step."
-            : _practiceSelected ? "Now select e4, the top square."
-            : "Select the white pawn on e2, the bottom square.";
+        PracticeHint.Text = _practiceComplete ? Translate("IntroductionPawnMoved")
+            : _practiceSelected ? Translate("IntroductionSelectE4")
+            : Translate("IntroductionSelectE2");
     }
 
     private StockfishOpponent RecommendedOpponent => _assessment is { IsComplete: true } result
@@ -124,7 +128,7 @@ public sealed partial class PlayView
     {
         StockfishOpponent opponent = RecommendedOpponent;
         RecommendedName.Text = opponent.Name;
-        RecommendedDifficulty.Text = opponent.Description;
+        RecommendedDifficulty.Text = LessonText.DescribeOpponent(opponent);
         RecommendedPortrait.Source = Artwork($"Opponents/{opponent.Id}.jpg");
     }
 
@@ -208,7 +212,8 @@ public sealed partial class PlayView
             return;
 
         Model.RequestNewGame();
-        ModePicker.SelectedIndex = (int)(Model.CanPlayComputer ? GameModeChoice.Stockfish : GameModeChoice.Local);
+        ModePicker.SelectedIndex = (int)(Model.CanPlayComputer ? GameModeChoice.Stockfish
+            : Model.Engines.Count > 0 ? GameModeChoice.LocalEngine : GameModeChoice.Local);
         if (Model.CanPlayComputer)
             OpponentPicker.SelectedItem = RecommendedOpponent;
     }

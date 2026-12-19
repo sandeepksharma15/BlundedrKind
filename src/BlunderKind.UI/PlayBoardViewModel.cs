@@ -3,6 +3,7 @@ using BlunderKind.Application;
 using BlunderKind.Domain;
 using BlunderKind.Intelligence;
 using BlunderKind.Training;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -16,6 +17,7 @@ internal sealed partial class PlayBoardViewModel
     private readonly List<ComputerEngine> _engines;
     private readonly Func<CancellationToken, Task<ComputerEngine>>? _installStockfish;
     private readonly Func<string, CancellationToken, Task<ComputerEngine>>? _registerEngine;
+    private readonly Action<string>? _playSound;
     private readonly List<string> _moves = [];
     private readonly List<string> _played = [];
     private LocalChessGame _game;
@@ -42,7 +44,8 @@ internal sealed partial class PlayBoardViewModel
     public PlayBoardViewModel(Func<IChessGame> createBoard, Func<string, IChessGame> loadPosition,
         IChessGameStore store, IReadOnlyList<ComputerEngine> engines,
         Func<CancellationToken, Task<ComputerEngine>>? installStockfish,
-        Func<string, CancellationToken, Task<ComputerEngine>>? registerEngine)
+        Func<string, CancellationToken, Task<ComputerEngine>>? registerEngine,
+        Action<string>? playSound = null)
     {
         _createBoard = createBoard;
         _loadPosition = loadPosition;
@@ -50,7 +53,9 @@ internal sealed partial class PlayBoardViewModel
         _engines = [.. engines];
         _installStockfish = installStockfish;
         _registerEngine = registerEngine;
+        _playSound = playSound;
         _game = new(_createBoard());
+        StartingPosition = _game.Position;
         ReadPosition();
     }
 
@@ -118,6 +123,8 @@ internal sealed partial class PlayBoardViewModel
 
     public bool IsWhiteTurn => _turn == ChessColor.White;
 
+    public ChessPosition StartingPosition { get; private set; }
+
     public GameSettings Settings => _settings;
 
     public StockfishOpponent? Opponent => StockfishOpponent.Find(_settings.OpponentId);
@@ -130,39 +137,42 @@ internal sealed partial class PlayBoardViewModel
 
     public IReadOnlyList<string> Moves => _moves;
 
-    public string Status => DescribeOutcome(_game.Outcome) ?? (_engineMatchPaused ? "Match paused"
-        : _engineFailed ? "Computer play paused"
-        : IsComputerTurn ? $"{Opponent?.Name ?? TurnEngine?.Name ?? "Engine"} is thinking"
-        : _game.IsInCheck ? $"{TurnName} to move · in check" : $"{TurnName} to move");
+    public string Status => DescribeOutcome(_game.Outcome) ?? (_engineMatchPaused ? Translate("MatchPaused")
+        : _engineFailed ? Translate("ComputerPlayPaused")
+        : IsChoosingComputerMove ? Translate("ChooseMoveFor", TurnName)
+        : IsComputerTurn ? Translate("EngineThinking", Opponent?.Name ?? TurnEngine?.Name ?? Translate("Engine"))
+        : _game.IsInCheck ? Translate("ToMoveInCheck", TurnName) : Translate("ToMove", TurnName));
 
     public static string? DescribeOutcome(ChessOutcome? outcome) => outcome switch
     {
-        { Reason: ChessEndReason.Checkmate, Winner: ChessColor.White } => "White wins by checkmate",
-        { Reason: ChessEndReason.Checkmate, Winner: ChessColor.Black } => "Black wins by checkmate",
-        { Reason: ChessEndReason.Stalemate } => "Draw by stalemate",
-        { Reason: ChessEndReason.DeadPosition } => "Draw by dead position",
-        { Reason: ChessEndReason.ThreefoldRepetition } => "Draw by threefold repetition",
-        { Reason: ChessEndReason.FivefoldRepetition } => "Draw by fivefold repetition",
-        { Reason: ChessEndReason.FiftyMoveRule } => "Draw by the 50-move rule",
-        { Reason: ChessEndReason.SeventyFiveMoveRule } => "Draw by the 75-move rule",
-        { Reason: ChessEndReason.Timeout, Winner: ChessColor.White } => "White wins on time",
-        { Reason: ChessEndReason.Timeout, Winner: ChessColor.Black } => "Black wins on time",
-        { Reason: ChessEndReason.Timeout } => "Draw on time",
-        { Reason: ChessEndReason.Resignation, Winner: ChessColor.White } => "White wins by resignation",
-        { Reason: ChessEndReason.Resignation, Winner: ChessColor.Black } => "Black wins by resignation",
-        { Reason: ChessEndReason.Resignation } => "Draw on resignation",
-        { Reason: ChessEndReason.DrawAgreement } => "Draw by agreement",
-        { } => "Game over",
+        { Reason: ChessEndReason.Checkmate, Winner: ChessColor.White } => Translate("WhiteWinsByCheckmate"),
+        { Reason: ChessEndReason.Checkmate, Winner: ChessColor.Black } => Translate("BlackWinsByCheckmate"),
+        { Reason: ChessEndReason.Stalemate } => Translate("DrawByStalemate"),
+        { Reason: ChessEndReason.DeadPosition } => Translate("DrawByDeadPosition"),
+        { Reason: ChessEndReason.ThreefoldRepetition } => Translate("DrawByThreefoldRepetition"),
+        { Reason: ChessEndReason.FivefoldRepetition } => Translate("DrawByFivefoldRepetition"),
+        { Reason: ChessEndReason.FiftyMoveRule } => Translate("DrawByThe50MoveRule"),
+        { Reason: ChessEndReason.SeventyFiveMoveRule } => Translate("DrawByThe75MoveRule"),
+        { Reason: ChessEndReason.Timeout, Winner: ChessColor.White } => Translate("WhiteWinsOnTime"),
+        { Reason: ChessEndReason.Timeout, Winner: ChessColor.Black } => Translate("BlackWinsOnTime"),
+        { Reason: ChessEndReason.Timeout } => Translate("DrawOnTime"),
+        { Reason: ChessEndReason.Resignation, Winner: ChessColor.White } => Translate("WhiteWinsByResignation"),
+        { Reason: ChessEndReason.Resignation, Winner: ChessColor.Black } => Translate("BlackWinsByResignation"),
+        { Reason: ChessEndReason.Resignation } => Translate("DrawOnResignation"),
+        { Reason: ChessEndReason.DrawAgreement } => Translate("DrawByAgreement"),
+        { } => Translate("GameOver"),
         _ => null
     };
 
     public string Hint => _game.Outcome is { Reason: ChessEndReason.Timeout, Winner: null }
-        ? "The opponent cannot checkmate from this position."
-        : IsFinished ? "Start a new game to play again."
-        : _settings.EngineMatch is not null ? $"{TurnName} to move."
-        : IsComputerTurn ? $"You play {_settings.PlayerColor}."
-        : SelectedSquare is null ? (ShowLegalMarkers ? "Select a piece to see its legal moves." : "Select a piece to move.")
-        : $"Choose a destination for {SelectedSquare}.";
+        ? Translate("TheOpponentCannotCheckmateFromThisPosition")
+        : IsFinished ? Translate("StartANewGameToPlayAgain")
+        : _settings.EngineMatch is not null ? Translate("ToMove", TurnName)
+        : IsChoosingComputerMove ? Translate("ComputerMoveHelp")
+        : IsComputerMoveRequested ? Translate("ComputerReplyHelp")
+        : IsComputerTurn ? Translate("YouPlay", SideName(_settings.PlayerColor))
+        : SelectedSquare is null ? (ShowLegalMarkers ? Translate("SelectAPieceToSeeItsLegalMoves") : Translate("SelectAPieceToMove"))
+        : Translate("ChooseDestination", SelectedSquare);
 
     public bool IsStarting { get; private set; } = true;
 
@@ -170,13 +180,16 @@ internal sealed partial class PlayBoardViewModel
 
     public AppearanceSettings? Appearance { get; private set; }
 
-    private ComputerEngine? TurnEngine => FindEngine(_settings.EngineMatch is { } match
+    private ComputerEngine? TurnEngine => FindMatchEngine(_settings.EngineMatch is { } match
         ? (IsWhiteTurn ? match.WhiteEngineId : match.BlackEngineId)
-        : ComputerEngine.StockfishId);
+        : _settings.ComputerEngineId ?? ComputerEngine.StockfishId);
 
-    private string TurnName => IsWhiteTurn ? "White" : "Black";
+    private string TurnName => SideName(_turn);
 
     private bool CanUseBoard => IsMatchActionAvailable && !IsComputerTurn && PendingMatchDecision is null;
+
+    private bool CanMoveOnBoard => IsMatchActionAvailable && PendingMatchDecision is null
+        && (!IsComputerTurn || IsChoosingComputerMove);
 
     #endregion
 
@@ -239,6 +252,14 @@ internal sealed partial class PlayBoardViewModel
     }
 
     public SkillAssessment CreateAssessment() => new(_loadPosition);
+
+    public ChessLessonSession OpenLesson(ChessLesson lesson) => new(lesson, _loadPosition);
+
+    public Task<ChessLesson> ImportFenChallengeAsync(string fen, CancellationToken cancellationToken)
+        => Task.Run(() => FenMateChallenge.Create(fen, _loadPosition, cancellationToken), cancellationToken);
+
+    public Task<MateSearchResult> FindForcedMateAsync(string fen, int maximumMoves, CancellationToken cancellationToken)
+        => Task.Run(() => new ForcedMateSearch(_loadPosition).Solve(fen, maximumMoves, cancellationToken), cancellationToken);
 
     public void OpenIntroduction()
     {
@@ -359,7 +380,7 @@ internal sealed partial class PlayBoardViewModel
     public bool IsCheckedKing(char piece) => _game.IsInCheck && piece == (IsWhiteTurn ? 'K' : 'k');
 
     public bool CanStartDrag(string square)
-        => CanUseBoard && _legalMoves.Any(move => move.Uci.StartsWith(square, StringComparison.Ordinal));
+        => CanMoveOnBoard && _legalMoves.Any(move => move.Uci.StartsWith(square, StringComparison.Ordinal));
 
     public void BeginDrag(string square)
     {
@@ -374,13 +395,13 @@ internal sealed partial class PlayBoardViewModel
     }
 
     public bool IsDestination(string square)
-        => !IsComputerTurn && SelectedSquare is { } selected
+        => (!IsComputerTurn || IsChoosingComputerMove) && SelectedSquare is { } selected
             && _legalMoves.Any(move => move.Uci.StartsWith(selected, StringComparison.Ordinal)
                 && move.Uci.AsSpan(2, 2).SequenceEqual(square));
 
     public void SelectSquare(string square)
     {
-        if (!CanUseBoard || CheckFlag())
+        if (!CanMoveOnBoard || CheckFlag())
             return;
 
         if (SelectedSquare is { } selected)
@@ -436,6 +457,11 @@ internal sealed partial class PlayBoardViewModel
             IsProfilesOpen = false;
         else if (IsPromotionPending)
             _promotionMoves = [];
+        else if (IsComputerMoveRequested && SelectedSquare is null)
+        {
+            ToggleComputerMoveRequest();
+            return;
+        }
         else
         {
             ClearDestinationAnalysis();
@@ -461,6 +487,7 @@ internal sealed partial class PlayBoardViewModel
 
     public void StartNewGame(GameSettings settings)
     {
+        LocalChessGame game = OpenGame(settings.StartingFen);
         PauseTurn();
         _ = PersistAsync();
         _id = Guid.NewGuid();
@@ -473,8 +500,9 @@ internal sealed partial class PlayBoardViewModel
         else if (settings.ComputerOpponent)
             IsFlipped = settings.PlayerColor == ChessColor.Black;
 
-        _game = new(_createBoard());
-        _clock = CreateClock(settings, _game.Position.SideToMove);
+        _game = game;
+        StartingPosition = game.Position;
+        _clock = CreateClock(settings, StartingPosition.SideToMove);
         _played.Clear();
         ResetBoardUi();
         Notice = null;
@@ -545,6 +573,16 @@ internal sealed partial class PlayBoardViewModel
 
         ProfileError = null;
         IsProfilesOpen = true;
+        Publish();
+    }
+
+    public async Task SaveProfileAvatarAsync(Guid profileId, ProfileAvatar avatar)
+    {
+        await _store.SaveProfileAvatarAsync(profileId, avatar);
+        Profiles = [.. Profiles.Select(profile => profile.Id == profileId ? profile with { Avatar = avatar } : profile)];
+        if (Profile is { } active && active.Id == profileId)
+            Profile = active with { Avatar = avatar };
+
         Publish();
     }
 
@@ -652,13 +690,50 @@ internal sealed partial class PlayBoardViewModel
 
     public string DescribeGameMode(GameSettings settings)
     {
+        string description = DescribeOpponent(settings);
+        string? startName = settings.Chess960Index is int index ? $"Chess960 #{index}"
+            : ChessPosition.HasChess960CastlingRights(settings.StartingFen) ? "Chess960"
+            : settings.Odds is { } odds ? DescribeOdds(odds) : OpeningPosition.Find(settings.OpeningId)?.Name;
+        return settings.StartingFen is null ? description : $"{startName ?? Translate("CustomPosition")} · {description}";
+    }
+
+    private string DescribeOpponent(GameSettings settings)
+    {
         if (settings.EngineMatch is { } match)
             return $"{EngineName(match.WhiteEngineId)} vs {EngineName(match.BlackEngineId)}";
 
         string name = settings.StockfishElo is { } elo
             ? $"Stockfish · {elo.TargetElo} Elo"
-            : StockfishOpponent.Find(settings.OpponentId)?.Name ?? "Stockfish";
-        return settings.ComputerOpponent ? $"{name} · You play {settings.PlayerColor}" : "Local two-player";
+            : StockfishOpponent.Find(settings.OpponentId)?.Name ?? DescribeComputerEngine(settings);
+        return settings.ComputerOpponent ? Translate("OpponentAndColor", name, SideName(settings.PlayerColor)) : Translate("LocalTwoPlayer");
+    }
+
+    public string DescribeComputerEngine(GameSettings settings) => settings.ComputerEngineId is { } id
+        ? FindEngine(id)?.Name ?? Translate("EngineUnavailable") : "Stockfish";
+
+    private ComputerEngine? FindMatchEngine(string id) => FindEngineForPosition(id, _settings.StartingFen);
+
+    private ComputerEngine? FindEngineForPosition(string id, string? fen)
+    {
+        ComputerEngine? engine = FindEngine(id);
+        return fen is null ? engine : engine?.FromPosition?.Invoke(fen);
+    }
+
+    public OpeningStart ReadOpeningStart(OpeningPosition opening) => opening.CreateStart(_createBoard);
+
+    public string ValidateCustomStart(string fen) => OpenGame(fen).Position.Fen;
+
+    private LocalChessGame OpenGame(string? fen)
+    {
+        if (fen is null)
+            return new(_createBoard());
+
+        ChessPosition position = OpenAnalysisFen(fen).ReadSetup();
+        LocalChessGame game = new(_loadPosition(position.Fen));
+        if (game.Outcome is not null)
+            throw new FormatException("Choose a position in which the game is still in play.");
+
+        return game;
     }
 
     private string EngineName(string id) => FindEngine(id)?.Name ?? (id == ComputerEngine.StockfishId ? "Stockfish" : id);
@@ -671,6 +746,7 @@ internal sealed partial class PlayBoardViewModel
         SelectedSquare = null;
         _legalMoves = [];
         PauseTurn();
+        PlayOutcomeSound();
         _ = PersistAsync();
         Publish();
     }
@@ -699,10 +775,14 @@ internal sealed partial class PlayBoardViewModel
         CancelDrawOffer();
         if (humanMove)
             ClearBlunderAlert();
+        else
+            ClearComputerMoveRequest();
 
         _clock?.CompleteTurn();
         _played.Add(move.Uci);
-        _moves.Add(_game.LastMoveNotation ?? move.Uci);
+        string notation = _game.LastMoveNotation ?? move.Uci;
+        _moves.Add(notation);
+        PlayMoveSound(move, notation);
         LastMove = move;
         SelectedSquare = null;
         _promotionMoves = [];
@@ -732,6 +812,7 @@ internal sealed partial class PlayBoardViewModel
         _legalMoves = [];
         PendingMatchDecision = null;
         PauseTurn();
+        PlayOutcomeSound();
         _ = PersistAsync();
         Publish();
         return true;
@@ -751,7 +832,7 @@ internal sealed partial class PlayBoardViewModel
 
         _clock?.Start();
         RefreshPracticeAnalysis();
-        if (engine is not null && _search is null)
+        if (engine is not null && _search is null && !IsChoosingComputerMove)
             _engineJob = PlayComputerAsync(engine, _engineJob);
     }
 
@@ -782,7 +863,7 @@ internal sealed partial class PlayBoardViewModel
             if (_search == search && !search.IsCancellationRequested)
             {
                 Debug.WriteLine(error);
-                FailComputer(engine);
+                FailComputer(engine, error is NotSupportedException ? error.Message : null);
             }
         }
         finally
@@ -819,12 +900,12 @@ internal sealed partial class PlayBoardViewModel
         return PersonalityMoveSelector.Choose(opponent, search, pieces, legalMoves, Random.Shared);
     }
 
-    private void FailComputer(ComputerEngine? engine)
+    private void FailComputer(ComputerEngine? engine, string? message = null)
     {
         _engineFailed = true;
         _clock?.Pause();
-        Notice = engine is null ? $"The engine for {TurnName} is unavailable on this device."
-            : $"{Opponent?.Name ?? engine.Name} could not move. Select Retry engine to try again.";
+        Notice = message ?? (engine is null ? $"The engine for {TurnName} is unavailable on this device."
+            : $"{Opponent?.Name ?? engine.Name} could not move. Select Retry engine to try again.");
         _ = PersistAsync();
         Publish();
     }
@@ -838,6 +919,12 @@ internal sealed partial class PlayBoardViewModel
             ClearBlunderAlert();
 
         _clock?.Pause();
+        ClearComputerMoveRequest();
+        CancelComputerSearch();
+    }
+
+    private void CancelComputerSearch()
+    {
         CancellationTokenSource? previous = _search;
         _search = null;
         previous?.Cancel();
@@ -845,7 +932,8 @@ internal sealed partial class PlayBoardViewModel
 
     private void Restore(ChessGameSave saved)
     {
-        LocalChessGame restored = new(_createBoard());
+        LocalChessGame restored = OpenGame(saved.Settings.StartingFen);
+        ChessPosition startingPosition = restored.Position;
         List<string> notation = [];
         foreach (string uci in saved.Moves)
         {
@@ -857,6 +945,7 @@ internal sealed partial class PlayBoardViewModel
 
         ChessClock? restoredClock = CreateClock(saved.Settings, restored.Position.SideToMove, saved.Clock);
         _game = restored;
+        StartingPosition = startingPosition;
         _id = saved.Id;
         _hasStartedGame = true;
         _settings = saved.Settings;
@@ -889,6 +978,7 @@ internal sealed partial class PlayBoardViewModel
     private void ResetSessionForProfile()
     {
         _game = new(_createBoard());
+        StartingPosition = _game.Position;
         _id = Guid.NewGuid();
         _settings = new(ChessTimeControl.Untimed, false);
         _hasStartedGame = false;
@@ -904,7 +994,7 @@ internal sealed partial class PlayBoardViewModel
 
     private async Task<bool> PersistAsync()
     {
-        if (Profile is not { } profile || !_hasStartedGame)
+        if (_restoringBackup || Profile is not { } profile || !_hasStartedGame)
         {
             return true;
         }

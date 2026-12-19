@@ -36,11 +36,20 @@ public sealed class UciEngineProcess : IAsyncDisposable
         int candidateCount = 1)
         => StartAsync(executablePath, skillLevel, targetElo, candidateCount, cancellationToken);
 
-    public static async Task<UciEngineProcess> StartAsync(
+    public static Task<UciEngineProcess> StartAsync(
         string executablePath,
         int? skillLevel,
         int? targetElo,
         int candidateCount,
+        CancellationToken cancellationToken)
+        => StartAsync(executablePath, skillLevel, targetElo, candidateCount, chess960: false, cancellationToken);
+
+    internal static async Task<UciEngineProcess> StartAsync(
+        string executablePath,
+        int? skillLevel,
+        int? targetElo,
+        int candidateCount,
+        bool chess960,
         CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(candidateCount, 1);
@@ -61,7 +70,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
             CreateNoWindow = true,
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
-            WorkingDirectory = OperatingSystem.IsWindows() ? Path.GetDirectoryName(executablePath)! : string.Empty
+            WorkingDirectory = OperatingSystem.IsAndroid() ? string.Empty : Path.GetDirectoryName(executablePath)!
         };
         Process process = Process.Start(startInfo)
             ?? throw new InvalidOperationException("The UCI engine could not be started.");
@@ -69,7 +78,7 @@ public sealed class UciEngineProcess : IAsyncDisposable
 
         try
         {
-            await engine.InitializeAsync(skillLevel, targetElo, candidateCount, cancellationToken).ConfigureAwait(false);
+            await engine.InitializeAsync(skillLevel, targetElo, candidateCount, chess960, cancellationToken).ConfigureAwait(false);
             return engine;
         }
         catch
@@ -89,26 +98,30 @@ public sealed class UciEngineProcess : IAsyncDisposable
         IReadOnlyList<string>? searchMoves = null)
         => FindMoveAsync(moves, depth, onSearchInfo, searchMoves, cancellationToken);
 
-    public async Task<string> FindMoveAsync(
+    public Task<string> FindMoveAsync(
         IReadOnlyList<string> moves,
         int? depth,
         Action<string>? onSearchInfo,
         IReadOnlyList<string>? searchMoves,
         CancellationToken cancellationToken)
+        => FindMoveAsync(null, moves, depth, onSearchInfo, searchMoves, cancellationToken);
+
+    internal Task<string> FindMoveAsync(string? fen, IReadOnlyList<string> moves, int? depth,
+        Action<string>? onSearchInfo, IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken)
     {
-        string moveList = string.Join(' ', moves.Select(RequireUciMove));
-        string position = moveList.Length == 0 ? "position startpos" : $"position startpos moves {moveList}";
-        return await SearchAsync(position, depth, onSearchInfo, searchMoves, cancellationToken).ConfigureAwait(false);
+        if (fen is not null && (string.IsNullOrWhiteSpace(fen) || fen.IndexOfAny(['\r', '\n']) >= 0))
+            throw new ArgumentException("Expected a single FEN position.", nameof(fen));
+
+        string position = fen is null ? "position startpos" : $"position fen {fen}";
+        if (moves.Count != 0)
+            position += $" moves {string.Join(' ', moves.Select(RequireUciMove))}";
+
+        return SearchAsync(position, depth, onSearchInfo, searchMoves, cancellationToken);
     }
 
     internal Task<string> FindPositionMoveAsync(string fen, int depth, Action<string> onSearchInfo,
         CancellationToken cancellationToken)
-    {
-        if (string.IsNullOrWhiteSpace(fen) || fen.IndexOfAny(['\r', '\n']) >= 0)
-            throw new ArgumentException("Expected a single FEN position.", nameof(fen));
-
-        return SearchAsync($"position fen {fen}", depth, onSearchInfo, null, cancellationToken);
-    }
+        => FindMoveAsync(fen, [], depth, onSearchInfo, null, cancellationToken);
 
     private async Task<string> SearchAsync(string position, int? depth, Action<string>? onSearchInfo,
         IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken)
@@ -148,11 +161,14 @@ public sealed class UciEngineProcess : IAsyncDisposable
         }
     }
 
-    private async Task InitializeAsync(int? skillLevel, int? targetElo, int candidateCount, CancellationToken cancellationToken)
+    private async Task InitializeAsync(int? skillLevel, int? targetElo, int candidateCount, bool chess960, CancellationToken cancellationToken)
     {
         bool supportsSkillLevel = false;
         bool supportsMultiPv = false;
         bool supportsLimitStrength = false;
+        bool supportsChess960 = false;
+        bool supportsThreads = false;
+        bool supportsHash = false;
         StockfishEloRange? advertisedElo = null;
         await SendAsync("uci").ConfigureAwait(false);
         await ReadUntilAsync("uciok", line =>
@@ -165,6 +181,13 @@ public sealed class UciEngineProcess : IAsyncDisposable
                 supportsMultiPv = true;
             else if (line.StartsWith("option name UCI_LimitStrength type check ", StringComparison.Ordinal))
                 supportsLimitStrength = true;
+            else if (line.Equals("option name UCI_Chess960 type check", StringComparison.OrdinalIgnoreCase)
+                || line.StartsWith("option name UCI_Chess960 type check ", StringComparison.OrdinalIgnoreCase))
+                supportsChess960 = true;
+            else if (line.StartsWith("option name Threads type spin ", StringComparison.Ordinal))
+                supportsThreads = true;
+            else if (line.StartsWith("option name Hash type spin ", StringComparison.Ordinal))
+                supportsHash = true;
             else if (line.StartsWith("option name UCI_Elo type spin ", StringComparison.Ordinal))
                 advertisedElo = ReadEloRange(line);
         }).WaitAsync(_startupTimeout, cancellationToken).ConfigureAwait(false);
@@ -172,8 +195,18 @@ public sealed class UciEngineProcess : IAsyncDisposable
         if (Name.Length == 0)
             throw new InvalidDataException("The UCI engine did not report its name.");
 
-        await SendAsync("setoption name Threads value 1").ConfigureAwait(false);
-        await SendAsync("setoption name Hash value 16").ConfigureAwait(false);
+        if (chess960)
+        {
+            if (!supportsChess960)
+                throw new NotSupportedException($"{Name} does not advertise Chess960 support.");
+
+            await SendAsync("setoption name UCI_Chess960 value true").ConfigureAwait(false);
+        }
+
+        if (supportsThreads)
+            await SendAsync("setoption name Threads value 1").ConfigureAwait(false);
+        if (supportsHash)
+            await SendAsync("setoption name Hash value 16").ConfigureAwait(false);
         if (skillLevel is { } level)
         {
             if (!supportsSkillLevel)

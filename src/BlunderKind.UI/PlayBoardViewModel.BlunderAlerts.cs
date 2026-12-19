@@ -21,7 +21,7 @@ internal sealed partial class PlayBoardViewModel
 
     public string? BlunderAlert { get; private set; }
 
-    private FindComputerCandidates? BlunderAnalysis => FindEngine(ComputerEngine.StockfishId)?.FindCandidates;
+    private FindComputerCandidates? BlunderAnalysis => FindMatchEngine(ComputerEngine.StockfishId)?.FindCandidates;
 
     #endregion
 

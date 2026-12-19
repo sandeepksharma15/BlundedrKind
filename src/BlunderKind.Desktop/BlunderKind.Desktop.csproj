@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" />
+    <Content Include="../../sounds/*.wav" Link="sounds/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

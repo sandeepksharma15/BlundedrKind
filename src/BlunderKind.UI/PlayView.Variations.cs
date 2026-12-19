@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using BlunderKind.Domain;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -30,7 +31,7 @@ public sealed partial class PlayView
         StackPanel panel = new() { Spacing = 5 };
         TextBlock title = new()
         {
-            Text = $"Line {index + 1} · {evaluation}",
+            Text = Translate("EngineLineEvaluation", index + 1, evaluation),
             TextWrapping = TextWrapping.Wrap,
             FontWeight = FontWeight.SemiBold
         };
@@ -66,7 +67,7 @@ public sealed partial class PlayView
         ChessMove? reply = moves.Count > 1 ? moves[1].Move : null;
         TextBlock caption = new()
         {
-            Text = reply.HasValue ? $"1 {candidateNotation}   2 {moves[1].Notation}" : $"1 {candidateNotation}   ·   No reply in line",
+            Text = reply.HasValue ? $"1 {candidateNotation}   2 {moves[1].Notation}" : Translate("NoReplyInLine", candidateNotation),
             Foreground = _parchment,
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12

@@ -8,7 +8,9 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using BlunderKind.Application;
+using BlunderKind.Domain;
 using BlunderKind.Intelligence;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -21,6 +23,7 @@ public sealed partial class PlayView : UserControl
     private static readonly IBrush _selectedTint = Brush.Parse("#B8F6CB73");
     private static readonly IBrush _coachTint = Brush.Parse("#B95CA79A");
     private static readonly IBrush _checkTint = Brush.Parse("#BFD45545");
+    private static readonly IBrush _coordinateBackground = Brush.Parse("#E5251E18");
     private static readonly IBrush _ink = Brush.Parse("#302016");
     private static readonly IBrush _parchment = Brush.Parse("#FBF0D4");
     private static readonly IBrush _accent = Brush.Parse("#C99652");
@@ -76,8 +79,8 @@ public sealed partial class PlayView : UserControl
                 VerticalAlignment = VerticalAlignment.Center,
                 IsHitTestVisible = false
             };
-            TextBlock rank = CreateCoordinate(HorizontalAlignment.Left, VerticalAlignment.Top);
-            TextBlock file = CreateCoordinate(HorizontalAlignment.Right, VerticalAlignment.Bottom);
+            TextBlock rank = CreateBoardCoordinate(HorizontalAlignment.Left, VerticalAlignment.Top);
+            TextBlock file = CreateBoardCoordinate(HorizontalAlignment.Right, VerticalAlignment.Bottom);
             Border marker = new()
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -127,6 +130,19 @@ public sealed partial class PlayView : UserControl
             FontSize = 10
         };
 
+    private static TextBlock CreateBoardCoordinate(HorizontalAlignment horizontal, VerticalAlignment vertical)
+        => new()
+        {
+            HorizontalAlignment = horizontal,
+            VerticalAlignment = vertical,
+            Background = _coordinateBackground,
+            Foreground = _parchment,
+            FontWeight = FontWeight.Bold,
+            FontSize = 11,
+            Margin = new Thickness(1),
+            Padding = new Thickness(2, 0)
+        };
+
     private void View_SizeChanged(object? sender, SizeChangedEventArgs e) => SizeBoard(e.NewSize);
 
     private void SizeBoard(Size size)
@@ -135,6 +151,7 @@ public sealed partial class PlayView : UserControl
         LayoutNewGame(size.Width);
         AssessmentSquares.Width = AssessmentSquares.Height = Math.Clamp(size.Width - 86, 170, 296);
         SizeHome(size.Width);
+        SizeLesson(size.Width);
         SizeReview(size.Width);
         SizeStudy(size.Width);
         double portraitSize = Math.Clamp(Math.Min(size.Width - 48, size.Height - 152), 90, 280);
@@ -178,6 +195,7 @@ public sealed partial class PlayView : UserControl
         if (_pieceSize == pieceSize)
             return;
 
+        StopPieceSlide();
         _pieceSize = pieceSize;
         foreach (SquareVisual square in _squares)
         {
@@ -185,8 +203,8 @@ public sealed partial class PlayView : UserControl
             square.Piece.Height = pieceSize;
         }
 
-        DraggedPiece.Width = pieceSize;
-        DraggedPiece.Height = pieceSize;
+        DraggedPiece.Width = DraggedPiece.Height = pieceSize;
+        SlidingPiece.Width = SlidingPiece.Height = pieceSize;
 
         RefreshSquares();
     }
@@ -198,6 +216,7 @@ public sealed partial class PlayView : UserControl
         StartupOverlay.IsVisible = Model.IsStarting;
         ReviewPage.IsVisible = IsReviewOpen;
         AnalysisPage.IsVisible = _studyOpen;
+        LessonPage.IsVisible = _lessonSession is not null;
         Header.IsVisible = PlayScroll.IsVisible = !Model.IsHome && !Model.IsSettingsOpen
             && !Model.IsIntroductionOpen && !ReviewPage.IsVisible;
         ReviewCompletedButton.IsVisible = Model.CanReviewCompletedGame;
@@ -216,12 +235,13 @@ public sealed partial class PlayView : UserControl
         GameMode.Text = Model.DescribeGameMode(Model.Settings);
         RefreshMatchSeats();
         PauseEngineMatchButton.IsVisible = Model.CanPauseEngineMatch;
-        PauseEngineMatchButton.Content = Model.IsEngineMatchPaused ? "Resume match" : "Pause match";
+        PauseEngineMatchButton.Content = Model.IsEngineMatchPaused ? Translate("ResumeMatch") : Translate("PauseMatch");
         GameNotice.Text = Model.Notice;
         GameNotice.IsVisible = Model.Notice is not null;
         RetryEngineButton.IsVisible = Model.CanRetryComputer;
         RefreshClocks();
         RefreshSquares();
+        RefreshLastMoveStatus();
         RefreshHistory();
         RefreshDecision();
         SettingsButton.IsEnabled = !Model.IsLoading && !DecisionOverlay.IsVisible;
@@ -231,10 +251,18 @@ public sealed partial class PlayView : UserControl
 
     private void RefreshSquares()
     {
+        BoardTurnMarker.IsVisible = !Model.IsFinished;
+        BoardTurnMarker.VerticalAlignment = Model.IsWhiteTurn != Model.IsFlipped
+            ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        BoardTurnMarker.Background = Model.IsWhiteTurn ? _parchment : _ink;
+        BoardTurnMarker.BorderBrush = Model.IsWhiteTurn ? _ink : _parchment;
+
         string? last = Model.LastMove?.Uci;
         IReadOnlyList<ComputerMoveCandidate> lines = Model.PracticeLines;
+        LastMoveIndicator indicator = CurrentLastMoveIndicator;
+        bool shadeLastMove = indicator is LastMoveIndicator.Squares or LastMoveIndicator.SquaresAndArrow;
         MoveArrows.SetMoves(Model.IsFlipped, last, lines.Count > 0 ? lines[0].Move : null,
-            lines.Count > 1 ? lines[1].Move : null);
+            lines.Count > 1 ? lines[1].Move : null, indicator);
         for (int index = 0; index < _squares.Length; index++)
         {
             SquareVisual visual = _squares[index];
@@ -254,24 +282,27 @@ public sealed partial class PlayView : UserControl
                 (_, true, _, _) => _checkTint,
                 (true, _, _, _) => _selectedTint,
                 (_, _, true, _) => _coachTint,
-                (_, _, _, true) => _previousMoveTint,
+                (_, _, _, true) when shadeLastMove => _previousMoveTint,
                 _ => null
             };
             visual.Piece.Source = PieceImage(piece);
-            IBrush coordinateColor = light || selected && !inCheck ? _ink : _parchment;
-            visual.Rank.Foreground = coordinateColor;
+            visual.Rank.IsVisible = column == 0;
             visual.Rank.Text = column == 0 ? square[1..] : null;
-            visual.File.Foreground = coordinateColor;
+            visual.File.IsVisible = row == 7;
             visual.File.Text = row == 7 ? square[..1] : null;
 
             string advice = UpdateDestinationBadge(visual, Model.GetDestinationFeedback(square));
             UpdateMarker(visual.Marker, destination && advice.Length == 0, piece != '\0', light);
-            string suffix = selected ? ", selected" : destination ? ", legal destination" : string.Empty;
-            string check = inCheck ? ", in check" : string.Empty;
-            string suggestion = suggested ? ", coach suggestion" : string.Empty;
-            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}{advice}");
+            string suffix = selected ? Translate("SelectedSquare") : destination ? Translate("LegalDestination") : string.Empty;
+            string check = inCheck ? Translate("InCheck") : string.Empty;
+            string suggestion = suggested ? Translate("CoachSuggestion") : string.Empty;
+            string lastMove = !previous ? string.Empty : last![..2] == square
+                ? Translate("LastMoveOrigin") : Translate("LastMoveDestination");
+            AutomationProperties.SetName(visual.Button, $"{square}, {PieceName(piece)}{check}{suffix}{suggestion}{advice}{lastMove}");
             AutomationProperties.SetAutomationId(visual.Button, $"square-{square}");
         }
+
+        RefreshPieceSlide(last);
     }
 
     private static readonly IBrush _strongerDestination = Brush.Parse("#9ADB9B");
@@ -330,16 +361,19 @@ public sealed partial class PlayView : UserControl
             _latestMoveCell = null;
         }
 
+        ChessPosition start = Model.StartingPosition;
+        int startOffset = start.SideToMove == ChessColor.Black ? 1 : 0;
         while (_shownMoves < moves.Count)
         {
-            if (_shownMoves % 2 == 0)
+            int offset = _shownMoves + startOffset;
+            if (_shownMoves == 0 || offset % 2 == 0)
             {
                 Grid row = new()
                 {
                     ColumnDefinitions = [with("34,*,*")],
                     Background = Brush.Parse(MoveRows.Children.Count % 2 == 0 ? "#26352C" : "#1C2923")
                 };
-                AddHistoryCell(row, 0, $"{_shownMoves / 2 + 1}.", _parchment, null);
+                AddHistoryCell(row, 0, $"{start.FullmoveNumber + (long)offset / 2}.", _parchment, null);
                 MoveRows.Children.Add(row);
             }
 
@@ -350,7 +384,7 @@ public sealed partial class PlayView : UserControl
                 previous.FontWeight = FontWeight.Normal;
             }
 
-            _latestMoveCell = AddHistoryCell(current, _shownMoves % 2 + 1, moves[_shownMoves], _accent, $"move-{_shownMoves + 1}");
+            _latestMoveCell = AddHistoryCell(current, offset % 2 + 1, moves[_shownMoves], _accent, $"move-{_shownMoves + 1}");
             _latestMoveCell.FontWeight = FontWeight.SemiBold;
             _shownMoves++;
         }
@@ -402,8 +436,18 @@ public sealed partial class PlayView : UserControl
 
         if (!visible)
         {
-            _focusBeforeDecision?.Focus();
+            CloseAvatarEditor();
+            IInputElement? focus = _focusBeforeDecision;
             _focusBeforeDecision = null;
+            if (focus is not null)
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!DecisionOverlay.IsVisible)
+                        focus.Focus(NavigationMethod.Tab);
+                });
+            }
+            _pendingStartingFen = null;
             return;
         }
 
@@ -411,16 +455,18 @@ public sealed partial class PlayView : UserControl
 
         DecisionTitle.Text = decision switch
         {
-            MatchDecision.Draw => "Offer draw",
-            MatchDecision.Resign => "Resign",
-            _ => promotion ? "Promote pawn" : savedGames ? "Saved games" : profiles ? "Local profiles" : "New game"
+            MatchDecision.Draw => Translate("OfferDraw"),
+            MatchDecision.Resign => Translate("Resign"),
+            _ => promotion ? Translate("PromotePawn") : savedGames ? Translate("SavedGames") : profiles ? Translate("LocalProfiles")
+                : _pendingStartingFen is null ? Translate("NewGame") : Translate("PlayCustomPosition")
         };
         DecisionMessage.Text = decision == MatchDecision.Draw
-            ? (Model.Settings.ComputerOpponent ? "Ask your opponent to end the game as a draw." : "Both players must agree to end the game as a draw.")
-            : decision == MatchDecision.Resign ? "Resigning ends this match. Are you sure?"
-            : promotion ? "Choose the piece your pawn becomes."
-            : savedGames ? "Select a game to resume." : profiles ? "Each profile has its own saved games."
-            : "Unfinished games can be resumed later.";
+            ? (Model.Settings.ComputerOpponent ? Translate("AskYourOpponentToEndTheGameAsADraw") : Translate("BothPlayersMustAgreeToEndTheGameInADraw"))
+            : decision == MatchDecision.Resign ? Translate("ResigningEndsThisMatchAreYouSure")
+            : promotion ? Translate("ChooseThePieceYourPawnBecomes")
+            : savedGames ? Translate("SelectAGameToResume") : profiles ? Translate("EachProfileHasItsOwnSavedGames")
+            : _pendingStartingFen is null ? Translate("UnfinishedGamesCanBeResumedLater")
+            : Translate("CustomGameHelp");
         PromotionChoices.IsVisible = promotion;
         ProfileOptions.IsVisible = profiles;
         CancelDecisionButton.IsEnabled = !profiles || !Model.IsLoading;
@@ -429,7 +475,7 @@ public sealed partial class PlayView : UserControl
         ConfirmNewGameButton.IsVisible = Model.IsNewGamePending;
         ConfirmMatchDecisionButton.IsVisible = decision is not null;
         ConfirmMatchDecisionButton.Content = decision == MatchDecision.Draw
-            ? (Model.Settings.ComputerOpponent ? "Send offer" : "Accept draw") : "Resign";
+            ? (Model.Settings.ComputerOpponent ? Translate("SendOffer") : Translate("AcceptDraw")) : Translate("Resign");
         GameOptions.IsVisible = Model.IsNewGamePending;
         SavedGamesScroll.IsVisible = savedGames;
         if (Model.IsNewGamePending)
@@ -454,7 +500,7 @@ public sealed partial class PlayView : UserControl
         if (Model.IsWhiteTurn)
             piece = char.ToUpperInvariant(piece);
 
-        string kind = PieceKind(piece);
+        string kind = PieceLabel(piece);
         button.Content = new StackPanel
         {
             Spacing = 3,
@@ -477,10 +523,15 @@ public sealed partial class PlayView : UserControl
     private static string PieceName(char piece)
     {
         if (piece == '\0')
-            return "empty";
+            return Translate("Empty");
 
-        string color = char.IsUpper(piece) ? "white" : "black";
-        return $"{color} {PieceKind(piece)}";
+        return Translate(char.IsUpper(piece) ? "WhitePiece" : "BlackPiece", PieceLabel(piece));
+    }
+
+    private static string PieceLabel(char piece)
+    {
+        string kind = PieceKind(piece);
+        return Translate(char.ToUpperInvariant(kind[0]) + kind[1..]);
     }
 
     private static string PieceKind(char piece) => char.ToLowerInvariant(piece) switch
@@ -495,6 +546,19 @@ public sealed partial class PlayView : UserControl
 
     private void View_KeyDown(object? sender, KeyEventArgs e)
     {
+        if (_lessonSession is not null)
+        {
+            if (e.Key == Key.Escape && !LessonPicker.IsDropDownOpen && !TacticalPiecePicker.IsDropDownOpen)
+            {
+                CloseLesson();
+                e.Handled = true;
+            }
+            else
+                NavigateBoard(LessonSquares, e);
+
+            return;
+        }
+
         if (Model.IsIntroductionOpen)
         {
             if (_introductionStep == IntroductionStep.Assessment)
@@ -505,7 +569,7 @@ public sealed partial class PlayView : UserControl
                     e.Handled = true;
                 }
                 else
-                    NavigateAssessmentBoard(e);
+                    NavigateBoard(AssessmentSquares, e);
             }
             else if (e.Key == Key.Escape && !IntroductionExperience.IsDropDownOpen)
             {
@@ -518,7 +582,8 @@ public sealed partial class PlayView : UserControl
 
         if (Model.IsSettingsOpen)
         {
-            if (e.Key == Key.Escape && !BoardThemeChoice.IsDropDownOpen && !PieceThemeChoice.IsDropDownOpen)
+            if (e.Key == Key.Escape && !BoardThemeChoice.IsDropDownOpen && !PieceThemeChoice.IsDropDownOpen
+                && !LastMoveIndicatorChoice.IsDropDownOpen && !PieceInputChoice.IsDropDownOpen)
             {
                 CloseSettings();
                 e.Handled = true;
@@ -537,6 +602,10 @@ public sealed partial class PlayView : UserControl
                     CloseStudy();
                 e.Handled = true;
             }
+            else
+            {
+                NavigateBoard(StudySquares, e);
+            }
 
             return;
         }
@@ -550,7 +619,7 @@ public sealed partial class PlayView : UserControl
             }
             else
             {
-                NavigateReviewBoard(e);
+                NavigateBoard(ReviewBoard, e);
             }
 
             return;
@@ -563,29 +632,23 @@ public sealed partial class PlayView : UserControl
             return;
         }
 
-        if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null))
+        if (e.Key == Key.Escape && (DecisionOverlay.IsVisible || Model.SelectedSquare is not null || Model.IsComputerMoveRequested))
         {
+            if (Model.IsNewGamePending && (StartingPositionPicker.IsDropDownOpen || OddsPiecePicker.IsDropDownOpen
+                || OddsSidePicker.IsDropDownOpen || OpeningPositionPicker.IsDropDownOpen))
+            {
+                return;
+            }
+
+            if (Model.IsProfilesOpen && AvatarChoice.IsDropDownOpen)
+                return;
+
             Model.Cancel();
             e.Handled = true;
             return;
         }
 
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not Button { Tag: int index })
-            return;
-
-        int next = e.Key switch
-        {
-            Key.Left when index % 8 > 0 => index - 1,
-            Key.Right when index % 8 < 7 => index + 1,
-            Key.Up when index >= 8 => index - 8,
-            Key.Down when index < 56 => index + 8,
-            _ => index
-        };
-        if (next != index)
-        {
-            _squares[next].Button.Focus();
-            e.Handled = true;
-        }
+        NavigateBoard(Squares, e);
     }
 
     private void Square_Click(object? sender, RoutedEventArgs e)

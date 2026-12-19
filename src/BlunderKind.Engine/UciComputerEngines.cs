@@ -14,27 +14,33 @@ public static class UciComputerEngines
     }
 
     public static ComputerEngine Create(string id, string name, string path)
+        => Create(id, name, path, null);
+
+    private static ComputerEngine Create(string id, string name, string path, string? fen)
         => new(id, name,
-            (moves, cancellationToken) => FindMoveAsync(path, moves, cancellationToken: cancellationToken),
+            (moves, cancellationToken) => FindMoveAsync(path, fen, moves, cancellationToken),
             cancellationToken => ReadNameAsync(path, cancellationToken),
             id == ComputerEngine.StockfishId
-                ? (moves, skillLevel, cancellationToken) => FindMoveAsync(path, moves, skillLevel: skillLevel, cancellationToken: cancellationToken)
+                ? (moves, skillLevel, cancellationToken) => FindMoveAsync(path, fen, moves, skillLevel: skillLevel, cancellationToken: cancellationToken)
                 : null,
             id == ComputerEngine.StockfishId ? new StockfishEloControl(
                 cancellationToken => ReadEloRangeAsync(path, cancellationToken),
-                (moves, elo, cancellationToken) => FindMoveAsync(path, moves, targetElo: elo, cancellationToken: cancellationToken)) : null,
+                (moves, elo, cancellationToken) => FindMoveAsync(path, fen, moves, targetElo: elo, cancellationToken: cancellationToken)) : null,
             id == ComputerEngine.StockfishId
-                ? (moves, depth, count, cancellationToken) => FindCandidatesAsync(path, moves, depth, count, cancellationToken)
+                ? (moves, depth, count, cancellationToken) => FindCandidatesAsync(path, fen, moves, depth, count, cancellationToken)
                 : null,
             id == ComputerEngine.StockfishId
-                ? (moves, count, progress, cancellationToken) => AnalyzePositionsAsync(path, moves, count, progress, cancellationToken)
+                ? (moves, count, progress, cancellationToken) => AnalyzePositionsAsync(path, fen, moves, count, progress, cancellationToken)
                 : null,
             id == ComputerEngine.StockfishId
-                ? (moves, candidates, cancellationToken) => AnalyzeDestinationsAsync(path, moves, candidates, cancellationToken)
+                ? (moves, candidates, cancellationToken) => AnalyzeDestinationsAsync(path, fen, moves, candidates, cancellationToken)
                 : null,
             id == ComputerEngine.StockfishId
                 ? (position, depth, count, cancellationToken) => AnalyzePositionAsync(path, position, depth, count, cancellationToken)
-                : null);
+                : null)
+        {
+            FromPosition = initialFen => Create(id, name, path, initialFen)
+        };
 
     private static void AddIfPresent(List<ComputerEngine> engines, string id, string name, string path)
     {
@@ -56,14 +62,14 @@ public static class UciComputerEngines
             return engine.EloRange;
         }, cancellationToken);
 
-    private static Task<ComputerMoveCandidates> FindCandidatesAsync(string path, IReadOnlyList<string> moves,
+    private static Task<ComputerMoveCandidates> FindCandidatesAsync(string path, string? fen, IReadOnlyList<string> moves,
         int depth, int count, CancellationToken cancellationToken)
         => Task.Run(async () =>
         {
-            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, null, null, count, cancellationToken)
+            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, null, null, count, ChessPosition.HasChess960CastlingRights(fen), cancellationToken)
                 .ConfigureAwait(false);
             UciCandidates candidates = new(depth);
-            string best = await engine.FindMoveAsync(moves, depth, candidates.Read, null, cancellationToken).ConfigureAwait(false);
+            string best = await engine.FindMoveAsync(fen, moves, depth, candidates.Read, null, cancellationToken).ConfigureAwait(false);
             return new ComputerMoveCandidates(best, candidates.Moves);
         }, cancellationToken);
 
@@ -71,7 +77,7 @@ public static class UciComputerEngines
         int depth, int count, CancellationToken cancellationToken)
         => Task.Run(async () =>
         {
-            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, cancellationToken, candidateCount: count)
+            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, null, null, count, ChessPosition.HasChess960CastlingRights(position.Fen), cancellationToken)
                 .ConfigureAwait(false);
             UciCandidates candidates = new();
             string best = await engine.FindPositionMoveAsync(position.Fen, depth, candidates.Read, cancellationToken)
@@ -79,17 +85,17 @@ public static class UciComputerEngines
             return new ComputerMoveCandidates(best, candidates.Moves);
         }, cancellationToken);
 
-    private static Task<IReadOnlyList<ComputerMoveCandidate?>> AnalyzePositionsAsync(string path, string[] moves,
+    private static Task<IReadOnlyList<ComputerMoveCandidate?>> AnalyzePositionsAsync(string path, string? fen, string[] moves,
         int positionCount, IProgress<(int Done, int Total)> progress, CancellationToken cancellationToken)
         => Task.Run<IReadOnlyList<ComputerMoveCandidate?>>(async () =>
         {
             const int depth = 11;
-            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, null, null, 1, cancellationToken).ConfigureAwait(false);
+            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, null, null, 1, ChessPosition.HasChess960CastlingRights(fen), cancellationToken).ConfigureAwait(false);
             ComputerMoveCandidate?[] scores = new ComputerMoveCandidate?[positionCount];
             for (int ply = 0; ply < positionCount; ply++)
             {
                 UciCandidates candidates = new(depth);
-                string best = await engine.FindMoveAsync(new ArraySegment<string>(moves, 0, ply), depth, candidates.Read, null, cancellationToken).ConfigureAwait(false);
+                string best = await engine.FindMoveAsync(fen, new ArraySegment<string>(moves, 0, ply), depth, candidates.Read, null, cancellationToken).ConfigureAwait(false);
                 scores[ply] = candidates.Moves.FirstOrDefault(candidate => candidate.Move == best);
                 progress.Report((ply + 1, positionCount));
             }
@@ -97,13 +103,13 @@ public static class UciComputerEngines
             return scores;
         }, cancellationToken);
 
-    private static Task<LegalDestinationScores> AnalyzeDestinationsAsync(string path, IReadOnlyList<string> moves,
+    private static Task<LegalDestinationScores> AnalyzeDestinationsAsync(string path, string? fen, IReadOnlyList<string> moves,
         IReadOnlyList<ChessMove> candidates, CancellationToken cancellationToken)
         => Task.Run(async () =>
         {
-            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, null, null, 1, cancellationToken).ConfigureAwait(false);
+            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, null, null, 1, ChessPosition.HasChess960CastlingRights(fen), cancellationToken).ConfigureAwait(false);
             const int depth = 8;
-            ComputerMoveCandidate best = await ReadScoreAsync(engine, moves, depth, null, cancellationToken).ConfigureAwait(false)
+            ComputerMoveCandidate best = await ReadScoreAsync(engine, fen, moves, depth, null, cancellationToken).ConfigureAwait(false)
                 ?? throw new InvalidDataException("Stockfish did not score its preferred move.");
 
             List<ComputerMoveCandidate> scores = [];
@@ -111,7 +117,7 @@ public static class UciComputerEngines
             {
                 string[] allowed = [.. destination.Select(move => move.Uci)];
                 ComputerMoveCandidate? score = allowed.Contains(best.Move) ? best
-                    : await ReadScoreAsync(engine, moves, depth, allowed, cancellationToken).ConfigureAwait(false);
+                    : await ReadScoreAsync(engine, fen, moves, depth, allowed, cancellationToken).ConfigureAwait(false);
                 if (score is not null && allowed.Contains(score.Move))
                     scores.Add(score);
             }
@@ -119,19 +125,19 @@ public static class UciComputerEngines
             return new LegalDestinationScores(best, scores);
         }, cancellationToken);
 
-    private static async Task<ComputerMoveCandidate?> ReadScoreAsync(UciEngineProcess engine,
+    private static async Task<ComputerMoveCandidate?> ReadScoreAsync(UciEngineProcess engine, string? fen,
         IReadOnlyList<string> moves, int depth, IReadOnlyList<string>? searchMoves, CancellationToken cancellationToken)
     {
         UciCandidates candidates = new(depth);
-        string best = await engine.FindMoveAsync(moves, depth, candidates.Read, searchMoves, cancellationToken).ConfigureAwait(false);
+        string best = await engine.FindMoveAsync(fen, moves, depth, candidates.Read, searchMoves, cancellationToken).ConfigureAwait(false);
         return candidates.Moves.FirstOrDefault(candidate => candidate.Move == best);
     }
 
-    private static Task<string> FindMoveAsync(string path, IReadOnlyList<string> moves,
+    private static Task<string> FindMoveAsync(string path, string? fen, IReadOnlyList<string> moves,
         CancellationToken cancellationToken, int? skillLevel = null, int? targetElo = null)
         => Task.Run(async () =>
         {
-            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, skillLevel, targetElo, 1, cancellationToken).ConfigureAwait(false);
-            return await engine.FindMoveAsync(moves, skillLevel is null && targetElo is null ? 8 : 12, null, null, cancellationToken).ConfigureAwait(false);
+            await using UciEngineProcess engine = await UciEngineProcess.StartAsync(path, skillLevel, targetElo, 1, ChessPosition.HasChess960CastlingRights(fen), cancellationToken).ConfigureAwait(false);
+            return await engine.FindMoveAsync(fen, moves, skillLevel is null && targetElo is null ? 8 : 12, null, null, cancellationToken).ConfigureAwait(false);
         }, cancellationToken);
 }

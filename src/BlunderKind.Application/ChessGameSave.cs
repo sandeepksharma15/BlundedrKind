@@ -20,6 +20,8 @@ public sealed record ComputerEngine(string Id, string Name, FindComputerMove Fin
     public const string StockfishId = "stockfish";
     public const string BerserkId = "berserk";
 
+    public Func<string, ComputerEngine>? FromPosition { get; init; }
+
     public override string ToString() => Name;
 }
 
@@ -43,6 +45,16 @@ public sealed record GameSettings(
     bool PracticeAnalysisEnabled = false,
     bool LegalMarkersEnabled = true)
 {
+    public string? StartingFen { get; init; }
+
+    public MaterialOdds? Odds { get; init; }
+
+    public string? OpeningId { get; init; }
+
+    public int? Chess960Index { get; init; }
+
+    public string? ComputerEngineId { get; init; }
+
     public static GameSettings ForNewGame(ChessTimeControl timeControl, bool computerOpponent,
         ComputerColorChoice color, CustomClockSettings? customClock, Random? random = null)
     {
@@ -60,7 +72,24 @@ public sealed record GameSettings(
     }
 }
 
-public sealed record LocalProfile(Guid Id, string Name, bool IntroductionSeen = false);
+public sealed record LocalProfile(Guid Id, string Name, bool IntroductionSeen = false)
+{
+    public ProfileAvatar Avatar { get; init; } = new(ProfileAvatarKind.Default);
+}
+
+public enum ProfileAvatarKind
+{
+    Default = 0,
+    Wizard = 1,
+    Knight = 2,
+    Rook = 3,
+    Imported = 4
+}
+
+public sealed record ProfileAvatar(ProfileAvatarKind Kind, byte[]? Png = null)
+{
+    public const int MaximumPngSize = 128 * 1024;
+}
 
 public sealed record LocalProfileSelection(LocalProfile Active, IReadOnlyList<LocalProfile> Profiles);
 
@@ -74,9 +103,36 @@ public sealed record ChessGameSave(
     bool Flipped,
     bool EngineMatchPaused = false);
 
-public sealed record AppearanceSettings(string BoardId, string PieceSetId);
+public enum LastMoveIndicator
+{
+    SquaresAndArrow = 0,
+    Squares = 1,
+    Arrow = 2,
+    Circles = 3
+}
 
-public sealed record AnalysisStudyEntry(Guid Id, string Name);
+public enum PieceInputMode
+{
+    ClickAndDrag = 0,
+    ClickOrTap = 1,
+    DragOnly = 2
+}
+
+public sealed record AppearanceSettings(string BoardId, string PieceSetId)
+{
+    public LastMoveIndicator LastMoveIndicator { get; init; }
+
+    public bool GameplaySoundsMuted { get; init; }
+
+    public PieceInputMode PieceInput { get; init; }
+
+    public bool AnimatePieceMoves { get; init; }
+}
+
+public sealed record AnalysisStudyEntry(Guid Id, string Name)
+{
+    public ChessColor? RepertoireSide { get; init; }
+}
 
 public interface IChessGameStore
 {
@@ -90,6 +146,8 @@ public interface IChessGameStore
 
     Task SelectProfileAsync(Guid profileId, CancellationToken cancellationToken = default);
     Task MarkIntroductionSeenAsync(Guid profileId, CancellationToken cancellationToken = default);
+
+    Task SaveProfileAvatarAsync(Guid profileId, ProfileAvatar avatar, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ChessGameSave>> ReadUnfinishedAsync(Guid profileId, CancellationToken cancellationToken = default);
 
@@ -108,6 +166,10 @@ public interface IChessGameStore
     Task<IReadOnlyList<AnalysisStudyEntry>> ReadAnalysisLibraryAsync(Guid profileId, CancellationToken cancellationToken = default);
     Task<string?> ReadAnalysisStudyAsync(Guid profileId, Guid studyId, CancellationToken cancellationToken = default);
     Task SaveAnalysisStudyAsync(Guid profileId, AnalysisStudyEntry entry, string pgn, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<RepertoireStudy>> ReadRepertoireStudiesAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<RepertoireReview>> ReadRepertoireReviewsAsync(Guid profileId, CancellationToken cancellationToken = default);
+    Task<bool> SaveRepertoireReviewAsync(Guid profileId, RepertoireReview review, RepertoireReview? previous,
+        CancellationToken cancellationToken = default);
 }
 
 public delegate Task<string> FindComputerMove(IReadOnlyList<string> moves, CancellationToken cancellationToken);

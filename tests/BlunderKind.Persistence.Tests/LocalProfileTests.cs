@@ -72,6 +72,7 @@ public sealed class LocalProfileTests : IDisposable
 
         Assert.Equal("Player", selection.Active.Name);
         Assert.True(selection.Active.IntroductionSeen);
+        Assert.Equal(ProfileAvatarKind.Default, selection.Active.Avatar.Kind);
         Assert.Single(selection.Profiles);
         ChessGameSave migrated = Assert.Single(await store.ReadUnfinishedAsync(selection.Active.Id, cancellation));
         Assert.Equal(saved.Id, migrated.Id);
@@ -107,7 +108,9 @@ public sealed class LocalProfileTests : IDisposable
             connection.Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
+                DROP TABLE repertoire_reviews;
                 DROP TABLE analysis_studies;
+                DROP TABLE profile_avatars;
                 DROP TABLE saved_practice;
                 DROP TABLE game_reviews;
                 DROP TABLE appearance_settings;
@@ -131,6 +134,49 @@ public sealed class LocalProfileTests : IDisposable
     }
 
     [Fact]
+    public async Task Appearance_VersionSixDatabase_KeepsThemesAndPersistsLastMoveIndicator()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(_path);
+        AppearanceSettings original = new("sapphire", "tournament-staunton");
+        using (SqliteConnection connection = new($"Data Source={_path}"))
+        {
+            connection.Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                CREATE TABLE appearance_settings (
+                    id INTEGER PRIMARY KEY CHECK (id = 1), board_id TEXT NOT NULL, piece_set_id TEXT NOT NULL
+                );
+                INSERT INTO appearance_settings VALUES (1, $board, $pieces);
+                CREATE TABLE local_profiles (
+                    id TEXT PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,
+                    introduction_seen INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE analysis_studies (
+                    id TEXT PRIMARY KEY, profile_id TEXT NOT NULL REFERENCES local_profiles(id) ON DELETE CASCADE,
+                    name TEXT NOT NULL, pgn TEXT NOT NULL, updated INTEGER NOT NULL
+                );
+                PRAGMA user_version = 6;
+                """;
+            command.Parameters.AddWithValue("$board", original.BoardId);
+            command.Parameters.AddWithValue("$pieces", original.PieceSetId);
+            command.ExecuteNonQuery();
+        }
+
+        Assert.Equal(original, await store.ReadAppearanceAsync(cancellation));
+        AppearanceSettings updated = original with
+        {
+            LastMoveIndicator = LastMoveIndicator.Circles,
+            GameplaySoundsMuted = true,
+            PieceInput = PieceInputMode.DragOnly,
+            AnimatePieceMoves = true
+        };
+        await store.SaveAppearanceAsync(updated, cancellation);
+
+        Assert.Equal(updated, await new SqliteChessGameStore(_path).ReadAppearanceAsync(cancellation));
+    }
+
+    [Fact]
     public async Task Introduction_DismissedForOneProfile_ReopensIndependently()
     {
         CancellationToken cancellation = TestContext.Current.CancellationToken;
@@ -146,6 +192,30 @@ public sealed class LocalProfileTests : IDisposable
         LocalProfileSelection reopened = await new SqliteChessGameStore(_path).ReadProfilesAsync(cancellation);
         Assert.False(reopened.Active.IntroductionSeen);
         Assert.True(Assert.Single(reopened.Profiles, profile => profile.Id == player.Id).IntroductionSeen);
+    }
+
+    [Fact]
+    public async Task SaveProfileAvatarAsync_TwoProfiles_ReopensEachAvatarAndAllowsReset()
+    {
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        SqliteChessGameStore store = new(_path);
+        LocalProfile player = (await store.ReadProfilesAsync(cancellation)).Active;
+        LocalProfile visitor = await store.CreateProfileAsync("Visitor", cancellation);
+        byte[] photo = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=");
+
+        await store.SaveProfileAvatarAsync(player.Id, new(ProfileAvatarKind.Knight), cancellation);
+        await store.SaveProfileAvatarAsync(visitor.Id, new(ProfileAvatarKind.Imported, photo), cancellation);
+        await store.SelectProfileAsync(visitor.Id, cancellation);
+
+        SqliteChessGameStore reopened = new(_path);
+        LocalProfileSelection selection = await reopened.ReadProfilesAsync(cancellation);
+        Assert.Equal(ProfileAvatarKind.Imported, selection.Active.Avatar.Kind);
+        Assert.Equal(photo, selection.Active.Avatar.Png);
+        Assert.Equal(new ProfileAvatar(ProfileAvatarKind.Knight),
+            Assert.Single(selection.Profiles, profile => profile.Id == player.Id).Avatar);
+
+        await reopened.SaveProfileAvatarAsync(visitor.Id, new(ProfileAvatarKind.Default), cancellation);
+        Assert.Equal(new ProfileAvatar(ProfileAvatarKind.Default), (await store.ReadProfilesAsync(cancellation)).Active.Avatar);
     }
 
     public void Dispose()

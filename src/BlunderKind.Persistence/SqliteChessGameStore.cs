@@ -5,10 +5,11 @@ using Microsoft.Data.Sqlite;
 
 namespace BlunderKind.Persistence;
 
-public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
+public sealed partial class SqliteChessGameStore(string path) : IChessGameStore, IChessDataBackup
 {
     #region Fields
 
+    private const int _databaseVersion = 12;
     private const string _defaultProfileId = "00000000-0000-0000-0000-000000000001";
     private readonly string _path = Path.GetFullPath(path);
     private readonly SemaphoreSlim _operations = new(1);
@@ -22,9 +23,20 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
         {
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT board_id, piece_set_id FROM appearance_settings WHERE id = 1";
+            command.CommandText = """
+                SELECT board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted, piece_input, animate_piece_moves
+                FROM appearance_settings WHERE id = 1
+                """;
             using SqliteDataReader reader = command.ExecuteReader();
-            return reader.Read() ? new AppearanceSettings(reader.GetString(0), reader.GetString(1)) : null;
+            return reader.Read()
+                ? new AppearanceSettings(reader.GetString(0), reader.GetString(1))
+                {
+                    LastMoveIndicator = (LastMoveIndicator)reader.GetInt32(2),
+                    GameplaySoundsMuted = reader.GetBoolean(3),
+                    PieceInput = (PieceInputMode)reader.GetInt32(4),
+                    AnimatePieceMoves = reader.GetBoolean(5)
+                }
+                : null;
         }, cancellationToken);
 
     public Task SaveAppearanceAsync(AppearanceSettings appearance, CancellationToken cancellationToken = default)
@@ -33,11 +45,19 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
-                INSERT INTO appearance_settings (id, board_id, piece_set_id) VALUES (1, $board, $pieces)
-                ON CONFLICT(id) DO UPDATE SET board_id = excluded.board_id, piece_set_id = excluded.piece_set_id
+                INSERT INTO appearance_settings
+                    (id, board_id, piece_set_id, last_move_indicator, gameplay_sounds_muted, piece_input, animate_piece_moves)
+                VALUES (1, $board, $pieces, $lastMove, $muted, $pieceInput, $animateMoves)
+                ON CONFLICT(id) DO UPDATE SET board_id = excluded.board_id, piece_set_id = excluded.piece_set_id,
+                    last_move_indicator = excluded.last_move_indicator, gameplay_sounds_muted = excluded.gameplay_sounds_muted,
+                    piece_input = excluded.piece_input, animate_piece_moves = excluded.animate_piece_moves
                 """;
             command.Parameters.AddWithValue("$board", appearance.BoardId);
             command.Parameters.AddWithValue("$pieces", appearance.PieceSetId);
+            command.Parameters.AddWithValue("$lastMove", (int)appearance.LastMoveIndicator);
+            command.Parameters.AddWithValue("$muted", appearance.GameplaySoundsMuted);
+            command.Parameters.AddWithValue("$pieceInput", (int)appearance.PieceInput);
+            command.Parameters.AddWithValue("$animateMoves", appearance.AnimatePieceMoves);
             return command.ExecuteNonQuery();
         }, cancellationToken);
 
@@ -47,8 +67,9 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = """
-                SELECT p.id, p.name, p.id = s.active_profile_id, p.introduction_seen
+                SELECT p.id, p.name, p.id = s.active_profile_id, p.introduction_seen, a.kind, a.png
                 FROM local_profiles AS p CROSS JOIN profile_state AS s
+                LEFT JOIN profile_avatars AS a ON a.profile_id = p.id
                 WHERE s.id = 1 ORDER BY p.name_key, p.id
                 """;
 
@@ -58,6 +79,14 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             while (reader.Read())
             {
                 LocalProfile profile = new(Guid.Parse(reader.GetString(0)), reader.GetString(1), reader.GetBoolean(3));
+                if (!reader.IsDBNull(4))
+                {
+                    profile = profile with
+                    {
+                        Avatar = new((ProfileAvatarKind)reader.GetInt32(4), reader.IsDBNull(5) ? null : reader.GetFieldValue<byte[]>(5))
+                    };
+                }
+
                 profiles.Add(profile);
                 if (reader.GetBoolean(2))
                     active = profile;
@@ -98,6 +127,29 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             command.Parameters.AddWithValue("$profile", profileId.ToString("D"));
             return command.ExecuteNonQuery();
         }, cancellationToken);
+
+    public Task SaveProfileAvatarAsync(Guid profileId, ProfileAvatar avatar, CancellationToken cancellationToken = default)
+    {
+        if (!Enum.IsDefined(avatar.Kind) || (avatar.Kind == ProfileAvatarKind.Imported
+            ? avatar.Png is not { Length: > 0 and <= ProfileAvatar.MaximumPngSize } : avatar.Png is not null))
+        {
+            throw new ArgumentException("Choose a built-in avatar or a cropped profile image.", nameof(avatar));
+        }
+
+        return RunAsync(() =>
+        {
+            using SqliteConnection connection = Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO profile_avatars (profile_id, kind, png) VALUES ($id, $kind, $png)
+                ON CONFLICT(profile_id) DO UPDATE SET kind = excluded.kind, png = excluded.png
+                """;
+            command.Parameters.AddWithValue("$id", profileId.ToString("D"));
+            command.Parameters.AddWithValue("$kind", (int)avatar.Kind);
+            command.Parameters.AddWithValue("$png", (object?)avatar.Png ?? DBNull.Value);
+            return command.ExecuteNonQuery();
+        }, cancellationToken);
+    }
 
     public Task MarkIntroductionSeenAsync(Guid profileId, CancellationToken cancellationToken = default)
         => RunAsync(() =>
@@ -188,9 +240,9 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = "PRAGMA user_version";
             long version = (long)command.ExecuteScalar()!;
-            if (version == 6)
+            if (version == _databaseVersion)
                 return connection;
-            if (version is < 0 or > 6)
+            if (version is < 0 or > _databaseVersion)
                 throw new InvalidDataException($"Unsupported game database version {version}.");
 
             Migrate(connection);
@@ -245,8 +297,75 @@ public sealed partial class SqliteChessGameStore(string path) : IChessGameStore
             version = 5;
         }
         if (version == 5)
+        {
             MigrateAnalysisLibrary(command);
-        else if (version != 6)
+            version = 6;
+        }
+
+        if (version == 6)
+        {
+            command.CommandText = """
+                ALTER TABLE appearance_settings ADD COLUMN last_move_indicator INTEGER NOT NULL DEFAULT 0
+                    CHECK (last_move_indicator BETWEEN 0 AND 3);
+                PRAGMA user_version = 7;
+                """;
+            command.ExecuteNonQuery();
+            version = 7;
+        }
+
+        if (version == 7)
+        {
+            command.CommandText = """
+                ALTER TABLE appearance_settings ADD COLUMN gameplay_sounds_muted INTEGER NOT NULL DEFAULT 0
+                    CHECK (gameplay_sounds_muted IN (0, 1));
+                PRAGMA user_version = 8;
+                """;
+            command.ExecuteNonQuery();
+            version = 8;
+        }
+
+        if (version == 8)
+        {
+            command.CommandText = """
+                ALTER TABLE appearance_settings ADD COLUMN piece_input INTEGER NOT NULL DEFAULT 0
+                    CHECK (piece_input BETWEEN 0 AND 2);
+                ALTER TABLE appearance_settings ADD COLUMN animate_piece_moves INTEGER NOT NULL DEFAULT 0
+                    CHECK (animate_piece_moves IN (0, 1));
+                PRAGMA user_version = 9;
+                """;
+            command.ExecuteNonQuery();
+            version = 9;
+        }
+
+        if (version == 9)
+        {
+            command.CommandText = """
+                CREATE TABLE profile_avatars (
+                    profile_id TEXT PRIMARY KEY REFERENCES local_profiles(id) ON DELETE CASCADE,
+                    kind INTEGER NOT NULL CHECK (kind BETWEEN 0 AND 4),
+                    png BLOB,
+                    CHECK ((kind = 4 AND png IS NOT NULL AND length(png) BETWEEN 1 AND 131072)
+                        OR (kind <> 4 AND png IS NULL))
+                );
+                PRAGMA user_version = 10;
+                """;
+            command.ExecuteNonQuery();
+            version = 10;
+        }
+
+        if (version == 10)
+        {
+            MigrateRepertoire(command);
+            version = 11;
+        }
+
+        if (version == 11)
+        {
+            MigrateRepertoireReviews(command);
+            version = 12;
+        }
+
+        if (version != _databaseVersion)
             throw new InvalidDataException($"Unsupported game database version {version}.");
 
         transaction.Commit();

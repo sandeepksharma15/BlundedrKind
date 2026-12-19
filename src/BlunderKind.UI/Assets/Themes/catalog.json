@@ -35,6 +35,22 @@
       "author": "Ponor",
       "license": "CC0-1.0",
       "licenseFile": "Themes/Boards/olivine/LICENSE.txt"
+    },
+    {
+      "id": "parchment-slate",
+      "name": "Parchment and Slate",
+      "light": "Themes/Boards/parchment-slate/light.png",
+      "dark": "Themes/Boards/parchment-slate/dark.png",
+      "provenance": "Original BlunderKind raster artwork",
+      "documentation": "docs/ThemeAssets.md"
+    },
+    {
+      "id": "ivory-plum",
+      "name": "Ivory and Plum",
+      "light": "Themes/Boards/ivory-plum/light.png",
+      "dark": "Themes/Boards/ivory-plum/dark.png",
+      "provenance": "Original BlunderKind raster artwork",
+      "documentation": "docs/ThemeAssets.md"
     }
   ],
   "pieceSets": [
@@ -58,6 +74,14 @@
       "author": "Jurgen Westerhof, adapting Colin M. L. Burnett",
       "license": "CC-BY-SA-3.0",
       "licenseFile": "Themes/PieceSets/classic-2d/LICENSE.txt"
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "directory": "Themes/PieceSets/workshop",
+      "filePattern": "{color}-{piece}.png",
+      "provenance": "Original BlunderKind raster artwork",
+      "documentation": "docs/ThemeAssets.md"
     }
   ]
 }

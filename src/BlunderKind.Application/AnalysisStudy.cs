@@ -97,6 +97,26 @@ public sealed partial class AnalysisStudy
     public IReadOnlyList<ChessMove> LegalMoves => _board.GetLegalMoves();
     public bool IsInCheck => _board.IsInCheck;
 
+    public bool HasOpeningLineFor(ChessColor side) => Root.Position.Fen == InitialFen && side switch
+    {
+        ChessColor.White => Root.Variations.Count > 0,
+        ChessColor.Black => Root.Variations.Any(first => first.Variations.Count > 0),
+        _ => false
+    };
+
+    /// <summary>Validates the current position as a standalone setup.</summary>
+    public ChessPosition ReadSetup()
+    {
+        ChessPosition position = Current.Position;
+        string[] fields = position.Fen.Split(' ');
+        fields[1] = position.SideToMove == ChessColor.White ? "b" : "w";
+        fields[3] = "-";
+        if (_load(string.Join(' ', fields)).IsInCheck)
+            throw new FormatException("The side waiting to move cannot already be in check.");
+
+        return position;
+    }
+
     public void SetCurrentMoveBoardMarks(IReadOnlyList<AnalysisBoardMark> marks)
     {
         if (Current.Move is null)
@@ -209,12 +229,21 @@ public sealed partial class AnalysisStudy
 
         if (tags.TryGetValue("Variant", out string? variant)
             && !variant.Equals("Standard", StringComparison.OrdinalIgnoreCase)
-            && !variant.Equals("Chess", StringComparison.OrdinalIgnoreCase))
+            && !variant.Equals("Chess", StringComparison.OrdinalIgnoreCase)
+            && !variant.Equals("Chess960", StringComparison.OrdinalIgnoreCase))
         {
-            throw new FormatException("Choose a standard chess PGN.");
+            throw new FormatException("Choose a standard chess or Chess960 PGN.");
         }
 
-        AnalysisStudy study = new(load, tags.GetValueOrDefault("FEN") ?? InitialFen);
+        string? fen = tags.GetValueOrDefault("FEN");
+        if (string.Equals(variant, "Chess960", StringComparison.OrdinalIgnoreCase)
+            && (fen is null || fen.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [_, _, var rights, ..]
+                && rights.IndexOfAny(['K', 'Q', 'k', 'q']) >= 0))
+        {
+            throw new FormatException("Chess960 PGN requires a FEN with rook-file castling rights, or a dash if castling is unavailable.");
+        }
+
+        AnalysisStudy study = new(load, fen ?? InitialFen);
         foreach ((string name, string value) in tags)
             study._tags[name] = value;
 
@@ -279,7 +308,7 @@ public sealed partial class AnalysisStudy
             {
                 string notation = value.Replace('0', 'O');
                 if (board.TryPlaySan(notation) is not { } move)
-                    throw new FormatException($"Illegal PGN move {value} at move {current.MoveNumber}.");
+                    throw new IllegalPgnMoveException(value, current.MoveNumber);
 
                 current = current.Add(move, board);
                 if (startingVariation)
@@ -316,6 +345,9 @@ public sealed partial class AnalysisStudy
             if (name is not ("FEN" or "SetUp") && !_standardTags.Contains(name))
                 text.Append('[').Append(name).Append(" \"").Append(value).AppendLine("\"]");
         }
+
+        if (ChessPosition.HasChess960CastlingRights(Root.Position.Fen) && !_tags.ContainsKey("Variant"))
+            text.AppendLine("[Variant \"Chess960\"]");
 
         if (Root.Position.Fen != InitialFen)
         {
@@ -486,7 +518,7 @@ public sealed partial class AnalysisStudy
     [GeneratedRegex("""\G(?:[()*]|1/2-1/2|1-0|0-1|(?<comment>\{[^}]*\}|;[^\r\n]*)|(?<number>\d+\.+|\.+)|(?<annotation>\$\d+|[!?]+)|[^\s()[\]{};$%*!?]+)""")]
     private static partial Regex PgnToken();
 
-    [GeneratedRegex(@"^(?:-|K?Q?k?q?)$")]
+    [GeneratedRegex(@"^(?:-|K?Q?k?q?|[A-H]{0,2}[a-h]{0,2})$")]
     private static partial Regex CastlingRights();
 
     [GeneratedRegex(@"^(?:-|[a-h][36])$")]

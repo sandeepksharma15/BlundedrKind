@@ -1,5 +1,6 @@
 using Avalonia.Interactivity;
 using BlunderKind.Application;
+using static BlunderKind.UI.UiText;
 
 namespace BlunderKind.UI;
 
@@ -28,7 +29,7 @@ public sealed partial class PlayView
         }
 
         if (node is not null)
-            StudyAnnotationTitle.Text = $"Annotate {AnnotatedMove(node)}";
+            StudyAnnotationTitle.Text = Translate("AnnotateMove", AnnotatedMove(node));
     }
 
     private async void ApplyStudyAnnotation_Click(object? sender, RoutedEventArgs e)
@@ -42,14 +43,14 @@ public sealed partial class PlayView
         PaintStudy();
         if (_savedStudy is not { } entry)
         {
-            StudyAnnotationStatus.Text = "Annotation applied. Save the study to keep it.";
+            StudyAnnotationStatus.Text = Translate("AnnotationAppliedUnsaved");
             return;
         }
 
-        StudyAnnotationStatus.Text = "Saving annotation…";
+        StudyAnnotationStatus.Text = Translate("SavingAnnotation");
         bool saved = await SaveCurrentStudyAsync(entry);
         if (_studyOpen && _study == study && _annotationNode == node)
-            StudyAnnotationStatus.Text = saved ? "Annotation saved." : "Annotation applied. Use Save study to retry saving.";
+            StudyAnnotationStatus.Text = saved ? Translate("AnnotationSaved") : Translate("AnnotationSaveRetry");
     }
 
     #endregion

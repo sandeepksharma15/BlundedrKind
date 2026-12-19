@@ -157,11 +157,20 @@ public sealed class AnalysisStudyTests
     }
 
     [Theory]
-    [InlineData("1. e5 *")]
     [InlineData("1. e4 (1. d4 *")]
     [InlineData("1. e4 * 1. d4 *")]
     public void FromPgn_InvalidMovetext_ReportsFormatError(string pgn)
         => Assert.Throws<FormatException>(() => AnalysisStudy.FromPgn(ChessGame.FromFen, pgn));
+
+    [Fact]
+    public void FromPgn_IllegalMove_ReportsItsNotationAndMoveNumber()
+    {
+        IllegalPgnMoveException error = Assert.Throws<IllegalPgnMoveException>(() =>
+            AnalysisStudy.FromPgn(ChessGame.FromFen, "1. e5 *"));
+
+        Assert.Equal("e5", error.Notation);
+        Assert.Equal(1, error.MoveNumber);
+    }
 
     [Theory]
     [InlineData("8/8/8/8/8/8/8/4K3 w - - 0 1")]
